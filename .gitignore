@@ -7,5 +7,6 @@ coverage
 test-results
 
 packages/mulbit/llms
+packages/mulbit/skills
 packages/mulbit/css/fonts
 release

@@ -50,5 +50,12 @@ for (const file of readdirSync(path.join(docs, "public/llms"))) {
   if (tag) problems.push(`llms/${file} still has ${tag[0]} in it`);
 }
 
+// The skill sends its reader to pages and components by name.
+const skill = readFileSync(path.join(docs, "../skills/mulbit/SKILL.md"), "utf8");
+const exported = new Set(readFileSync(path.join(docs, "public/llms-full.txt"), "utf8").match(/\b[A-Z][A-Za-z]+(?:\.[A-Z][A-Za-z]+)?/g));
+for (const [, slug] of skill.matchAll(/`(?:node_modules\/mulbit\/llms\/)?([a-z-]+)\.md`/g)) if (slug !== "index" && !bySlug.has(slug!)) problems.push(`SKILL.md names ${slug}.md, which is no page`);
+for (const [, name] of skill.matchAll(/`<?([A-Z][A-Za-z]+(?:\.[A-Z][A-Za-z]+)?)\b/g)) if (!exported.has(name!)) problems.push(`SKILL.md names ${name}, which is not in the docs`);
+if (skill.length > 20_000) problems.push("SKILL.md is long: it is read whole each time. What is only needed at times belongs in the docs");
+
 console.log(problems.length ? problems.map((problem) => `- ${problem}`).join("\n") : `${pages.length} pages, ${used.size} examples, fine`);
 if (problems.length && !process.argv.includes("--lenient")) process.exit(1);

@@ -135,6 +135,7 @@ function toMarkdown(source: string, at: string): string {
       return [`- 이렇게 하세요: ${attribute(tag, "do")}`, `- 이렇게 하지 마세요: ${attribute(tag, "dont")}`].join("\n");
     })
     .replace(/<Install\b[^>]*\/>/g, () => keep("```sh\nnpm install mulbit\n```"))
+    .replace(/<Run line="([^"]*)"\s*\/>/g, (_, line: string) => keep(`\`\`\`sh\nnpx ${line}\n\`\`\``))
     .replace(/<Yes \/>/g, "지원")
     .replace(/<Note\b([^>]*)>([\s\S]*?)<\/Note>/g, (_, head: string, body: string) => {
       const title = attribute(head, "title");

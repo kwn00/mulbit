@@ -6,7 +6,7 @@ import { NAV } from "../nav.ts";
 import { linkTo, useRoute } from "../router.ts";
 import { CopyButton } from "./copy.tsx";
 import { Example, exampleOf, useNear } from "./example.tsx";
-import { Install } from "./install.tsx";
+import { Install, Run } from "./install.tsx";
 import { Stage } from "./stage.tsx";
 import { Palette, Props, Prose, Spec, Tokens } from "./tables.tsx";
 
@@ -171,5 +171,5 @@ const Yes = () => <Check className="yes" width="18" height="18" aria-label="ì§€ì
 
 export const MDX = {
   a: A, pre: Pre, code: Code, table: Table, h2: heading("h2"), h3: heading("h3"),
-  Example, Stage, Props, Spec, Tokens, Palette, UseWhen, DoDont, Install, Note, Card, Cards, ComponentGrid, PageCards, Steps, Yes,
+  Example, Stage, Props, Spec, Tokens, Palette, UseWhen, DoDont, Install, Run, Note, Card, Cards, ComponentGrid, PageCards, Steps, Yes,
 };

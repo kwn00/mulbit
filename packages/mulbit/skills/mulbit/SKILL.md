@@ -7,6 +7,10 @@ description: Builds React interfaces with Mulbit, a liquid glass design system (
 
 The docs of the installed version are in `node_modules/mulbit/llms/`: `index.md` lists every page, `<component>.md` has usage, examples, props and accessibility. Read the page of a component before you use it for the first time. Do not guess props. The docs are in Korean; code and prop names are English.
 
+If `mulbit` is not in `package.json` yet, install it with the package manager of the project (`npm install mulbit`, React 18.2 or newer). If the folder cannot be read, the same pages are on the web: `https://mulbit-kohl.vercel.app/llms.txt` and `https://mulbit-kohl.vercel.app/llms/<component>.md`. Those are of the newest version.
+
+This skill may be newer than the package. When something named here is missing from `llms/index.md` or from the page of its component, the installed version does not have it: say so, and offer to update `mulbit`, instead of building a copy of it.
+
 ## Setup, once per app
 
 1. `import "mulbit/styles.css";` in the entry file (`node_modules/mulbit/llms/installation.md`).
@@ -28,6 +32,7 @@ The docs of the installed version are in `node_modules/mulbit/llms/`: `index.md`
 10. Another element: `render={<Link href="/docs" />}`. There is no `asChild` and no `as`. A trigger draws the button and not the other way round: `<Dialog.Trigger render={<ActionButton>열기</ActionButton>} />`.
 11. **A menu opens over its button**, and so does a popover from a glass button. Pass `sideOffset={8}` when the button has to stay in sight.
 12. Do not override `.mulbit-*` classes to change a look. Use props, then tokens, then `className` for layout.
+13. `BottomNavigation`, `TopNavigation.Tabs` and `Sidebar` in an app with addresses: draw the items as links with `render`, and set `value` as soon as the address changes, not when the page has loaded. Otherwise the drop moves late.
 
 ## Which component
 
@@ -47,9 +52,10 @@ The docs of the installed version are in `node_modules/mulbit/llms/`: `index.md`
 | One of a few in a form, with explanations | `RadioGroup` | `SegmentedControl` |
 | One of many | `SelectField` | `RadioGroup` |
 | Filters | `ChipGroup` | `SegmentedControl` |
-| Sections of one page | `Tabs` | `BottomNavigation` |
+| Sections of one page | `Tabs` | `BottomNavigation`, `TopNavigation.Tabs` |
 | The roots of an app on a phone | `BottomNavigation`, with `BottomNavigation.Search` in `trailing` and what is playing in `accessory` | `Tabs` |
-| The roots of an app on a wide screen, or many places | `Sidebar` (a drawer on narrow pages by itself) | `BottomNavigation` |
+| Two to six roots of a site or an app on a wide screen | `TopNavigation.Tabs`, inside `TopNavigation.Root` or a bar of your own | `Tabs`, a row of links of your own |
+| More places than that, or groups of them | `Sidebar` (a drawer on narrow pages by itself) | `BottomNavigation` |
 | Must be answered before going on | `AlertDialog`; `anchored` when the question belongs to the button just pressed | `Dialog` |
 | A short task over the page | `Dialog`; on phones `BottomSheet` | a new page |
 | Actions behind a button | `Menu` | `Popover` |

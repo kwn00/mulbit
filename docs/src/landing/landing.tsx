@@ -1,7 +1,7 @@
 import { type CSSProperties, lazy, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { ActionButton, ThemeScope } from "mulbit";
 import { ArrowRight } from "../icons.tsx";
-import { Install } from "../mdx/install.tsx";
+import { Install, Run } from "../mdx/install.tsx";
 import { PAGES } from "../manifest.ts";
 import { Footer } from "../shell/footer.tsx";
 import { FloatingLens } from "./lens.tsx";
@@ -149,6 +149,11 @@ import { ActionButton } from "mulbit";
 
 <ActionButton onClick={save}>저장하기</ActionButton>`}</code>
         </pre>
+        <div className="start-skill">
+          <h3>AI 코딩 도구에는 스킬 한 줄</h3>
+          <p>어디에 유리를 쓰고 어떤 컴포넌트를 고를지 도구가 알고 만듭니다.</p>
+          <Run line="skills add kwn00/mulbit" />
+        </div>
         <nav aria-label="다음으로">
           <a href="#installation">
             설치 방법 <ArrowRight />

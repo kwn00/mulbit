@@ -10,7 +10,7 @@
  * that could be read, and leaves the recipe out if there is none.
  */
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, watch, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, watch, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { browserslistToTargets, transform } from "lightningcss";
@@ -193,6 +193,14 @@ async function generate(): Promise<void> {
       "",
     ].join("\n"),
   );
+
+  // The skill lies at the top of the repository, where `npx skills add` looks for it. In the package it goes with the
+  // version one has installed, for `npx skills sync`.
+  const skills = at("../../skills");
+  if (existsSync(skills)) {
+    rmSync(at("skills"), { recursive: true, force: true });
+    cpSync(skills, at("skills"), { recursive: true });
+  }
 
   // What is left of recipes that are gone.
   const keep = new Set(names.map((name) => name.slice(0, -3)));

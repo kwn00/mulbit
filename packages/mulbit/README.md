@@ -49,6 +49,16 @@ body {
 
 0.1.0에서 올린다면 [`CHANGELOG.md`](./CHANGELOG.md)의 호환되지 않는 변경을 먼저 읽으세요.
 
+## AI 코딩 도구와 쓰기
+
+스킬을 설치하면 도구가 어디에 유리를 쓰고 어떤 컴포넌트를 고를지 알고 만듭니다.
+
+```sh
+npx skills add kwn00/mulbit
+```
+
+문서도 Markdown으로 패키지에 들어 있습니다. 자세한 방법은 [Working with AI](https://mulbit-kohl.vercel.app/#ai)에 있습니다.
+
 ## 들어 있는 것
 
 | 경로 | 내용 |
@@ -63,7 +73,7 @@ body {
 | `mulbit/tailwind.css` | Tailwind CSS 4 테마 |
 | `mulbit/tokens.json` | 토큰 원본과 계산된 값 |
 | `llms/*.md` | 문서 전체. AI 도구가 설치된 버전 그대로 읽을 수 있습니다 |
-| `skills/mulbit` | AI 코딩 도구용 스킬 |
+| `skills/mulbit` | AI 코딩 도구용 스킬. `npx skills sync`로 설치합니다 |
 
 ## 브라우저
 

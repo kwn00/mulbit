@@ -4,8 +4,17 @@
 
 ```
 packages/mulbit   npm에 올리는 패키지 (토큰, 레시피, 유리 엔진, 컴포넌트)
+skills/mulbit     AI 코딩 도구용 스킬. 패키지를 빌드할 때 그 안에도 복사됩니다
 docs              문서 사이트
 ```
+
+## AI 코딩 도구용 스킬
+
+```sh
+npx skills add kwn00/mulbit
+```
+
+쓰고 있는 도구에 Mulbit의 규칙과 컴포넌트를 고르는 방법을 넣어 줍니다. 자세한 방법은 [Working with AI](https://mulbit-kohl.vercel.app/#ai)에 있습니다.
 
 ## 개발
 
