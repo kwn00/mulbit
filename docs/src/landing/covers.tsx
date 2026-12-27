@@ -2,12 +2,13 @@ import type { ReactNode } from "react";
 
 /** Loud on purpose: glass shows best what it does over hard edges and strong colours. */
 const ART: Record<string, ReactNode> = {
-  sun: (
+  melon: (
     <>
-      <path fill="#ff5a3c" d="M0 0h100v100H0z" />
-      <circle cx="50" cy="58" r="34" fill="#ffd23f" />
-      <path fill="#ff5a3c" d="M0 62h100v5H0zM0 72h100v6H0zM0 83h100v17H0z" />
-      <path fill="#1a2a80" d="M0 88h100v12H0z" />
+      <path fill="#16c2b0" d="M0 0h100v100H0z" />
+      <path fill="#0b7a3e" d="M6 34h88a44 44 0 0 1-88 0z" />
+      <path fill="#eafbd0" d="M12 34h76a38 38 0 0 1-76 0z" />
+      <path fill="#ff4f79" d="M17 34h66a33 33 0 0 1-66 0z" />
+      <path fill="#14161c" d="M32 42q4 4 0 9-4-5 0-9zM50 42q4 4 0 9-4-5 0-9zM68 42q4 4 0 9-4-5 0-9zM41 53q4 4 0 9-4-5 0-9zM59 53q4 4 0 9-4-5 0-9z" />
     </>
   ),
   rings: (
@@ -40,13 +41,13 @@ const ART: Record<string, ReactNode> = {
       <path fill="#1746d1" d="M50 50h50a50 50 0 0 1-50 50z" />
       <path fill="#ffb81c" d="M50 0h50v50A50 50 0 0 1 50 0z" />
       <circle cx="25" cy="75" r="19" fill="#14161c" />
-      <circle cx="25" cy="25" r="11" fill="#fff3df" />
+      <path fill="#fff3df" d="M25 12l13 24H12z" />
     </>
   ),
   word: (
     <>
       <path fill="#ff9ccd" d="M0 0h100v100H0z" />
-      <text x="50" y="80" textAnchor="middle" fontSize="88" fontWeight="800" fill="#e01e37" stroke="#14161c" strokeWidth="3">
+      <text x="50" y="79" textAnchor="middle" fontSize="82" fontWeight="700" fill="#2438ff">
         물
       </text>
     </>
@@ -64,14 +65,17 @@ const ART: Record<string, ReactNode> = {
     <>
       <path fill="#7a2bf0" d="M0 0h100v100H0z" />
       <path fill="#c8ff3d" d="M0 0h25v25H0zM50 0h25v25H50zM25 25h25v25H25zM75 25h25v25H75zM0 50h25v25H0zM50 50h25v25H50zM25 75h25v25H25zM75 75h25v25H75z" />
-      <circle cx="50" cy="50" r="22" fill="#ff5a3c" />
+      <path fill="#ff8fc4" stroke="#14161c" strokeWidth="4" strokeLinejoin="round" d="M50 27l23 23-23 23-23-23z" />
     </>
   ),
-  rays: (
+  peaks: (
     <>
-      <path fill="#ff7a1a" d="M0 0h100v100H0z" />
-      <path fill="#fff0c9" d="M50 100L-10 60v-30zM50 100L-6-10h22zM50 100L34-10h20zM50 100L74-10h22zM50 100L110 14v28zM50 100l60-32v20z" />
-      <circle cx="50" cy="100" r="26" fill="#d1123f" />
+      <path fill="#ffd9ec" d="M0 0h100v100H0z" />
+      <path fill="#7a5cff" d="M-8 100L30 26l38 74z" />
+      <path fill="#fff" d="M30 26L19.700 46l6-3 4.300 5 5-5 5.300 3z" />
+      <path fill="#00a88f" d="M28 100l38-58 42 58z" />
+      <path fill="#fff" d="M66 42L56.500 56.500l6-1.500 4 5 4-5 6 2z" />
+      <path fill="#0b4f45" d="M0 84q25-10 50 0t50 0v16H0z" />
     </>
   ),
 };
@@ -84,7 +88,7 @@ export const Cover = ({ name }: { name: string }) => (
 );
 
 export const ALBUMS = [
-  { art: "sun", title: "여름의 끝", by: "주황 소년단" },
+  { art: "melon", title: "여름의 끝", by: "수박 소년단" },
   { art: "rings", title: "파문", by: "물빛 오케스트라" },
   { art: "petals", title: "꽃길만", by: "윤슬" },
   { art: "stripes", title: "공사 중", by: "안전제일" },
@@ -92,5 +96,5 @@ export const ALBUMS = [
   { art: "blocks", title: "네모난 마음", by: "도형" },
   { art: "waves", title: "밤바다", by: "여수행" },
   { art: "checks", title: "체크메이트", by: "보라" },
-  { art: "rays", title: "해 뜨는 쪽", by: "동쪽 하늘" },
+  { art: "peaks", title: "산 너머", by: "메아리" },
 ] as const;
