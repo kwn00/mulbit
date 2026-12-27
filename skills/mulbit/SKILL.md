@@ -1,13 +1,15 @@
 ---
 name: mulbit
-description: Builds React interfaces with Mulbit, a liquid glass design system (npm package `mulbit`). Use when a project has `mulbit` in its package.json and UI is added or changed, or when the user asks for liquid glass, refracting glass, frosted navigation, glass buttons, menus, dialogs or sheets with Mulbit. Not for other glass libraries.
+description: Builds React interfaces with Mulbit, a liquid glass design system (npm package `mulbit`, also published as `@mulbit/react`). Use when a project has either of them in its package.json and UI is added or changed, or when the user asks for liquid glass, refracting glass, frosted navigation, glass buttons, menus, dialogs or sheets with Mulbit. Not for other glass libraries.
 ---
 
 # Mulbit
 
 The docs of the installed version are in `node_modules/mulbit/llms/`: `index.md` lists every page, `<component>.md` has usage, examples, props and accessibility. Read the page of a component before you use it for the first time. Do not guess props. The docs are in Korean; code and prop names are English.
 
-If `mulbit` is not in `package.json` yet, install it with the package manager of the project (`npm install mulbit`, React 18.2 or newer). If the folder cannot be read, the same pages are on the web: `https://mulbit-kohl.vercel.app/llms.txt` and `https://mulbit-kohl.vercel.app/llms/<component>.md`. Those are of the newest version.
+`@mulbit/react` is the same package under another name. In a project that has it, read `@mulbit/react` wherever this says `mulbit` as something to install or to import, and `node_modules/@mulbit/react/` for its folder. Never add the second one beside the first.
+
+If neither is in `package.json` yet, install `mulbit` with the package manager of the project (`npm install mulbit`, React 18.2 or newer). If the folder cannot be read, the same pages are on the web: `https://mulbit-kohl.vercel.app/llms.txt` and `https://mulbit-kohl.vercel.app/llms/<component>.md`. Those are of the newest version.
 
 This skill may be newer than the package. When something named here is missing from `llms/index.md` or from the page of its component, the installed version does not have it: say so, and offer to update `mulbit`, instead of building a copy of it.
 

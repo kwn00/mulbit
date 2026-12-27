@@ -111,4 +111,5 @@ What a pane says about itself. Read it in a recipe, never write it:
 - H2 and H3 of the structure are English, H3 of guidelines are Korean phrases ending in `-기`. Text is 합니다체, words in examples 해요체. Say why in the same paragraph. No emoji, no exclamation marks, no long dashes, no praise of ourselves.
 - Links to pages are `#slug`, to headings `#slug--id`. Only ASCII is safe in them.
 - `skills/mulbit/SKILL.md` is what `npx skills add kwn00/mulbit` installs. `scripts/build.ts` copies it into the package, where the copy is not in Git. It has rules and choices, no props: those are in the docs. A new component, or a new way to choose between two, goes into its table.
+- The package goes to npm twice, as `mulbit` and as `@mulbit/react`. `packages/mulbit/scripts/scoped.ts` makes the second of the packed first, so nothing in the source may import the package by its own name.
 - `node scripts/check.ts` finds missing pages, dead links, unused examples and wrong sections.
