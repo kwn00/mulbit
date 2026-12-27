@@ -9,8 +9,9 @@
 
 @layer components {
   @layer mulbit-base {
-    @supports not (corner-shape: superellipse(1.5)) {
+    @supports (not (corner-shape: superellipse(1.5))) or (font: -apple-system-body) {
       :root:root {
+        --mulbit-corner-shape: round;
         --mulbit-corner-reach: 1;
       }
     }

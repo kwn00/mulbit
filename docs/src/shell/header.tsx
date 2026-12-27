@@ -13,7 +13,7 @@ export function Header({ section, slug }: { section: string | undefined; slug: s
   const { theme, setMode } = useTheme();
   return (
     <>
-      <header className="header">
+      <header className="header" data-mulbit-together="">
         <ScrollEdge />
         <div className="header-row">
           <GlassSurface className="header-mark" shape="pill" elevation="bar" interactive render={<a href="#home" aria-label="Mulbit 처음으로" />}>

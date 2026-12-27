@@ -55,7 +55,7 @@ export const TopNavigationRoot = forwardRef<HTMLElement, TopNavigationRootProps>
   const classes = topNavigation({ ...variants, withSubtitle: filled(subtitle) });
   const Heading = `h${headingLevel}` as const;
   return (
-    <header {...rest} ref={ref} className={cx(classes.root, className)}>
+    <header data-mulbit-together="" {...rest} ref={ref} className={cx(classes.root, className)}>
       {scrollEdge && <ScrollEdge variant={scrollEdge === "hard" ? "hard" : "soft"} />}
       {filled(leading) && <Capsule className={classes.leading}>{leading}</Capsule>}
       {(filled(title) || filled(subtitle) || filled(children)) && (

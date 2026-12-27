@@ -1,8 +1,13 @@
 /* What every component of Mulbit stands on. It styles nothing of the page itself. */
 
-/* A round corner starts where it looks as if it did. (Twice, as the tokens come after this.) */
-@supports not (corner-shape: superellipse(1.5)) {
+/*
+ * A round corner starts where it looks as if it did. (Twice, as the tokens come after this.) Safari knows smooth
+ * corners, which the font in the question gives away, but then draws what is blurred behind an element that has
+ * them too far down and to the right. So corners are round there.
+ */
+@supports (not (corner-shape: superellipse(1.5))) or (font: -apple-system-body) {
   :root:root {
+    --mulbit-corner-shape: round;
     --mulbit-corner-reach: 1;
   }
 }
