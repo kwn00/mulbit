@@ -12,11 +12,11 @@ export interface SidebarVariants {
   tone?: "brand" | "neutral" | undefined;
 }
 
-export type SidebarSlot = "root" | "content" | "backdrop" | "viewport" | "header" | "title" | "body" | "footer" | "group" | "groupLabel" | "chevron" | "panel" | "list" | "item" | "icon" | "label" | "suffix" | "trigger" | "bleed" | "copy";
+export type SidebarSlot = "root" | "content" | "backdrop" | "viewport" | "header" | "title" | "body" | "footer" | "group" | "groupLabel" | "chevron" | "panel" | "list" | "item" | "icon" | "label" | "suffix" | "trigger" | "bleed" | "copy" | "drop" | "lens";
 
 export const sidebar = /* @__PURE__ */ createSlotRecipe<SidebarSlot, SidebarVariants>(
   "mulbit-sidebar",
-  ["root","content","backdrop","viewport","header","title","body","footer","group","groupLabel","chevron","panel","list","item","icon","label","suffix","trigger","bleed","copy"],
+  ["root","content","backdrop","viewport","header","title","body","footer","group","groupLabel","chevron","panel","list","item","icon","label","suffix","trigger","bleed","copy","drop","lens"],
   {"side":["start","end"],"variant":["floating","docked"],"position":["fixed","absolute"],"tone":["brand","neutral"]},
   {"side":"start","variant":"floating","position":"fixed","tone":"brand"},
 );

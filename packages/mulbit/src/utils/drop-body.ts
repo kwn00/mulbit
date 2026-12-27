@@ -19,7 +19,11 @@ const RIMS = {
 /** What it grows to when there is no lens and it stays solid. */
 const SOLID = 1.08;
 
+export type Axis = "x" | "y";
+
 export interface DropBody {
+  /** The way it travels. @default "x" */
+  axis?: Axis | undefined;
   /** Takes the custom properties and `data-lifted`. */
   host: HTMLElement;
   /** Its size in px at rest and as a lens. The second is 0 by 0 where the reader wants no glass. */
@@ -52,7 +56,7 @@ function pill(cx: number, cy: number, width: number, height: number, round: read
  * - `--mulbit-drop-lift`: from 0 at rest to 1 as a lens, `-veil`: the other way round
  * - `--mulbit-drop-out`, `-in`, `-sunk`: clips the track to what is outside the lens, and its smaller picture to what is inside
  */
-export function paintDrop({ host, rest, lens, track }: DropBody, frame: DropFrame | null): void {
+export function paintDrop({ axis = "x", host, rest, lens, track }: DropBody, frame: DropFrame | null): void {
   const { style } = host;
   if (!frame) {
     for (const name of PROPERTIES) style.removeProperty(name);
@@ -61,10 +65,12 @@ export function paintDrop({ host, rest, lens, track }: DropBody, frame: DropFram
   }
   const { lift, offset, wide } = frame;
   const size = [0, 1].map((side) => rest[side]! + ((clear(lens) ? lens[side]! : rest[side]! * SOLID) - rest[side]!) * lift);
-  const width = size[0]! * wide;
-  const height = size[1]! * frame.high;
+  // Down a list it is drawn out in its height. It is much wider than that, and gives way by as many px as it would were it as high as wide.
+  const down = axis === "y";
+  const width = size[0]! * (down ? 1 + (frame.high - 1) * Math.min(1, size[1]! / size[0]!) : wide);
+  const height = size[1]! * (down ? wide : frame.high);
   const share = Math.min(1, Math.max(0, lift));
-  const transform = (own: readonly [number, number]) => `translate(${trim(offset)}px) scale(${trim(width / own[0])}, ${trim(height / own[1])})`;
+  const transform = (own: readonly [number, number]) => `translate${down ? "Y" : ""}(${trim(offset)}px) scale(${trim(width / own[0])}, ${trim(height / own[1])})`;
   const set = (name: string, value: string | number) => style.setProperty(`--mulbit-drop-${name}`, String(value));
   set("fill", transform(rest));
   set("veil", clear(lens) ? trim(1 - share) : 1);

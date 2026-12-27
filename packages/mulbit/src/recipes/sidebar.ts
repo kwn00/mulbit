@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe, type StyleObject } from "../recipe/define.ts";
-import { backdrop, buttonIcon, corners, FOCUS_RING_TRANSITION, focusRing, iconSlot, overlayLevel, resetButton, softScroll, text, truncate } from "./utils/index.ts";
+import { backdrop, buttonIcon, corners, FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, magnified, merge, overlayLevel, raisedDrop, raisedFromPane, resetButton, softScroll, text, truncate } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, radius, zIndex } = vars;
 
@@ -17,6 +17,11 @@ const AWAY = "translateX(var(--mulbit-sidebar-away))";
 const INSET = dimension.x2_5;
 const ROOM = dimension.x3_5;
 
+/** While the mark is on its way or held, it lies over the rows by itself and they have no ground of their own. */
+const LIFTED = "[data-mark][data-lifted] &[data-sidebar-item]";
+/** What is written under the lens is larger, and begins where it did. */
+const magnifiedLabel = merge(magnified, { transformOrigin: "left", _rtl: { transformOrigin: "right" } });
+
 const BEYOND = `calc(${dimension.x8} * -1)`;
 
 const SPACE = "var(--mulbit-sidebar-space, 0px)";
@@ -32,7 +37,7 @@ const onHighlight: StyleObject = { background: "Highlight", color: "HighlightTex
 export default defineSlotRecipe({
   name: "sidebar",
   description: "넓은 화면의 옆에 떠 있는 유리 위에 앱의 갈래를 늘어놓습니다. 내용은 그 뒤로 이어집니다.",
-  slots: ["root", "content", "backdrop", "viewport", "header", "title", "body", "footer", "group", "groupLabel", "chevron", "panel", "list", "item", "icon", "label", "suffix", "trigger", "bleed", "copy"],
+  slots: ["root", "content", "backdrop", "viewport", "header", "title", "body", "footer", "group", "groupLabel", "chevron", "panel", "list", "item", "icon", "label", "suffix", "trigger", "bleed", "copy", "drop", "lens"],
   base: {
     // Only holds the width that the pane takes, so that the page can keep clear of it.
     root: {
@@ -82,7 +87,17 @@ export default defineSlotRecipe({
       flexDirection: "column",
       gap: dimension.x1,
       borderRadius: 0,
+      // The mark goes from one row to another in it, under what is written there.
+      position: "relative",
+      isolation: "isolate",
     },
+    drop: merge(raisedDrop, raisedFromPane, {
+      "--mulbit-mark-fill": color.bg.onGlassSelected,
+      _onGlass: { "--mulbit-mark-fill": color.bg.onGlassSelected },
+      "[data-mark] > &": { visibility: "hidden" },
+      "[data-lifted] > &": { visibility: "visible" },
+    }),
+    lens: heldLens,
     footer: { flexShrink: 0, padding: `${dimension.x1} ${INSET} ${INSET}`, display: "flex", flexDirection: "column" },
     // Without a label to tell where it begins.
     group: { "* + &:not(:has(> [id]))": { marginBlockStart: dimension.x3 } },
@@ -150,11 +165,17 @@ export default defineSlotRecipe({
       transition: `background-color ${duration.color} ${easing.standard}, color ${duration.color} ${easing.standard}, ${FOCUS_RING_TRANSITION}`,
       _hover: { background: color.bg.onGlassWeak },
       _active: { background: color.bg.onGlassWeakPressed },
-      _selected: { ...text("t5", "semibold"), background: color.bg.onGlassSelected, _forcedColors: onHighlight },
+      // It has its ground at once: the mark lay there until now.
+      _selected: { ...text("t5", "semibold"), background: color.bg.onGlassSelected, transition: `color ${duration.color} ${easing.standard}, ${FOCUS_RING_TRANSITION}`, _forcedColors: onHighlight },
+      // The mark is picked up there and nowhere else, so that a finger on any other row scrolls.
+      "[data-mark] &[aria-current=page]": { touchAction: "pan-x" },
+      [LIFTED]: { background: "none", transition: `color ${duration.color} ${easing.standard}, ${FOCUS_RING_TRANSITION}` },
+      [`${LIFTED}[aria-current=page]:not([data-under])`]: { color: color.fg.onGlass, _forcedColors: { color: "CanvasText" } },
+      [`${LIFTED}[data-under]`]: { _forcedColors: { color: "HighlightText" } },
       _disabled: { color: color.fg.onGlassDisabled, cursor: "not-allowed", _forcedColors: { color: "GrayText" } },
     },
-    icon: buttonIcon("22px"),
-    label: { ...truncate, flex: "1 1 0", minWidth: 0 },
+    icon: merge(buttonIcon("22px"), magnified),
+    label: merge(magnifiedLabel, { ...truncate, flex: "1 1 0", minWidth: 0 }),
     suffix: { flexShrink: 0, display: "flex", alignItems: "center", ...text("t4"), color: color.fg.onGlassMuted, _forcedColors: { color: "inherit" } },
     trigger: {
       ...resetButton,
@@ -240,7 +261,7 @@ export default defineSlotRecipe({
       absolute: { content: { position: "absolute", zIndex: zIndex.bar, insetBlock: GAP } },
     },
     tone: {
-      brand: { item: { _selected: { color: color.fg.brandContrast, _forcedColors: onHighlight } } },
+      brand: { item: { _selected: { color: color.fg.brandContrast, _forcedColors: onHighlight }, "&[data-under]": { color: color.fg.brandContrast, _forcedColors: { color: "HighlightText" } } } },
       neutral: {},
     },
   },

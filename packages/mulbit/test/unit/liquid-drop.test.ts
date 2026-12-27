@@ -140,3 +140,10 @@ it("draws the solid drop and the lens in the same place, and leaves nothing behi
   expect(host.getAttribute("style") ?? "").toBe("");
   expect(host).not.toHaveAttribute(LIFTED);
 });
+
+it("is drawn out in its height on the way down a list, and gives way by as many px in its width", () => {
+  const host = document.createElement("div");
+  paintDrop({ axis: "y", host, rest: [200, 40], lens: [0, 0] }, { x: 60, offset: -30, lift: 0, up: true, wide: 1.2, high: 0.8 });
+  // 40 * .2 = 8px less, of 200.
+  expect(host.style.getPropertyValue("--mulbit-drop-fill")).toBe("translateY(-30px) scale(0.96, 1.2)");
+});

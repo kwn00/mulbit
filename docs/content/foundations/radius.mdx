@@ -36,7 +36,7 @@ import { corners, GlassSurface } from "mulbit";
 ```
 
 - 넘긴 값은 눈에 보이는 둥글기입니다. 이어지는 모서리는 더 먼 곳에서 휘기 시작하므로 실제 `border-radius`는 1.34배가 됩니다.
-- CSS의 `corner-shape`를 아는 브라우저에서만 이어집니다. 모르는 브라우저에서는 같은 크기의 둥근 모서리로 보입니다.
+- CSS의 `corner-shape`를 아는 Chrome과 Edge에서만 이어집니다. 다른 브라우저에서는 같은 크기의 둥근 모서리로 보입니다. Safari는 이 모서리의 유리 뒤를 어긋나게 그리므로 둥근 모서리를 씁니다.
 - 양 끝이 반원인 알약 모양에는 쓰지 마세요. 끝이 네모나게 보입니다.
 
 Card, Dialog, Menu, Text Field처럼 둥근 사각형인 컴포넌트와 `GlassSurface`의 `shape="rounded"`는 이미 이 모서리입니다. 굴절도 휜 모양을 그대로 따라갑니다.

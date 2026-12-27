@@ -28,6 +28,7 @@ import { useMergedRefs } from "../../utils/refs.ts";
 import type { RenderProps } from "../../utils/types.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
 import { useSoftEdges } from "../../utils/use-soft-edges.ts";
+import { LENS, useTravellingMark } from "../../utils/use-travelling-mark.ts";
 import { warnOnce } from "../../utils/warn.ts";
 import { useNarrow } from "./use-narrow.ts";
 
@@ -92,6 +93,7 @@ export interface SidebarRootProps extends Omit<ComponentPropsWithoutRef<"div">, 
 }
 
 const TRIGGER = "data-sidebar-trigger";
+const ITEM = "data-sidebar-item";
 
 /** How whoever has the focus came to have it. */
 type Way = "key" | "pointer";
@@ -242,9 +244,17 @@ export const SidebarHeader = forwardRef<HTMLDivElement, SidebarHeaderProps>(func
 
 export interface SidebarBodyProps extends ComponentPropsWithoutRef<"div"> {}
 /** The groups. It scrolls by itself when they are too many. */
-export const SidebarBody = forwardRef<HTMLDivElement, SidebarBodyProps>(function SidebarBody({ className, ...props }, ref) {
+export const SidebarBody = forwardRef<HTMLDivElement, SidebarBodyProps>(function SidebarBody({ className, children, ...props }, ref) {
   const { classes } = useContext(SharedContext);
-  return <div {...props} ref={useMergedRefs<HTMLDivElement>(ref, useSoftEdges())} className={cx(classes.body, className)} />;
+  const mark = useTravellingMark({ axis: "y", chosen: `[${ITEM}][aria-current=page]`, items: `[${ITEM}]` });
+  return (
+    <div {...props} ref={useMergedRefs<HTMLDivElement>(ref, useSoftEdges(), mark)} className={cx(classes.body, className)}>
+      {children}
+      {/* At rest the chosen item has the look of the mark itself. These are what goes from one to the other. */}
+      <span className={classes.drop} aria-hidden />
+      <span className={classes.lens} {...{ [LENS]: "" }} aria-hidden />
+    </div>
+  );
 });
 
 export interface SidebarFooterProps extends ComponentPropsWithoutRef<"div"> {}
@@ -339,6 +349,7 @@ export const SidebarItem = forwardRef<HTMLButtonElement, SidebarItemProps>(funct
         { render },
       ),
       "aria-current": chosen ? "page" : undefined,
+      [ITEM]: "",
       className: cx(classes.item, className),
       children: (
         <>

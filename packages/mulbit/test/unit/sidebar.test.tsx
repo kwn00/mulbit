@@ -1,5 +1,5 @@
 import path from "node:path";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import { renderToString } from "react-dom/server";
@@ -236,4 +236,62 @@ it.each(["light", "dark"] as const)("%s: the chosen row can be read on its pill"
   expect(least("color.fg.on-glass", any)).toBeGreaterThanOrEqual(4.5);
   expect(least("color.fg.brand-contrast", any)).toBeGreaterThanOrEqual(3);
   expect(least("color.fg.brand-contrast", pages)).toBeGreaterThanOrEqual(4.5);
+});
+
+/** jsdom has no layout: every row is 200px wide and 40px high, one under the other, and those of a folded group are not there. */
+function withRows() {
+  const rows = () => [...document.querySelectorAll<HTMLElement>("[data-sidebar-item]")];
+  const folded = (node: Element) => node.closest("[hidden]") !== null;
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+    return folded(this) ? 0 : 200;
+  });
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(40);
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(400);
+  vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (this: HTMLElement) {
+    return Math.max(0, rows().indexOf(this)) * 40;
+  });
+}
+const pressAt = (node: Element, y: number) => fireEvent.pointerDown(node, { button: 0, buttons: 1, isPrimary: true, pointerId: 1, clientY: y });
+const moveTo = (y: number) => fireEvent.pointerMove(document, { buttons: 1, pointerId: 1, clientY: y });
+const letGo = () => fireEvent.pointerUp(document, { pointerId: 1 });
+const row = (name: string) => within(screen.getByRole("navigation")).getByText(name).closest("[data-sidebar-item]")!;
+const bodyOf = (node: Element) => node.closest<HTMLElement>("[data-mark]")!;
+
+it("lets the mark go down and up to the item that is chosen", async () => {
+  withRows();
+  render(<App defaultValue="home" />);
+  const body = bodyOf(row("홈"));
+  expect(body).toHaveAttribute("data-mark", "still");
+  await userEvent.click(row("앨범"));
+  await waitFor(() => expect(body).toHaveAttribute("data-mark", "down"));
+  await waitFor(() => expect(body).toHaveAttribute("data-lifted"));
+  expect(body.style.getPropertyValue("--mulbit-drop-fill")).toMatch(/^translateY\(-/);
+  await waitFor(() => expect(body).not.toHaveAttribute("data-lifted"), { timeout: 2000 });
+  expect(body).toHaveAttribute("data-mark", "still");
+  await userEvent.click(row("홈"));
+  await waitFor(() => expect(body).toHaveAttribute("data-mark", "up"));
+  await waitFor(() => expect(body).not.toHaveAttribute("data-lifted"), { timeout: 2000 });
+  vi.restoreAllMocks();
+});
+
+it("lets a finger carry the mark to another item, and scroll from all the others", async () => {
+  withRows();
+  const changed = vi.fn();
+  render(<App defaultValue="home" onValueChange={(value) => changed(value)} />);
+  const body = bodyOf(row("홈"));
+  pressAt(row("앨범"), 100);
+  moveTo(20);
+  expect(body).not.toHaveAttribute("data-held");
+  letGo();
+  expect(changed).not.toHaveBeenCalled();
+  pressAt(row("홈"), 20);
+  expect(body).toHaveAttribute("data-held");
+  moveTo(95);
+  await waitFor(() => expect(row("앨범")).toHaveAttribute("data-under"));
+  expect(changed).not.toHaveBeenCalled();
+  letGo();
+  expect(changed.mock.calls).toEqual([["albums"]]);
+  await waitFor(() => expect(body).not.toHaveAttribute("data-lifted"), { timeout: 2000 });
+  expect(row("앨범")).toHaveAttribute("aria-current", "page");
+  vi.restoreAllMocks();
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { type RefCallback, useCallback, useRef } from "react";
-import { attachDropLens, type DropBody, LIFTED, paintDrop } from "./drop-body.ts";
+import { attachDropLens, type Axis, type DropBody, LIFTED, paintDrop } from "./drop-body.ts";
 import { attachGrip, layoutOf, whenAgreed } from "./grip.ts";
 import { createDrop } from "./liquid-drop.ts";
 
@@ -21,6 +21,8 @@ export interface TravellingMarkOptions {
   chosen: string;
   /** Finds all of them. The mark can then be picked up and put down on another one, which is clicked. */
   items?: string | undefined;
+  /** The way they follow on each other. In a column only the chosen one can be picked up: a finger on any other scrolls. @default "x" */
+  axis?: Axis | undefined;
   /** Scrolls the container sideways to keep the chosen one in view. */
   reveal?: boolean | undefined;
 }
@@ -49,10 +51,10 @@ function placeOf(part: HTMLElement, container: HTMLElement): Place {
  * travels comes from `paintDrop`: it lifts into a lens on the way and settles where it arrives.
  *
  * `data-mark` on the container says what the mark does: `still`, or the side it is moving to, `left` or
- * `right`. It travels when another one is chosen and never when only the layout changed.
+ * `right`, `up` or `down`. It travels when another one is chosen and never when only the layout changed.
  * `data-held` is there while the mark is held down, and `data-under` is on the item that is under the lens.
  */
-export function useTravellingMark({ chosen, items, reveal = false }: TravellingMarkOptions): RefCallback<HTMLElement> {
+export function useTravellingMark({ chosen, items, axis = "x", reveal = false }: TravellingMarkOptions): RefCallback<HTMLElement> {
   const off = useRef<() => void>(undefined);
   return useCallback(
     (container: HTMLElement | null) => {
@@ -61,18 +63,21 @@ export function useTravellingMark({ chosen, items, reveal = false }: TravellingM
       if (!container || typeof ResizeObserver === "undefined") return;
       const host = container.closest<HTMLElement>(`[${ROOM}]`) ?? container;
       const lens = host.querySelector<HTMLElement>(`[${LENS}]`);
-      const body: DropBody = { host, rest: [0, 0], lens: [0, 0] };
+      const column = axis === "y";
+      const length = column ? "height" : "width";
+      const body: DropBody = { axis, host, rest: [0, 0], lens: [0, 0] };
       const set = (name: string, value: number) => host.style.setProperty(`--mulbit-mark-${name}`, `${value}px`);
       let at: Place | undefined;
       let measured: HTMLElement | null = null;
-      /** The items one can choose and their middles, as they were when the mark was last taken up. */
-      let row: Array<readonly [item: HTMLElement, x: number]> = [];
+      /** The items one can choose and their middles along the way, as they were when the mark was last taken up. */
+      let row: Array<readonly [item: HTMLElement, middle: number]> = [];
 
-      const middle = ({ x, width }: Place) => x + width / 2;
+      const middle = (place: Place) => place[axis] + place[length] / 2;
       const all = () =>
         items
           ? Array.from(container.querySelectorAll<HTMLElement>(items)).filter(
-              (item) => !item.matches(":disabled,[data-disabled],[aria-disabled=true]"),
+              // Nor one in a group that is folded away.
+              (item) => !item.matches(":disabled,[data-disabled],[aria-disabled=true]") && (!column || item.offsetWidth > 0),
             )
           : [];
       const under = (item?: HTMLElement) => {
@@ -119,15 +124,15 @@ export function useTravellingMark({ chosen, items, reveal = false }: TravellingM
           return;
         }
         const place = placeOf(target, container);
-        const glide = travel && at !== undefined && at.x !== place.x;
+        const glide = travel && at !== undefined && at[axis] !== place[axis];
         if (!container.hasAttribute("data-mark")) container.setAttribute("data-mark", "still");
         for (const name of ["x", "y", "width", "height"] as const) set(name, place[name]);
         body.rest = [place.width, place.height];
         if (glide) {
-          container.setAttribute("data-mark", place.x < at!.x ? "left" : "right");
+          container.setAttribute("data-mark", place[axis] < at![axis] ? (column ? "up" : "left") : column ? "down" : "right");
           ready();
           if (!drop.held) look();
-          drop.place(middle(place), true, at!.width / place.width);
+          drop.place(middle(place), true, at![length] / place[length]);
         } else drop.place(middle(place), false);
         if (reveal && (travel || at === undefined)) {
           container.scrollTo({
@@ -161,9 +166,10 @@ export function useTravellingMark({ chosen, items, reveal = false }: TravellingM
       const scrolls = () => container.scrollWidth > container.clientWidth + 1 && getComputedStyle(container).overflowX !== "visible";
       /** How far the finger is from the middle of the mark, where the container starts on the screen, and how large its px are there. */
       let shift = 0;
-      let left = 0;
+      let start = 0;
       let unit = 1;
-      const xOf = (event: PointerEvent) => (event.clientX - left) / unit;
+      const along = column ? "clientY" : "clientX";
+      const placeIn = (event: PointerEvent) => (event[along] - start) / unit + (column ? container.scrollTop : 0);
       let landing: HTMLElement | undefined;
       let waiting: (() => void) | undefined;
       const settle = () => {
@@ -176,17 +182,18 @@ export function useTravellingMark({ chosen, items, reveal = false }: TravellingM
             down(event) {
               const target = (event.target as Element).closest<HTMLElement>(items);
               // A row that scrolls has to be able to. There a press only chooses.
-              if (!target || scrolls()) return false;
+              if (!target || (column ? !isChosen(target) : scrolls())) return false;
               settle();
               look();
               if (!row.some(([item]) => item === target)) return false;
-              ({ left, unit } = layoutOf(container));
-              left += container.clientLeft * unit;
+              const place = layoutOf(container);
+              unit = place.unit;
+              start = (column ? place.top : place.left) + (column ? container.clientTop : container.clientLeft) * unit;
               shift = 0;
               if (isChosen(target)) {
                 container.setAttribute("data-held", "");
                 if (!at) return "press";
-                shift = xOf(event) - middle(at);
+                shift = placeIn(event) - middle(at);
                 drop.hold();
               }
               return at !== undefined;
@@ -196,8 +203,12 @@ export function useTravellingMark({ chosen, items, reveal = false }: TravellingM
                 container.setAttribute("data-held", "");
                 drop.hold();
               }
-              const ends = row.map(([, x]) => x);
-              const x = xOf(event) - shift;
+              // In a column that scrolls it stays with what can be seen.
+              const seenFrom = column ? container.scrollTop : -Infinity;
+              const seenTo = column ? seenFrom + container.clientHeight : Infinity;
+              const inSight = row.map(([, x]) => x).filter((x) => x >= seenFrom && x <= seenTo);
+              const ends = inSight.length ? inSight : [drop.home];
+              const x = placeIn(event) - shift;
               const seen = Math.min(Math.max(...ends), Math.max(Math.min(...ends), x));
               drop.follow(seen);
               drop.push(x - seen);
@@ -222,7 +233,7 @@ export function useTravellingMark({ chosen, items, reveal = false }: TravellingM
                 settle();
               });
             },
-          })
+          }, along)
         : undefined;
 
       off.current = () => {
@@ -237,6 +248,6 @@ export function useTravellingMark({ chosen, items, reveal = false }: TravellingM
         container.removeAttribute("data-mark");
       };
     },
-    [chosen, items, reveal],
+    [chosen, items, axis, reveal],
   );
 }

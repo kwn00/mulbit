@@ -49,6 +49,10 @@ import { Sidebar } from "mulbit";
 
 <Example name="sidebar/groups" bg="dawn" height={504} />
 
+### Choosing
+
+다른 항목을 고르면 고른 표시가 물방울이 되어 그 항목까지 흘러갑니다. 물방울을 집어 위아래로 끌다가 놓아도 됩니다. 고르지 않은 항목에서 시작한 손가락은 언제나 목록을 스크롤합니다. `Sidebar.Body` 안의 항목끼리만 옮겨 가고, 머리나 `Sidebar.Footer`의 항목은 제자리에서 바뀝니다. 동작 줄이기를 켠 사용자에게는 움직임 없이 바로 바뀝니다.
+
 ### Open and close
 
 `Sidebar.Trigger`가 여닫습니다. 하나는 사이드바의 머리에, 하나는 페이지에 `hideWhenOpen`으로 두면 둘이 번갈아 나타나고 초점도 서로에게 넘어갑니다. 상단 바에 넣을 때는 `render`로 바의 버튼을 그리세요. 직접 관리하려면 `open`과 `onOpenChange`를 씁니다.

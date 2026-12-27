@@ -16,7 +16,7 @@ export interface Grip {
  * Follows one pointer from the press to its end, wherever it goes on the page, and tells a drag from a press.
  * The page is only listened to while something is held. After a drag no click is made of the press.
  */
-export function attachGrip(node: HTMLElement, { down, drag, up }: Grip): () => void {
+export function attachGrip(node: HTMLElement, { down, drag, up }: Grip, along: "clientX" | "clientY" = "clientX"): () => void {
   const page = node.ownerDocument;
   let held: { pointer: number; from: number; dragged: boolean; press: boolean; mouse: boolean } | undefined;
 
@@ -47,7 +47,7 @@ export function attachGrip(node: HTMLElement, { down, drag, up }: Grip): () => v
     if (!(event.buttons & 1)) return end(false);
     if (held.press) return;
     if (!held.dragged) {
-      if (Math.abs(event.clientX - held.from) < SLOP) return;
+      if (Math.abs(event[along] - held.from) < SLOP) return;
       held.dragged = true;
       // From here on the page under the pointer hears nothing of it.
       node.setPointerCapture?.(event.pointerId);
@@ -63,7 +63,7 @@ export function attachGrip(node: HTMLElement, { down, drag, up }: Grip): () => v
     end(false);
     const kind = down(event);
     if (!kind) return;
-    held = { pointer: event.pointerId, from: event.clientX, dragged: false, press: kind === "press", mouse: event.pointerType === "mouse" };
+    held = { pointer: event.pointerId, from: event[along], dragged: false, press: kind === "press", mouse: event.pointerType === "mouse" };
     page.addEventListener("pointermove", onMove);
     page.addEventListener("pointerup", onUp);
     page.addEventListener("pointercancel", onCancel);
@@ -87,10 +87,10 @@ export function attachGrip(node: HTMLElement, { down, drag, up }: Grip): () => v
 }
 
 /** Where an element starts on the screen, and how many px there one of its own is: something around it may be zoomed or scaled. */
-export function layoutOf(node: HTMLElement): { left: number; unit: number } {
-  const { left, width } = boxAtRest(node);
+export function layoutOf(node: HTMLElement): { left: number; top: number; unit: number } {
+  const { left, top, width } = boxAtRest(node);
   const unit = width / node.offsetWidth;
-  return { left, unit: unit > 0 && Number.isFinite(unit) ? unit : 1 };
+  return { left, top, unit: unit > 0 && Number.isFinite(unit) ? unit : 1 };
 }
 
 /** How long the page has to agree to where something was put down, in ms. A router may have to load first what it leads to. */
