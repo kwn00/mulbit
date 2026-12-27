@@ -523,3 +523,49 @@ describe("watching", () => {
     expect(tell).not.toHaveBeenCalled();
   });
 });
+
+describe("panes that are one thing", () => {
+  const band = () => {
+    const around = document.createElement("div");
+    around.setAttribute("data-mulbit-together", "");
+    document.body.append(around);
+    return around;
+  };
+
+  it("turn together, by what is behind most of their glass", async () => {
+    const parent = band();
+    const [bar, button, alone] = [pane({ parent, size: 100 }), pane({ parent, size: 40 }), pane({ size: 40 })];
+    sense.own.set(bar, LIGHT);
+    sense.own.set(button, DARK);
+    sense.own.set(alone, DARK);
+    await over(LIGHT);
+    expect([theme(bar), theme(button), theme(alone)]).toEqual([null, null, "dark"]);
+    // The large one alone decides, and takes the small one along.
+    sense.own.set(bar, DARK);
+    refreshLenses();
+    await later();
+    expect([theme(bar), theme(button)]).toEqual(["dark", "dark"]);
+    sense.own.set(bar, LIGHT);
+    refreshLenses();
+    await later(2000);
+    expect([theme(bar), theme(button)]).toEqual([null, null]);
+    sense.own.clear();
+  });
+
+  it("do not wait for one that is gone", async () => {
+    const parent = band();
+    const small = pane({ parent, size: 40 });
+    pane({ parent, size: 100 });
+    sense.own.set(small, DARK);
+    await over(LIGHT);
+    expect(theme(small)).toBeNull();
+    undo.pop()!();
+    refreshLenses();
+    await later();
+    sense.own.set(small, { brightness: 0.04 });
+    refreshLenses();
+    await later();
+    expect(theme(small)).toBe("dark");
+    sense.own.clear();
+  });
+});

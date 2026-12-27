@@ -1,5 +1,5 @@
 import { STEP_PROPERTY } from "./attach.ts";
-import { type GroundView, lookAgain, watchGround } from "./ground.ts";
+import { DARK, type GroundView, LIGHT, lookAgain, watchGround } from "./ground.ts";
 import { putFilter } from "./lens.ts";
 import { liesOnGlass, wantsPlain } from "./support.ts";
 import { isNear } from "./together.ts";
@@ -17,6 +17,8 @@ export interface AdaptOptions {
 }
 
 const THEME = "data-mulbit-theme";
+/** On anything around panes that are one thing, such as a dock and what floats beside it: they are dark or light together. */
+const TOGETHER = "[data-mulbit-together]";
 /** On a pane that lies over text, or over nothing but one light colour. The recipe has a shadow for each. */
 const OVER = "data-over";
 type Over = "text" | "plain" | undefined;
@@ -69,6 +71,41 @@ interface Pane {
   way: { from: number; to: number; clock: Animation } | undefined;
   running: Animation[];
   shadow: Animation | undefined;
+  /** What it is a part of, and what was behind it when it was looked at last. */
+  band: Band | undefined;
+  view: GroundView | undefined;
+}
+
+/** Panes that turn together. */
+interface Band {
+  panes: Set<Pane>;
+  dark: boolean | undefined;
+}
+const bands = new WeakMap<Element, Band>();
+
+function bandOf(host: HTMLElement): Band | undefined {
+  const around = host.closest(TOGETHER);
+  if (!around) return undefined;
+  let band = bands.get(around);
+  if (!band) bands.set(around, (band = { panes: new Set(), dark: undefined }));
+  return band;
+}
+
+/** What is behind all of them, a large pane counting for more than a small one. */
+function judge(band: Band): Pick<GroundView, "dark" | "known"> {
+  let light = 0;
+  let room = 0;
+  for (const { node, view } of band.panes) {
+    if (!view?.known || view.pending) continue;
+    const area = node.offsetWidth * node.offsetHeight;
+    light += view.brightness * area;
+    room += area;
+  }
+  if (room > 0) {
+    const brightness = light / room;
+    band.dark = brightness < DARK ? true : brightness > LIGHT ? false : band.dark;
+  }
+  return { dark: room > 0 ? band.dark : undefined, known: room > 0 };
 }
 
 /** Whether the page has said which theme it is to have: on the pane, or on the component it belongs to. */
@@ -223,7 +260,15 @@ const AT_ONCE = 5;
 
 /** All panes that have something to change, together: reading and writing by turns would lay the page out each time. */
 function settle(): void {
-  const views = [...queue];
+  const touched = new Set<Band>();
+  for (const [pane, view] of queue) {
+    pane.view = view;
+    if (pane.band) touched.add(pane.band);
+  }
+  // What one of them has seen can turn the others.
+  const judged = new Map([...touched].map((band) => [band, judge(band)]));
+  for (const band of touched) for (const pane of band.panes) if (pane.view && !queue.has(pane)) queue.set(pane, pane.view);
+  const views = [...queue].map(([pane, view]): [Pane, GroundView] => [pane, pane.band ? { ...view, ...judged.get(pane.band) } : view]);
   queue.clear();
   let room = AT_ONCE;
   const themes = new Map<Element | null, Scheme>();
@@ -245,7 +290,7 @@ function settle(): void {
       continue;
     }
     if (turns && !still && --room < 0) {
-      queue.set(pane, view);
+      queue.set(pane, pane.view ?? view);
       continue;
     }
     const { late } = pane;
@@ -314,7 +359,10 @@ export function attachAdaptation(node: HTMLElement, { flip, host: given, size, s
     way: undefined,
     running: [],
     shadow: undefined,
+    band: bandOf(host),
+    view: undefined,
   };
+  pane.band?.panes.add(pane);
   const stop = watchGround(
     node,
     (view) => {
@@ -327,6 +375,7 @@ export function attachAdaptation(node: HTMLElement, { flip, host: given, size, s
   return () => {
     stop();
     halt(pane);
+    pane.band?.panes.delete(pane);
     queue.delete(pane);
     if (pane.put && host.getAttribute(THEME) === pane.put) host.removeAttribute(THEME);
     node.removeAttribute(OVER);

@@ -181,6 +181,8 @@ export const BottomNavigationRoot = forwardRef<HTMLElement, BottomNavigationRoot
         {...rest}
         ref={useMergedRefs(root, ref)}
         className={cx(classes.root, className)}
+        // The dock, the accessory and the search are one thing, and are never half dark and half light.
+        data-mulbit-together=""
         data-minimized={drawnIn ? "" : undefined}
         data-searching={searching ? "" : undefined}
       >
