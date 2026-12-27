@@ -13,6 +13,7 @@ export default function Layers() {
       {layers.map(({ name, note }, i) => (
         <GlassSurface
           key={name}
+          material="thick"
           elevation="floating"
           style={{ position: "absolute", top: i * 64, left: `${i * 11}%`, width: "67%", height: 152, padding: "11px 20px" }}
         >

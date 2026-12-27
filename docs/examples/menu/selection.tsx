@@ -17,12 +17,12 @@ export default function Selection() {
   );
 
   return (
-    <VStack gap="x3" style={{ width: "min(100%, 360px)" }}>
+    <VStack gap="x3" style={{ width: "min(100%, 300px)" }}>
       <HStack justify="between" style={{ paddingInlineStart: 16 }}>
         <Text weight="semibold">사진 {files.length}장</Text>
         <Menu.Root>
           <Menu.Trigger render={<ActionButton variant="glass" size="small">보기</ActionButton>} />
-          <Menu.Content side="inline-end">
+          <Menu.Content side="inline-end" sideOffset={8}>
             <Menu.RadioGroup label="정렬" value={order} onValueChange={setOrder}>
               <Menu.RadioItem value="recent">최근 순</Menu.RadioItem>
               <Menu.RadioItem value="name">이름 순</Menu.RadioItem>

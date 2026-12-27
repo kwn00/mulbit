@@ -1,7 +1,7 @@
 ---
 title: Top Navigation
 description: 화면의 제목과 그 양옆에 떠 있는 유리 버튼입니다.
-keywords: ["탑 내비게이션", "상단 바", "헤더", "앱 바", "뒤로 가기", "제목", "top navigation", "app bar", "header", "nav bar"]
+keywords: ["탑 내비게이션", "스크롤 엣지", "상단 바", "헤더", "앱 바", "뒤로 가기", "제목", "top navigation", "app bar", "header", "nav bar"]
 ---
 
 <Example name="top-navigation/preview" bg="reef" height={640} />
@@ -43,25 +43,37 @@ import { TopNavigation } from "mulbit";
 
 ### Actions
 
-아이콘 버튼은 `TopNavigation.IconButton`으로 만듭니다. 자주 쓰지 않는 것은 [Menu](#menu)에 모으고, 화면을 끝내는 행동은 글자로 된 `ghost` 버튼 하나만 둡니다. 유리 안에 놓이므로 버튼 자체는 유리가 아니어야 합니다.
+아이콘 버튼은 `TopNavigation.IconButton`으로 만듭니다. 자주 쓰지 않는 것은 [Menu](#menu)에 모으고, 화면을 끝내는 행동은 글자로 된 `ghost` 버튼 하나만 둡니다. 유리 안에 놓이므로 버튼 자체는 유리가 아니어야 합니다. 더 보기를 누르면 버튼을 담은 유리 전체가 메뉴로 자라났다가 돌아옵니다.
 
 <Example name="top-navigation/actions" bg="dawn" height={320} />
 
 ### Scroll Edge
 
-내용이 바 아래로 지나갈 때 페이지의 색으로 서서히 묻혀 제목이 늘 읽힙니다. 맨 위에 있거나 스크롤할 것이 없는 화면에서는 나타나지 않습니다. 편지를 위로 밀어 보세요.
+바 아래로 지나가는 내용은 화면 끝으로 갈수록 흐려지며 페이지의 색에 묻힙니다. 바에 배경이 없어도 제목이 늘 읽히는 까닭입니다. 맨 위에 있거나 스크롤할 것이 없는 화면에서는 나타나지 않습니다. 편지를 위로 밀어 보세요.
 
 색은 `bg.layer-default`입니다. 배경이 다른 화면이라면 배경을 정하는 요소나 `Root`의 `style`에 `--mulbit-scroll-edge`로 그 색을 넘기세요.
 
 <Example name="top-navigation/scroll-edge" bg="mist" height={440} />
 
-스크롤에 맞춘 CSS 애니메이션이 없는 브라우저에서는 맨 위에서도 보입니다. 페이지와 같은 색이라 눈에 띄지 않습니다.
+바의 높이보다 36px 더 내려오며 서서히 사라지므로 경계가 보이지 않습니다. 바는 스크롤되는 영역 안에 있어야 합니다. 밖에 두면 스크롤을 알아채지 못합니다.
+
+### Hard Edge
+
+숫자가 빽빽한 표나 작은 글자처럼 조금만 비쳐도 읽기 어려운 화면에서는 `scrollEdge="hard"`를 쓰세요. 바의 높이만큼 고른 띠가 깔리고 끝에 1px 선이 그어집니다. 열의 이름을 함께 붙여 둘 때도 이쪽이 낫습니다.
+
+<Example name="top-navigation/hard-edge" bg="page" height={440} />
+
+직접 만든 바에 같은 처리를 하는 방법은 [Scroll Edge](#scroll-edge) 페이지에 있습니다.
 
 ### Over a Picture
 
-사진이 화면 끝까지 차는 화면에서는 `scrollEdge={false}`로 끄고 제목도 비워 둡니다. 유리 버튼은 어떤 사진 위에서도 읽히지만, 유리 밖의 제목은 사진의 색에 묻힐 수 있습니다. 화면의 이름은 사진 아래에 두세요.
+사진이 화면 끝까지 차는 화면에서도 제목을 둘 수 있습니다. 바 아래가 어두우면 제목이 흰색으로, 밝은 내용이 올라오면 다시 검은색으로 바뀝니다. 어두운 내용은 페이지의 색 대신 어둡게 눌러 묻습니다. 유리 버튼은 뒤의 밝기에 스스로 맞춥니다. 아래로 밀어 사진이 지나간 뒤의 제목을 보세요.
 
-<Example name="top-navigation/over-picture" bg="mist" height={460} />
+<Example name="top-navigation/over-picture" bg="mist" height={560} />
+
+바는 스스로 자리를 차지하므로, 사진이 바 아래까지 올라오게 하려면 예제처럼 바의 높이만큼 아래 여백을 줄이세요. 보통 60px입니다.
+
+사진이 화면의 이름을 대신한다면 제목은 비워 두고 이름은 사진 아래에 크게 쓰는 편이 낫습니다. 스크롤하지 않는 사진 한 장뿐인 화면이라면 `scrollEdge={false}`로 꺼도 됩니다.
 
 ### Search
 

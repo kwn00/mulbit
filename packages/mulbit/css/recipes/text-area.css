@@ -16,6 +16,7 @@
     .mulbit-text-area__root:after {
       content: "";
       border-radius: inherit;
+      corner-shape: inherit;
       pointer-events: none;
       box-shadow: inset 0 0 0 1px var(--mulbit-color-stroke-neutral-weak);
       transition: box-shadow var(--mulbit-duration-color) var(--mulbit-easing-standard);
@@ -46,6 +47,16 @@
       box-shadow: none;
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
+    }
+
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-text-area__root:is(:disabled, [data-disabled], :has(:is(input, textarea):disabled)) {
+      color: var(--mulbit-color-fg-on-glass-disabled);
+    }
+
+    @media (forced-colors: active) {
+      :is(.mulbit-glass, .mulbit-on-glass) .mulbit-text-area__root:is(:disabled, [data-disabled], :has(:is(input, textarea):disabled)), .mulbit-text-area__root:is(:disabled, [data-disabled], :has(:is(input, textarea):disabled)) {
+        color: graytext;
+      }
     }
 
     .mulbit-text-area__root:is(:disabled, [data-disabled], :has(:is(input, textarea):disabled)):before {
@@ -105,7 +116,7 @@
       opacity: 1;
     }
 
-    .mulbit-glass .mulbit-text-area__input::placeholder {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-text-area__input::placeholder {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 
@@ -145,7 +156,9 @@
     }
 
     .mulbit-text-area__root--size_medium {
-      border-radius: var(--mulbit-radius-r3);
+      --mulbit-corner: var(--mulbit-radius-r3);
+      border-radius: calc(var(--mulbit-radius-r3) * var(--mulbit-corner-reach));
+      corner-shape: var(--mulbit-corner-shape);
       font-size: var(--mulbit-font-size-t5);
       line-height: var(--mulbit-line-height-t5);
       font-weight: var(--mulbit-font-weight-regular);
@@ -157,7 +170,9 @@
     }
 
     .mulbit-text-area__root--size_large {
-      border-radius: var(--mulbit-radius-r4);
+      --mulbit-corner: var(--mulbit-radius-r4);
+      border-radius: calc(var(--mulbit-radius-r4) * var(--mulbit-corner-reach));
+      corner-shape: var(--mulbit-corner-shape);
       font-size: var(--mulbit-font-size-t5);
       line-height: var(--mulbit-line-height-t5);
       font-weight: var(--mulbit-font-weight-regular);

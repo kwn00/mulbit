@@ -2,6 +2,7 @@
 export { accordion, type AccordionVariants, type AccordionSlot } from "./accordion.ts";
 export { actionButton, type ActionButtonVariants, type ActionButtonSlot } from "./action-button.ts";
 export { alertDialog, type AlertDialogVariants, type AlertDialogSlot } from "./alert-dialog.ts";
+export { ambience, type AmbienceVariants, type AmbienceSlot } from "./ambience.ts";
 export { avatar, type AvatarVariants, type AvatarSlot } from "./avatar.ts";
 export { badge, type BadgeVariants, type BadgeSlot } from "./badge.ts";
 export { bottomNavigation, type BottomNavigationVariants, type BottomNavigationSlot } from "./bottom-navigation.ts";
@@ -15,6 +16,7 @@ export { dialog, type DialogVariants, type DialogSlot } from "./dialog.ts";
 export { divider, type DividerVariants } from "./divider.ts";
 export { field, type FieldVariants, type FieldSlot } from "./field.ts";
 export { floatingActionButton, type FloatingActionButtonVariants, type FloatingActionButtonSlot } from "./floating-action-button.ts";
+export { glassGroup, type GlassGroupVariants, type GlassGroupSlot } from "./glass-group.ts";
 export { glass, type GlassVariants } from "./glass.ts";
 export { icon, type IconVariants } from "./icon.ts";
 export { list, type ListVariants, type ListSlot } from "./list.ts";
@@ -27,8 +29,10 @@ export { progressCircle, type ProgressCircleVariants, type ProgressCircleSlot } 
 export { quantityPicker, type QuantityPickerVariants, type QuantityPickerSlot } from "./quantity-picker.ts";
 export { radioGroup, type RadioGroupVariants, type RadioGroupSlot } from "./radio-group.ts";
 export { resultSection, type ResultSectionVariants, type ResultSectionSlot } from "./result-section.ts";
+export { scrollEdge, type ScrollEdgeVariants, type ScrollEdgeSlot } from "./scroll-edge.ts";
 export { segmentedControl, type SegmentedControlVariants, type SegmentedControlSlot } from "./segmented-control.ts";
 export { select, type SelectVariants, type SelectSlot } from "./select.ts";
+export { sidebar, type SidebarVariants, type SidebarSlot } from "./sidebar.ts";
 export { skeleton, type SkeletonVariants } from "./skeleton.ts";
 export { slider, type SliderVariants, type SliderSlot } from "./slider.ts";
 export { snackbar, type SnackbarVariants, type SnackbarSlot } from "./snackbar.ts";

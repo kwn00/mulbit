@@ -41,7 +41,7 @@
       --mulbit-badge-edge: var(--mulbit-color-stroke-neutral-weak);
     }
 
-    .mulbit-glass .mulbit-badge__root--tone_neutral {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-badge__root--tone_neutral {
       --mulbit-badge-weak: var(--mulbit-color-bg-on-glass-weak);
       --mulbit-badge-on-weak: var(--mulbit-color-fg-on-glass-muted);
     }
@@ -105,7 +105,7 @@
       color: var(--mulbit-badge-on-weak);
     }
 
-    .mulbit-glass .mulbit-badge__root--variant_glass {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-badge__root--variant_glass {
       --mulbit-glass-tint: var(--mulbit-material-tint-thick);
     }
 

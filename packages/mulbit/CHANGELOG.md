@@ -1,5 +1,74 @@
 # Changelog
 
+## 0.2.0
+
+유리를 처음부터 다시 만들었습니다. 0.1.0에서 올린다면 호환되지 않는 변경을 먼저 읽으세요.
+
+### 유리
+
+- 테두리가 안쪽 풍경을 접어 뒤집어 비춥니다. 테두리의 빛도 굴절과 함께 그립니다.
+- 흰색을 덮는 대신 뒤의 밝기에 따라 밝히거나 어둡게 합니다. 뒤의 색이 훨씬 또렷하게 남습니다.
+- 작은 유리가 뒤의 밝기를 보고 스스로 어두워지거나 밝아집니다. 글자 위에서는 그림자가 짙어집니다.
+- 유리가 클수록 두꺼워집니다. 더 흐리고, 더 많이 휘고, 그림자가 깊어집니다.
+- 누른 자리에서 빛이 번지고, 유리가 부풀어 손가락을 따라 늘어납니다. 옆에 있는 유리도 그 빛을 받습니다.
+- 나타날 때 서서히 비치는 대신 굴절이 0에서부터 자랍니다.
+- 사용자가 유리의 진하기를 고를 수 있습니다. `useGlassTinting`, `getGlassTintingScript`, `data-mulbit-glass`, `--mulbit-glass-tinting`.
+- 큰 유리의 모서리가 옆면으로 부드럽게 이어집니다. 직접 만든 상자에는 `corners`와 `concentric`을 씁니다.
+- 창이 뒤로 물러나면 유리도 그림자와 빛을 거둡니다.
+- 유리가 하는 일이 많아져 스크립트가 커졌습니다. 버튼 하나만 쓸 때 처음 받는 양은 약 7KB에서 12KB가 됩니다(gzip). 뒤를 살피고 손길에 답하는 부분은 첫 화면 뒤에 따로 받습니다.
+
+### 새 컴포넌트
+
+- Glass Group: 가까이 있으면 이어지고 떨어지면 갈라지는 유리
+- Toolbar: 여러 유리 묶음을 한 줄에 놓는 도구 모음. `Toolbar`, `ToolbarButton`, `ToolbarSpacer`
+- Sidebar: 옆에 있는 색이 번지는 사이드바. 좁은 화면에서는 밀어서 닫는 서랍이 됩니다
+- Scroll Edge: 바 아래로 지나가는 내용을 서서히 묻습니다
+- `BottomNavigation.Search`: 둥근 버튼이 검색창으로 펼쳐집니다
+
+### 달라진 동작
+
+- Switch, Slider, Segmented Control, `pill` Tabs, Bottom Navigation의 손잡이를 누르거나 옮기면 렌즈가 됩니다. Switch도 끌 수 있습니다.
+- 메뉴, 셀렉트 목록, Popover, Dialog가 자기를 연 유리에서 자라나고 그리로 돌아갑니다.
+- Bottom Navigation: `minimizeOnScroll`, `minimized`, `accessory`, `scroller`, `scrollEdge`를 더했습니다.
+- Alert Dialog: `anchored`를 쓰면 버튼 자리에서 답을 고릅니다.
+- Bottom Sheet: `snapPoints`의 중간 높이에서는 떠 있는 유리이고, 끝까지 올리면 불투명한 면이 됩니다.
+- Action Button: `variant`에 `brandWeak`와 `criticalWeak`를 더했습니다. 아이콘만 있는 버튼의 아이콘이 커졌습니다.
+- Glass Surface: `ambient`와 `materialize`를 더했습니다. `useGlass`에는 `adaptive`와 `materialize`가 있습니다.
+- Top Navigation: `scrollEdge="hard"`는 선이 있는 고른 띠를 깝니다. 제목이 어두운 사진 위에서 밝아집니다.
+- Menu와 Select에서 고른 항목의 체크 표시가 글자 앞에 옵니다.
+- `attachLens`에 `share`, `bend`, `light`, `crisp`, `materialize`를 더했습니다.
+- 뒤의 밝기를 읽을 수 없는 이미지에는 `data-mulbit-ground="dark"`처럼 알려 줄 수 있습니다.
+- `data-mulbit-contrast="more"`로 앱에서도 대비를 높일 수 있습니다.
+
+### 호환되지 않는 변경
+
+유리와 동작
+
+- `attachLens`의 `depth`가 없어졌습니다. 휘는 정도는 `bend`, 테두리의 몫은 `share`로 정합니다. `bezel`의 기본값은 20에서 16이 되었습니다.
+- 메뉴가 트리거 자리에 겹쳐 열립니다. 트리거 옆에 두려면 `sideOffset={8}`을 넘기세요. 유리로 된 트리거에서 여는 Popover도 같습니다.
+- `Menu.SubContent`의 `sideOffset`은 12에서 14로, `alignOffset`은 -8에서 -10으로 바뀌었습니다.
+- 투명도 줄이기와 `data-mulbit-transparency="reduced"`는 불투명한 면이 아니라 서리 낀 유리입니다. 불투명한 면은 `"none"`입니다.
+- 작은 유리는 `data-mulbit-theme`이 붙은 바깥 요소가 아니라 뒤를 따릅니다. 고정하려면 속성을 컴포넌트에 직접 붙이세요.
+- Popover의 `material`, 유리로 된 Card, 색이 있는 유리 Badge가 `thick`이 되었습니다.
+- Bottom Navigation의 `tone` 기본값이 `neutral`에서 `brand`가 되었습니다. `trailing`은 줄의 끝에 섭니다.
+- Switch는 58 × 32에서 64 × 28로, Bottom Navigation의 높이는 64에서 62로 바뀌었습니다. 다른 손잡이와 메뉴의 크기도 조금씩 다릅니다.
+
+토큰
+
+- 없어진 토큰: `material.lens.clear.depth`, `material.lens.thin.depth`, `material.lens.regular.depth`. 대신 `share`와 `bend`가 있습니다.
+- `color.fg.on-glass`는 순검정과 순백입니다. `material.blur.*`, `material.tint.*`, `material.brightness.*`, `shadow.glass-*`의 값이 모두 바뀌었습니다. 값을 덮어썼다면 다시 맞춰 보세요.
+- `material.tint.*`와 `material.brightness.*`는 굴절을 그리지 못하는 브라우저에서만 쓰입니다. Chromium에서 색유리의 색은 `color.bg.brand-solid`를 따릅니다.
+- `material.shade.over-plain`, `material.dissolve.*`, `material.ambience.*`, `material.drop.*`, `easing.settle`, `corner.*`, `color.fg.on-glass-brand`, `color.bg.on-glass-selected`를 더했습니다.
+
+마크업과 타입
+
+- Popover, Dialog, Alert Dialog의 내용은 `mulbit-…__content` 안에 있습니다. 바로 아래 요소를 고르던 선택자는 고쳐야 합니다.
+- `pill` Tabs의 유리는 `mulbit-tabs__pane`에, `snapPoints`를 쓰는 Bottom Sheet의 유리는 `mulbit-bottom-sheet__pane`에 있습니다. `className`으로 준 배경은 유리를 바꾸지 않습니다.
+- `topNavigation` 레시피의 `scrollEdge` 값과 키프레임 `mulbit-scroll-edge`가 없어졌습니다.
+- `Labels`에 `sidebar`가 생겼습니다. 전체를 직접 만들었다면 넣어 주세요.
+- 파일을 나누어 불러온다면 Bottom Navigation과 Top Navigation에 `scroll-edge.css`가 더 필요합니다.
+- IIFE나 UMD로 묶는다면 동적 `import()`를 합쳐 넣어야 합니다.
+
 ## 0.1.0
 
 첫 공개 버전.

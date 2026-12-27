@@ -39,7 +39,7 @@ export default defineSlotRecipe({
       neutral: {
         root: {
           ...tone(color.bg.neutralWeak, color.fg.neutralMuted, color.bg.neutralSolid, color.fg.onNeutralSolid, color.stroke.neutralWeak).root,
-          ".mulbit-glass &": { "--mulbit-badge-weak": color.bg.onGlassWeak, "--mulbit-badge-on-weak": color.fg.onGlassMuted },
+          _onGlass: { "--mulbit-badge-weak": color.bg.onGlassWeak, "--mulbit-badge-on-weak": color.fg.onGlassMuted },
         },
       },
       brand: tone(color.bg.brandWeak, color.fg.brandContrast, color.bg.brandSolid, color.fg.onBrandSolid, color.stroke.brandWeak),
@@ -56,7 +56,7 @@ export default defineSlotRecipe({
         root: {
           color: "var(--mulbit-badge-on-weak)",
           // Over a picture in a glass card there is no blur to rely on.
-          ".mulbit-glass &": { "--mulbit-glass-tint": material.tint.thick },
+          _onGlass: { "--mulbit-glass-tint": material.tint.thick },
         },
       },
     },

@@ -20,8 +20,8 @@ PopoverContentProps:
   description: 제목 아래의 설명. 스크린 리더는 이름에 이어 읽습니다.
   side: 트리거의 어느 쪽으로 열지. 자리가 모자라면 다른 쪽으로 열립니다.
   align: 트리거의 어느 끝에 맞출지
-  sideOffset: 트리거와의 간격(px)
+  sideOffset: '숫자는 트리거와의 간격(px)이고 트리거는 그대로 보입니다. `"over"`는 트리거를 덮고, 닫히면 트리거가 돌아옵니다.'
   showCloseButton: 모서리에 닫기 버튼을 보여줍니다.
-  material: 유리의 재질. 입력 요소나 긴 글이 있으면 `thick`이 읽기 좋습니다.
+  material: '유리의 재질. `regular`는 뒤가 더 비치는 대신 흐린 글자의 대비가 모자라므로 안의 글자를 `color.fg.on-glass`로 써야 합니다.'
   initialFocus: 열릴 때 초점이 갈 곳. 지정하지 않으면 안의 첫 요소이고, 손가락으로 열었을 때는 판 자체입니다.
   finalFocus: 닫힌 뒤 초점이 갈 곳. 지정하지 않으면 트리거로, 트리거가 사라졌다면 그것을 둘러싼 가장 가까운 요소나 `<main>`으로 갑니다.

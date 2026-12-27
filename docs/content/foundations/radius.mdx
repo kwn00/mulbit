@@ -1,7 +1,7 @@
 ---
 title: Radius
 description: 모서리의 둥글기와, 겹친 모서리의 중심을 맞추는 방법입니다.
-keywords: ["둥글기", "라운드", "모서리", "코너", "border-radius", "radius", "concentric", "동심원"]
+keywords: ["둥글기", "라운드", "모서리", "코너", "border-radius", "radius", "concentric", "동심원", "corner-shape", "squircle", "스퀘어클", "corners"]
 ---
 
 <Example name="radius/scale" bg="reef" height={360} />
@@ -10,17 +10,36 @@ keywords: ["둥글기", "라운드", "모서리", "코너", "border-radius", "ra
 
 ## Usage by size
 
-| 단계 | 쓰이는 곳 |
+| 둥글기 | 쓰이는 곳 |
 | --- | --- |
 | `r1_5` `r2` | Checkbox, Badge |
-| `r3` `r4` | Text Field, Callout, Tooltip |
-| `r5` | Select의 목록, 작은 Menu |
-| `r6` | Card, List, Menu, Popover, Snackbar |
-| `r7` | 여백이 넓은 Card |
-| `r8` | Dialog, Alert Dialog |
+| `r3` `r4` | Text Field, Select, Text Area, Callout, Tooltip |
+| `r5` | 나뉜 Accordion |
+| `r6` | Card, 안쪽 여백이 있는 List, Snackbar, Glass Surface, Sidebar |
+| `r7` | 여백이 넓은 Card, 유리 Card, Menu의 하위 메뉴 |
+| `r8` | Popover, 여백이 넓은 유리 Card |
+| `r8`보다 큰 값 | Dialog와 Alert Dialog(36px), Menu와 Select의 목록(40px), Bottom Sheet(위 38px, 아래 48px) |
 | `full` | Action Button, Chip, Switch, 내비게이션 바 |
 
-직접 만드는 요소의 둥글기는 크기가 비슷한 컴포넌트를 따르세요. 높이의 절반을 넘는 값은 `full`과 같아 보입니다.
+`r8`보다 큰 것은 안에 놓인 것과 중심을 맞춰 정한 값입니다. 직접 만드는 요소의 둥글기는 크기가 비슷한 컴포넌트를 따르세요. 높이의 절반을 넘는 값은 `full`과 같아 보입니다.
+
+## Smooth corners
+
+원의 4분의 1로 만든 모서리는 곧은 변에서 갑자기 휘기 시작합니다. `corners`로 만든 모서리는 변에서부터 서서히 휘어 이어집니다. 큰 판일수록 차이가 잘 보입니다.
+
+<Example name="radius/smooth" bg="dawn" height={290} />
+
+```tsx
+import { corners, GlassSurface } from "mulbit";
+
+<GlassSurface shape="none" style={{ ...corners(40), padding: 24 }}>…</GlassSurface>
+```
+
+- 넘긴 값은 눈에 보이는 둥글기입니다. 이어지는 모서리는 더 먼 곳에서 휘기 시작하므로 실제 `border-radius`는 1.34배가 됩니다.
+- CSS의 `corner-shape`를 아는 브라우저에서만 이어집니다. 모르는 브라우저에서는 같은 크기의 둥근 모서리로 보입니다.
+- 양 끝이 반원인 알약 모양에는 쓰지 마세요. 끝이 네모나게 보입니다.
+
+Card, Dialog, Menu, Text Field처럼 둥근 사각형인 컴포넌트와 `GlassSurface`의 `shape="rounded"`는 이미 이 모서리입니다. 굴절도 휜 모양을 그대로 따라갑니다.
 
 ## Concentric corners
 
@@ -28,17 +47,27 @@ keywords: ["둥글기", "라운드", "모서리", "코너", "border-radius", "ra
 
 <Example name="radius/concentric" bg="page" height={340} />
 
-안쪽 둥글기는 바깥 둥글기에서 여백을 뺀 값입니다. 안팎을 같은 값으로 두면 모서리에서만 여백이 두꺼워집니다. 아래 유리판은 32px이고 여백이 8px이라 사진은 24px입니다.
+안쪽 둥글기는 바깥 둥글기에서 여백을 뺀 값입니다. 안팎을 같은 값으로 두면 모서리에서만 여백이 두꺼워집니다. `concentric`에 바깥 가장자리까지의 거리를 넘기면 이 값을 대신 계산합니다. 아래 유리판은 32px이고 여백이 8px이라 사진은 24px입니다.
 
 <Example name="radius/nested" bg="dawn" height={360} />
 
-여백이 둥글기보다 크면 뺀 값이 0이 되어 안쪽이 각져 보입니다. 이때는 중심을 맞추기보다 안쪽에 작은 둥글기(`r3`)를 따로 주는 편이 낫습니다. 모서리가 서로 멀어서 어긋남이 보이지 않습니다.
+```tsx
+import { concentric, corners } from "mulbit";
 
-컴포넌트도 같은 방법을 씁니다. Menu의 항목은 24에서 8을 뺀 16이고, Button Group의 판은 버튼의 둥글기에 여백을 더한 값입니다. Bottom Sheet의 둥글기가 32px에 화면 가장자리와의 간격 12px을 더한 44px인 것도 화면의 둥근 모서리와 중심을 맞추기 위해서입니다.
+<div style={{ ...corners(32), padding: 8 }}>
+  <img style={concentric(8)} src="/night-sea.jpg" alt="빛이 스며드는 밤바다" />
+</div>
+```
+
+바깥의 둥글기는 `--mulbit-corner` 변수로 전해집니다. `corners`를 쓴 요소, `shape="rounded"`인 `GlassSurface`, 그리고 Card, Dialog, Menu, Popover 안에서는 저절로 정해져 있습니다. 그 밖의 요소에는 이 변수를 직접 지정하세요.
+
+여백이 둥글기보다 크면 뺀 값이 0이 되어 안쪽이 각져 보입니다. 이때는 가장 작은 값을 둘째 인자로 넘기세요. `concentric(28, 6)`은 6px보다 작아지지 않습니다. 모서리가 서로 멀어서 어긋남이 보이지 않습니다.
+
+컴포넌트도 같은 방법을 씁니다. Menu의 항목은 40에서 10을 뺀 30이고, Button Group의 판은 버튼의 둥글기에 여백을 더한 값입니다. Bottom Sheet의 아래 모서리가 위보다 더 둥근 것은 휴대폰 화면의 둥근 모서리 안에 놓이기 때문입니다.
 
 ## Radius and refraction
 
-렌즈는 유리의 `border-radius`를 읽어 테두리의 휘어짐을 계산합니다. 네 모서리가 서로 달라도 됩니다. 가로세로가 다른 판을 `50%`로 둥글린 타원만은 알약 모양으로 보고 계산하므로 굴절이 테두리와 조금 어긋납니다.
+렌즈는 유리의 `border-radius`와 `corner-shape`를 읽어 테두리의 휘어짐을 계산합니다. 네 모서리가 서로 달라도 됩니다. 가로세로가 다른 판을 `50%`로 둥글린 타원만은 알약 모양으로 보고 계산하므로 굴절이 테두리와 조금 어긋납니다.
 
 유리의 크기가 바뀌거나, 유리에 붙은 클래스 이름과 인라인 스타일 때문에 둥글기가 바뀌면 렌즈가 저절로 다시 맞춰집니다. 둥글기가 서서히 바뀔 때는 움직임이 끝난 뒤에 맞춥니다.
 
@@ -65,9 +94,11 @@ function Shelf({ compact, children }: { compact: boolean; children: ReactNode })
 
 <Tokens prefix="radius." />
 
+<Tokens prefix="corner." />
+
 ## Related
 
 <Cards>
   <Card href="#spacing" title="Spacing">안쪽 둥글기를 정하는 여백의 단계입니다.</Card>
-  <Card href="#refraction" title="Refraction">둥근 테두리에서 빛이 꺾이는 원리입니다.</Card>
+  <Card href="#refraction" title="Refraction">둥근 테두리에서 뒤가 접혀 보이는 원리입니다.</Card>
 </Cards>

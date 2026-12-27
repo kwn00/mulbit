@@ -5,11 +5,11 @@ export interface PopoverVariants {
   closable?: boolean | undefined;
 }
 
-export type PopoverSlot = "positioner" | "popup" | "header" | "title" | "description" | "body" | "close";
+export type PopoverSlot = "positioner" | "popup" | "content" | "header" | "title" | "description" | "body" | "close";
 
 export const popover = /* @__PURE__ */ createSlotRecipe<PopoverSlot, PopoverVariants>(
   "mulbit-popover",
-  ["positioner","popup","header","title","description","body","close"],
+  ["positioner","popup","content","header","title","description","body","close"],
   {"closable":["true"]},
   {},
 );

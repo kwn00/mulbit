@@ -5,6 +5,9 @@ import { NAV } from "../nav.ts";
 import { NavList } from "./sidebar.tsx";
 import { ui, usePanel } from "./store.ts";
 
+/** Low it is glass with the page around it, and all the way up a page of its own. */
+const HEIGHTS = [0.62, 1];
+
 /** Opens on the list of the section one is in. One step back is the whole site. */
 export function MobileMenu({ section, slug }: { section: string | undefined; slug: string }) {
   const open = usePanel() === "menu";
@@ -14,6 +17,7 @@ export function MobileMenu({ section, slug }: { section: string | undefined; slu
   return (
     <BottomSheet.Root
       open={open}
+      snapPoints={HEIGHTS}
       onOpenChange={(next: boolean) => {
         if (next) return;
         ui.close();

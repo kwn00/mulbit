@@ -14,7 +14,7 @@ function Places({ count = places.length }: { count?: number }) {
       {places.slice(0, count).map((place, index) => (
         <li
           key={place}
-          style={{ padding: "14px 16px", borderRadius: 16, background: "var(--mulbit-color-bg-on-glass-weak)", display: "flex", justifyContent: "space-between" }}
+          style={{ padding: "14px 16px", borderRadius: 16, background: "var(--mulbit-color-bg-on-glass-raised)", display: "flex", justifyContent: "space-between" }}
         >
           <span>{place}</span>
           <span style={{ color: "var(--mulbit-color-fg-on-glass-muted)" }}>{(index + 1) * 0.4 + 1 > 4 ? "4km" : `${((index + 1) * 0.4).toFixed(1)}km`}</span>

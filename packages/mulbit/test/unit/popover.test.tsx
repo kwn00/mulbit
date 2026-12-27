@@ -54,6 +54,23 @@ it("has a close button when asked for one, last in the order of focus", async ()
   await gone();
 });
 
+it("shows the focus of what opened it, as long as that lies out of sight beneath it", async () => {
+  render(<Example content={{ sideOffset: "over" }} />);
+  const trigger = screen.getByRole("button", { name: "공유" });
+  await userEvent.tab();
+  await userEvent.keyboard("{Enter}");
+  const popover = await screen.findByRole("dialog");
+  await waitFor(() => expect(screen.getByRole("button", { name: "복사" })).toHaveFocus());
+  trigger.style.opacity = "0";
+  trigger.focus();
+  expect(popover).toHaveAttribute("data-opener-focused");
+  screen.getByRole("button", { name: "복사" }).focus();
+  expect(popover).not.toHaveAttribute("data-opener-focused");
+  trigger.style.opacity = "";
+  trigger.focus();
+  expect(popover).not.toHaveAttribute("data-opener-focused");
+});
+
 it("can be controlled", async () => {
   const change = vi.fn();
   function Controlled() {

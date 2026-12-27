@@ -8,18 +8,21 @@ const More = (
 
 export default function OnContent() {
   return (
-    <Card style={{ width: "min(100%, 340px)" }}>
+    <Card style={{ width: "min(100%, 360px)" }}>
       <CardHeader
         title="속초 바다 앞 방"
         description="6월 14일부터 2박, 두 사람"
         trailing={<ActionButton variant="ghost" size="small" icon={More} aria-label="예약 관리" />}
       />
       <CardFooter>
+        <ActionButton variant="brandWeak" size="small">
+          길 찾기
+        </ActionButton>
         <ActionButton variant="neutralWeak" size="small">
           날짜 바꾸기
         </ActionButton>
-        <ActionButton variant="neutralWeak" size="small">
-          길 찾기
+        <ActionButton variant="criticalWeak" size="small">
+          예약 취소
         </ActionButton>
       </CardFooter>
     </Card>

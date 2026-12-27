@@ -1,21 +1,25 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, lineBox, onHighlight, raisedDrop, raisedFromPane, text, truncate, unmarked } from "./utils/index.ts";
+import { disabledText, FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, lineBox, magnified, merge, onHighlight, raisedDrop, raisedFromPane, sunkenTrack, text, truncate, underLens, unmarked } from "./utils/index.ts";
 
-const { color, dimension, duration, easing, radius } = vars;
+const { color, dimension, duration, easing, material, radius, shadow } = vars;
+
+/** An icon alone is larger than one beside a label. */
+const icon = (size: string, alone: string) => ({ ...iconSlot(size), "&:only-child": { width: alone, height: alone } });
 
 export default defineSlotRecipe({
   name: "segmented-control",
   description: "서로 배타적인 두 개에서 다섯 개의 보기 중 하나를 고릅니다.",
-  slots: ["root", "pane", "indicator", "item", "icon", "label", "lens"],
+  slots: ["root", "pane", "track", "indicator", "item", "content", "icon", "label", "lens"],
   base: {
     root: {
+      "--mulbit-mark-reach": "9px",
       position: "relative",
       display: "inline-grid",
       gridAutoFlow: "column",
       gridAutoColumns: "minmax(0, 1fr)",
       maxWidth: "100%",
-      padding: dimension.x1,
+      padding: dimension.x0_5,
       borderRadius: radius.full,
       isolation: "isolate",
       // A drag sideways moves the mark and not the page.
@@ -23,6 +27,8 @@ export default defineSlotRecipe({
     },
     // A layer and not the root, so that the lens can lie over it: glass in glass would see no page.
     pane: { position: "absolute", inset: 0, zIndex: -2, borderRadius: "inherit" },
+    // The row when it is no glass. Under the lens it is seen smaller.
+    track: sunkenTrack({ background: color.bg.onGlassWeak, _forcedColors: { outline: "1px solid CanvasText", outlineOffset: "-1px" } }),
     indicator: raisedDrop,
     item: {
       ...focusRing(),
@@ -44,21 +50,20 @@ export default defineSlotRecipe({
       _hover: { color: color.fg.onGlass },
       "&:active:not([data-checked],[data-disabled])": { background: color.bg.onGlassWeak },
       _checked: { color: color.fg.onGlass, _forcedColors: onHighlight },
-      // While the lens is dragged, what lies under it is the one.
-      ":has(> [data-under]) > &:not([data-under])": { color: color.fg.onGlassMuted },
-      "&[data-under]": { color: color.fg.onGlass },
-      _disabled: { color: color.fg.disabled, ".mulbit-glass &": { color: color.fg.onGlassDisabled }, cursor: "not-allowed", _forcedColors: { color: "GrayText" } },
-      [unmarked]: { _checked: { background: color.bg.onGlassRaised } },
+      ...underLens(color.fg.onGlass, color.fg.onGlassMuted),
+      _disabled: { ...disabledText, cursor: "not-allowed" },
+      [unmarked]: { _checked: { background: material.drop.mark, boxShadow: material.drop.markRim } },
     },
+    content: merge(magnified, { display: "inline-flex", alignItems: "center", minWidth: 0 }),
     icon: { "&:not(:last-child)": { marginInlineEnd: dimension.x1_5 } },
     label: truncate,
     lens: heldLens,
   },
   variants: {
-    variant: { filled: { root: { background: color.bg.onGlassWeak, _forcedColors: { outline: "1px solid CanvasText", outlineOffset: "-1px" } } }, glass: { indicator: raisedFromPane, item: { _disabled: { color: color.fg.onGlassDisabled } } } },
+    variant: { filled: {}, glass: { indicator: raisedFromPane, item: { _disabled: { color: color.fg.onGlassDisabled }, [unmarked]: { _checked: { background: color.bg.onGlassWeak, boxShadow: shadow.none } } } } },
     size: {
-      small: { item: { height: lineBox(dimension.x8, "t4"), "--mulbit-segmented-control-room": dimension.x2, ...text("t4", "semibold") }, icon: iconSlot(dimension.x4) },
-      medium: { item: { height: lineBox(dimension.x9, "t5"), "--mulbit-segmented-control-room": dimension.x3, ...text("t5", "semibold") }, icon: iconSlot(dimension.x4_5) },
+      small: { item: { height: lineBox(dimension.x9, "t4"), "--mulbit-segmented-control-room": dimension.x2, ...text("t4", "semibold") }, icon: icon(dimension.x4, dimension.x5) },
+      medium: { item: { height: lineBox(dimension.x10, "t5"), "--mulbit-segmented-control-room": dimension.x3, ...text("t5", "semibold") }, icon: icon(dimension.x4_5, dimension.x6) },
     },
     fullWidth: { true: { root: { display: "grid", width: "100%" } } },
   },

@@ -4,47 +4,77 @@ import { attachLens, useGlass } from "mulbit";
 const KEYS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 /** Where the drop is at first, as shares of the picture. */
-const START: [number, number] = [0.62, 0.44];
+const START: [number, number] = [0.7, 0.36];
+/** What is left of its speed after a second on its own. */
+const DRAG = 0.03;
 
 /**
  * A drop that swims over the picture on its own until somebody takes hold of it. It bends the page that
- * is really behind it: there is no picture of the page in it.
+ * is really behind it: there is no picture of the page in it. Let go in motion, it glides on.
  */
 export function FloatingLens({ size = 220, start = START }: { size?: number; start?: [number, number] }) {
   const node = useRef<HTMLDivElement>(null);
   const pane = useGlass({ material: "clear", elevation: "floating", shape: "pill", refraction: false });
-  const state = useRef({ x: 0, y: 0, held: false, taken: false, dx: 0, dy: 0 });
+  const state = useRef({ x: 0, y: 0, held: false, taken: false, dx: 0, dy: 0, vx: 0, vy: 0, at: 0 });
+  const glide = useRef(() => {});
+
+  const place = (x: number, y: number) => {
+    const now = state.current;
+    const area = node.current!.parentElement!;
+    now.x = Math.min(area.clientWidth - size * 0.5, Math.max(-size * 0.5, x));
+    now.y = Math.min(area.clientHeight - size * 0.5, Math.max(-size * 0.5, y));
+    node.current!.style.transform = `translate(${now.x.toFixed(1)}px, ${now.y.toFixed(1)}px)`;
+  };
+  const move = (x: number, y: number) => {
+    const now = state.current;
+    const time = performance.now();
+    const since = Math.max(8, time - now.at) / 1000;
+    const [oldX, oldY] = [now.x, now.y];
+    now.taken = true;
+    now.at = time;
+    place(x, y);
+    // Smoothed, as a finger is not steady.
+    now.vx = now.vx * 0.6 + ((now.x - oldX) / since) * 0.4;
+    now.vy = now.vy * 0.6 + ((now.y - oldY) / since) * 0.4;
+  };
 
   useEffect(() => {
     const drop = node.current!;
     const area = drop.parentElement!;
-    const detach = attachLens(drop, { bezel: size * 0.42, depth: size * 0.3, dispersion: 0.05 });
+    // Two thirds of the way in are rim, so that it is a drop and no plate.
+    const detach = attachLens(drop, { bezel: size, share: 0.33, bend: 2, dispersion: 0.045, light: 1.4 });
     const now = state.current;
-    const place = () => {
-      drop.style.transform = `translate(${now.x.toFixed(1)}px, ${now.y.toFixed(1)}px)`;
-    };
-    const home = () => {
-      now.x = area.clientWidth * start[0] - size / 2;
-      now.y = area.clientHeight * start[1] - size / 2;
-    };
-    home();
-    place();
+    const swimTo = (t: number) =>
+      place(
+        area.clientWidth * (start[0] + 0.17 * Math.sin(t * 0.31)) - size / 2,
+        area.clientHeight * (start[1] + 0.12 * Math.sin(t * 0.47)) - size / 2,
+      );
+    swimTo(0);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return detach;
     let frame = 0;
     let seen = true;
-    const began = performance.now();
-    const swim = (time: number) => {
+    let last = 0;
+    let swum = 0;
+    const step = (time: number) => {
+      const since = Math.min(0.05, (time - (last || time)) / 1000);
+      last = time;
       frame = 0;
-      if (now.taken || !seen) return;
-      const t = (time - began) / 1000;
-      now.x = area.clientWidth * (start[0] + 0.17 * Math.sin(t * 0.31)) - size / 2;
-      now.y = area.clientHeight * (start[1] + 0.13 * Math.sin(t * 0.47)) - size / 2;
-      place();
-      frame = requestAnimationFrame(swim);
+      if (!seen || now.held) return void (last = 0);
+      if (!now.taken) swimTo((swum += since));
+      else {
+        const left = DRAG ** since;
+        place(now.x + now.vx * since, now.y + now.vy * since);
+        now.vx *= left;
+        now.vy *= left;
+        if (Math.hypot(now.vx, now.vy) < 4) return void (last = 0);
+      }
+      frame = requestAnimationFrame(step);
     };
+    const go = () => void (frame ||= requestAnimationFrame(step));
+    glide.current = go;
     const sight = new IntersectionObserver(([record]) => {
       seen = record!.isIntersecting;
-      if (seen && !frame) frame = requestAnimationFrame(swim);
+      if (seen) go();
     });
     sight.observe(area);
     return () => {
@@ -54,13 +84,13 @@ export function FloatingLens({ size = 220, start = START }: { size?: number; sta
     };
   }, [size, start]);
 
-  const move = (x: number, y: number) => {
+  const release = () => {
     const now = state.current;
-    const area = node.current!.parentElement!;
-    now.taken = true;
-    now.x = Math.min(area.clientWidth - size * 0.5, Math.max(-size * 0.5, x));
-    now.y = Math.min(area.clientHeight - size * 0.5, Math.max(-size * 0.5, y));
-    node.current!.style.transform = `translate(${now.x}px, ${now.y}px)`;
+    if (!now.held) return;
+    now.held = false;
+    // It was held still before it was let go.
+    if (performance.now() - now.at > 80) now.vx = now.vy = 0;
+    glide.current();
   };
 
   return (
@@ -73,19 +103,17 @@ export function FloatingLens({ size = 220, start = START }: { size?: number; sta
       tabIndex={0}
       onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
         event.currentTarget.setPointerCapture(event.pointerId);
-        const now = state.current;
-        now.held = true;
-        now.dx = event.clientX - now.x;
-        now.dy = event.clientY - now.y;
+        Object.assign(state.current, { held: true, taken: true, dx: event.clientX - state.current.x, dy: event.clientY - state.current.y, vx: 0, vy: 0, at: performance.now() });
       }}
       onPointerMove={(event) => state.current.held && move(event.clientX - state.current.dx, event.clientY - state.current.dy)}
-      onPointerUp={() => void (state.current.held = false)}
-      onPointerCancel={() => void (state.current.held = false)}
+      onPointerUp={release}
+      onPointerCancel={release}
       onKeyDown={(event) => {
         const step = KEYS[event.key];
         if (!step) return;
         event.preventDefault();
         move(state.current.x + step[0] * 24, state.current.y + step[1] * 24);
+        state.current.vx = state.current.vy = 0;
       }}
     />
   );

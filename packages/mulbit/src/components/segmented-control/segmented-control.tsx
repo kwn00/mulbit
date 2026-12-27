@@ -11,8 +11,7 @@ import {
 import { useGlass } from "../../glass/use-glass.ts";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
-import { useHeldLens } from "../../utils/use-held-lens.ts";
-import { useTravellingMark } from "../../utils/use-travelling-mark.ts";
+import { LENS, TRACK, useTravellingMark } from "../../utils/use-travelling-mark.ts";
 import { FieldPart } from "../field/field.tsx";
 import { useFieldValue, useKeptChecks } from "../field/use-field-value.ts";
 
@@ -32,7 +31,6 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
   const classes = segmentedControl(variants);
   const glass = variants.variant === "glass";
   const pane = useGlass({ material: "regular", elevation: "bar", disabled: !glass });
-  const lens = useHeldLens();
   const mark = useTravellingMark({ chosen: "[data-checked]", items: "[role=radio]" });
   const { value, defaultValue = null, onValueChange } = rest;
   const node = useRef<HTMLDivElement>(null);
@@ -51,10 +49,14 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
         }}
         data-marked=""
       >
-        {glass && <span ref={pane.ref} className={cx(pane.className, classes.pane)} aria-hidden />}
+        {glass ? (
+          <span ref={pane.ref} className={cx(pane.className, classes.pane)} aria-hidden />
+        ) : (
+          <span className={classes.track} {...{ [TRACK]: "" }} aria-hidden />
+        )}
         <span className={classes.indicator} aria-hidden />
         {children}
-        <span ref={lens.ref} className={cx(lens.className, classes.lens)} aria-hidden />
+        <span className={classes.lens} {...{ [LENS]: "" }} aria-hidden />
       </RadioGroup>
     </Classes.Provider>
   );
@@ -73,12 +75,14 @@ export const SegmentedControlItem = forwardRef<HTMLElement, SegmentedControlItem
   return (
     <FieldPart always>
       <Radio.Root {...props} ref={ref} className={withClass(classes.item, className)}>
-        {icon && (
-          <span className={classes.icon} aria-hidden>
-            {icon}
-          </span>
-        )}
-        {children && <span className={classes.label}>{children}</span>}
+        <span className={classes.content}>
+          {icon && (
+            <span className={classes.icon} aria-hidden>
+              {icon}
+            </span>
+          )}
+          {children && <span className={classes.label}>{children}</span>}
+        </span>
       </Radio.Root>
     </FieldPart>
   );

@@ -25,6 +25,7 @@ import { buttonProps } from "../../utils/button-props.ts";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import type { RenderProps } from "../../utils/types.ts";
+import { useOverflowFade } from "../../utils/use-overflow-fade.ts";
 import { useFieldValue, useKeptChecks } from "../field/use-field-value.ts";
 import { usePressed } from "../toggle-button/use-pressed.ts";
 
@@ -251,11 +252,12 @@ export const ChipGroup = forwardRef<HTMLDivElement, ChipGroupProps>(function Chi
   const node = useRef<HTMLDivElement>(null);
   const [chosen, setChosen] = useFieldValue<string | readonly string[] | null>(value, defaultValue ?? (multiple ? [] : null), node);
   useKeptChecks(node, chosen);
+  const fade = useOverflowFade();
   const change = (next: string | string[], details: RadioGroup.ChangeEventDetails) => {
     (onValueChange as ((value: string | string[], details: RadioGroup.ChangeEventDetails) => void) | undefined)?.(next, details);
     if (!details.isCanceled) setChosen(next);
   };
-  const common = { ...rest, ref: useMergedRefs(node, ref), disabled, onValueChange: change, className: cx(chip(looks).group, className) };
+  const common = { ...rest, ref: useMergedRefs(node, ref, looks.overflow === "scroll" ? fade : undefined), disabled, onValueChange: change, className: cx(chip(looks).group, className) };
   const list = chosen === null ? [] : typeof chosen === "string" ? [chosen] : chosen;
   return (
     <GroupContext.Provider value={{ looks, multiple, disabled, chosen: list }}>

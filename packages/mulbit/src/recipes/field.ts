@@ -1,11 +1,11 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { text } from "./utils/index.ts";
+import { disabledText, text } from "./utils/index.ts";
 
 const { color, dimension, duration, easing } = vars;
 
 /** Small text beside an input. On glass it takes the ink that can be read there. */
-const note = { ...text("t3"), color: color.fg.neutralMuted, ".mulbit-glass &": { color: color.fg.onGlassMuted } };
+const note = { ...text("t3"), color: color.fg.neutralMuted, _onGlass: { color: color.fg.onGlassMuted } };
 
 export default defineSlotRecipe({
   name: "field",
@@ -20,9 +20,9 @@ export default defineSlotRecipe({
       color: color.fg.neutral,
       wordBreak: "keep-all",
       overflowWrap: "anywhere",
-      _disabled: { color: color.fg.disabled },
+      _disabled: disabledText,
     },
-    required: { color: color.fg.critical, marginInlineStart: "2px", ".mulbit-glass &": { color: color.fg.criticalContrast } },
+    required: { color: color.fg.critical, marginInlineStart: "2px", _onGlass: { color: color.fg.criticalContrast } },
     indicator: { ...note, flexShrink: 0 },
     footer: {
       display: "flex",
@@ -40,7 +40,7 @@ export default defineSlotRecipe({
       transition: `opacity ${duration.color} ${easing.standard}`,
       "@starting-style": { opacity: 0 },
       // On glass the error's own red would be too light over a dark page.
-      ".mulbit-glass &": { color: color.fg.criticalContrast },
+      _onGlass: { color: color.fg.criticalContrast },
     },
     count: {
       ...note,
@@ -48,7 +48,7 @@ export default defineSlotRecipe({
       marginInlineStart: "auto",
       paddingInlineStart: dimension.x3,
       fontVariantNumeric: "tabular-nums",
-      _invalid: { color: color.fg.critical, ".mulbit-glass &": { color: color.fg.criticalContrast } },
+      _invalid: { color: color.fg.critical, _onGlass: { color: color.fg.criticalContrast } },
     },
   },
 });

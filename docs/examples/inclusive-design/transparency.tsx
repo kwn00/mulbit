@@ -1,16 +1,22 @@
 import { useEffect, useState } from "react";
-import { ActionButton, Card, GlassSurface, HStack, refreshLenses, Switch, Text, VStack } from "mulbit";
+import { ActionButton, Card, GlassSurface, HStack, refreshLenses, SegmentedControl, SegmentedControlItem, Text, VStack } from "mulbit";
+
+const looks: Record<string, object> = {
+  plain: {},
+  reduced: { "data-mulbit-transparency": "reduced" },
+  more: { "data-mulbit-contrast": "more" },
+};
 
 export default function Transparency() {
-  const [reduced, setReduced] = useState(false);
+  const [look, setLook] = useState("plain");
 
-  // 렌즈는 <html>의 변화만 스스로 알아챕니다. 일부 영역에 켜고 끌 때는 직접 알려주세요.
-  useEffect(refreshLenses, [reduced]);
+  // 유리는 <html>의 속성만 스스로 알아챕니다. 일부 영역에 켜고 끌 때는 직접 알려주세요.
+  useEffect(refreshLenses, [look]);
 
   return (
     <VStack gap="x8" align="center" style={{ width: "min(100%, 360px)" }}>
-      <VStack gap="x4" data-mulbit-transparency={reduced ? "reduced" : undefined} style={{ width: "100%" }}>
-        <GlassSurface elevation="floating" style={{ padding: 24 }}>
+      <VStack gap="x4" {...looks[look]} style={{ width: "100%" }}>
+        <GlassSurface material="thick" elevation="floating" style={{ padding: 24 }}>
           <VStack gap="x1">
             <Text textStyle="sectionTitle">저녁 산책</Text>
             <Text tone="onGlassMuted">3.2km를 41분 동안 걸었어요</Text>
@@ -21,14 +27,12 @@ export default function Transparency() {
           <ActionButton>다시 걷기</ActionButton>
         </HStack>
       </VStack>
-      <Card style={{ width: "100%" }}>
-        <Switch
-          label="투명도 줄이기"
-          description="유리를 불투명한 면으로 바꿔요"
-          labelPosition="start"
-          checked={reduced}
-          onCheckedChange={setReduced}
-        />
+      <Card padding="none" style={{ width: "100%", padding: 8 }}>
+        <SegmentedControl aria-label="유리의 모습" size="small" fullWidth value={look} onValueChange={(value) => setLook(String(value))}>
+          <SegmentedControlItem value="plain">기본</SegmentedControlItem>
+          <SegmentedControlItem value="reduced">투명도 줄임</SegmentedControlItem>
+          <SegmentedControlItem value="more">대비 높임</SegmentedControlItem>
+        </SegmentedControl>
       </Card>
     </VStack>
   );

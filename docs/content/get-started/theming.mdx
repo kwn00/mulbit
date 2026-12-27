@@ -1,7 +1,7 @@
 ---
 title: Theming
 description: 라이트와 다크 테마를 바꾸고, 브랜드에 맞게 토큰을 덮어쓰는 방법입니다.
-keywords: ["테마", "다크 모드", "다크모드", "dark mode", "색 바꾸기", "커스터마이징"]
+keywords: ["테마", "다크 모드", "다크모드", "dark mode", "색 바꾸기", "커스터마이징", "rtl", "오른쪽에서 왼쪽"]
 ---
 
 ## Light and dark
@@ -14,11 +14,13 @@ keywords: ["테마", "다크 모드", "다크모드", "dark mode", "색 바꾸�
 
 ## Part of a page
 
-화면의 한 부분만 다른 테마로 그리려면 `ThemeScope`로 감쌉니다. 밝은 페이지에서 어두운 사진 위에 놓인 버튼을 어두운 유리로 바꿀 때 유용합니다.
+화면의 한 부분만 다른 테마로 그리려면 `ThemeScope`로 감쌉니다. 밝은 페이지 안에 어두운 재생 화면을 두거나, 어두운 사진 위에 글을 얹을 때 씁니다.
 
-<Example name="theming/nested" bg="dusk" />
+<Example name="theming/nested" bg="reef" />
 
 버튼을 눌러 메뉴를 열어보세요. 메뉴와 Dialog, Tooltip은 화면 맨 위에 놓이도록 `<body>` 끝에 그려지지만, `ThemeScope` 안에서 열면 그 테마를 따릅니다. 여러 겹으로 감싸면 가장 가까운 것을 따릅니다.
+
+작은 유리 버튼과 바는 감싸지 않아도 됩니다. 뒤가 어두우면 스스로 어두운 유리가 되고, `ThemeScope` 안에서도 마찬가지입니다. 한 테마로 묶어 두는 방법은 [Adaptivity](#adaptivity--keeping-one-look)에 있습니다.
 
 `ThemeScope`는 토큰의 값만 바꾸고 배경과 글자색은 칠하지 않습니다. 글을 담는 영역이라면 두 가지를 토큰으로 지정하세요. `render`로 `<div>` 대신 다른 요소를 그릴 수 있습니다.
 
@@ -96,8 +98,8 @@ export default defineConfig({
   --mulbit-color-bg-brand-solid: #5b3fd6;
   --mulbit-color-bg-brand-solid-pressed: #4a31b8;
   --mulbit-color-fg-brand: #5b3fd6;
-  /* 색유리. 마지막 두 자리가 투명도입니다. */
-  --mulbit-material-tint-brand: #4a31b8c2;
+  /* Safari와 Firefox의 색유리. 마지막 두 자리가 투명도입니다. */
+  --mulbit-material-tint-brand: #5b3fd6db;
 }
 
 /* 어두운 테마를 직접 고른 경우와 시스템을 따르는 경우 */
@@ -111,13 +113,19 @@ export default defineConfig({
 }
 ```
 
-선택자에 `[data-mulbit-theme]`을 함께 적어야 합니다. 테마가 붙은 요소는 색 토큰을 처음 값으로 다시 정하므로, `:root`에만 적으면 `ThemeScope` 안의 버튼은 원래 색으로 돌아갑니다.
+선택자에 `[data-mulbit-theme]`을 함께 적어야 합니다. 테마가 붙은 요소는 색 토큰을 처음 값으로 다시 정하므로, `:root`에만 적으면 `ThemeScope` 안의 버튼과 Chromium의 색유리는 원래 색으로 돌아갑니다.
 
-브랜드 색을 옅게 쓰는 자리는 이름이 다른 토큰을 씁니다. Badge와 Callout의 `tone="brand"`, 고른 List 항목, Bottom Navigation의 `tone="brand"`까지 바꾸려면 `bg-brand-weak`, `bg-brand-weak-pressed`, `stroke-brand-weak`, `fg-brand-contrast`도 테마마다 정하세요. `fg-brand-contrast`는 `bg-brand-weak` 위에서 읽혀야 합니다.
+색유리의 색은 `bg-brand-solid`에서 나옵니다. Chromium에서는 `<body>` 끝에 있는 필터가 이 값을 읽으므로, 화면 한 부분에만 덮어쓴 색은 그 부분의 색유리에 닿지 않습니다. 브랜드 색은 위처럼 페이지 전체에 정하세요.
 
-<Note tone="warning" title="투명도를 낮출 때는 대비를 확인하세요">
-  `c2`(76%)는 기본 청록 유리가 흰 배경 위에서도 흰 글자의 대비 4.5:1을 지키는 값입니다. 더 투명하게 하거나 더 밝은 색을 쓰면 밝은 사진 위에서 글자가 읽히지 않을 수 있습니다. 흰 배경과 검은 배경 위에 모두 올려 보세요.
+브랜드 색을 옅게 쓰는 자리는 이름이 다른 토큰을 씁니다. Badge와 Callout의 `tone="brand"`, `variant="brandWeak"` 버튼, 고른 List 항목까지 바꾸려면 `bg-brand-weak`, `bg-brand-weak-pressed`, `stroke-brand-weak`, `fg-brand-contrast`도 테마마다 정하세요. `fg-brand-contrast`는 `bg-brand-weak`와 유리 위에서 모두 읽혀야 합니다. Sidebar에서 고른 항목도 이 색입니다. Bottom Navigation에서 고른 항목은 사진 위에서 이 색을, 고르게 밝은 바탕 위에서 `fg-on-glass-brand`를 씁니다.
+
+<Note tone="warning" title="흰 글자가 읽히는 색을 고르세요">
+  `bg-brand-solid`는 흰 글자와 4.5:1을 넘어야 합니다. Chromium의 색유리는 뒤가 어두우면 이 색보다 어두워지고, 밝아도 이 색보다 밝아지지 않습니다. 다른 브라우저에서는 `material-tint-brand`의 투명도만큼 뒤의 밝기가 섞입니다. `db`(86%)보다 낮추면 흰 배경 위에 올려 확인하세요.
 </Note>
+
+## Glass tinting
+
+유리가 얼마나 비칠지도 사용자가 정하게 할 수 있습니다. `useGlassTinting`이 값을 저장하고 페이지의 모든 유리에 적용합니다. 이 사이트 위쪽의 반원 단추가 그 예입니다. 쓰는 방법과 주의할 점은 [Tinting](#tinting)에 있습니다.
 
 ## Built-in words
 
@@ -132,3 +140,21 @@ import { enLabels, LabelsProvider } from "mulbit";
 ```
 
 일부만 바꿀 수도 있습니다. `labels={{ close: "그만 보기" }}`처럼 넘긴 말만 바뀌고, 나머지는 바깥의 `LabelsProvider`나 한국어를 따릅니다.
+
+`Labels` 전체를 직접 만든다면 모든 말을 넣어야 합니다. 빠진 말은 TypeScript가 알려 줍니다.
+
+## Right to left
+
+아랍어나 히브리어처럼 오른쪽에서 왼쪽으로 쓰는 화면은 두 곳에 알려야 합니다. `dir`은 스타일을, `DirectionProvider`는 화살표 키와 끌기, 밀어서 닫기의 방향을 뒤집습니다. 하나를 빠뜨리면 사이드바가 보이는 쪽과 반대로 밀어야 닫힙니다.
+
+```tsx
+import { DirectionProvider } from "mulbit";
+
+<div dir="rtl">
+  <DirectionProvider direction="rtl">
+    <App />
+  </DirectionProvider>
+</div>
+```
+
+메뉴와 Dialog는 `<body>` 끝에 그려지므로 앱 전체가 그렇다면 `dir`을 `<html>`에 붙이세요.

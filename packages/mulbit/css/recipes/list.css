@@ -31,7 +31,7 @@
       margin: 0;
     }
 
-    .mulbit-glass .mulbit-list__headerTitle {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-list__headerTitle {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 
@@ -46,7 +46,7 @@
       display: flex;
     }
 
-    .mulbit-glass .mulbit-list__headerSuffix {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-list__headerSuffix {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 
@@ -68,7 +68,7 @@
       display: flex;
     }
 
-    .mulbit-glass .mulbit-list__prefix {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-list__prefix {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 
@@ -76,8 +76,12 @@
       color: var(--mulbit-color-fg-disabled);
     }
 
+    :is(.mulbit-glass, .mulbit-on-glass) li[data-disabled] .mulbit-list__prefix {
+      color: var(--mulbit-color-fg-on-glass-disabled);
+    }
+
     @media (forced-colors: active) {
-      li[data-disabled] .mulbit-list__prefix {
+      :is(.mulbit-glass, .mulbit-on-glass) li[data-disabled] .mulbit-list__prefix, li[data-disabled] .mulbit-list__prefix {
         color: graytext;
       }
     }
@@ -122,7 +126,8 @@
       content: "";
       inset: var(--mulbit-dimension-x1);
       z-index: -1;
-      border-radius: calc(var(--mulbit-list-radius) - var(--mulbit-dimension-x1));
+      border-radius: calc((var(--mulbit-list-radius) - var(--mulbit-dimension-x1)) * var(--mulbit-corner-reach));
+      corner-shape: var(--mulbit-corner-shape);
       transition: background-color var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
       position: absolute;
     }
@@ -201,8 +206,12 @@
       cursor: not-allowed;
     }
 
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-list__content:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      color: var(--mulbit-color-fg-on-glass-disabled);
+    }
+
     @media (forced-colors: active) {
-      .mulbit-list__content:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      :is(.mulbit-glass, .mulbit-on-glass) .mulbit-list__content:is(:disabled, [data-disabled], [aria-disabled="true"]), .mulbit-list__content:is(:disabled, [data-disabled], [aria-disabled="true"]) {
         color: graytext;
       }
     }
@@ -229,7 +238,7 @@
       position: relative;
     }
 
-    .mulbit-glass .mulbit-list__description {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-list__description {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 
@@ -256,7 +265,7 @@
       position: relative;
     }
 
-    .mulbit-glass .mulbit-list__suffix {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-list__suffix {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 
@@ -264,8 +273,12 @@
       color: var(--mulbit-color-fg-disabled);
     }
 
+    :is(.mulbit-glass, .mulbit-on-glass) li[data-disabled] .mulbit-list__suffix {
+      color: var(--mulbit-color-fg-on-glass-disabled);
+    }
+
     @media (forced-colors: active) {
-      li[data-disabled] .mulbit-list__suffix {
+      :is(.mulbit-glass, .mulbit-on-glass) li[data-disabled] .mulbit-list__suffix, li[data-disabled] .mulbit-list__suffix {
         color: graytext;
       }
     }
@@ -285,12 +298,14 @@
     }
 
     .mulbit-list__root--variant_inset {
-      border-radius: var(--mulbit-list-radius);
+      --mulbit-corner: var(--mulbit-list-radius);
+      border-radius: calc(var(--mulbit-list-radius) * var(--mulbit-corner-reach));
+      corner-shape: var(--mulbit-corner-shape);
       background: var(--mulbit-color-bg-layer-default);
       box-shadow: 0 0 0 1px var(--mulbit-color-stroke-neutral-subtle);
     }
 
-    .mulbit-glass .mulbit-list__root--variant_inset {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-list__root--variant_inset {
       --mulbit-list-radius: var(--mulbit-radius-r4);
       background: var(--mulbit-color-bg-on-glass-weak);
       box-shadow: none;

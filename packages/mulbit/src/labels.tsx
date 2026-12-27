@@ -23,6 +23,7 @@ export interface Labels {
   required: string;
   noResults: string;
   resize: string;
+  sidebar: string;
   /** The lower end of a range. */
   minimum: string;
   /** The upper end of a range. */
@@ -55,6 +56,7 @@ export const koLabels: Labels = {
   required: "필수",
   noResults: "결과가 없어요",
   resize: "크기 조절",
+  sidebar: "사이드바",
   minimum: "최솟값",
   maximum: "최댓값",
   numberField: "숫자 입력",
@@ -82,6 +84,7 @@ export const enLabels: Labels = {
   required: "Required",
   noResults: "No results",
   resize: "Resize",
+  sidebar: "Sidebar",
   minimum: "Minimum",
   maximum: "Maximum",
   numberField: "Number field",

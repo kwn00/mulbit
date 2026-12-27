@@ -24,14 +24,15 @@
       width: var(--mulbit-snackbar-front-width, fit-content);
       height: var(--mulbit-snackbar-front-height, auto);
       border-radius: var(--mulbit-radius-r6);
+      corner-shape: round;
       pointer-events: auto;
       -webkit-user-select: none;
       user-select: none;
       touch-action: none;
       cursor: default;
       transform: translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) + var(--mulbit-snackbar-away) * var(--toast-index) * 7px)) scale(calc(1 - min(var(--toast-index), 4) * .07));
-      transition: transform var(--mulbit-duration-morph) var(--mulbit-easing-liquid), opacity var(--mulbit-duration-enter) var(--mulbit-easing-enter), width var(--mulbit-duration-morph) var(--mulbit-easing-standard), height var(--mulbit-duration-morph) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
-      --mulbit-glass-tint: linear-gradient(var(--mulbit-snackbar-under), var(--mulbit-material-tint-regular) 30%, transparent 70%);
+      transition: transform var(--mulbit-duration-morph) var(--mulbit-easing-liquid), opacity var(--mulbit-duration-enter) var(--mulbit-easing-enter), width var(--mulbit-duration-morph) var(--mulbit-easing-standard), height var(--mulbit-duration-morph) var(--mulbit-easing-standard), border-radius var(--mulbit-duration-morph) var(--mulbit-easing-standard), corner-shape var(--mulbit-duration-morph) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      --mulbit-glass-tint: linear-gradient(var(--mulbit-snackbar-under), var(--mulbit-material-tint-thick) 30%, transparent 70%);
       background-size: 100% 400%;
       outline: 2px solid #0000;
       margin-inline: auto;
@@ -56,14 +57,24 @@
       }
     }
 
+    .mulbit-snackbar__root[data-tall][data-expanded], [data-front-tall] > .mulbit-snackbar__root:not([data-expanded]) {
+      --mulbit-corner: var(--mulbit-radius-r6);
+      border-radius: calc(var(--mulbit-radius-r6) * var(--mulbit-corner-reach));
+      corner-shape: var(--mulbit-corner-shape);
+    }
+
     .mulbit-snackbar__root[data-expanded] {
       width: var(--mulbit-snackbar-width, fit-content);
       height: var(--toast-height, auto);
       transform: translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) + var(--mulbit-snackbar-away) * (var(--toast-offset-y) + var(--toast-index) * var(--mulbit-dimension-x2)))) scale(1);
     }
 
+    .mulbit-snackbar__root[data-lens] {
+      --mulbit-glass-tint: transparent;
+    }
+
     .mulbit-snackbar__root:not([data-front], [data-expanded], [data-ending-style]) {
-      transition: transform var(--mulbit-duration-morph) var(--mulbit-easing-liquid), opacity var(--mulbit-duration-enter) var(--mulbit-easing-enter), width var(--mulbit-duration-morph) var(--mulbit-easing-standard), height var(--mulbit-duration-morph) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard), background-size var(--mulbit-duration-morph) var(--mulbit-easing-standard);
+      transition: transform var(--mulbit-duration-morph) var(--mulbit-easing-liquid), opacity var(--mulbit-duration-enter) var(--mulbit-easing-enter), width var(--mulbit-duration-morph) var(--mulbit-easing-standard), height var(--mulbit-duration-morph) var(--mulbit-easing-standard), border-radius var(--mulbit-duration-morph) var(--mulbit-easing-standard), corner-shape var(--mulbit-duration-morph) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard), background-size var(--mulbit-duration-morph) var(--mulbit-easing-standard);
       background-size: 100% 100%;
     }
 
@@ -123,6 +134,7 @@
 
     .mulbit-snackbar__clip {
       border-radius: inherit;
+      corner-shape: inherit;
       justify-content: center;
       align-items: center;
       height: 100%;

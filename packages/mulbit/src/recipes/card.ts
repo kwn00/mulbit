@@ -1,5 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
+import { corners } from "./utils/corners.ts";
 import { FOCUS_RING_TRANSITION, focusRing, text } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, lineHeight, radius, scale, shadow } = vars;
@@ -7,6 +8,9 @@ const { color, dimension, duration, easing, lineHeight, radius, scale, shadow } 
 const padding = (room: string, corner: string, gap: string) => ({
   root: { "--mulbit-card-padding": room, "--mulbit-card-radius": corner, gap },
 });
+/** A corner of a picture in it, in the same shape as the card's. */
+const corner = (radius: string) => `calc(${radius} * var(--mulbit-corner-reach))`;
+const SHAPE = "var(--mulbit-corner-shape)";
 /** A card is large, so it gives way half as much as a button does. */
 const sink = `calc((1 + ${scale.pressSink}) / 2)`;
 
@@ -22,7 +26,7 @@ export default defineSlotRecipe({
       minWidth: 0,
       padding: "var(--mulbit-card-padding)",
       border: 0,
-      borderRadius: "var(--mulbit-card-radius)",
+      ...corners("var(--mulbit-card-radius)"),
       "&:is(a,button)": {
         ...focusRing(),
         appearance: "none",
@@ -43,6 +47,7 @@ export default defineSlotRecipe({
           inset: 0,
           zIndex: 1,
           borderRadius: "inherit",
+          cornerShape: "inherit",
           pointerEvents: "none",
           background: color.bg.transparent,
           transition: `background-color ${duration.color} ${easing.standard}`,
@@ -62,7 +67,7 @@ export default defineSlotRecipe({
       wordBreak: "keep-all",
       overflowWrap: "break-word",
       textWrap: "pretty",
-      ".mulbit-glass &": { color: color.fg.onGlassMuted },
+      _onGlass: { color: color.fg.onGlassMuted },
     },
     // As high as the first line of the title: whatever stands in it is centred on that line and moves nothing.
     trailing: { display: "flex", alignItems: "center", gap: dimension.x1, flexShrink: 0, height: lineHeight.t6 },
@@ -75,19 +80,21 @@ export default defineSlotRecipe({
       flexShrink: 0,
       overflow: "hidden",
       aspectRatio: "var(--mulbit-card-media-ratio)",
-      borderRadius: `max(${radius.r3}, calc(var(--mulbit-card-radius) - var(--mulbit-card-padding)))`,
+      borderRadius: corner(`max(${radius.r3}, var(--mulbit-card-radius) - var(--mulbit-card-padding))`),
+      cornerShape: SHAPE,
       _after: {
         content: '""',
         position: "absolute",
         inset: 0,
         borderRadius: "inherit",
+        cornerShape: "inherit",
         boxShadow: `inset 0 0 0 1px ${color.stroke.neutralSubtle}`,
         pointerEvents: "none",
       },
       "& > :is(img,video,picture), & > picture > img": { display: "block", width: "100%", height: "100%", objectFit: "cover" },
       // Straight in the card it reaches out to the edges, and its corners have the same centre as the card's.
       ".mulbit-card__root > &": {
-        "--mulbit-card-media-corner": "calc(var(--mulbit-card-radius) - var(--mulbit-card-media-inset))",
+        "--mulbit-card-media-corner": corner("(var(--mulbit-card-radius) - var(--mulbit-card-media-inset))"),
         marginInline: "calc(var(--mulbit-card-media-inset) - var(--mulbit-card-padding))",
         borderRadius: 0,
         "&:first-child": {
@@ -113,7 +120,7 @@ export default defineSlotRecipe({
           // Neither the fill nor the shadow is painted there. Glass has an edge of its own.
           _forcedColors: { border: "1px solid CanvasText" },
           // In a pane it is a quiet field, with corners smaller than those around it.
-          ".mulbit-glass &": { "--mulbit-card-radius": radius.r4, background: color.bg.onGlassWeak, boxShadow: "none" },
+          _onGlass: { "--mulbit-card-radius": radius.r4, background: color.bg.onGlassWeak, boxShadow: "none" },
         },
       },
       glass: {},
@@ -132,5 +139,11 @@ export default defineSlotRecipe({
       },
     },
   },
+  // Glass floats and is rounder than what lies on the page.
+  compoundVariants: [
+    { variant: "glass", padding: "none", css: { root: { "--mulbit-card-radius": radius.r7 } } },
+    { variant: "glass", padding: "medium", css: { root: { "--mulbit-card-radius": radius.r7 } } },
+    { variant: "glass", padding: "large", css: { root: { "--mulbit-card-radius": radius.r8 } } },
+  ],
   defaultVariants: { variant: "solid", padding: "medium" },
 });

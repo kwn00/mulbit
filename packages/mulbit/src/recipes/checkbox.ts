@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { FOCUS_RING_TRANSITION, focusRing, text, touchTarget } from "./utils/index.ts";
+import { disabledText, FOCUS_RING_TRANSITION, focusRing, text, touchTarget } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, radius } = vars;
 
@@ -41,12 +41,12 @@ export default defineSlotRecipe({
       cursor: "pointer",
       userSelect: "none",
       "&:has([data-readonly])": { cursor: "default" },
-      "&:has([data-disabled])": { color: color.fg.disabled, cursor: "not-allowed" },
+      "&:has([data-disabled])": { ...disabledText, cursor: "not-allowed" },
     },
     control: {
       ...focusRing(),
       ...touchTarget(),
-      "--mulbit-checkbox-rest": color.bg.onGlassWeak,
+      "--mulbit-checkbox-rest": color.bg.transparent,
       "--mulbit-checkbox-edge": color.fg.neutralSubtle,
       position: "relative",
       display: "inline-grid",
@@ -103,7 +103,7 @@ export default defineSlotRecipe({
       ...text("t3"),
       color: color.fg.neutralMuted,
       textWrap: "pretty",
-      ".mulbit-glass &": { color: color.fg.onGlassMuted },
+      _onGlass: { color: color.fg.onGlassMuted },
       "label:has([data-disabled]) &": { color: "inherit" },
     },
     group: { display: "flex", flexDirection: "column", alignItems: "flex-start", minWidth: 0, marginBlock: dimension.x1 },

@@ -2,7 +2,7 @@ import { GlassSurface, HStack, Text, VStack } from "mulbit";
 
 export default function Preview() {
   return (
-    <GlassSurface elevation="floating" style={{ width: "min(100%, 320px)", padding: 24, borderRadius: 32 }}>
+    <GlassSurface material="thick" elevation="floating" style={{ width: "min(100%, 320px)", padding: 24 }}>
       <VStack gap="x5">
         <HStack justify="between" align="start">
           <VStack>

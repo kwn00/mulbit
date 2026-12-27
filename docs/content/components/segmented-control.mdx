@@ -24,6 +24,8 @@ import { SegmentedControl, SegmentedControlItem } from "mulbit";
 
 언제나 하나가 골라져 있어야 하므로 `defaultValue`나 `value`를 꼭 지정하세요. 이름을 스스로 그리지 않으므로 `aria-label`로 무엇을 고르는지 알려야 합니다. 폼에서는 [Field로 감싸](#segmented-control--full-width) 이름을 보여줍니다.
 
+고른 칸의 표시는 다른 칸을 누르면 렌즈로 떠올라 그 자리까지 미끄러져 갑니다. 고를 수 있는 칸이라면 어디에서 시작하든 옆으로 끌 수도 있습니다. 렌즈는 손가락을 따라가며 아래의 글자를 조금 크게 비추고, `onValueChange`는 손을 뗄 때 한 번 불립니다.
+
 ## Examples
 
 ### Controlled
@@ -34,19 +36,19 @@ import { SegmentedControl, SegmentedControlItem } from "mulbit";
 
 ### Variant
 
-`filled`는 카드나 Dialog처럼 이미 면이 있는 곳에 놓습니다. `glass`는 지도나 사진 위에 떠 있을 때 씁니다. 유리 안에는 유리를 겹치지 않으므로 `filled`를 쓰세요.
+`filled`는 카드나 Dialog처럼 이미 면이 있는 곳에 놓습니다. 고른 칸이 줄에서 도드라진 밝은 알약으로 보입니다. `glass`는 지도나 사진 위에 떠 있을 때 쓰고, 고른 칸은 유리에 놓인 옅은 그늘로 보입니다. 유리 안에는 유리를 겹치지 않으므로 `filled`를 쓰세요.
 
 <Example name="segmented-control/variants" bg="reef" height={380} />
 
 ### Size
 
-`medium`이 기본입니다. `small`은 제목 줄 끝이나 좁은 도구 막대에 어울립니다.
+`medium`이 기본이고 높이는 44px입니다. `small`은 40px이며 제목 줄 끝이나 좁은 도구 막대에 어울립니다. 글자를 키워 쓰는 사용자에게는 글자에 맞춰 높아집니다.
 
 <Example name="segmented-control/sizes" bg="dawn" />
 
 ### Icon
 
-아이콘은 이름 앞에 놓입니다. 자리가 좁아 아이콘만 쓴다면 항목마다 `aria-label`이 꼭 필요합니다. 한 묶음 안에서 아이콘이 있는 항목과 없는 항목을 섞지 마세요.
+아이콘은 이름 앞에 놓입니다. 자리가 좁아 아이콘만 쓴다면 아이콘이 더 크게 놓이고, 항목마다 `aria-label`이 꼭 필요합니다. 한 묶음 안에서 아이콘이 있는 항목과 없는 항목을 섞지 마세요.
 
 <Example name="segmented-control/icons" bg="mist" height={220} />
 
@@ -110,9 +112,11 @@ import { SegmentedControl, SegmentedControlItem } from "mulbit";
 
 - `aria-label`이나 Field의 `label`을 이름으로 가진 `radiogroup`으로 읽힙니다. 항목은 라디오 버튼이고, 고른 항목은 상태로 전달됩니다.
 - <kbd>Tab</kbd>으로 고른 항목에 들어가고, <kbd>←</kbd> <kbd>→</kbd>로 옮기면 바로 골라집니다. `disabled`인 항목은 건너뜁니다.
-- 고른 칸을 쥐고 옆으로 끌어서 바꿀 수도 있습니다. 끌지 않아도 모든 항목을 눌러서 고를 수 있습니다.
-- 기기에서 움직임 줄이기를 켜면 고른 칸이 미끄러지지 않고 바로 옮겨 갑니다.
+- 끌기로 고른 뒤에는 초점도 고른 항목으로 옮겨져 방향키가 그 자리에서 이어집니다. 끌지 않아도 모든 항목을 눌러서 고를 수 있습니다.
+- 기기에서 움직임 줄이기를 켜면 고른 칸이 미끄러지지 않고 바로 옮겨 갑니다. 투명도 줄이기나 대비 높이기를 켜면 렌즈가 되지 않고 본래 모습으로 옮겨 갑니다.
 
 ## Specification
+
+높이는 `medium` 44px, `small` 40px입니다. 떠오른 렌즈는 줄보다 사방으로 7px 더 나갑니다. `overflow: hidden`인 상자에 넣는다면 그만큼 자리를 두세요.
 
 <Spec recipe="segmented-control" />

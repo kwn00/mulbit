@@ -1,9 +1,91 @@
 /* What every component of Mulbit stands on. It styles nothing of the page itself. */
 
+/* A round corner starts where it looks as if it did. (Twice, as the tokens come after this.) */
+@supports not (corner-shape: superellipse(1.5)) {
+  :root:root {
+    --mulbit-corner-reach: 1;
+  }
+}
+
+/*
+ * How see-through glass is, on any element: 0 is as clear as it gets, .5 is as it is, 1 is as good as solid.
+ * Below .5 nobody sees to it that everything can be read on it.
+ */
+@property --mulbit-glass-tinting {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.5;
+}
+
+[data-mulbit-glass="clear"] {
+  --mulbit-glass-tinting: 0;
+}
+
+[data-mulbit-glass="tinted"] {
+  --mulbit-glass-tinting: 1;
+}
+
+/* Written in every frame while a pane comes and goes. */
+@property --mulbit-glass-presence {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+/*
+ * The light of a touch on glass (src/glass/touch.ts). None of it is inherited, so that a pane whose light
+ * changes in every frame does not have all that is in it looked at again.
+ */
+@property --mulbit-glass-lit {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+/* How far a sheet has been moved down from its full height. */
+@property --mulbit-sheet-moved {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* How much of a scroll edge is there before the page has scrolled. */
+@property --mulbit-edge-least {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* The width that a sidebar takes from the page. As a length it can grow and shrink with it. */
+@property --mulbit-sidebar-space {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 @property --mulbit-glass-glow {
   syntax: "<number>";
   inherits: false;
   initial-value: 0;
+}
+@property --mulbit-glass-fill {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --mulbit-glass-x {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+@property --mulbit-glass-y {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+@property --mulbit-glass-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
 }
 
 :where([class^="mulbit-"], [class*=" mulbit-"]),
@@ -15,4 +97,47 @@
 :where([class^="mulbit-"], [class*=" mulbit-"]) {
   -webkit-tap-highlight-color: transparent;
   font-family: var(--mulbit-font-family-sans);
+}
+
+/*
+ * What a pane works out for itself, some of it anew in every frame while it grows, comes or is pressed. It sets
+ * all of them, so a pane in it never took them over anyway. Said here, the browser knows that nothing in the pane
+ * has to be looked at again.
+ */
+@property --mulbit-glass-thickness {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --mulbit-glass-lens {
+  syntax: "*";
+  inherits: false;
+}
+@property --mulbit-glass-light {
+  syntax: "*";
+  inherits: false;
+}
+@property --mulbit-glass-tone {
+  syntax: "*";
+  inherits: false;
+}
+@property --mulbit-glass-tone-step {
+  syntax: "*";
+  inherits: false;
+}
+@property --mulbit-glass-shine {
+  syntax: "*";
+  inherits: false;
+}
+@property --mulbit-glass-gain {
+  syntax: "*";
+  inherits: false;
+}
+@property --mulbit-glass-bloom {
+  syntax: "*";
+  inherits: false;
+}
+@property --mulbit-glass-depth {
+  syntax: "*";
+  inherits: false;
 }

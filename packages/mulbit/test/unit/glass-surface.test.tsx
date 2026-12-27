@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { StrictMode } from "react";
 import { expect, it } from "vitest";
 import { GlassSurface } from "../../src/components/glass-surface/index.ts";
+import { concentric, corners } from "../../src/glass/index.ts";
 import { expectAccessible } from "./a11y.ts";
 
 it("is a pane of regular glass with round corners unless told otherwise", async () => {
@@ -21,22 +23,40 @@ it("is a pane of regular glass with round corners unless told otherwise", async 
   await expectAccessible();
 });
 
-it("is another element with render, and lights up where it is pressed", async () => {
-  render(
+it("is another element with render, and answers a touch", async () => {
+  const { unmount } = render(
     <GlassSurface render={<button type="button" />} interactive>
       누르기
     </GlassSurface>,
   );
   const button = screen.getByRole("button", { name: "누르기" });
   expect(button).toHaveClass("mulbit-glass--interactive_true");
-  fireEvent.pointerDown(button, { clientX: 12, clientY: 7 });
-  expect(button.style.getPropertyValue("--mulbit-glass-x")).toBe("12px");
-  expect(button.style.getPropertyValue("--mulbit-glass-y")).toBe("7px");
   await expectAccessible();
+  expect(() => (fireEvent.pointerDown(button), unmount())).not.toThrow();
 });
 
 it("stays frosted glass where there is no lens to be had", () => {
   render(<GlassSurface data-testid="pane" />);
   expect(screen.getByTestId("pane")).not.toHaveAttribute("data-lens");
   expect(document.querySelector("[data-mulbit-lenses]")).toBeNull();
+});
+
+it("comes out of nothing once, and not again when it is made of something else", () => {
+  const presence = () => screen.getByTestId("pane").style.getPropertyValue("--mulbit-glass-presence");
+  // Strict mode puts every ref on twice.
+  const pane = (material: "regular" | "thick") => (
+    <StrictMode>
+      <GlassSurface data-testid="pane" materialize material={material} />
+    </StrictMode>
+  );
+  const { rerender } = render(pane("regular"));
+  expect(presence()).toBe("0.000");
+  rerender(pane("thick"));
+  expect(presence()).toBe("");
+});
+
+it("gives what lies in it corners around the same middle", () => {
+  expect(corners(24)).toEqual({ "--mulbit-corner": "24px", borderRadius: "calc(24px * var(--mulbit-corner-reach))", cornerShape: "var(--mulbit-corner-shape)" });
+  expect(concentric(8, "6px").borderRadius).toBe("calc(max(6px, var(--mulbit-corner, 0px) - 8px) * var(--mulbit-corner-reach))");
+  expect(concentric("1rem").borderRadius).toContain("max(0px, var(--mulbit-corner, 0px) - 1rem)");
 });

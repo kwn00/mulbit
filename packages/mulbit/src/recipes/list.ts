@@ -1,6 +1,7 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { resetButton, text } from "./utils/index.ts";
+import { corners } from "./utils/corners.ts";
+import { disabledText, resetButton, text } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, radius } = vars;
 
@@ -9,8 +10,6 @@ const inset = dimension.x1;
 /** Not a ProgressCircle, which is an svg as well, but has a size of its own. */
 const ICON = "svg:not([role=progressbar])";
 const icon = (size: string) => ({ [`& > ${ICON}`]: { display: "block", width: size, height: size } });
-/** With forced colours browsers make a disabled button grey by themselves, but not a link or what stands beside it. */
-const disabled = { color: color.fg.disabled, _forcedColors: { color: "GrayText" } };
 /** A row begins this far from the edge of the list. */
 const room = dimension.x4;
 const reachOut = { marginInline: `calc(${room} * -1)` };
@@ -29,9 +28,9 @@ export default defineSlotRecipe({
       ...text("t4", "semibold"),
       color: color.fg.neutralMuted,
       wordBreak: "keep-all",
-      ".mulbit-glass &": { color: color.fg.onGlassMuted },
+      _onGlass: { color: color.fg.onGlassMuted },
     },
-    headerSuffix: { flexShrink: 0, display: "flex", alignItems: "center", height: vars.lineHeight.t4, ...text("t4"), color: color.fg.neutralMuted, ".mulbit-glass &": { color: color.fg.onGlassMuted } },
+    headerSuffix: { flexShrink: 0, display: "flex", alignItems: "center", height: vars.lineHeight.t4, ...text("t4"), color: color.fg.neutralMuted, _onGlass: { color: color.fg.onGlassMuted } },
     item: {
       position: "relative",
       // The light under the row lies beneath its text and above the list.
@@ -49,8 +48,8 @@ export default defineSlotRecipe({
       marginBlock: dimension.x2,
       marginInlineEnd: dimension.x3,
       color: color.fg.neutralMuted,
-      ".mulbit-glass &": { color: color.fg.onGlassMuted },
-      "li[data-disabled] &": disabled,
+      _onGlass: { color: color.fg.onGlassMuted },
+      "li[data-disabled] &": disabledText,
       ...icon(dimension.x6),
     },
     body: {
@@ -77,7 +76,8 @@ export default defineSlotRecipe({
         position: "absolute",
         inset,
         zIndex: -1,
-        borderRadius: `calc(var(--mulbit-list-radius) - ${inset})`,
+        borderRadius: `calc((var(--mulbit-list-radius) - ${inset}) * var(--mulbit-corner-reach))`,
+        cornerShape: "var(--mulbit-corner-shape)",
         transition: `background-color ${duration.color} ${easing.standard}, outline-color ${duration.color} ${easing.standard}`,
       },
       "&:is(a,button,label)": {
@@ -105,7 +105,7 @@ export default defineSlotRecipe({
         },
         _forcedColors: { _before: { border: "2px solid Highlight" } },
       },
-      _disabled: { ...disabled, cursor: "not-allowed" },
+      _disabled: { ...disabledText, cursor: "not-allowed" },
     },
     // The text lies above the area that is pressed, where tests and tools that look for it can reach it.
     title: { position: "relative", zIndex: 1, ...text("t5"), wordBreak: "keep-all", overflowWrap: "break-word" },
@@ -117,7 +117,7 @@ export default defineSlotRecipe({
       wordBreak: "keep-all",
       overflowWrap: "break-word",
       textWrap: "pretty",
-      ".mulbit-glass &": { color: color.fg.onGlassMuted },
+      _onGlass: { color: color.fg.onGlassMuted },
       ":is([data-disabled],[aria-disabled=true],:disabled) > &": { color: "inherit" },
     },
     suffix: {
@@ -135,8 +135,8 @@ export default defineSlotRecipe({
       // A long address breaks too, or it would lie over the title.
       wordBreak: "keep-all",
       overflowWrap: "anywhere",
-      ".mulbit-glass &": { color: color.fg.onGlassMuted },
-      "li[data-disabled] &": disabled,
+      _onGlass: { color: color.fg.onGlassMuted },
+      "li[data-disabled] &": disabledText,
       ...icon(dimension.x4_5),
       // An icon has air of its own around it: without it, it ends where a text or a switch does.
       [`& > ${ICON}:last-child`]: { marginInlineEnd: "-2px" },
@@ -150,11 +150,11 @@ export default defineSlotRecipe({
       plain: {},
       inset: {
         root: {
-          borderRadius: "var(--mulbit-list-radius)",
+          ...corners("var(--mulbit-list-radius)"),
           background: color.bg.layerDefault,
           boxShadow: `0 0 0 1px ${color.stroke.neutralSubtle}`,
           // In a pane it is a quiet field, with corners smaller than those around it.
-          ".mulbit-glass &": { "--mulbit-list-radius": radius.r4, background: color.bg.onGlassWeak, boxShadow: "none" },
+          _onGlass: { "--mulbit-list-radius": radius.r4, background: color.bg.onGlassWeak, boxShadow: "none" },
           _forcedColors: { border: "1px solid CanvasText" },
         },
         // From where the text begins. It lies on the last line of the row above, so that all rows are as high.

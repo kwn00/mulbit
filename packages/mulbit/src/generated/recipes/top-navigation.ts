@@ -7,8 +7,6 @@ export interface TopNavigationVariants {
   /** @default "center" */
   align?: "center" | "start" | undefined;
   withSubtitle?: boolean | undefined;
-  /** @default true */
-  scrollEdge?: boolean | undefined;
 }
 
 export type TopNavigationSlot = "root" | "leading" | "heading" | "title" | "subtitle" | "trailing" | "button" | "icon";
@@ -16,6 +14,6 @@ export type TopNavigationSlot = "root" | "leading" | "heading" | "title" | "subt
 export const topNavigation = /* @__PURE__ */ createSlotRecipe<TopNavigationSlot, TopNavigationVariants>(
   "mulbit-top-navigation",
   ["root","leading","heading","title","subtitle","trailing","button","icon"],
-  {"position":["sticky","static"],"align":["center","start"],"withSubtitle":["true"],"scrollEdge":["true"]},
-  {"position":"sticky","align":"center","scrollEdge":true},
+  {"position":["sticky","static"],"align":["center","start"],"withSubtitle":["true"]},
+  {"position":"sticky","align":"center"},
 );

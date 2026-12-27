@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <title>Mulbit</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content="뒤 배경을 실제로 굴절시키는 유리로 만든 React 디자인시스템" />
+    <meta name="description" content="뒤가 비치고 휘어 보이는 유리로 만든 React 디자인시스템. 토큰, 유리 재질, 컴포넌트를 움직이는 예제로 보여 줍니다." />
     <meta property="og:title" content="Mulbit" />
     <meta property="og:description" content="뒤가 비치고 휘어 보이는 유리로 만든 React 디자인시스템" />
     <meta property="og:type" content="website" />
@@ -13,10 +13,11 @@
     <script>
       // Applies the reader's choice before the first paint. The viewer of an artifact sets data-theme itself.
       (function () {
-        var root = document.documentElement, mode;
-        try { mode = localStorage.getItem("mulbit-color-mode"); } catch (e) {}
+        var root = document.documentElement, mode, tinting;
+        try { mode = localStorage.getItem("mulbit-color-mode"); tinting = localStorage.getItem("mulbit-glass-tinting"); } catch (e) {}
         if (mode !== "light" && mode !== "dark") mode = root.getAttribute("data-theme");
         if (mode === "light" || mode === "dark") root.setAttribute("data-mulbit-theme", mode);
+        if (tinting && !isNaN(tinting)) root.style.setProperty("--mulbit-glass-tinting", Math.min(1, Math.max(0, +tinting)));
       })();
     </script>
   </head>

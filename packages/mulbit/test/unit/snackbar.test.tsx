@@ -28,7 +28,9 @@ it("keeps what it is told before the region is there", async () => {
   const second = snackbar({ id: "two", title: "처음" });
   expect(second).toBe("two");
   snackbar({ id: "two", title: "나중" });
-  snackbar.dismiss(snackbar("바로 거둔 말이에요"));
+  const close = vi.fn();
+  snackbar.dismiss(snackbar({ title: "바로 거둔 말이에요", onClose: close }));
+  expect(close).toHaveBeenCalledOnce();
   render(<SnackbarRegion />);
   expect(await screen.findByRole("dialog", { name: "먼저 말했어요" })).toBeInTheDocument();
   expect(screen.getByRole("dialog", { name: "나중" })).toBeInTheDocument();
@@ -83,8 +85,13 @@ it("follows a promise and gives it back", async () => {
   });
   expect(given).toBe(upload);
   expect(await screen.findByRole("dialog", { name: "올리는 중이에요" })).toBeInTheDocument();
+  // The new words come into focus. Those that were there at first did not.
+  const animate = vi.fn();
+  Element.prototype.animate = animate;
   await act(async () => finish(3));
   expect(await screen.findByRole("dialog", { name: "3장을 올렸어요" })).toBeInTheDocument();
+  expect(animate.mock.contexts.filter((node) => (node as Element).className.includes("snackbar__content"))).toHaveLength(1);
+  delete (Element.prototype as Partial<Element>).animate;
   expect(screen.queryByText("올리는 중이에요")).not.toBeInTheDocument();
   const failing = Promise.reject(new Error("offline"));
   act(() => void snackbar.promise(failing, { loading: "…", success: "", error: (error) => (error as Error).message }));
@@ -129,4 +136,67 @@ it("warns about a second region, but not about one that takes the place of anoth
   rerender(<StrictMode><SnackbarRegion key="b" /><SnackbarRegion key="c" /></StrictMode>);
   expect(warn).toHaveBeenCalledWith(expect.stringContaining("more than one"));
   warn.mockRestore();
+});
+
+it("says which of them are more than a pill, for their corners", () => {
+  const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+    return this.textContent!.includes("올리지") ? 110 : 48;
+  });
+  const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(300);
+  render(<SnackbarRegion />);
+  act(() => void snackbar({ title: "올리지 못했어요", description: "공간이 모자라요" }));
+  expect(region()).toHaveAttribute("data-front-tall");
+  act(() => void snackbar("저장했어요"));
+  // The one behind has the size of the one in front until they are spread out.
+  expect(region()).not.toHaveAttribute("data-front-tall");
+  expect(screen.getByRole("dialog", { name: "올리지 못했어요" })).toHaveAttribute("data-tall");
+  expect(screen.getByRole("dialog", { name: "저장했어요" })).not.toHaveAttribute("data-tall");
+  height.mockRestore();
+  width.mockRestore();
+});
+
+it("goes to another size only once it has been told of it, when Base UI has measured it too", () => {
+  const observers: Array<{ call: ResizeObserverCallback; nodes: Set<Element> }> = [];
+  const known = globalThis.ResizeObserver;
+  globalThis.ResizeObserver = class {
+    own = { call: (() => {}) as ResizeObserverCallback, nodes: new Set<Element>() };
+    constructor(call: ResizeObserverCallback) {
+      this.own.call = call;
+      observers.push(this.own);
+    }
+    observe(node: Element) {
+      this.own.nodes.add(node);
+    }
+    unobserve() {}
+    disconnect() {
+      this.own.nodes.clear();
+    }
+  } as unknown as typeof ResizeObserver;
+  const tell = () =>
+    act(() => {
+      for (const { call, nodes } of observers) {
+        const news = [...nodes].filter((node) => node.className.includes("snackbar__content"));
+        if (news.length) call(news.map((target) => ({ target })) as unknown as ResizeObserverEntry[], {} as ResizeObserver);
+      }
+    });
+  const frames: FrameRequestCallback[] = [];
+  const request = vi.spyOn(window, "requestAnimationFrame").mockImplementation((call) => frames.push(call));
+  const frame = () => act(() => frames.splice(0).forEach((call) => call(0)));
+  let high = 129;
+  const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(() => high);
+  const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(300);
+  const now = () => region().style.getPropertyValue("--mulbit-snackbar-front-height");
+  render(<SnackbarRegion />);
+  act(() => void snackbar("두 줄이에요"));
+  expect(now()).toBe("129px");
+  tell();
+  // A font has arrived in between.
+  high = 109;
+  frame();
+  expect(now()).toBe("129px");
+  tell();
+  frame();
+  expect(now()).toBe("109px");
+  for (const each of [request, height, width]) each.mockRestore();
+  globalThis.ResizeObserver = known;
 });

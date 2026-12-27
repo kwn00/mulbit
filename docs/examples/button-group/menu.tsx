@@ -15,7 +15,7 @@ export default function WithMenu() {
       <ButtonGroupSeparator />
       <Menu.Root>
         <Menu.Trigger render={<ButtonGroupItem icon={More} aria-label="더 보기" />} />
-        <Menu.Content align="end" sideOffset={12}>
+        <Menu.Content align="end">
           <Menu.Item>주소 복사</Menu.Item>
           <Menu.Item>글자 크기</Menu.Item>
           <Menu.Item>소리로 듣기</Menu.Item>

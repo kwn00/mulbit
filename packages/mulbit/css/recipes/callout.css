@@ -174,7 +174,7 @@
       --mulbit-callout-pressed: var(--mulbit-color-bg-neutral-weak-pressed);
     }
 
-    .mulbit-glass .mulbit-callout__root--tone_neutral {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-callout__root--tone_neutral {
       background: var(--mulbit-color-bg-on-glass-weak);
       --mulbit-callout-pressed: var(--mulbit-color-bg-on-glass-weak-pressed);
     }
@@ -183,7 +183,7 @@
       color: var(--mulbit-color-fg-neutral-muted);
     }
 
-    .mulbit-glass .mulbit-callout__icon--tone_neutral {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-callout__icon--tone_neutral {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 

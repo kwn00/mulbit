@@ -9,19 +9,21 @@ const bubble = { maxWidth: "78%", padding: "10px 14px", borderRadius: 20 };
 
 export default function Subtitle() {
   return (
-    <div style={{ width: "min(100%, 360px)", height: 300, borderRadius: 36, overflow: "auto", isolation: "isolate", background: "var(--mulbit-color-bg-layer-default)" }}>
-      <TopNavigation.Root
-        title="은하"
-        headingLevel={2}
-        subtitle="방금 전에 접속"
-        leading={<TopNavigation.BackButton />}
-        trailing={<TopNavigation.IconButton aria-label="전화하기" icon={phone} />}
-      />
-      <VStack gap="x2" style={{ padding: "8px 16px 20px" }}>
-        <Text style={{ ...bubble, alignSelf: "flex-start", background: "var(--mulbit-color-bg-neutral-weak)" }}>호수에 도착했어. 안개가 정말 짙다</Text>
-        <Text style={{ ...bubble, alignSelf: "flex-start", background: "var(--mulbit-color-bg-neutral-weak)" }}>선착장 옆 벤치에 있을게</Text>
-        <Text style={{ ...bubble, alignSelf: "flex-end", background: "var(--mulbit-color-bg-brand-weak)" }}>10분이면 가. 따뜻한 거 사 갈까?</Text>
-      </VStack>
+    <div style={{ width: "min(100%, 360px)", height: 300, borderRadius: 36, overflow: "hidden", isolation: "isolate", background: "var(--mulbit-color-bg-layer-default)" }}>
+      <div style={{ height: "100%", overflowY: "auto" }}>
+        <TopNavigation.Root
+          title="은하"
+          headingLevel={2}
+          subtitle="방금 전에 접속"
+          leading={<TopNavigation.BackButton />}
+          trailing={<TopNavigation.IconButton aria-label="전화하기" icon={phone} />}
+        />
+        <VStack gap="x2" style={{ padding: "8px 16px 20px" }}>
+          <Text style={{ ...bubble, alignSelf: "flex-start", background: "var(--mulbit-color-bg-neutral-weak)" }}>호수에 도착했어. 안개가 정말 짙다</Text>
+          <Text style={{ ...bubble, alignSelf: "flex-start", background: "var(--mulbit-color-bg-neutral-weak)" }}>선착장 옆 벤치에 있을게</Text>
+          <Text style={{ ...bubble, alignSelf: "flex-end", background: "var(--mulbit-color-bg-brand-weak)" }}>10분이면 가. 따뜻한 거 사 갈까?</Text>
+        </VStack>
+      </div>
     </div>
   );
 }

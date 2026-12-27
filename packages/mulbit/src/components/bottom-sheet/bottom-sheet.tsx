@@ -161,6 +161,7 @@ function Grabber({ className }: { className: string }) {
         const page = event.currentTarget.ownerDocument;
         // The swipe takes hold of a mouse, so its release, and the click after it, arrive at the sheet and not here.
         const release = (end: PointerEvent) => {
+          if (end.pointerId !== event.pointerId) return;
           page.removeEventListener("pointerup", release);
           page.removeEventListener("pointercancel", release);
           if (end.type !== "pointerup" || Math.abs(end.clientY - from) >= DRAG) return;
@@ -187,6 +188,15 @@ function Grabber({ className }: { className: string }) {
 /** A snap point as a CSS length. */
 const length = (point: SnapPoint) => (typeof point === "string" ? point : point <= 1 ? `${point * 100}dvh` : `${point}px`);
 
+/** What the styles have to know of the heights: the lowest, and the highest at which there is still page to see above it. */
+function heights(points: readonly SnapPoint[]): CSSProperties {
+  const partial = points.filter((point) => point !== 1).map(length);
+  return {
+    "--mulbit-sheet-lowest": `min(${points.map(length).join(", ")})`,
+    "--mulbit-sheet-below": partial.length ? `max(${partial.join(", ")})` : "50dvh",
+  } as CSSProperties;
+}
+
 export interface BottomSheetContentProps extends Omit<Drawer.Popup.Props, "title"> {
   /** What it is about. Without one the sheet needs an `aria-label`. */
   title?: ReactNode;
@@ -212,6 +222,25 @@ export const BottomSheetContent = forwardRef<HTMLDivElement, BottomSheetContentP
   if (!title && !props["aria-label"] && !props["aria-labelledby"]) {
     warnOnce("BottomSheet: give `BottomSheet.Content` a `title` or an `aria-label`.");
   }
+  const inside = (
+    <>
+      <Grabber className={classes.grabber} />
+      {/* Without words it still keeps what follows clear of the button. */}
+      {(title || description || showCloseButton) && (
+        <div className={classes.header}>
+          {title && <Drawer.Title className={classes.title}>{title}</Drawer.Title>}
+          {description && <Drawer.Description className={classes.description}>{description}</Drawer.Description>}
+        </div>
+      )}
+      {children}
+      {/* Last in the order of focus, first in the corner. */}
+      {showCloseButton && (
+        <Drawer.Close className={classes.close} aria-label={labels.close}>
+          <CloseIcon width="18" height="18" />
+        </Drawer.Close>
+      )}
+    </>
+  );
   return (
     // It lifts the sheet over the software keyboard and keeps the field one types in in sight.
     <Drawer.VirtualKeyboardProvider>
@@ -219,27 +248,20 @@ export const BottomSheetContent = forwardRef<HTMLDivElement, BottomSheetContentP
         {!modeless && <Drawer.Backdrop className={classes.backdrop} forceRender />}
         <Drawer.Viewport
           className={classes.viewport}
-          style={snapping ? ({ "--mulbit-sheet-lowest": `min(${snapping.points.map(length).join(", ")})` } as CSSProperties) : undefined}
+          style={snapping ? heights(snapping.points) : undefined}
         >
           <Drawer.Popup
             {...props}
-            ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, returnFocus)}
-            className={withClass(cx(pane.className, classes.popup), className)}
+            ref={useMergedRefs<HTMLDivElement>(ref, snapping ? undefined : pane.ref, returnFocus)}
+            className={withClass(cx(!snapping && pane.className, classes.popup), className)}
           >
-            <Grabber className={classes.grabber} />
-            {/* Without words it still keeps what follows clear of the button. */}
-            {(title || description || showCloseButton) && (
-              <div className={classes.header}>
-                {title && <Drawer.Title className={classes.title}>{title}</Drawer.Title>}
-                {description && <Drawer.Description className={classes.description}>{description}</Drawer.Description>}
+            {snapping ? (
+              <div className={classes.frame}>
+                <div className={cx(pane.className, classes.pane)} ref={pane.ref} />
+                <div className={cx("mulbit-on-glass", classes.content)}>{inside}</div>
               </div>
-            )}
-            {children}
-            {/* Last in the order of focus, first in the corner. */}
-            {showCloseButton && (
-              <Drawer.Close className={classes.close} aria-label={labels.close}>
-                <CloseIcon width="18" height="18" />
-              </Drawer.Close>
+            ) : (
+              inside
             )}
           </Drawer.Popup>
         </Drawer.Viewport>

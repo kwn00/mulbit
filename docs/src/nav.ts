@@ -22,7 +22,7 @@ export const NAV: NavSection[] = [
     title: "Foundations",
     groups: [
       { pages: ["foundations"] },
-      { title: "Glass", pages: ["material", "refraction", "glass-layout"] },
+      { title: "Glass", pages: ["material", "refraction", "adaptivity", "tinting", "glass-layout"] },
       { title: "Tokens", pages: ["design-token", "color", "typography", "spacing", "radius", "elevation", "motion"] },
       { title: "Principles", pages: ["state", "inclusive-design", "writing"] },
     ],
@@ -32,13 +32,13 @@ export const NAV: NavSection[] = [
     title: "Components",
     groups: [
       { pages: ["components"] },
-      { title: "Foundation", pages: ["glass-surface", "text", "stack", "divider", "icon", "visually-hidden"] },
+      { title: "Foundation", pages: ["glass-surface", "glass-group", "text", "stack", "divider", "icon", "visually-hidden"] },
       { title: "Actions", pages: ["action-button", "toggle-button", "floating-action-button", "chip", "button-group"] },
       {
         title: "Inputs",
         pages: ["field", "text-field", "text-area", "search-field", "checkbox", "radio-group", "switch", "slider", "segmented-control", "select", "quantity-picker"],
       },
-      { title: "Navigation", pages: ["tabs", "bottom-navigation", "top-navigation", "pagination"] },
+      { title: "Navigation", pages: ["tabs", "bottom-navigation", "top-navigation", "toolbar", "sidebar", "scroll-edge", "pagination"] },
       { title: "Overlays", pages: ["dialog", "alert-dialog", "bottom-sheet", "menu", "popover", "tooltip", "snackbar"] },
       { title: "Display", pages: ["card", "list", "avatar", "badge", "notification-badge", "accordion"] },
       { title: "Feedback", pages: ["callout", "skeleton", "progress-circle", "progress-bar", "result-section"] },

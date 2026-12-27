@@ -49,13 +49,13 @@
     .mulbit-dialog__popup {
       opacity: 1;
       transition: opacity var(--mulbit-duration-enter) var(--mulbit-easing-enter), scale var(--mulbit-duration-enter) var(--mulbit-easing-enter);
-      gap: var(--mulbit-dimension-x4);
-      width: 100%;
-      max-height: 100%;
-      padding-block: var(--mulbit-dimension-x6);
-      border-radius: var(--mulbit-radius-r8);
+      --mulbit-corner: calc(var(--mulbit-radius-r8) + var(--mulbit-dimension-x1));
+      border-radius: calc(calc(var(--mulbit-radius-r8) + var(--mulbit-dimension-x1)) * var(--mulbit-corner-reach));
+      corner-shape: var(--mulbit-corner-shape);
       outline: none;
       flex-direction: column;
+      width: 100%;
+      max-height: 100%;
       display: flex;
     }
 
@@ -80,8 +80,28 @@
       }
     }
 
-    .mulbit-dialog__popup > form {
-      display: contents;
+    .mulbit-dialog__popup[data-popping] {
+      transition: none;
+      position: absolute;
+      overflow: clip;
+    }
+
+    .mulbit-dialog__popup:after {
+      content: "";
+      z-index: -1;
+      border-radius: inherit;
+      corner-shape: inherit;
+      background: var(--mulbit-material-glow-press);
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-dialog__popup:after {
+        display: none;
+      }
     }
 
     .mulbit-dialog__popup[data-nested-dialog-open] {
@@ -92,6 +112,35 @@
       .mulbit-dialog__popup[data-nested-dialog-open] {
         scale: none;
       }
+    }
+
+    .mulbit-dialog__content {
+      gap: var(--mulbit-dimension-x4);
+      min-height: 0;
+      padding-block: var(--mulbit-dimension-x6);
+      flex-direction: column;
+      flex: 0 auto;
+      display: flex;
+    }
+
+    [data-popping] > .mulbit-dialog__content {
+      width: var(--mulbit-pop-width);
+      height: var(--mulbit-pop-height);
+      transform-origin: 0 0;
+      flex: none;
+      max-width: none;
+      max-height: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    [data-popping="blurred"] > .mulbit-dialog__content {
+      pointer-events: none;
+    }
+
+    .mulbit-dialog__content > form {
+      display: contents;
     }
 
     .mulbit-dialog__header {

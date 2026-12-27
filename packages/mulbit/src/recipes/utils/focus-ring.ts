@@ -17,13 +17,3 @@ export function focusRing(position: "outside" | "inside" = "outside"): StyleObje
     _forcedColors: { outlineWidth: 0, _focusVisible: { outlineColor: "Highlight", outlineWidth: "2px" } },
   };
 }
-
-/** The same ring around an element whose focusable part is inside it, such as a field or a slider's thumb. */
-export function focusRingWithin(position: "outside" | "inside" = "outside"): StyleObject {
-  return {
-    outline: "2px solid transparent",
-    outlineOffset: position === "outside" ? "2px" : "-2px",
-    _focusWithin: { outlineColor: vars.color.stroke.focusRing, outlineStyle: "solid", outlineWidth: "2px" },
-    _forcedColors: { outlineWidth: 0, _focusWithin: { outlineColor: "Highlight", outlineWidth: "2px" } },
-  };
-}

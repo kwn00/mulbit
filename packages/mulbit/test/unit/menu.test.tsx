@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect, it, vi } from "vitest";
@@ -221,4 +221,32 @@ it("gives a ref to a group of choices", async () => {
     </Menu.Root>,
   );
   expect(group.current).toBe(await screen.findByRole("group", { name: "정렬" }));
+});
+
+it("does not take the end of the press that opened it for a choice", async () => {
+  const pick = vi.fn();
+  render(
+    <Menu.Root>
+      {Trigger}
+      <Menu.Content>
+        <Menu.Item onClick={pick}>복제</Menu.Item>
+      </Menu.Content>
+    </Menu.Root>,
+  );
+  const press = async (to: { x: number; y: number }) => {
+    fireEvent.mouseDown(screen.getByRole("button", { name: "편집" }), { button: 0 });
+    const item = await screen.findByRole("menuitem", { name: "복제" });
+    // Slowly enough for a release over a row to count.
+    await new Promise((done) => setTimeout(done, 250));
+    fireEvent.mouseMove(item, { buttons: 1, clientX: 20, clientY: 20 });
+    fireEvent.mouseMove(item, { buttons: 1, clientX: to.x, clientY: to.y });
+    fireEvent.mouseUp(item, { clientX: to.x, clientY: to.y });
+  };
+  // The menu lies over its button, so the row is where the pointer already is.
+  await press({ x: 22, y: 21 });
+  expect(pick).not.toHaveBeenCalled();
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
+  await press({ x: 40, y: 90 });
+  expect(pick).toHaveBeenCalledOnce();
 });

@@ -15,13 +15,20 @@
       position: relative;
     }
 
+    .mulbit-tabs__pane {
+      z-index: -2;
+      border-radius: inherit;
+      position: absolute;
+      inset: 0;
+    }
+
     .mulbit-tabs__list {
       overscroll-behavior-x: contain;
       scrollbar-width: none;
       isolation: isolate;
       min-width: 0;
-      -webkit-mask: linear-gradient(to right, transparent, #000 var(--mulbit-tabs-fade-left, 0px), #000 calc(100% - var(--mulbit-tabs-fade-right, 0px)), transparent);
-      mask: linear-gradient(to right, transparent, #000 var(--mulbit-tabs-fade-left, 0px), #000 calc(100% - var(--mulbit-tabs-fade-right, 0px)), transparent);
+      -webkit-mask: linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent);
+      mask: linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent);
       flex: 0 auto;
       display: flex;
       position: relative;
@@ -36,8 +43,8 @@
       top: var(--mulbit-mark-y);
       height: var(--mulbit-mark-height);
       left: var(--mulbit-mark-x);
-      right: calc(100% - var(--mulbit-mark-x) - var(--mulbit-mark-width));
-      min-width: calc(var(--mulbit-mark-width) * .88);
+      width: var(--mulbit-mark-width);
+      transform: var(--mulbit-drop-fill, none);
       z-index: -1;
       border-radius: var(--mulbit-radius-full);
       pointer-events: none;
@@ -47,16 +54,6 @@
 
     [data-mark] > .mulbit-tabs__indicator {
       visibility: visible;
-    }
-
-    [data-mark="left"] > .mulbit-tabs__indicator {
-      transition: left calc(var(--mulbit-duration-morph) * .7) var(--mulbit-easing-enter), right calc(var(--mulbit-duration-morph) * 2) var(--mulbit-easing-liquid), background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard);
-      margin-right: auto;
-    }
-
-    [data-mark="right"] > .mulbit-tabs__indicator {
-      transition: right calc(var(--mulbit-duration-morph) * .7) var(--mulbit-easing-enter), left calc(var(--mulbit-duration-morph) * 2) var(--mulbit-easing-liquid), background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard);
-      margin-left: auto;
     }
 
     .mulbit-tabs__trigger {
@@ -104,6 +101,69 @@
     .mulbit-tabs__badge {
       align-items: center;
       display: inline-flex;
+    }
+
+    .mulbit-tabs__lens {
+      --mulbit-glass-lens: ;
+      border-radius: var(--mulbit-radius-full);
+      pointer-events: none;
+      visibility: hidden;
+      opacity: clamp(0, var(--mulbit-drop-lift, 0) * 3, 1);
+      transform: var(--mulbit-drop-lens, scale(.5));
+      background: linear-gradient(var(--mulbit-material-drop-shine) 1.25px, transparent 6.5px, var(--mulbit-material-drop-shade) 12px 45%, transparent calc(100% - 7px), var(--mulbit-material-drop-shine) calc(100% - 1.25px));
+      box-shadow: var(--mulbit-material-drop-edge), var(--mulbit-material-drop-shadow-held);
+      top: calc(var(--mulbit-mark-y) - var(--mulbit-mark-reach, 7px));
+      width: calc(var(--mulbit-mark-width) + 9px * 2);
+      height: calc(var(--mulbit-mark-height) + var(--mulbit-mark-reach, 7px) * 2);
+      --mulbit-drop-cap: calc((var(--mulbit-mark-height) + var(--mulbit-mark-reach, 7px) * 2) / 2);
+      z-index: 1;
+      position: absolute;
+      left: 0;
+    }
+
+    .mulbit-tabs__lens:before {
+      content: "";
+      border-radius: var(--mulbit-drop-cap);
+      pointer-events: none;
+      background: conic-gradient(from 0deg at var(--mulbit-drop-cap) 50%, transparent 50% 52%, var(--mulbit-material-drop-rose) 58% 65%, transparent 74% 76%, var(--mulbit-material-drop-rose) 85% 92%, transparent 98%) left / 50% 100% no-repeat, conic-gradient(from 0deg at calc(100% - var(--mulbit-drop-cap)) 50%, transparent 2%, var(--mulbit-material-drop-rose) 8% 20%, transparent 25%, var(--mulbit-material-drop-rose) 30% 42%, transparent 48%) right / 50% 100% no-repeat;
+      filter: blur(.35px);
+      padding: 1.25px;
+      position: absolute;
+      inset: .25px;
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor, source-over;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    }
+
+    .mulbit-tabs__lens:after {
+      content: "";
+      border-radius: var(--mulbit-drop-cap);
+      pointer-events: none;
+      background: conic-gradient(from 0deg at var(--mulbit-drop-cap) 50%, transparent 52%, var(--mulbit-material-drop-aqua) 58% 68%, transparent 73% 80%, var(--mulbit-material-drop-amber) 85% 92%, transparent 98%) left / 50% 100% no-repeat, conic-gradient(from 0deg at calc(100% - var(--mulbit-drop-cap)) 50%, transparent 2%, var(--mulbit-material-drop-aqua) 10% 22%, transparent 26%, var(--mulbit-material-drop-amber) 34% 42%, transparent 48%) right / 50% 100% no-repeat;
+      filter: blur(.5px);
+      padding: 1.25px;
+      position: absolute;
+      inset: 1.25px;
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor, source-over;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    }
+
+    [data-lifted] .mulbit-tabs__lens {
+      visibility: visible;
+      -webkit-backdrop-filter: var(--mulbit-glass-lens);
+      backdrop-filter: var(--mulbit-glass-lens);
+      left: calc(var(--mulbit-mark-x) - var(--mulbit-mark-scroll, 0px) - 9px);
+    }
+
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+      .mulbit-tabs__lens {
+        display: none;
+      }
+    }
+
+    :is([data-mulbit-transparency="reduced"], [data-mulbit-transparency="none"], [data-mulbit-contrast="more"]) .mulbit-tabs__lens {
+      display: none;
     }
 
     .mulbit-tabs__content {
@@ -162,7 +222,7 @@
       color: var(--mulbit-color-fg-neutral-muted);
     }
 
-    .mulbit-glass .mulbit-tabs__trigger--variant_line {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-tabs__trigger--variant_line {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 
@@ -185,39 +245,51 @@
       cursor: not-allowed;
     }
 
-    .mulbit-glass .mulbit-tabs__trigger--variant_line:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-tabs__trigger--variant_line:is(:disabled, [data-disabled], [aria-disabled="true"]) {
       color: var(--mulbit-color-fg-on-glass-disabled);
     }
 
     @media (forced-colors: active) {
-      .mulbit-tabs__trigger--variant_line:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      :is(.mulbit-glass, .mulbit-on-glass) .mulbit-tabs__trigger--variant_line:is(:disabled, [data-disabled], [aria-disabled="true"]), .mulbit-tabs__trigger--variant_line:is(:disabled, [data-disabled], [aria-disabled="true"]) {
         color: graytext;
       }
     }
 
+    [data-marked]:not([data-mark]) > .mulbit-tabs__trigger--variant_line:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
+      background: linear-gradient(var(--mulbit-color-stroke-neutral-contrast), var(--mulbit-color-stroke-neutral-contrast)) bottom / calc(100% - var(--mulbit-dimension-x3) * 2) 2px no-repeat;
+    }
+
     .mulbit-tabs__bar--variant_pill {
+      --mulbit-mark-reach: 9px;
       border-radius: var(--mulbit-radius-full);
+      isolation: isolate;
       width: fit-content;
     }
 
     .mulbit-tabs__list--variant_pill {
-      padding: var(--mulbit-dimension-x1);
+      padding: var(--mulbit-dimension-x0_5);
       border-radius: inherit;
+    }
+
+    .mulbit-tabs__list--variant_pill:not([data-overflowing]) {
+      touch-action: pan-y;
     }
 
     .mulbit-tabs__indicator--variant_pill {
       top: var(--mulbit-mark-y);
       height: var(--mulbit-mark-height);
       left: var(--mulbit-mark-x);
-      right: calc(100% - var(--mulbit-mark-x) - var(--mulbit-mark-width));
-      min-width: calc(var(--mulbit-mark-width) * .88);
+      width: var(--mulbit-mark-width);
+      transform: var(--mulbit-drop-fill, none);
       z-index: -1;
       border-radius: var(--mulbit-radius-full);
       pointer-events: none;
       visibility: hidden;
-      --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-raised);
+      --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-weak);
       background: var(--mulbit-mark-fill);
-      box-shadow: 0 0 0 .5px var(--mulbit-material-rim-line), var(--mulbit-shadow-glass-control);
+      box-shadow: var(--mulbit-shadow-none);
+      opacity: var(--mulbit-drop-veil, 1);
+      transition: background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard);
       position: absolute;
     }
 
@@ -225,32 +297,16 @@
       visibility: visible;
     }
 
-    [data-mark="left"] > .mulbit-tabs__indicator--variant_pill {
-      transition: left calc(var(--mulbit-duration-morph) * .7) var(--mulbit-easing-enter), right calc(var(--mulbit-duration-morph) * 2) var(--mulbit-easing-liquid), background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard);
-      margin-right: auto;
-    }
-
-    [data-mark="right"] > .mulbit-tabs__indicator--variant_pill {
-      transition: right calc(var(--mulbit-duration-morph) * .7) var(--mulbit-easing-enter), left calc(var(--mulbit-duration-morph) * 2) var(--mulbit-easing-liquid), background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard);
-      margin-left: auto;
-    }
-
-    [data-mark="still"] > .mulbit-tabs__indicator--variant_pill {
-      transition: background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard), box-shadow var(--mulbit-duration-d4) var(--mulbit-easing-standard);
-    }
-
-    [data-held] > .mulbit-tabs__indicator--variant_pill {
-      background: var(--mulbit-color-bg-transparent);
-      box-shadow: var(--mulbit-shadow-none);
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-tabs__indicator--variant_pill {
+      --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-weak);
     }
 
     [data-disabled] > .mulbit-tabs__indicator--variant_pill {
-      background: var(--mulbit-color-bg-on-glass-weak);
       box-shadow: var(--mulbit-shadow-none);
     }
 
     @media (forced-colors: active) {
-      .mulbit-tabs__indicator--variant_pill, [data-held] > .mulbit-tabs__indicator--variant_pill {
+      .mulbit-tabs__indicator--variant_pill {
         background: highlight;
       }
 
@@ -263,21 +319,11 @@
     @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
       .mulbit-tabs__indicator--variant_pill {
         --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-weak-pressed);
-        box-shadow: var(--mulbit-shadow-none);
-      }
-
-      [data-held] > .mulbit-tabs__indicator--variant_pill {
-        background: var(--mulbit-mark-fill);
       }
     }
 
-    [data-mulbit-transparency="reduced"] [data-held] > .mulbit-tabs__indicator--variant_pill {
-      background: var(--mulbit-mark-fill);
-    }
-
-    [data-mulbit-transparency="reduced"] .mulbit-tabs__indicator--variant_pill {
+    :is([data-mulbit-transparency="reduced"], [data-mulbit-transparency="none"], [data-mulbit-contrast="more"]) .mulbit-tabs__indicator--variant_pill {
       --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-weak-pressed);
-      box-shadow: var(--mulbit-shadow-none);
     }
 
     .mulbit-tabs__trigger--variant_pill {
@@ -301,6 +347,39 @@
         color: highlighttext;
         forced-color-adjust: none;
       }
+
+      @media (hover: hover) and (pointer: fine) {
+        .mulbit-tabs__trigger--variant_pill:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])):hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+          color: highlighttext;
+        }
+      }
+    }
+
+    :has( > [data-under]) > .mulbit-tabs__trigger--variant_pill:not([data-under]) {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    @media (forced-colors: active) {
+      :has( > [data-under]) > .mulbit-tabs__trigger--variant_pill:not([data-under]) {
+        color: canvastext;
+      }
+    }
+
+    .mulbit-tabs__trigger--variant_pill[data-under] {
+      color: var(--mulbit-color-fg-on-glass);
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-tabs__trigger--variant_pill[data-under] {
+        color: highlighttext;
+        forced-color-adjust: none;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .mulbit-tabs__trigger--variant_pill[data-under]:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+          color: highlighttext;
+        }
+      }
     }
 
     .mulbit-tabs__trigger--variant_pill:active:not([data-active], [data-disabled]) {
@@ -319,7 +398,35 @@
     }
 
     [data-marked]:not([data-mark]) > .mulbit-tabs__trigger--variant_pill:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
-      background: var(--mulbit-color-bg-on-glass-raised);
+      background: var(--mulbit-color-bg-on-glass-weak);
+    }
+
+    .mulbit-tabs__inner--variant_pill {
+      transition: scale var(--mulbit-duration-d3) var(--mulbit-easing-standard);
+    }
+
+    [data-under] > .mulbit-tabs__inner--variant_pill {
+      scale: 1.1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mulbit-tabs__inner--variant_pill {
+        transition: none;
+      }
+
+      [data-under] > .mulbit-tabs__inner--variant_pill {
+        scale: 1;
+      }
+    }
+
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+      [data-under] > .mulbit-tabs__inner--variant_pill {
+        scale: 1;
+      }
+    }
+
+    :is([data-mulbit-transparency="reduced"], [data-mulbit-transparency="none"], [data-mulbit-contrast="more"]) [data-under] > .mulbit-tabs__inner--variant_pill {
+      scale: 1;
     }
 
     .mulbit-tabs__trigger--size_small {
@@ -380,12 +487,12 @@
     }
 
     .mulbit-tabs__trigger--variant_pill.mulbit-tabs__trigger--size_small {
-      min-height: max(var(--mulbit-dimension-x8), calc(var(--mulbit-line-height-t4) * 1.5));
+      min-height: max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5));
       padding-inline: var(--mulbit-dimension-x3_5);
     }
 
     .mulbit-tabs__trigger--variant_pill.mulbit-tabs__trigger--size_medium {
-      min-height: max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t5) * 1.5));
+      min-height: max(var(--mulbit-dimension-x10), calc(var(--mulbit-line-height-t5) * 1.5));
     }
   }
 }

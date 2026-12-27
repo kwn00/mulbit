@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { SearchField, useGlass } from "mulbit";
+import { corners, SearchField, useGlass } from "mulbit";
 import { type Page, PAGES } from "../manifest.ts";
 import { NAV } from "../nav.ts";
 import { linkTo } from "../router.ts";
@@ -68,7 +68,7 @@ export function SearchDialog() {
     >
       <Dialog.Portal>
         <Dialog.Backdrop className="search-backdrop" />
-        <Dialog.Popup ref={pane.ref} className={`${pane.className} search`} initialFocus={input} aria-label="문서 검색">
+        <Dialog.Popup ref={pane.ref} className={`${pane.className} search`} style={corners(32)} initialFocus={input} aria-label="문서 검색">
           <SearchField
             ref={input}
             variant="filled"

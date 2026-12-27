@@ -5,27 +5,45 @@ metadata:
   description: 유리의 색과 빛입니다.
 collection: color
 tokens:
-  # 유리의 색. 투명도는 뒤가 순검정이거나 순백이어도 글자가 읽히는 값이다 (test/unit/contrast.test.ts).
-  material.tint.clear: { light: "#ffffff14", dark: "#24262d1a", description: "거의 투명. 직접 고른 사진이나 영상 위에서만" }
-  material.tint.thin: { light: "#ffffff8c", dark: "#14191e6b", description: "작은 컨트롤. fg.on-glass 글자만" }
-  material.tint.regular: { light: "#ffffffb8", dark: "#14191e94", description: "내비게이션과 메뉴. 기본값" }
-  material.tint.thick: { light: "#ffffffdb", dark: "#14191ed1", description: "본문이나 입력이 놓이는 Dialog와 BottomSheet" }
-  material.tint.brand: { light: "#06697ac2", dark: "#056171c2", description: "brand 색유리. 흰 글자" }
-  material.tint.critical: { light: "#ae1323c2", dark: "#a4071ec2", description: "critical 색유리. 흰 글자" }
-  material.tint.neutral: { light: "#151a20c2", dark: "#f0f4f9c7", description: "검은 유리, 어두운 테마에서는 흰 유리" }
+  # 유리의 색조. 뒤의 밝기에 따라 얼마나 밝히거나 어둡게 할지 정한 필터다 (src/glass/tones.ts). 렌즈를 그리는 브라우저가 쓴다.
+  material.tone.clear: { light: 'url("#mulbit-tone-clear-light")', dark: 'url("#mulbit-tone-clear-dark")' }
+  material.tone.thin: { light: 'url("#mulbit-tone-thin-light")', dark: 'url("#mulbit-tone-thin-dark")' }
+  material.tone.regular: { light: 'url("#mulbit-tone-regular-light")', dark: 'url("#mulbit-tone-regular-dark")' }
+  material.tone.thick: { light: 'url("#mulbit-tone-thick-light")', dark: 'url("#mulbit-tone-thick-dark")' }
+  material.tone.brand: { light: 'url("#mulbit-tone-brand-light")', dark: 'url("#mulbit-tone-brand-dark")' }
+  material.tone.critical: { light: 'url("#mulbit-tone-critical-light")', dark: 'url("#mulbit-tone-critical-dark")' }
+  material.tone.neutral: { light: 'url("#mulbit-tone-neutral-light")', dark: 'url("#mulbit-tone-neutral-dark")' }
 
-  # 뒤의 밝기. 어두운 테마에서는 뒤를 먼저 어둡게 해서, 유리를 덜 칠하고도 흰 글자가 읽힌다.
-  material.brightness.clear: { light: "1", dark: ".9" }
-  material.brightness.thin: { light: "1", dark: ".6" }
-  material.brightness.regular: { light: "1", dark: ".6" }
-  material.brightness.thick: { light: "1", dark: ".6" }
+  # 지금 테마를 CSS가 골라 쓰는 스위치. 자기 테마에서는 값이 없고 다른 테마에서는 비어 있다: var(--mulbit-material-in-dark, 어두운 테마의 값)
+  material.in.light: { light: "initial", dark: " " }
+  material.in.dark: { light: " ", dark: "initial" }
+
+  # 색조 필터를 쓰지 못하는 브라우저의 색. 투명도는 뒤가 순검정이거나 순백이어도 on-glass 글자가 읽히는 값이다 (test/unit/contrast.test.ts).
+  material.tint.clear: { light: "#ffffff14", dark: "#ffffff0f", description: "거의 투명. 직접 고른 사진이나 영상 위에서만" }
+  material.tint.thin: { light: "#ffffff76", dark: "#ffffff12", description: "작은 컨트롤" }
+  material.tint.regular: { light: "#ffffff76", dark: "#ffffff12", description: "내비게이션. 기본값" }
+  material.tint.thick: { light: "#ffffffb4", dark: "#ffffff13", description: "본문이나 입력이 놓이는 메뉴와 Dialog, BottomSheet" }
+  material.tint.brand: { light: "#0a7385db", dark: "#087284db", description: "brand 색유리. 흰 글자" }
+  material.tint.critical: { light: "#c3202ddb", dark: "#c21f2cdb", description: "critical 색유리. 흰 글자" }
+  material.tint.neutral: { light: "#101215d6", dark: "#f4f6f9e0", description: "검은 유리, 어두운 테마에서는 흰 유리" }
+
+  # 뒤의 밝기. 색조 필터를 쓰지 못하는 브라우저만 쓴다. 뒤를 먼저 밝히거나 어둡게 해서, 유리를 덜 칠하고도 글자가 읽힌다.
+  material.brightness.clear: { light: "1", dark: "1" }
+  material.brightness.thin: { light: "1.15", dark: ".42" }
+  material.brightness.regular: { light: "1.15", dark: ".42" }
+  material.brightness.thick: { light: "1.2", dark: ".3" }
   material.brightness.tinted: { light: ".7", dark: ".7" }
   material.brightness.neutral: { light: ".7", dark: "1" }
 
   # 빛. 왼쪽 위에서 들어와 반대편 모서리로 나간다.
-  material.rim.bright: { light: "#ffffffe6", dark: "#ffffff80", description: "빛을 바로 받는 모서리" }
-  material.rim.dim: { light: "#ffffff59", dark: "#ffffff1f", description: "빛에서 먼 모서리" }
-  material.rim.line: { light: "#0d1c3314", dark: "#00000052", description: "밝은 배경에서도 가장자리가 보이게 하는 바깥 선" }
-  material.glow.inner: { light: "#ffffff66", dark: "#ffffff14", description: "안쪽으로 번지는 빛" }
-  material.glow.press: { light: "#ffffff99", dark: "#ffffff3d", description: "누른 자리에서 퍼지는 빛" }
-  material.dim: { light: "#0000007a", dark: "#0000007a", description: "clear 유리 뒤를 어둡게 하는 막" }
+  material.rim.bright: { light: "#ffffffdb", dark: "#ffffff91", description: "빛을 바로 받는 모서리" }
+  material.rim.dim: { light: "#ffffff4f", dark: "#ffffff2e", description: "빛에서 먼 모서리" }
+  material.rim.line: { light: "#00000012", dark: "#00000012", description: "사진이나 그림 위에서 가장자리 바로 바깥에 생기는 어두운 선. 고른 바탕과 글자 위에서는 그리지 않는다" }
+  material.rim.shade: { light: "#0000000d", dark: "#00000033", description: "테두리 바로 안쪽의 옅은 그늘. 굴절을 그리지 못하는 브라우저에서 유리의 두께를 보여 준다" }
+  material.glow.inner: { light: "#ffffff4d", dark: "#ffffff14", description: "안쪽으로 번지는 빛. 굴절을 그리지 못하는 브라우저에서만" }
+  material.glow.press: { light: "#ffffffcc", dark: "#ffffff2d", description: "누른 자리에서 퍼지는 빛" }
+  material.depth: { light: ".17", dark: ".4", description: "유리가 가장 두꺼울 때 더해지는 그림자의 짙기" }
+  material.dim: { light: "#00000082", dark: "#00000082", description: "clear 유리 뒤를 어둡게 하는 막" }
+  material.shade.over-plain: { light: ".065", dark: ".12", description: "밝은 단색 위에 놓인 버튼과 바의 그림자. 글자 위에서는 여기에 material.shade.over-text가 더해진다" }
+  material.shade.over-text: { light: ".25", dark: ".25", description: "본문으로 가득한 곳 위에서 버튼과 바의 그림자가 더 짙어지는 정도. 글자가 적거나 작으면 훨씬 덜하다" }
+  material.glow.below: { light: "#ffffff38", dark: "#ffffff00", description: "유리를 지나 아래로 새어 나온 빛. 밝은 바탕에서 그림자가 가장자리 바로 아래보다 조금 더 내려간 곳에서 가장 짙어진다" }

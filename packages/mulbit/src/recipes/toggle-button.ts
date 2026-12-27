@@ -1,10 +1,11 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { buttonBase, buttonSizes, lit, litGlass, whenFlat } from "./utils/index.ts";
+import { aloneIcons, buttonBase, buttonSizes, lit, litGlass, whenFlat } from "./utils/index.ts";
 
 const { color, duration, easing, scale } = vars;
 
-const forcedOn = { color: "HighlightText", background: "Highlight", forcedColorAdjust: "none" };
+const highlight = { background: "Highlight" };
+const forcedOn = { color: "HighlightText", ...highlight, forcedColorAdjust: "none", _hover: highlight, _active: highlight };
 
 /** Two icons in one place. The one that comes pops in, the one that goes makes room for it. */
 const layer = {
@@ -26,7 +27,8 @@ export default defineSlotRecipe({
     root: buttonBase.root,
     label: buttonBase.label,
     text: buttonBase.text,
-    icon: { ...buttonBase.icon, "&&": { display: "grid", gridTemplateRows: "minmax(0, 1fr)" } },
+    // Heavier than the size of an icon alone, which takes two class names.
+    icon: { ...buttonBase.icon, "&&&": { display: "grid", gridTemplateRows: "minmax(0, 1fr)" } },
     iconOff: {
       ...layer,
       transition: `opacity ${duration.color} ${easing.standard}, scale ${duration.morph} ${easing.liquid}`,
@@ -83,8 +85,6 @@ export default defineSlotRecipe({
           _pressed: {
             ...lit.neutral,
             "--mulbit-lit-veil-color": "var(--mulbit-toggle-veil)",
-            // The same light as before the press, so that it does not flare up at the turn.
-            "--mulbit-lit-color": lit.thin["--mulbit-lit-color"],
             ...whenFlat({ "--mulbit-lit-veil-color": "var(--mulbit-toggle-fill-pressed)" }),
             _forcedColors: forcedOn,
           },
@@ -107,5 +107,6 @@ export default defineSlotRecipe({
       },
     },
   },
+  compoundVariants: aloneIcons,
   defaultVariants: { variant: "filled", tone: "brand", size: "medium", layout: "withText" },
 });

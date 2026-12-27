@@ -9,11 +9,11 @@ export interface TabsVariants {
   fullWidth?: boolean | undefined;
 }
 
-export type TabsSlot = "root" | "bar" | "list" | "indicator" | "trigger" | "inner" | "icon" | "badge" | "content";
+export type TabsSlot = "root" | "bar" | "pane" | "list" | "indicator" | "trigger" | "inner" | "icon" | "badge" | "lens" | "content";
 
 export const tabs = /* @__PURE__ */ createSlotRecipe<TabsSlot, TabsVariants>(
   "mulbit-tabs",
-  ["root","bar","list","indicator","trigger","inner","icon","badge","content"],
+  ["root","bar","pane","list","indicator","trigger","inner","icon","badge","lens","content"],
   {"variant":["line","pill"],"size":["small","medium"],"fullWidth":["true"]},
   {"variant":"line","size":"medium"},
 );

@@ -5,16 +5,16 @@ import { BACKDROPS, type Backdrop, useBackdrop } from "../settings.ts";
 export interface StageProps {
   /** What lies behind, until the reader picks something else. */
   bg?: Backdrop;
-  /** The least height in px. @default 280 */
+  /** The least height in px. @default 300 */
   height?: number;
   align?: "center" | "start" | "stretch";
-  /** Space round the example in px. @default 32 */
+  /** Space round the example in px, for the shadows and for a thumb that is held, which grows out of its row. @default 40 */
   padding?: number;
   children?: ReactNode;
 }
 
 /** Glass on a white page cannot be seen, so every example lies on something. */
-export function Stage({ bg = "dawn", height = 280, align = "center", padding = 32, children }: StageProps) {
+export function Stage({ bg = "dawn", height = 300, align = "center", padding = 40, children }: StageProps) {
   const [picked] = useBackdrop();
   const id = picked === "auto" ? bg : picked;
   const backdrop = BACKDROPS.find((each) => each.id === id)!;

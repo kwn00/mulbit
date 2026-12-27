@@ -7,7 +7,9 @@
     .mulbit-card__root {
       min-width: 0;
       padding: var(--mulbit-card-padding);
-      border-radius: var(--mulbit-card-radius);
+      --mulbit-corner: var(--mulbit-card-radius);
+      border-radius: calc(var(--mulbit-card-radius) * var(--mulbit-corner-reach));
+      corner-shape: var(--mulbit-corner-shape);
       border: 0;
       flex-direction: column;
       display: flex;
@@ -52,6 +54,7 @@
       content: "";
       z-index: 1;
       border-radius: inherit;
+      corner-shape: inherit;
       pointer-events: none;
       background: var(--mulbit-color-bg-transparent);
       transition: background-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
@@ -112,7 +115,7 @@
       margin: 0;
     }
 
-    .mulbit-glass .mulbit-card__description {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-card__description {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 
@@ -145,7 +148,8 @@
     .mulbit-card__media {
       --mulbit-card-media-inset: 0px;
       aspect-ratio: var(--mulbit-card-media-ratio);
-      border-radius: max(var(--mulbit-radius-r3), calc(var(--mulbit-card-radius) - var(--mulbit-card-padding)));
+      border-radius: calc(max(var(--mulbit-radius-r3), var(--mulbit-card-radius) - var(--mulbit-card-padding)) * var(--mulbit-corner-reach));
+      corner-shape: var(--mulbit-corner-shape);
       flex-shrink: 0;
       position: relative;
       overflow: hidden;
@@ -154,6 +158,7 @@
     .mulbit-card__media:after {
       content: "";
       border-radius: inherit;
+      corner-shape: inherit;
       box-shadow: inset 0 0 0 1px var(--mulbit-color-stroke-neutral-subtle);
       pointer-events: none;
       position: absolute;
@@ -168,7 +173,7 @@
     }
 
     .mulbit-card__root > .mulbit-card__media {
-      --mulbit-card-media-corner: calc(var(--mulbit-card-radius) - var(--mulbit-card-media-inset));
+      --mulbit-card-media-corner: calc((var(--mulbit-card-radius) - var(--mulbit-card-media-inset)) * var(--mulbit-corner-reach));
       margin-inline: calc(var(--mulbit-card-media-inset) - var(--mulbit-card-padding));
       border-radius: 0;
     }
@@ -197,7 +202,7 @@
       }
     }
 
-    .mulbit-glass .mulbit-card__root--variant_solid {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-card__root--variant_solid {
       --mulbit-card-radius: var(--mulbit-radius-r4);
       background: var(--mulbit-color-bg-on-glass-weak);
       box-shadow: none;
@@ -227,6 +232,14 @@
 
     .mulbit-card__root > .mulbit-card__media--mediaInset_true {
       border-radius: var(--mulbit-card-media-corner);
+    }
+
+    .mulbit-card__root--variant_glass.mulbit-card__root--padding_none, .mulbit-card__root--variant_glass.mulbit-card__root--padding_medium {
+      --mulbit-card-radius: var(--mulbit-radius-r7);
+    }
+
+    .mulbit-card__root--variant_glass.mulbit-card__root--padding_large {
+      --mulbit-card-radius: var(--mulbit-radius-r8);
     }
   }
 }

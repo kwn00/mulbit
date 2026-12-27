@@ -4,8 +4,9 @@ import { FOCUS_RING_TRANSITION, focusRing, iconSlot, lineBox, text, truncate } f
 
 const { color, dimension, duration, easing, scale } = vars;
 
-const size = (item: string, space: string, gap: string, step: "t3" | "t4" | "t5", icon: string) => ({
-  root: { "--mulbit-button-group-item": lineBox(item, step) },
+/** `wide` is what an icon alone has: more room to the sides than above it, so that icons do not run together. */
+const size = (item: string, wide: string, space: string, gap: string, step: "t3" | "t4" | "t5", icon: string) => ({
+  root: { "--mulbit-button-group-item": lineBox(item, step), "--mulbit-button-group-wide": `max(${wide}, ${lineBox(item, step)})` },
   item: { ...text(step, "semibold"), _before: { width: space }, _after: { width: space } },
   icon: { ...iconSlot(icon), "&:not(:last-child)": { marginInlineEnd: gap, marginInlineStart: "-2px" } },
 });
@@ -26,14 +27,18 @@ const reach = {
 export default defineSlotRecipe({
   name: "button-group",
   description: "서로 관련 있는 버튼을 유리판 하나에 모읍니다.",
-  slots: ["root", "item", "icon", "text", "separator"],
+  slots: ["root", "item", "icon", "text", "separator", "bar", "spacer"],
   base: {
     root: {
       display: "inline-flex",
       alignItems: "center",
       gap: dimension.x0_5,
+      // In a row that is too narrow its labels are cut, and the row does not run out of the page.
+      minWidth: 0,
       maxWidth: "100%",
       padding: dimension.x1,
+      // Up and down scrolls the page, and to the side draws the glass along.
+      touchAction: "pan-y pinch-zoom",
       // An item has the corners of the pane less its padding, whether the pane lies or stands.
       borderRadius: `calc(var(--mulbit-button-group-item) / 2 + ${dimension.x1})`,
       _vertical: { flexDirection: "column", alignItems: "stretch" },
@@ -75,19 +80,45 @@ export default defineSlotRecipe({
       _horizontal: { height: "1px", marginInline: dimension.x2, marginBlock: dimension.x0_5 },
       _forcedColors: { background: "CanvasText" },
     },
+    // Several panes in one row. What shows between them can be pressed.
+    bar: {
+      display: "flex",
+      alignItems: "center",
+      gap: dimension.x2,
+      minWidth: 0,
+      pointerEvents: "none",
+      "& > *": { pointerEvents: "auto" },
+      // A group gives way before a button of its own does. Without one the buttons have to.
+      "&:not(:has(> [role=group])) > *": { flexShrink: 1 },
+      _vertical: { flexDirection: "column" },
+    },
+    spacer: { flex: "1 1 0", alignSelf: "stretch", minWidth: dimension.x2, minHeight: dimension.x2, "&&": { pointerEvents: "none" } },
   },
   variants: {
     size: {
-      small: size(dimension.x7, dimension.x1, dimension.x1, "t3", dimension.x3_5),
-      medium: size(dimension.x9, dimension.x2, dimension.x1_5, "t4", dimension.x4_5),
-      large: size(dimension.x11, dimension.x3, dimension.x1_5, "t5", dimension.x5),
+      small: size(dimension.x7, dimension.x10, dimension.x1, dimension.x1, "t3", dimension.x4),
+      medium: size(dimension.x9, dimension.x12, dimension.x2, dimension.x1_5, "t4", dimension.x5),
+      large: size(dimension.x11, dimension.x14, dimension.x3, dimension.x1_5, "t5", dimension.x6),
     },
     layout: {
       withText: { item: { _vertical: { justifyContent: "flex-start" } } },
       iconOnly: {
-        item: { flexShrink: 0, width: "var(--mulbit-button-group-item)", paddingInline: 0, "&::before, &::after": { content: "none" } },
+        item: {
+          width: "var(--mulbit-button-group-wide)",
+          paddingInline: 0,
+          "&::before, &::after": { content: "none" },
+          // Alone on its pane it makes it round.
+          "&:only-child": { width: "var(--mulbit-button-group-item)" },
+          _vertical: { width: "auto" },
+        },
       },
     },
   },
+  // An icon alone is larger than one beside a label.
+  compoundVariants: ([["small", dimension.x5], ["medium", dimension.x6], ["large", dimension.x7]] as const).map(([size, icon]) => ({
+    size,
+    layout: "iconOnly" as const,
+    css: { icon: iconSlot(icon) },
+  })),
   defaultVariants: { size: "medium", layout: "withText" },
 });

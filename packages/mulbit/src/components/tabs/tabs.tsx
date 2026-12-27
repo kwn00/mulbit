@@ -6,8 +6,8 @@ import { tabs, type TabsSlot, type TabsVariants } from "../../generated/recipes/
 import { useGlass } from "../../glass/use-glass.ts";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
-import { useTravellingMark } from "../../utils/use-travelling-mark.ts";
-import { useOverflowFade } from "./use-overflow-fade.ts";
+import { useOverflowFade } from "../../utils/use-overflow-fade.ts";
+import { LENS, ROOM, useTravellingMark } from "../../utils/use-travelling-mark.ts";
 
 const Classes = createContext<Record<TabsSlot, string>>(tabs());
 
@@ -42,11 +42,13 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
   const pill = variants.variant === "pill";
   const classes = tabs(variants);
   const pane = useGlass({ material: "regular", elevation: "bar", disabled: !pill });
-  // The line is as wide as what is written on the tab, the pill as wide as the tab.
-  const mark = useTravellingMark({ chosen: pill ? "[data-active]" : "[data-active] > span", reveal: true });
+  // The line is as wide as what is written on the tab, the pill as wide as the tab. Only the pill can be dragged.
+  const mark = useTravellingMark({ chosen: pill ? "[data-active]" : "[data-active] > span", items: pill ? "[role=tab]" : undefined, reveal: true });
   return (
     <Classes.Provider value={classes}>
-      <div ref={pane.ref} className={cx(pane.className, classes.bar, className)} style={style}>
+      {/* The lens lies over the list and not in it, where it would be cut off. */}
+      <div className={cx(classes.bar, className)} style={style} {...(pill ? { [ROOM]: "" } : {})}>
+        {pill && <span ref={pane.ref} className={cx(pane.className, classes.pane)} aria-hidden />}
         <BaseTabs.List
           {...rest}
           ref={useMergedRefs<HTMLDivElement>(ref, mark, useOverflowFade())}
@@ -57,6 +59,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
           <span className={classes.indicator} aria-hidden />
           {children}
         </BaseTabs.List>
+        {pill && <span className={classes.lens} {...{ [LENS]: "" }} aria-hidden />}
       </div>
     </Classes.Provider>
   );

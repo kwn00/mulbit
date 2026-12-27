@@ -43,7 +43,7 @@ button.className = `${pane} ${save.root}`;
 | `criticalSolid` | `critical` |
 | `glass` | `thin` |
 | `clear` | `clear` |
-| `neutralWeak`, `ghost` | 유리가 아닙니다 |
+| `neutralWeak`, `brandWeak`, `criticalWeak`, `ghost` | 유리가 아닙니다 |
 
 사용할 수 없는 버튼은 유리를 떼고 `actionButton({ disabled: true })`로 만듭니다.
 
@@ -61,20 +61,31 @@ button.className = `${pane} ${save.root}`;
 
 ## Refraction
 
-클래스만으로는 흐린 유리까지 그려집니다. 굴절은 `attachLens`가 더합니다. 크기나 둥글기가 바뀌면 렌즈를 다시 맞추고, 지원하지 않는 브라우저에서는 아무 일도 하지 않습니다.
+클래스만으로는 흐린 유리까지 그려집니다. 가장자리의 굴절은 `attachLens`가 더합니다. 크기나 둥글기가 바뀌면 렌즈를 다시 맞추고, 화면에서 멀어지면 떼어 둡니다. 굴절을 그리지 못하는 브라우저에서는 크기에 맞춰 유리의 두께만 정합니다.
 
 ```ts
 import { attachLens } from "mulbit/glass";
 
 const pane = document.querySelector<HTMLElement>(".mulbit-glass")!;
-const detach = attachLens(pane, {
-  bezel: 22, // 둥글게 깎인 테두리의 너비(px)
-  depth: 34, // 뒤까지의 거리(px). 클수록 많이 휩니다
-});
+const detach = attachLens(pane);
 
 // 요소를 없앨 때
 detach();
 ```
+
+넘기지 않은 값은 기본 유리와 같습니다. 렌즈처럼 눈에 띄게 만들고 싶을 때만 바꾸세요.
+
+| 옵션 | 하는 일 | 기본값 |
+| --- | --- | --- |
+| `bezel` | 버튼 높이에서 둥글게 깎인 테두리의 너비(px). 유리가 크면 1.8배까지 넓어집니다 | `16` |
+| `share` | 테두리가 차지할 수 있는 가장 큰 몫. 짧은 변에 견준 값입니다 | `0.29` |
+| `bend` | 맨 끝이 얼마나 안쪽을 비추는지. 테두리 너비의 배수입니다 | `2.55` |
+| `dispersion` | 테두리에서 색이 갈라지는 정도. 0.1 정도까지 씁니다 | `0` |
+| `light` | 테두리에 맺히는 빛의 세기 | `1` |
+| `crisp` | 아래에 작은 글자가 있을 때 가운데를 또렷하게 둡니다 | `false` |
+| `materialize` | 나타날 때 굴절과 빛이 0에서부터 자랍니다 | `false` |
+
+뒤의 밝기에 따라 어두워지거나 밝아지고, 누른 자리에서 빛이 번지는 일은 `useGlass`와 React 컴포넌트에만 있습니다. 클래스로 만든 유리는 둘러싼 테마를 그대로 따릅니다. 어두운 사진 위에 놓는다면 요소에 `data-mulbit-theme="dark"`를 붙이세요.
 
 `mulbit/glass`에는 React용 `useGlass`도 들어 있어 번들러와 함께 써야 합니다. 쓰지 않는 코드는 번들러가 걷어 내므로 React가 결과물에 남지는 않습니다.
 

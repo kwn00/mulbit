@@ -1,0 +1,260 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-glass-group__root {
+      isolation: isolate;
+      position: relative;
+    }
+
+    .mulbit-glass-group__holder {
+      pointer-events: none;
+      z-index: -1;
+      position: absolute;
+      inset: 0;
+    }
+
+    .mulbit-glass-group__holder:empty {
+      display: none;
+    }
+
+    .mulbit-glass-group__sheet {
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .mulbit-glass-group__shade {
+      pointer-events: none;
+      clip-path: var(--mulbit-glass-group-outside);
+      position: absolute;
+      inset: 0;
+    }
+
+    .mulbit-glass-group__cast {
+      pointer-events: none;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+      overflow: visible;
+    }
+
+    .mulbit-glass-group__cast > .mulbit-glass-group__cast {
+      clip-path: var(--mulbit-glass-group-outline);
+    }
+
+    .mulbit-glass-group__cast > .mulbit-glass-group__cast[data-outside] {
+      clip-path: var(--mulbit-glass-group-outside);
+    }
+
+    .mulbit-glass-group__pane {
+      pointer-events: none;
+      clip-path: var(--mulbit-glass-group-outline);
+      transition-behavior: allow-discrete;
+      border-radius: 0;
+      transition: box-shadow 1ms;
+      position: absolute;
+      inset: 0;
+    }
+
+    .mulbit-glass-group__pane[data-lens] {
+      clip-path: inset(1px);
+      background: none;
+    }
+
+    .mulbit-glass-group__pane:before {
+      display: none;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-glass-group__pane:before {
+        display: none;
+      }
+    }
+
+    .mulbit-glass-group__inner {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+    }
+
+    [data-lens] > .mulbit-glass-group__inner {
+      clip-path: var(--mulbit-glass-group-outline);
+      background: var(--mulbit-glass-tint);
+    }
+
+    .mulbit-glass-group__rim {
+      pointer-events: none;
+      opacity: var(--mulbit-glass-rim-opacity);
+      position: absolute;
+      inset: 0;
+    }
+
+    [data-lens] > .mulbit-glass-group__rim {
+      clip-path: var(--mulbit-glass-group-outline);
+    }
+
+    .mulbit-glass-group__rim:before {
+      content: "";
+      pointer-events: none;
+      background: var(--mulbit-material-rim-bright);
+      box-shadow: 0 0 0 48px var(--mulbit-material-rim-bright);
+      clip-path: var(--mulbit-glass-group-outside);
+      position: absolute;
+      inset: 0;
+      transform: translate(.5px, .5px);
+    }
+
+    .mulbit-glass-group__rim:after {
+      content: "";
+      pointer-events: none;
+      background: var(--mulbit-material-rim-bright);
+      box-shadow: 0 0 0 48px var(--mulbit-material-rim-bright);
+      clip-path: var(--mulbit-glass-group-outside);
+      position: absolute;
+      inset: 0;
+      transform: translate(-.5px, -.5px);
+    }
+
+    .mulbit-glass-group__rim > svg {
+      pointer-events: none;
+      fill: none;
+      width: 100%;
+      height: 100%;
+      stroke: var(--mulbit-material-rim-dim);
+      stroke-width: 2px;
+      position: absolute;
+      inset: 0;
+      overflow: visible;
+    }
+
+    :where([data-mulbit-window="inactive"]) .mulbit-glass-group__rim {
+      opacity: calc(var(--mulbit-glass-rim-opacity) * .3);
+    }
+
+    @media (prefers-contrast: more) {
+      .mulbit-glass-group__rim {
+        display: none;
+      }
+    }
+
+    :where([data-mulbit-contrast="more"], [data-mulbit-transparency="none"]) .mulbit-glass-group__rim {
+      display: none;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-glass-group__rim {
+        opacity: 1;
+        display: block;
+      }
+
+      .mulbit-glass-group__rim:before, .mulbit-glass-group__rim:after {
+        display: none;
+      }
+
+      .mulbit-glass-group__rim > svg {
+        stroke: canvastext;
+      }
+    }
+
+    .mulbit-glass-group__light {
+      pointer-events: none;
+      background: radial-gradient(var(--mulbit-glass-group-light, circle 1px at 0 0), var(--mulbit-material-glow-press) 20%, transparent);
+      position: absolute;
+      inset: 0;
+    }
+
+    .mulbit-glass-group__light:not([data-lit]), [data-lens] > .mulbit-glass-group__light {
+      display: none;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-glass-group__light {
+        display: none;
+      }
+    }
+
+    .mulbit-glass-group__ghosts {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+    }
+
+    .mulbit-glass-group__ghosts > * {
+      box-sizing: border-box;
+      margin: 0;
+      position: absolute;
+    }
+
+    .mulbit-glass-group__item {
+      outline-offset: 2px;
+      appearance: none;
+      font: inherit;
+      transition: outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      border: 0;
+      outline: 2px solid #0000;
+      margin: 0;
+      padding: 0;
+      text-decoration: none;
+    }
+
+    .mulbit-glass-group__item:focus-visible {
+      outline-color: var(--mulbit-color-stroke-focus-ring);
+      outline-width: 2px;
+      outline-style: solid;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-glass-group__item {
+        outline-width: 0;
+      }
+
+      .mulbit-glass-group__item:focus-visible {
+        outline-width: 2px;
+        outline-color: highlight;
+      }
+    }
+
+    .mulbit-glass-group__item:is(button, a, label) {
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .mulbit-glass-group__item:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      cursor: not-allowed;
+      color: var(--mulbit-color-fg-on-glass-disabled);
+    }
+
+    .mulbit-glass-group__item[data-moving] {
+      transition: none;
+    }
+
+    .mulbit-glass-group__item[hidden] {
+      display: none;
+    }
+
+    [data-flowing] .mulbit-glass-group__item {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: none;
+      background: none;
+    }
+
+    [data-flowing] .mulbit-glass-group__item:before {
+      display: none;
+    }
+
+    .mulbit-glass-group__item--shape_pill {
+      border-radius: var(--mulbit-radius-full);
+    }
+
+    .mulbit-glass-group__item--shape_rounded {
+      border-radius: var(--mulbit-radius-r6);
+    }
+  }
+}
+
+@layer utilities;

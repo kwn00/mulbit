@@ -28,6 +28,12 @@ function resolve(parent: string, nested: string): string {
     .join(",");
 }
 
+/**
+ * `.mulbit-glass &` is said of what lies on glass. Where the pane is a layer of its own, what lies on it is beside it
+ * and not in it, and wears `mulbit-on-glass`.
+ */
+const onGlass = (selector: string) => selector.replaceAll(".mulbit-glass &", ":is(.mulbit-glass,.mulbit-on-glass) &");
+
 /** Splits at the commas that are not inside brackets. */
 function split(list: string): string[] {
   const parts: string[] = [];
@@ -64,7 +70,7 @@ function walk(style: StyleObject, selector: string, around: string[], out: Rule[
       const at = [...around];
       for (const step of steps) {
         if (step.startsWith("@")) at.push(step);
-        else to = resolve(to, step);
+        else to = resolve(to, onGlass(step));
       }
       walk(entry, to, at, out);
     });

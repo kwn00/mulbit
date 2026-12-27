@@ -2,17 +2,21 @@ import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
 import { FOCUS_RING_TRANSITION, focusRing, iconSlot, resetButton, text, truncate } from "./utils/index.ts";
 
+/** What stands beside the glass has to turn light by itself when dark content passes beneath. */
+const OVER_DARK = ":has(> [data-over-dark]) > * > &";
 const { color, dimension, duration, easing, radius, zIndex } = vars;
 
+const turn = `color ${duration.d8} ${easing.standard}`;
 const besides = (side: "left" | "right") => `max(${dimension.dockGap}, env(safe-area-inset-${side}))`;
 /** The glass a side shares. It does not rise under a button that cannot be used. */
 const capsule = {
   display: "flex",
   borderRadius: radius.full,
+  // The page does not scroll by it. A finger that is dragged off it draws the glass along.
+  touchAction: "pinch-zoom",
   "&:empty": { display: "none" },
-  "&:has(:is(:disabled,[aria-disabled=true]):active)": { scale: "1", "--mulbit-glass-glow": 0 },
+  "&:has(:is(:disabled,[aria-disabled=true]):active)": { scale: "1" },
 };
-const page = (share: string) => `color-mix(in srgb, var(--mulbit-scroll-edge, ${color.bg.layerDefault}) ${share}, transparent)`;
 
 export default defineSlotRecipe({
   name: "top-navigation",
@@ -30,15 +34,15 @@ export default defineSlotRecipe({
       paddingBottom: dimension.x2,
       paddingLeft: besides("left"),
       paddingRight: besides("right"),
-      // What passes under the gradient between the buttons can still be pressed.
+      // What passes under between the buttons can still be pressed.
       pointerEvents: "none",
-      "& > *": { pointerEvents: "auto" },
+      "& > :not([aria-hidden])": { pointerEvents: "auto" },
     },
     leading: { gridColumn: 1, justifySelf: "start", ...capsule },
     trailing: { gridColumn: 3, justifySelf: "end", ...capsule },
     heading: { gridColumn: 2, gridRow: 1, minWidth: 0, display: "flex", flexDirection: "column" },
-    title: { ...truncate, margin: 0, ...text("t6", "bold"), color: color.fg.neutral },
-    subtitle: { ...truncate, margin: 0, ...text("t2"), color: color.fg.neutralMuted },
+    title: { ...truncate, margin: 0, ...text("t6", "bold"), color: color.fg.neutral, transition: turn, [OVER_DARK]: { color: color.fg.onMedia } },
+    subtitle: { ...truncate, margin: 0, ...text("t2"), color: color.fg.onGlassMuted, transition: turn, [OVER_DARK]: { color: color.fg.onMedia } },
     button: {
       ...resetButton,
       ...focusRing("inside"),
@@ -80,41 +84,17 @@ export default defineSlotRecipe({
       },
       start: {
         root: { gridTemplateColumns: "auto minmax(0, 1fr) auto" },
-        heading: { paddingInline: dimension.x1, "&:first-child": { gridColumnStart: 1 }, "&:last-child": { gridColumnEnd: 4, paddingInlineEnd: 0 } },
+        heading: { paddingInline: dimension.x1, "&:first-child, [aria-hidden] + &": { gridColumnStart: 1 }, "&:last-child": { gridColumnEnd: 4, paddingInlineEnd: 0 } },
       },
     },
     /** With a line under the title both are a step smaller. */
-    withSubtitle: { true: { title: text("t5", "bold") } },
-    /** What passes beneath fades into the colour of the page, so that the title stays readable. */
-    scrollEdge: {
+    withSubtitle: {
       true: {
-        root: {
-          _before: {
-            content: '""',
-            position: "absolute",
-            inset: 0,
-            bottom: `calc(${dimension.x5} * -1)`,
-            zIndex: -1,
-            pointerEvents: "none",
-            // Nearly the page itself down to the last line of the title, and then gone within a few steps.
-            background: `linear-gradient(to bottom, ${page("97%")}, ${page("95%")} calc(100% - 32px), ${page("80%")} calc(100% - 22px), ${page("46%")} calc(100% - 12px), ${page("14%")} calc(100% - 4px), transparent)`,
-          },
-          // At the very top there is nothing beneath yet. Browsers without this always show it.
-          "@supports (animation-timeline: scroll())": {
-            _before: {
-              // Also where nothing scrolls, as the animation does not run there at all.
-              opacity: 0,
-              animationName: "mulbit-scroll-edge",
-              animationTimingFunction: "linear",
-              animationFillMode: "both",
-              animationTimeline: "scroll(nearest block)",
-              animationRange: "0 32px",
-            },
-          },
-        },
+        // The small line stands lower than a title alone, where the page is fading only just.
+        root: { "--mulbit-edge-further": dimension.x2_5 },
+        title: text("t5", "bold"),
       },
     },
   },
-  keyframes: { "scroll-edge": { from: { opacity: "0" }, to: { opacity: "1" } } },
-  defaultVariants: { position: "sticky", align: "center", scrollEdge: true },
+  defaultVariants: { position: "sticky", align: "center" },
 });

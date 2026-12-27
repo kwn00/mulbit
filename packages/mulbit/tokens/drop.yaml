@@ -1,0 +1,25 @@
+kind: Tokens
+metadata:
+  id: drop
+  name: Drop
+  description: Switch, Slider, SegmentedControl에서 손가락 아래 놓인 물방울입니다. 가만히 있을 때는 단단한 흰 면이고, 누르면 맑은 렌즈가 됩니다.
+collection: color
+tokens:
+  # 가만히 있을 때.
+  material.drop.fill: { light: $color.palette.static-white, dark: $color.palette.static-white, description: "Switch와 Slider의 손잡이" }
+  material.drop.shadow: { light: "0 0 5px #0000000f, 0 1px 3px #0000001a, 0 3px 10px #00000014", dark: "0 0 5px #0000001f, 0 1px 3px #00000047, 0 3px 10px #00000033", description: "손잡이의 그림자" }
+  material.drop.mark: { light: "#ffffff80", dark: "#ffffff2b", description: "SegmentedControl에서 고른 칸" }
+  material.drop.mark-on-glass: { light: "#ffffff80", dark: "#ffffff14", description: "Dialog처럼 유리 위에 놓인 SegmentedControl에서 고른 칸. 뒤가 희어도 글자가 읽힌다" }
+  material.drop.mark-rim: { light: "inset 0 0 2px 1.25px #fffffff2, 0 0 0 .4px #00000026", dark: "inset 0 0 1.5px .5px #ffffff38, 0 0 0 .5px #0000004d", description: "고른 칸의 밝은 테두리와 그 바깥의 가는 선" }
+
+  # 들렸을 때의 렌즈. 굴절은 필터가 맡고, 여기 있는 것은 어느 브라우저에서나 보인다.
+  material.drop.edge: { light: "0 0 0 .4px #00000024", dark: "0 0 0 .4px #ffffff4d", description: "렌즈의 가는 윤곽선" }
+  material.drop.shine: { light: "#fffffff2", dark: "#ffffff38", description: "위와 아래 가장자리에 고인 빛" }
+  material.drop.shade: { light: "#0000000e", dark: "#00000024", description: "렌즈 가운데의 옅은 그늘" }
+  material.drop.sides: { light: "inset 2.1px 0 1.2px -1.4px #0000007a, inset -2.1px 0 1.2px -1.4px #0000005c", dark: "inset 2.1px 0 1.2px -1.4px #ffffff66, inset -2.1px 0 1.2px -1.4px #ffffff66", description: "양 끝의 짙은 선" }
+  material.drop.rim: { light: "#00000017", dark: "#ffffff24", description: "둥글게 깎인 테두리의 옅은 그늘" }
+  material.drop.shadow-held: { light: "0 1px 3px #0000000a, 0 10px 16px -2px #00000017", dark: "0 1px 3px #00000033, 0 10px 16px -2px #0000005c", description: "들린 렌즈의 그림자" }
+  # 테두리의 네 모서리에서 갈라진 빛.
+  material.drop.rose: { light: "#f08fee4d", dark: "#ff9df23d" }
+  material.drop.aqua: { light: "#5fdcee40", dark: "#7fe9ff3d" }
+  material.drop.amber: { light: "#ffdb6640", dark: "#ffd98a33" }

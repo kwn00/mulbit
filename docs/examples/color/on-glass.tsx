@@ -10,7 +10,7 @@ const times = [
 export default function OnGlass() {
   const [chosen, setChosen] = useState("오후");
   return (
-    <GlassSurface elevation="floating" style={{ display: "grid", gap: 20, width: "min(100%, 340px)", padding: 24, borderRadius: 32 }}>
+    <GlassSurface material="thick" elevation="floating" style={{ display: "grid", gap: 20, width: "min(100%, 340px)", padding: 24, borderRadius: 32 }}>
       <div>
         <Text as="p" textStyle="t7" weight="bold" tone="onGlass">
           속초 해변

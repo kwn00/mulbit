@@ -1,7 +1,7 @@
 ---
 title: Alert Dialog
 description: 되돌리기 어려운 일을 하기 전에 한 번 더 묻는 창입니다.
-keywords: ["얼럿", "알럿", "확인 창", "경고", "컨펌", "삭제 확인", "alert", "confirm", "alertdialog"]
+keywords: ["얼럿", "알럿", "확인 창", "경고", "컨펌", "삭제 확인", "액션 시트", "alert", "confirm", "alertdialog"]
 ---
 
 <Example name="alert-dialog/preview" bg="dawn" />
@@ -27,7 +27,7 @@ import { ActionButton, AlertDialog } from "mulbit";
 </AlertDialog.Root>;
 ```
 
-바깥을 눌러도 닫히지 않으므로 실수로 지나칠 수 없습니다. 취소는 옅은 면, 행동은 색유리로 정해져 있고 바꿀 수 없습니다. 어디서 만나든 같은 모습이어야 급할 때도 잘못 누르지 않습니다.
+바깥을 눌러도 닫히지 않으므로 실수로 지나칠 수 없습니다. 취소는 옅은 면, 행동은 색유리로 정해져 있고 바꿀 수 없습니다. 어디서 만나든 같은 모습이어야 급할 때도 잘못 누르지 않습니다. 유리로 된 버튼을 트리거로 쓰면 [Dialog](#dialog)처럼 그 버튼이 창으로 자라납니다.
 
 ## Examples
 
@@ -36,6 +36,16 @@ import { ActionButton, AlertDialog } from "mulbit";
 `critical`은 무언가를 없애거나 잃게 하는 행동에만 씁니다. 보내기나 로그아웃처럼 잃는 것이 없다면 기본값인 `brand`로 둡니다.
 
 <Example name="alert-dialog/tones" bg="mist" />
+
+### Anchored
+
+누른 버튼 하나에 딸린 물음이라면 `anchored`를 켭니다. 창이 버튼에서 자라나 그 자리를 덮으므로 무엇에 대한 물음인지 바로 알 수 있습니다. 예제에서 닫기를 눌러 보세요.
+
+<Example name="alert-dialog/anchored" bg="reef" height={420} />
+
+메뉴처럼 가벼운 창이라 뒤 화면이 어두워지지 않고, 바깥을 누르면 아무것도 바꾸지 않고 닫힙니다. 너비는 240px까지이고 답은 위아래로 쌓이므로 셋까지 두어도 됩니다. 버튼은 모두 회색이고 `tone="critical"`은 글자만 붉게 칠합니다. 코드로 열면 덮을 버튼이 없으므로 화면 가운데에 뜹니다.
+
+계정 삭제처럼 잃는 것이 크다면 `anchored`를 쓰지 마세요. 화면 가운데에서 하던 일을 멈추게 하는 편이 안전합니다.
 
 ### Waiting
 
@@ -132,8 +142,8 @@ import { ActionButton, AlertDialog } from "mulbit";
 ## Accessibility
 
 - 열리면 초점이 취소 버튼에 놓입니다. <kbd>Enter</kbd>를 습관처럼 눌러도 아무것도 사라지지 않습니다. 취소 버튼이 없으면 행동 버튼에 놓입니다.
-- <kbd>Esc</kbd>는 취소와 같습니다. 행동을 처리하는 동안에는 동작하지 않습니다.
-- <kbd>Tab</kbd>은 두 버튼 사이를 오가고, 닫히면 초점이 열었던 버튼으로 돌아갑니다. 그 버튼이 사라졌고 둘레에도 초점을 받을 곳이 없으면 `<main>`으로 갑니다.
+- <kbd>Esc</kbd>는 취소와 같습니다. `anchored`일 때는 바깥을 눌러도 같습니다. 행동을 처리하는 동안에는 둘 다 동작하지 않습니다.
+- <kbd>Tab</kbd>은 버튼 사이를 오가고, 닫히면 초점이 열었던 버튼으로 돌아갑니다. 그 버튼이 사라졌고 둘레에도 초점을 받을 곳이 없으면 `<main>`으로 갑니다.
 - 스크린 리더는 창이 뜨는 즉시 제목과 설명을 이어서 읽습니다. 그래서 되돌릴 수 없다는 말은 버튼이 아니라 `description`에 써야 합니다.
 - 기다리는 동안 행동 버튼은 초점을 잃지 않고 `aria-busy`로 진행 중임을 알립니다.
 - 실패를 알리는 글에는 예제처럼 `role="alert"`을 붙이세요. 이미 열린 창의 설명이 바뀌는 것은 저절로 읽히지 않습니다.

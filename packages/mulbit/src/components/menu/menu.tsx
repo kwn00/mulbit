@@ -1,7 +1,17 @@
 "use client";
 
 import { Menu as BaseMenu } from "@base-ui/react/menu";
-import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode, useContext, useId } from "react";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  forwardRef,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useId,
+  useRef,
+} from "react";
 import { menu, type MenuVariants } from "../../generated/recipes/menu.ts";
 import { useGlass } from "../../glass/use-glass.ts";
 import { CheckIcon, ChevronRightIcon } from "../../icons.tsx";
@@ -9,6 +19,7 @@ import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { useKoreanTypeahead } from "../../utils/korean-typeahead.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { over, useAnchor, usePopOut } from "../../utils/use-pop-out.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
 
 const Size = createContext<MenuVariants["size"]>(undefined);
@@ -30,38 +41,79 @@ export const MenuTrigger = BaseMenu.Trigger;
 
 interface PopupProps
   extends BaseMenu.Popup.Props,
-    Pick<BaseMenu.Positioner.Props, "side" | "align" | "sideOffset" | "alignOffset" | "collisionPadding"> {
+    Pick<BaseMenu.Positioner.Props, "side" | "align" | "alignOffset" | "collisionPadding"> {
+  sideOffset?: BaseMenu.Positioner.Props["sideOffset"] | "over";
   /** How far it stays from the edges of the screen, in px. @default 12 */
   collisionPadding?: BaseMenu.Positioner.Props["collisionPadding"];
   /** Where the menu is put. @default document.body */
   container?: BaseMenu.Portal.Props["container"];
 }
 
+/** The least a pointer has to move, in px, for a press to have been a drag to a row. */
+const DRAG = 8;
+
+/**
+ * Pressing, moving to a row and letting go there chooses it. When the menu lies over its button, a slow press
+ * also ends over a row without having gone there. That release is kept from the rows.
+ */
+function useFirstRelease() {
+  const from = useRef<{ x: number; y: number } | "released">(undefined);
+  const off = useRef<() => void>(undefined);
+  const ref = useCallback((popup: HTMLElement | null) => {
+    off.current?.();
+    off.current = undefined;
+    if (!popup) return;
+    const page = popup.ownerDocument;
+    from.current = undefined;
+    const move = (event: MouseEvent) => {
+      if (event.buttons === 0) from.current = "released";
+      else from.current ??= { x: event.clientX, y: event.clientY };
+    };
+    page.addEventListener("mousemove", move, { passive: true, capture: true });
+    off.current = () => page.removeEventListener("mousemove", move, { capture: true });
+  }, []);
+  const end = (event: ReactMouseEvent) => {
+    const start = from.current;
+    from.current = "released";
+    if (start === "released") return;
+    if (!start || Math.hypot(event.clientX - start.x, event.clientY - start.y) < DRAG) event.stopPropagation();
+  };
+  return { ref, end };
+}
+
 const MenuPopup = forwardRef<HTMLDivElement, PopupProps>(function MenuPopup(
-  { side, align, sideOffset, alignOffset, collisionPadding = 12, container, className, children, onKeyDownCapture, ...props },
+  { side, align, sideOffset, alignOffset, collisionPadding = 12, container, className, children, onKeyDownCapture, onMouseUpCapture, ...props },
   ref,
 ) {
   const classes = useClasses();
-  const pane = useGlass({ material: "regular", elevation: "floating" });
+  const pane = useGlass({ material: "thick", elevation: "floating" });
+  const popOut = usePopOut();
+  const { anchor, anchorRef } = useAnchor();
+  const release = useFirstRelease();
   const returnFocus = useReturnFocus(props.finalFocus !== undefined);
   const find = useKoreanTypeahead();
   return (
     <BaseMenu.Portal container={container} {...useScopedTheme()}>
       <BaseMenu.Positioner
         className={classes.positioner}
+        anchor={anchor}
         side={side}
         align={align}
-        sideOffset={sideOffset}
+        sideOffset={sideOffset === "over" ? over : sideOffset}
         alignOffset={alignOffset}
         collisionPadding={collisionPadding}
       >
         <BaseMenu.Popup
           {...props}
+          onMouseUpCapture={(event) => {
+            onMouseUpCapture?.(event);
+            release.end(event);
+          }}
           onKeyDownCapture={(event) => {
             onKeyDownCapture?.(event);
             if (!event.defaultPrevented) find(event);
           }}
-          ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, returnFocus)}
+          ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, anchorRef, popOut, release.ref, returnFocus)}
           className={withClass(cx(pane.className, classes.popup), className)}
         >
           <div className={classes.list} role="presentation">
@@ -80,12 +132,15 @@ export interface MenuContentProps extends PopupProps {
   side?: PopupProps["side"];
   /** Which edge of the trigger it lines up with. @default "start" */
   align?: PopupProps["align"];
-  /** How far it is from the trigger, in px. @default 8 */
+  /**
+   * `"over"` puts it in the place of the trigger, which turns into the menu and comes back when it closes.
+   * A number puts it beside the trigger, that many px away. @default "over"
+   */
   sideOffset?: PopupProps["sideOffset"];
 }
 
 export const MenuContent = forwardRef<HTMLDivElement, MenuContentProps>(function MenuContent(
-  { size, side = "bottom", align = "start", sideOffset = 8, ...props },
+  { size, side = "bottom", align = "start", sideOffset = "over", ...props },
   ref,
 ) {
   return (
@@ -114,7 +169,7 @@ type Named = MenuItemContentProps & { children?: ReactNode; "aria-label"?: strin
 function useRow(
   { prefixIcon, suffix, description, children, "aria-label": name, label }: Named,
   classes: ReturnType<typeof useClasses>,
-  end?: ReactNode,
+  { tick, end }: { tick?: ReactNode; end?: ReactNode } = {},
 ) {
   const id = useId();
   const described = [description && `${id}-description`, suffix && `${id}-suffix`].filter(Boolean).join(" ");
@@ -126,6 +181,7 @@ function useRow(
     "data-label": label,
     children: (
       <>
+        {tick}
         {prefixIcon && (
           <span className={classes.icon} aria-hidden>
             {prefixIcon}
@@ -199,9 +255,13 @@ export const MenuCheckboxItem = forwardRef<HTMLElement, MenuCheckboxItemProps>(f
   const row = useRow(
     { prefixIcon, suffix, description, children, "aria-label": name, label: props.label },
     classes,
-    <BaseMenu.CheckboxItemIndicator keepMounted className={classes.check} render={<span />}>
-      <CheckIcon />
-    </BaseMenu.CheckboxItemIndicator>,
+    {
+      tick: (
+        <BaseMenu.CheckboxItemIndicator keepMounted className={classes.check} render={<span />}>
+          <CheckIcon />
+        </BaseMenu.CheckboxItemIndicator>
+      ),
+    },
   );
   return <BaseMenu.CheckboxItem {...row} {...props} ref={ref} className={withClass(classes.item, className)} />;
 });
@@ -216,9 +276,13 @@ export const MenuRadioItem = forwardRef<HTMLElement, MenuRadioItemProps>(functio
   const row = useRow(
     { prefixIcon, suffix, description, children, "aria-label": name, label: props.label },
     classes,
-    <BaseMenu.RadioItemIndicator keepMounted className={classes.check} render={<span />}>
-      <CheckIcon />
-    </BaseMenu.RadioItemIndicator>,
+    {
+      tick: (
+        <BaseMenu.RadioItemIndicator keepMounted className={classes.check} render={<span />}>
+          <CheckIcon />
+        </BaseMenu.RadioItemIndicator>
+      ),
+    },
   );
   return <BaseMenu.RadioItem {...row} {...props} ref={ref} className={withClass(classes.item, className)} />;
 });
@@ -284,9 +348,13 @@ export const MenuSubTrigger = forwardRef<HTMLElement, MenuSubTriggerProps>(funct
   const row = useRow(
     { prefixIcon, suffix, description, children, "aria-label": name, label: props.label },
     classes,
-    <span className={classes.chevron} aria-hidden>
-      <ChevronRightIcon />
-    </span>,
+    {
+      end: (
+        <span className={classes.chevron} aria-hidden>
+          <ChevronRightIcon />
+        </span>
+      ),
+    },
   );
   return <BaseMenu.SubmenuTrigger {...row} {...props} ref={ref} className={withClass(classes.item, className)} />;
 });
@@ -296,14 +364,14 @@ export interface MenuSubContentProps extends PopupProps {
   side?: PopupProps["side"];
   /** Which edge of the row it lines up with. @default "start" */
   align?: PopupProps["align"];
-  /** How far it is from the row, in px. @default 12 */
+  /** How far it is from the row, in px. @default 14 */
   sideOffset?: PopupProps["sideOffset"];
-  /** How far it is moved along the row's edge, in px. @default -8 */
+  /** How far it is moved along the row's edge, in px. @default -10 */
   alignOffset?: PopupProps["alignOffset"];
 }
 export const MenuSubContent = forwardRef<HTMLDivElement, MenuSubContentProps>(function MenuSubContent(
   // Past the padding of the outer menu, and up by its own: the first row is level with the row that opened it.
-  { sideOffset = 12, alignOffset = -8, ...props },
+  { sideOffset = 14, alignOffset = -10, ...props },
   ref,
 ) {
   return <MenuPopup {...props} ref={ref} sideOffset={sideOffset} alignOffset={alignOffset} />;

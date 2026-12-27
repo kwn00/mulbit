@@ -9,8 +9,9 @@ const browser = (agent: string, filters = true) => {
   vi.spyOn(navigator, "userAgent", "get").mockReturnValue(agent);
   vi.stubGlobal("CSS", { supports: () => filters });
 };
-const filters = () => document.querySelectorAll("[data-mulbit-lenses] filter");
-const shape = (width: number, more = {}) => ({ width, height: 48, corners: [24, 24, 24, 24] as const, bezel: 18, depth: 24, dispersion: 0, ...more });
+/** The lenses. Each has a second filter for the light on its rim, and the tones stand in groups of their own. */
+const filters = () => Array.from(document.querySelectorAll("[data-mulbit-lenses] > filter")).filter(({ id }) => /-\d+$/.test(id));
+const shape = (width: number, more = {}) => ({ width, height: 48, corners: [24, 24, 24, 24] as const, bezel: 14, bend: 36, dispersion: 0, ...more });
 
 const drawn = vi.fn();
 beforeEach(() => {
@@ -62,7 +63,10 @@ describe("createLens", () => {
     expect(filter).toHaveAttribute("width", "200");
     expect(filter).toHaveAttribute("height", "48");
     expect(filter).toHaveAttribute("color-interpolation-filters", "sRGB");
-    expect(Number(filter!.querySelector("feDisplacementMap")!.getAttribute("scale"))).toBeGreaterThan(0);
+    // The map holds half of it to each side.
+    expect(Number(filter!.querySelector("feDisplacementMap")!.getAttribute("scale"))).toBe(72);
+    expect(lens.rim).toBe(`url(#${filter!.id}-rim)`);
+    expect(document.getElementById(`${filter!.id}-rim`)).toHaveAttribute("width", "200");
     expect(document.querySelector("[data-mulbit-lenses]")).toHaveAttribute("aria-hidden", "true");
   });
 
@@ -121,12 +125,62 @@ describe("createLens", () => {
       const { width, height } = drawn.mock.lastCall![0] as ImageData;
       return width * height;
     };
+    // Two for each px, as the light on the rim is a fine line.
     createLens(shape(200));
-    expect(texels()).toBe(200 * 48);
-    createLens(shape(1200, { height: 800 }));
-    expect(texels()).toBeLessThan(66_500);
-    createLens(shape(1200, { height: 800 }), true);
+    expect(texels()).toBe(400 * 96);
+    createLens(shape(700, { height: 560 }));
+    expect(texels()).toBeLessThan(251_000);
+    createLens(shape(700, { height: 561 }), true);
     expect(texels()).toBeLessThan(12_600);
+  });
+
+  it("leaves the light to the recipe where its map would be too coarse for a line", async () => {
+    const { createLens } = await import("../../src/glass/lens.ts");
+    const lens = createLens(shape(700, { height: 560 }))!;
+    expect(lens.rim).toBe("");
+    expect(document.getElementById(`${lens.filter.slice(5, -1)}-rim`)).toBeNull();
+  });
+
+  it("bends nothing on a pane as large as a page, and leaves it the tone of the others", async () => {
+    const { createLens } = await import("../../src/glass/lens.ts");
+    const lens = createLens(shape(1200, { height: 800 }))!;
+    expect([lens.filter, lens.rim]).toEqual(["", ""]);
+    expect(filters()).toHaveLength(0);
+    expect(document.getElementById("mulbit-tone-thick-light")).not.toBeNull();
+  });
+
+  it("has less light on its rim when asked", async () => {
+    const { createLens } = await import("../../src/glass/lens.ts");
+    const through = (rim: string) => document.getElementById(rim.slice(5, -1))!.querySelector("feColorMatrix")!.getAttribute("values")!.split(" ")[17];
+    expect(through(createLens(shape(200))!.rim)).toBe("1");
+    expect(through(createLens(shape(200, { light: 0.4 }))!.rim)).toBe("0.4");
+  });
+
+  it("gives one pane a lens of its own, whose strength changes without the others", async () => {
+    const { createLens } = await import("../../src/glass/lens.ts");
+    const shared = createLens(shape(200, { light: 0.5 }))!;
+    const loose = shared.loosen();
+    const scale = (url: string) => Number(document.getElementById(url.slice(5, -1))!.querySelector("feDisplacementMap")!.getAttribute("scale"));
+    const light = (url: string) => Number(document.getElementById(url.slice(5, -1))!.querySelector("feColorMatrix")!.getAttribute("values")!.split(" ")[17]);
+    expect(loose.filter).not.toBe(shared.filter);
+    // No map is drawn for it.
+    expect(drawn).toHaveBeenCalledOnce();
+    loose.set(0);
+    expect([scale(loose.filter), light(loose.rim)]).toEqual([0, 0]);
+    loose.set(0.5);
+    expect([scale(loose.filter), light(loose.rim)]).toEqual([36, 0.25]);
+    expect([scale(shared.filter), light(shared.rim)]).toEqual([72, 0.5]);
+    loose.release();
+    expect(document.getElementById(loose.filter.slice(5, -1))).toBeNull();
+    expect(document.getElementById(loose.rim.slice(5, -1))).toBeNull();
+    expect(filters()).toHaveLength(1);
+  });
+
+  it("knows corners of another curve from round ones", async () => {
+    const { createLens } = await import("../../src/glass/lens.ts");
+    const round = createLens(shape(200))!;
+    expect(createLens(shape(200, { curves: [2, 2, 2, 2] }))!.filter).toBe(round.filter);
+    expect(createLens(shape(200, { curves: [2.9, 2.9, 2.9, 2.9] }))!.filter).not.toBe(round.filter);
   });
 
   it("draws a small pane once, whether it moves or not, and a pill once, however large its radius", async () => {
@@ -135,6 +189,26 @@ describe("createLens", () => {
     expect(createLens(shape(200), true)!.filter).toBe(still.filter);
     expect(createLens(shape(200, { corners: [9999, 9999, 9999, 9999] }))!.filter).toBe(still.filter);
     expect(drawn).toHaveBeenCalledOnce();
+  });
+
+  it("pulls the lens of a pane on the move to its next size, and draws another when that is too far", async () => {
+    const { createLens } = await import("../../src/glass/lens.ts");
+    const lens = createLens(shape(200, { height: 160 }), true)!;
+    const filter = document.getElementById(lens.filter.slice(5, -1))!;
+    expect(lens.rim).toBe("");
+    const round = [24, 24, 24, 24] as const;
+    expect(lens.stretch!(230, 190, round)).toBe(true);
+    expect(filter).toHaveAttribute("width", "230");
+    expect(filter.querySelector("feImage")).toHaveAttribute("height", "190");
+    expect(lens.stretch!(260, 190, round)).toBe(false);
+    expect(lens.stretch!(230, 120, round)).toBe(false);
+    expect(lens.stretch!(230, 190, [60, 60, 60, 60])).toBe(false);
+    expect(filter).toHaveAttribute("width", "230");
+    expect(drawn).toHaveBeenCalledOnce();
+    lens.release();
+    expect(filter.isConnected).toBe(false);
+    // One at rest is shared, so nobody may pull it.
+    expect(createLens(shape(200))!.stretch).toBeUndefined();
   });
 
   it("puts the filter where the pane can find it: a shadow root has its own", async () => {
@@ -178,44 +252,76 @@ describe("createLens", () => {
 
 describe("attachLens", () => {
   let resize: ((width: number, height: number) => void) | undefined;
-  const disconnected = vi.fn();
+  const unobserved = vi.fn();
   let size = [0, 0];
   const pane = (parent: ParentNode = document.body) => {
     const node = document.createElement("div");
     node.style.borderRadius = "24px";
-    Object.defineProperties(node, { offsetWidth: { get: () => size[0] }, offsetHeight: { get: () => size[1] } });
+    Object.defineProperties(node, { offsetWidth: { get: () => Math.round(size[0]!) }, offsetHeight: { get: () => Math.round(size[1]!) } });
     parent.append(node);
     return node;
   };
   const lensOf = (node: HTMLElement) => node.style.getPropertyValue("--mulbit-glass-lens");
   beforeEach(() => {
     resize = undefined;
-    disconnected.mockClear();
+    unobserved.mockClear();
     vi.stubGlobal(
       "ResizeObserver",
       class {
-        constructor(call: () => void) {
+        nodes = new Set<Element>();
+        constructor(call: (news: Array<{ target: Element; borderBoxSize: object[] }>) => void) {
           resize = (width, height) => {
             size = [width, height];
-            call();
+            call([...this.nodes].map((target) => ({ target, borderBoxSize: [{ inlineSize: width, blockSize: height }] })));
           };
         }
-        observe() {}
-        disconnect = disconnected;
+        observe(node: Element) {
+          this.nodes.add(node);
+        }
+        unobserve = (node: Element) => {
+          this.nodes.delete(node);
+          unobserved(node);
+        };
       },
     );
     vi.stubGlobal("IntersectionObserver", undefined);
   });
 
-  it("does nothing where it is not supported", async () => {
+  it("bends nothing where it is not supported, and still says how thick the glass is", async () => {
     browser(SAFARI);
     const { attachLens } = await import("../../src/glass/attach.ts");
     const node = pane();
+    const thickness = () => Number(node.style.getPropertyValue("--mulbit-glass-thickness"));
     const off = attachLens(node);
-    expect(resize).toBeUndefined();
-    expect(() => off()).not.toThrow();
+    resize!(200, 44);
+    expect(thickness()).toBe(0);
+    resize!(300, 62);
+    const bar = thickness();
+    expect(bar).toBeGreaterThan(0);
+    // By the shorter side.
+    resize!(900, 62);
+    expect(thickness()).toBe(bar);
+    resize!(260, 360);
+    const menu = thickness();
+    expect(menu).toBeGreaterThan(0.5);
+    resize!(800, 700);
+    expect(thickness()).toBe(1);
     expect(node).not.toHaveAttribute("data-lens");
     expect(document.querySelector("[data-mulbit-lenses]")).toBeNull();
+    off();
+    expect(node.style.getPropertyValue("--mulbit-glass-thickness")).toBe("");
+  });
+
+  it("has a wider rim on a larger pane, which throws the eye further", async () => {
+    const { rimOf } = await import("../../src/glass/attach.ts");
+    const [button, bar, menu] = [rimOf(120, 44), rimOf(364, 62), rimOf(250, 360)];
+    // As on a tab bar that was measured.
+    expect(bar.bezel).toBeCloseTo(18, 0);
+    expect(bar.bend).toBeCloseTo(46, 0);
+    expect(button.bezel).toBeLessThan(bar.bezel);
+    expect(menu.bezel).toBeGreaterThan(bar.bezel * 1.4);
+    expect(menu.bend).toBeGreaterThan(bar.bend * 1.4);
+    expect(rimOf(200, 30).bezel).toBeLessThanOrEqual(0.29 * 30);
   });
 
   it("puts a lens on, keeps it fitting, and takes it off again", async () => {
@@ -228,11 +334,14 @@ describe("attachLens", () => {
     resize!(200, 48);
     const first = lensOf(node);
     expect(first).toMatch(/^url\(#mulbit-lens-\d+\)$/);
+    expect(node.style.getPropertyValue("--mulbit-glass-light")).toBe(first.replace(")", "-rim)"));
     expect(node).toHaveAttribute("data-lens");
     // A size right after another is a motion: roughly at first, and well when it has come to rest.
     resize!(200, 160);
     const rough = lensOf(node);
     expect(rough).not.toBe(first);
+    resize!(210, 180);
+    expect(lensOf(node)).toBe(rough);
     vi.advanceTimersByTime(200);
     expect(lensOf(node)).not.toBe(rough);
     resize!(0, 0);
@@ -242,7 +351,82 @@ describe("attachLens", () => {
     off();
     expect(node).not.toHaveAttribute("data-lens");
     expect(lensOf(node)).toBe("");
-    expect(disconnected).toHaveBeenCalledOnce();
+    expect(node.getAttribute("style")).toBe("border-radius: 24px;");
+    expect(unobserved).toHaveBeenCalledExactlyOnceWith(node);
+  });
+
+  it("has its lens in the first picture, before an observer has told that it is on the screen", async () => {
+    browser(CHROME);
+    vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
+    const { attachLens } = await import("../../src/glass/attach.ts");
+    const [seen, far] = [pane(), pane()];
+    far.getBoundingClientRect = () => new DOMRect(0, 5000, 200, 48);
+    attachLens(seen);
+    attachLens(far);
+    resize!(200, 48);
+    expect(seen).toHaveAttribute("data-lens");
+    expect(far).not.toHaveAttribute("data-lens");
+  });
+
+  it("does not turn into another kind of glass as it grows very large", async () => {
+    browser(CHROME);
+    const { attachLens } = await import("../../src/glass/attach.ts");
+    const node = pane();
+    attachLens(node);
+    resize!(640, 640);
+    expect(node).toHaveAttribute("data-lens", "bend");
+    expect(lensOf(node)).not.toBe("");
+    resize!(640, 700);
+    expect(node).toHaveAttribute("data-lens", "bend");
+    expect(lensOf(node)).toBe("");
+  });
+
+  it("fits to a px of the screen, and not only to a px", async () => {
+    browser(CHROME);
+    vi.stubGlobal("devicePixelRatio", 2);
+    const { attachLens } = await import("../../src/glass/attach.ts");
+    const node = pane();
+    attachLens(node);
+    resize!(87.44, 44);
+    const filter = document.getElementById(lensOf(node).slice(5, -1));
+    expect(filter).toHaveAttribute("width", "87.5");
+    expect(filter).toHaveAttribute("height", "44");
+  });
+
+  it("may be put on before the element is on the page", async () => {
+    browser(CHROME);
+    const { attachLens } = await import("../../src/glass/attach.ts");
+    const outside = document.createElement("div");
+    const node = pane(outside);
+    attachLens(node);
+    document.body.append(outside);
+    resize!(200, 48);
+    expect(document.getElementById(lensOf(node).slice(5, -1))).not.toBeNull();
+  });
+
+  it("looks at all panes before it changes any of them", async () => {
+    browser(CHROME);
+    const { attachLens, refreshLenses } = await import("../../src/glass/attach.ts");
+    const steps: string[] = [];
+    const nodes = [pane(), pane(), pane()];
+    nodes.forEach((node) => attachLens(node));
+    const read = window.getComputedStyle.bind(window);
+    vi.spyOn(window, "getComputedStyle").mockImplementation((node) => (steps.push("look"), read(node)));
+    for (const node of nodes) {
+      const write = node.style.setProperty.bind(node.style);
+      vi.spyOn(node.style, "setProperty").mockImplementation((...given) => (steps.push("change"), write(...given)));
+    }
+    const once = () => {
+      expect(steps.filter((step) => step === "look")).toHaveLength(3);
+      expect(steps.lastIndexOf("look")).toBeLessThan(steps.indexOf("change"));
+      steps.length = 0;
+    };
+    resize!(200, 48);
+    once();
+    refreshLenses();
+    once();
+    // They share one lens.
+    expect(new Set(nodes.map(lensOf)).size).toBe(1);
   });
 
   it("notices other corners, though no size changes", async () => {

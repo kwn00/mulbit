@@ -3,7 +3,7 @@ import { createSlotRecipe } from "../../recipe/runtime.ts";
 
 export interface ActionButtonVariants {
   /** @default "brandSolid" */
-  variant?: "brandSolid" | "neutralSolid" | "criticalSolid" | "glass" | "clear" | "neutralWeak" | "ghost" | undefined;
+  variant?: "brandSolid" | "neutralSolid" | "criticalSolid" | "glass" | "clear" | "neutralWeak" | "brandWeak" | "criticalWeak" | "ghost" | undefined;
   /** @default "medium" */
   size?: "xsmall" | "small" | "medium" | "large" | undefined;
   /** @default "withText" */
@@ -17,6 +17,6 @@ export type ActionButtonSlot = "root" | "label" | "text" | "icon" | "spinner";
 export const actionButton = /* @__PURE__ */ createSlotRecipe<ActionButtonSlot, ActionButtonVariants>(
   "mulbit-action-button",
   ["root","label","text","icon","spinner"],
-  {"variant":["brandSolid","neutralSolid","criticalSolid","glass","clear","neutralWeak","ghost"],"size":["xsmall","small","medium","large"],"layout":["withText","iconOnly"],"fullWidth":["true"],"disabled":["true"]},
+  {"variant":["brandSolid","neutralSolid","criticalSolid","glass","clear","neutralWeak","brandWeak","criticalWeak","ghost"],"size":["xsmall","small","medium","large"],"layout":["withText","iconOnly"],"fullWidth":["true"],"disabled":["true"]},
   {"variant":"brandSolid","size":"medium","layout":"withText"},
 );

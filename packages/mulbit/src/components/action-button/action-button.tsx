@@ -6,6 +6,7 @@ import { type ActionButtonVariants, actionButton } from "../../generated/recipes
 import { type GlassMaterial, useGlass } from "../../glass/use-glass.ts";
 import { buttonProps } from "../../utils/button-props.ts";
 import { cx } from "../../utils/class-name.ts";
+import { useMergedRefs } from "../../utils/refs.ts";
 import { warnOnce } from "../../utils/warn.ts";
 import type { RenderProps } from "../../utils/types.ts";
 import { ProgressCircle } from "../progress-circle/progress-circle.tsx";
@@ -39,7 +40,7 @@ export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(fun
   const [variants, rest] = actionButton.split(props);
   const variant = variants.variant ?? actionButton.defaults.variant!;
   const material = MATERIALS[variant];
-  const pane = useGlass({ material, interactive: !loading, disabled: !material || disabled });
+  const pane = useGlass({ material, interactive: true, disabled: !material || disabled });
   const shown = children !== undefined && children !== null && children !== false;
   const layout = icon ? "iconOnly" : "withText";
   const classes = actionButton({ ...variants, layout, disabled });
@@ -49,7 +50,7 @@ export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(fun
   return useRender({
     defaultTagName: "button",
     render,
-    ref: [ref, pane.ref],
+    ref: useMergedRefs<HTMLElement>(ref, pane.ref),
     props: {
       // It keeps its focus while it loads, so it is not `disabled` then.
       ...buttonProps({ ...rest, disabled }, { render, busy: loading }),

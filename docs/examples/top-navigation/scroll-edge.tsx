@@ -12,19 +12,21 @@ const paper = "var(--mulbit-color-bg-brand-weak)";
 
 export default function ScrollEdge() {
   return (
-    <div style={{ width: "min(100%, 360px)", height: 360, borderRadius: 40, overflow: "auto", isolation: "isolate", background: paper }}>
-      <TopNavigation.Root
-        title="은하에게 온 편지"
-        headingLevel={2}
-        leading={<TopNavigation.BackButton />}
-        style={{ "--mulbit-scroll-edge": paper } as CSSProperties}
-      />
-      <div style={{ padding: "4px 24px 32px" }}>
-        {letter.map((paragraph) => (
-          <Text key={paragraph} as="p" textStyle="articleBody" style={{ margin: "0 0 20px" }}>
-            {paragraph}
-          </Text>
-        ))}
+    <div style={{ width: "min(100%, 360px)", height: 360, borderRadius: 40, overflow: "hidden", isolation: "isolate", background: paper }}>
+      <div style={{ height: "100%", overflowY: "auto" }}>
+        <TopNavigation.Root
+          title="은하에게 온 편지"
+          headingLevel={2}
+          leading={<TopNavigation.BackButton />}
+          style={{ "--mulbit-scroll-edge": paper } as CSSProperties}
+        />
+        <div style={{ padding: "4px 24px 32px" }}>
+          {letter.map((paragraph) => (
+            <Text key={paragraph} as="p" textStyle="articleBody" style={{ margin: "0 0 20px" }}>
+              {paragraph}
+            </Text>
+          ))}
+        </div>
       </div>
     </div>
   );

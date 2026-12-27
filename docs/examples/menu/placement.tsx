@@ -15,7 +15,7 @@ export default function Placement() {
     <GlassSurface shape="pill" elevation="bar" style={{ display: "flex", gap: 6, width: "min(100%, 400px)", padding: 6 }}>
       <Menu.Root>
         <Menu.Trigger render={<ActionButton variant="neutralWeak" icon={Plus} aria-label="첨부하기" />} />
-        <Menu.Content side="top" sideOffset={14}>
+        <Menu.Content side="top">
           <Menu.Item prefixIcon={Picture}>사진 고르기</Menu.Item>
           <Menu.Item prefixIcon={Camera}>카메라로 찍기</Menu.Item>
           <Menu.Item prefixIcon={Paper}>파일 보내기</Menu.Item>

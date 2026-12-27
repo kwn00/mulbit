@@ -14,8 +14,8 @@ export default function PressAgain() {
   const page = useRef<HTMLDivElement>(null);
 
   return (
-    <div style={{ position: "relative", width: "min(100%, 340px)", height: 420, borderRadius: 40, overflow: "hidden", background: "var(--mulbit-color-bg-layer-default)" }}>
-      <div ref={page} tabIndex={0} style={{ height: "100%", padding: "8px 0 96px", overflowY: "auto" }}>
+    <div style={{ contain: "layout", width: "min(100%, 340px)", height: 420, borderRadius: 40, overflow: "hidden", background: "var(--mulbit-color-bg-layer-default)" }}>
+      <div ref={page} tabIndex={0} style={{ height: "100%", padding: "8px 0 calc(24px + var(--mulbit-dock-space, 0px))", overflowY: "auto" }}>
         {screen === "letters" ? (
           <List aria-label="편지">
             {letters.map(({ title, picture }) => (
@@ -29,7 +29,7 @@ export default function PressAgain() {
         )}
       </div>
 
-      <BottomNavigation.Root aria-label="편지 앱" value={screen} onValueChange={setScreen} position="static" style={{ position: "absolute", insetInline: 12, bottom: 12 }}>
+      <BottomNavigation.Root aria-label="편지 앱" value={screen} onValueChange={setScreen} scroller={page}>
         <BottomNavigation.Item
           value="letters"
           icon={icon("M4 6h16v12.500H4zM4.500 6.500L12 13l7.500-6.500")}

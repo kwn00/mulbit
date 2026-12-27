@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { iconSlot, resetButton, text } from "./utils/index.ts";
+import { disabledText, iconSlot, resetButton, text } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, lineHeight, radius, shadow } = vars;
 
@@ -22,7 +22,7 @@ export default defineSlotRecipe({
   description: "제목만 먼저 보여주고, 누르면 내용을 펼칩니다.",
   slots: ["root", "item", "header", "trigger", "prefixIcon", "text", "title", "description", "chevron", "panel", "content"],
   base: {
-    root: { display: "flex", flexDirection: "column", width: "100%", minWidth: 0, color: color.fg.neutral, "--mulbit-accordion-muted": color.fg.neutralMuted, ".mulbit-glass &": { color: color.fg.onGlass, "--mulbit-accordion-muted": color.fg.onGlassMuted } },
+    root: { display: "flex", flexDirection: "column", width: "100%", minWidth: 0, color: color.fg.neutral, "--mulbit-accordion-muted": color.fg.neutralMuted, _onGlass: { color: color.fg.onGlass, "--mulbit-accordion-muted": color.fg.onGlassMuted } },
     item: { minWidth: 0 },
     header: { margin: 0, font: "inherit" },
     trigger: {
@@ -52,7 +52,7 @@ export default defineSlotRecipe({
       _forcedColors: { _before: { outlineStyle: "none" }, _focusVisible: { _before: { outline: "2px solid Highlight" } } },
       _hover: { _before: { background: color.bg.transparentPressed } },
       _active: { _before: { background: color.bg.transparentPressed } },
-      _disabled: { cursor: "not-allowed", color: color.fg.disabled, "--mulbit-accordion-muted": color.fg.disabled },
+      _disabled: { ...disabledText, cursor: "not-allowed", "--mulbit-accordion-muted": "currentColor" },
     },
     // As tall as the first line, so that both stay beside it when the title needs a second one.
     prefixIcon: iconSlot(lineHeight.t5),
@@ -103,7 +103,7 @@ export default defineSlotRecipe({
           borderRadius: radius.r5,
           background: color.bg.layerDefault,
           boxShadow: `0 0 0 1px ${color.stroke.neutralSubtle}, ${shadow.s1}`,
-          ".mulbit-glass &": { background: color.bg.onGlassWeak, boxShadow: "none" },
+          _onGlass: { background: color.bg.onGlassWeak, boxShadow: "none" },
           _forcedColors: { outline: "1px solid CanvasText" },
         },
       },

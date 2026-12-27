@@ -3,13 +3,13 @@
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { type CSSProperties, type ForwardedRef, forwardRef, type ReactElement, type ReactNode, type Ref, useRef } from "react";
 import { slider, type SliderVariants } from "../../generated/recipes/slider.ts";
-import { useGlass } from "../../glass/use-glass.ts";
 import { useLabels } from "../../labels.tsx";
 import { cx } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { tenSteps } from "../../utils/steps.ts";
 import { Field, type FieldProps, splitFieldProps, warnWithoutName } from "../field/field.tsx";
 import { useFieldValue } from "../field/use-field-value.ts";
+import { useSliderDrops } from "./use-slider-drops.ts";
 
 /** One value, or the lower and the upper end of a range. */
 export type SliderValue = number | readonly [number, number];
@@ -67,11 +67,6 @@ export interface SliderProps<Value extends SliderValue = number>
 /** From this many steps on a drag feels continuous. With fewer the thumb glides from one to the next. */
 const CONTINUOUS = 24;
 
-function Thumb({ className, ...props }: BaseSlider.Thumb.Props & { className: string }) {
-  const pane = useGlass({ material: "clear", elevation: "flat" });
-  return <BaseSlider.Thumb {...props} ref={pane.ref} className={cx(pane.className, className)} />;
-}
-
 /** `ref` is the part that is pressed and dragged. */
 export const Slider = forwardRef(function Slider(
   { className, style, showValue, marks, ...props }: SliderProps<SliderValue>,
@@ -84,23 +79,38 @@ export const Slider = forwardRef(function Slider(
   const { label } = fieldProps;
   const { "aria-label": ariaLabel, "aria-describedby": describedBy, value, defaultValue, onValueChange, onValueCommitted, ...rest } = input;
   const classes = slider(variants);
-  const { min = 0, max = 100, step = 1, largeStep = tenSteps(step, max - min) } = rest;
+  const { min = 0, step = 1 } = rest;
+  // Nothing to choose from yet, such as in a song whose length is still to come: it waits at its start.
+  const empty = rest.max !== undefined && rest.max <= min;
+  const max = empty ? min + step : (rest.max ?? 100);
+  const { largeStep = tenSteps(step, max - min) } = rest;
   const node = useRef<HTMLDivElement>(null);
-  const [current, setCurrent] = useFieldValue<SliderValue>(value, defaultValue ?? min, node);
-  const range = Array.isArray(current);
-  const stepped = (max - min) / step <= CONTINUOUS ? "" : undefined;
+  const [given, setCurrent] = useFieldValue<SliderValue>(value, defaultValue ?? min, node);
+  const range = Array.isArray(given);
+  const current = !empty ? given : range ? ([min, min] as const) : min;
+  const stepped = (max - min) / step <= CONTINUOUS;
+  const values = Array.isArray(current) ? (current as readonly number[]) : [current as number];
+  const drops = useSliderDrops(values.map((value) => Math.min(1, Math.max(0, (value - min) / (max - min)))), stepped);
   const name = ariaLabel ?? (typeof label === "string" ? label : undefined);
   const at = (value: number) => `${((value - min) / (max - min)) * 100}%`;
   const readOut = (written: string, value: number) => {
     const mark = marks?.find((each) => each.value === value)?.label;
     return typeof mark === "string" ? mark : written;
   };
-  const thumb = { className: classes.thumb, getAriaValueText: readOut, "aria-describedby": describedBy, "data-stepped": stepped };
+  const thumb = {
+    className: classes.thumb,
+    getAriaValueText: readOut,
+    "aria-describedby": describedBy,
+    "data-drop": "",
+    children: <span className={classes.lens} />,
+  };
   return (
     <Field {...fieldProps} className={cx(classes.field, className)} style={style} group>
       <BaseSlider.Root
         {...rest}
+        max={max}
         largeStep={largeStep}
+        disabled={empty}
         value={current}
         onValueChange={(next, details) => {
           (onValueChange as BaseSlider.Root.Props["onValueChange"])?.(next, details);
@@ -115,19 +125,19 @@ export const Slider = forwardRef(function Slider(
             {(written, values) => written.map((each, index) => readOut(each, values[index]!)).join(" – ")}
           </BaseSlider.Value>
         )}
-        <BaseSlider.Control ref={useMergedRefs(node, ref)} className={classes.control}>
+        <BaseSlider.Control ref={useMergedRefs(node, ref, drops as Ref<HTMLDivElement>)} className={classes.control}>
           <BaseSlider.Track className={classes.track}>
             {/* Under the coloured part, which covers those that are reached. */}
             {marks?.map((mark) => (
               <span key={mark.value} className={classes.mark} style={{ insetInlineStart: at(mark.value) }} />
             ))}
-            <BaseSlider.Indicator className={classes.range} data-range={range ? "" : undefined} data-stepped={stepped} />
+            <BaseSlider.Indicator className={classes.range} data-range={range ? "" : undefined} />
             {range ? (
               [labels.minimum, labels.maximum].map((end, index) => (
-                <Thumb key={end} {...thumb} index={index} aria-label={name ? `${name} ${end}` : end} />
+                <BaseSlider.Thumb key={end} {...thumb} index={index} aria-label={name ? `${name} ${end}` : end} />
               ))
             ) : (
-              <Thumb {...thumb} aria-label={ariaLabel} />
+              <BaseSlider.Thumb {...thumb} aria-label={ariaLabel} />
             )}
           </BaseSlider.Track>
           {marks?.some((mark) => mark.label) && (

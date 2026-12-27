@@ -1,0 +1,525 @@
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readTokens } from "../../scripts/lib/tokens.ts";
+import type { Ground } from "../../src/glass/sense.ts";
+
+const sense = vi.hoisted(() => ({ ground: undefined as Partial<Ground> | undefined, own: new Map<Element, Partial<Ground>>(), looks: 0 }));
+const pictures = vi.hoisted(() => ({ loaded: () => {} }));
+vi.mock("../../src/glass/paint.ts", async (original) => ({ ...(await original<object>()), whenLoaded: (call: () => void) => (pictures.loaded = call) }));
+vi.mock("../../src/glass/sense.ts", async (original) => ({
+  ...(await original<object>()),
+  senseGround: (node: Element) => {
+    sense.looks++;
+    const ground = sense.own.get(node) ?? sense.ground;
+    return ground && { brightness: 0.5, sure: 1, text: 0, even: false, pending: false, moving: false, ...ground };
+  },
+}));
+import { attachAdaptation } from "../../src/glass/adapt.ts";
+import { watchGround } from "../../src/glass/ground.ts";
+import { refreshLenses } from "../../src/glass/attach.ts";
+
+const undo: Array<() => void> = [];
+function pane({ flip = true, size = 44, className = "mulbit-glass", parent = document.body as Element, ...more } = {}) {
+  const node = document.createElement("div");
+  node.className = className;
+  for (const key in more) node.setAttribute(key, String((more as Record<string, unknown>)[key]));
+  vi.spyOn(node, "offsetWidth", "get").mockReturnValue(size);
+  vi.spyOn(node, "offsetHeight", "get").mockReturnValue(size);
+  parent.append(node);
+  undo.push(attachAdaptation(node, { flip }));
+  return node;
+}
+/** Long enough for the next look, and past the rest after a turn. */
+const later = (ms = 1000) => vi.advanceTimersByTimeAsync(ms);
+const over = async (ground: Partial<Ground>) => {
+  sense.ground = ground;
+  refreshLenses();
+  await later();
+};
+const theme = (node: Element) => node.getAttribute("data-mulbit-theme");
+
+const DARK = { brightness: 0.05 };
+const LIGHT = { brightness: 0.95 };
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame", "performance"] });
+  vi.stubGlobal("CSS", { supports: () => true });
+  vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
+  document.elementsFromPoint = () => [];
+  document.body.replaceChildren();
+  document.documentElement.removeAttribute("style");
+  sense.ground = undefined;
+  sense.looks = 0;
+});
+afterEach(() => {
+  undo.splice(0).forEach((each) => each());
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe("a small pane", () => {
+  it("is dark over dark content and as the page over light content", async () => {
+    sense.ground = DARK;
+    const node = pane();
+    await later();
+    expect(theme(node)).toBe("dark");
+    await over(LIGHT);
+    expect(theme(node)).toBeNull();
+  });
+
+  it("is light over light content in a dark page", async () => {
+    document.documentElement.style.setProperty("--mulbit-material-tone-regular", 'url("#mulbit-tone-regular-dark")');
+    sense.ground = LIGHT;
+    const node = pane();
+    await later();
+    expect(theme(node)).toBe("light");
+    await over(DARK);
+    expect(theme(node)).toBeNull();
+  });
+
+  it("stays as it is between the two", async () => {
+    sense.ground = { brightness: 0.37 };
+    const node = pane();
+    await later();
+    expect(theme(node)).toBeNull();
+    await over(DARK);
+    await over({ brightness: 0.37 });
+    expect(theme(node)).toBe("dark");
+    await over({ brightness: 0.5 });
+    expect(theme(node)).toBeNull();
+  });
+
+  it("is as the page when it cannot tell, and waits for what is being loaded", async () => {
+    sense.ground = DARK;
+    const node = pane();
+    await later();
+    await over({ brightness: 0.9, sure: 0.3, pending: true });
+    expect(theme(node)).toBe("dark");
+    await over({ brightness: 0.05, sure: 0.3 });
+    expect(theme(node)).toBeNull();
+  });
+
+  it("keeps the theme the page has given it", async () => {
+    sense.ground = DARK;
+    const own = pane({ "data-mulbit-theme": "light" } as object);
+    const bar = document.createElement("header");
+    bar.className = "mulbit-top-navigation__root";
+    bar.setAttribute("data-mulbit-theme", "light");
+    document.body.append(bar);
+    const inBar = pane({ parent: bar });
+    const scope = document.createElement("div");
+    scope.setAttribute("data-mulbit-theme", "light");
+    document.body.append(scope);
+    const inScope = pane({ parent: scope });
+    await later();
+    expect(theme(own)).toBe("light");
+    expect(theme(inBar)).toBeNull();
+    // A part of the page with a theme of its own is a page like any other.
+    expect(theme(inScope)).toBe("dark");
+  });
+
+  it("leaves a theme alone that the page puts there later", async () => {
+    sense.ground = DARK;
+    const node = pane();
+    await later();
+    node.setAttribute("data-mulbit-theme", "light");
+    await over(DARK);
+    expect(theme(node)).toBe("light");
+    undo.splice(0).forEach((each) => each());
+    expect(theme(node)).toBe("light");
+  });
+
+  it("goes there step by step, with what is written on it, and turns back from where it is", async () => {
+    sense.ground = LIGHT;
+    const node = pane();
+    const label = node.appendChild(document.createElement("span"));
+    label.textContent = "둘러보기";
+    const style = document.head.appendChild(document.createElement("style"));
+    style.textContent = `.mulbit-glass { background-color: rgb(250, 250, 250); color: rgb(0, 0, 0) }
+      .mulbit-glass[data-mulbit-theme=dark] { background-color: rgb(20, 20, 20); color: rgb(255, 255, 255) }`;
+    const moves: Array<{ node: Element; frames: PropertyIndexedKeyframes; timing: KeyframeAnimationOptions; cancelled: boolean }> = [];
+    const animate = function (this: Element, frames: PropertyIndexedKeyframes, timing: KeyframeAnimationOptions) {
+      const move = { node: this, frames, timing, cancelled: false };
+      moves.push(move);
+      return { cancel: () => (move.cancelled = true), playState: "running", effect: { getComputedTiming: () => ({ progress: 0.25 }) } };
+    };
+    Element.prototype.animate = animate as unknown as Element["animate"];
+    await later();
+    expect(moves).toHaveLength(0);
+    await over(DARK);
+    expect(moves.find((move) => move.node === node)!.frames.backgroundColor).toEqual(["rgb(250, 250, 250)", "rgb(20, 20, 20)"]);
+    expect(moves.find((move) => move.node === label)!.frames.color).toEqual(["rgb(0, 0, 0)", "rgb(255, 255, 255)"]);
+    const whole = moves[0]!.timing.duration as number;
+    const before = moves.splice(0);
+    await over(LIGHT);
+    expect(before.every((move) => move.cancelled)).toBe(true);
+    // A quarter of the way there is not the whole way back.
+    expect(moves[0]!.timing.duration as number).toBeLessThan(whole / 2);
+    delete (Element.prototype as Partial<Element>).animate;
+    style.remove();
+  });
+
+  it("goes through the tones between the two, and leaves the rest of its filter alone", async () => {
+    sense.ground = LIGHT;
+    const node = pane();
+    const read = window.getComputedStyle.bind(window);
+    const filter = () => `blur(1px) url("#mulbit-lens-1") url("#mulbit-tone-thin-${theme(node) ?? "light"}")`;
+    vi.spyOn(window, "getComputedStyle").mockImplementation((...given) => {
+      const style = read(...given);
+      return new Proxy(style, { get: (_, name) => (name === "backdropFilter" ? filter() : name === "getPropertyValue" ? (key: string) => style.getPropertyValue(key) : Reflect.get(style, name)) });
+    });
+    const animate = vi.fn(() => ({ cancel() {}, playState: "running", effect: null }));
+    node.animate = animate as never;
+    await later();
+    await over(DARK);
+    const moves = animate.mock.calls.map(([frames]: unknown[]) => frames as Record<string, string[]>);
+    expect(moves.some((frames) => "backdropFilter" in frames)).toBe(false);
+    const tones = moves.find((frames) => "--mulbit-glass-tone-step" in frames)!["--mulbit-glass-tone-step"]!;
+    expect(tones).toHaveLength(25);
+    for (const tone of tones) expect(document.getElementById(tone.slice(6, -2))).not.toBeNull();
+  });
+
+  it("does not let the transitions of a button run when it is put on the page over something dark", async () => {
+    sense.ground = DARK;
+    const node = pane();
+    const cancel = vi.fn();
+    const move = (transitionProperty: string) => ({ transitionProperty, cancel: () => cancel(transitionProperty), effect: { target: node } });
+    Object.assign(document, { getAnimations: () => (theme(node) ? [move("color"), move("scale")] : []) });
+    await later(17);
+    expect(theme(node)).toBe("dark");
+    expect(cancel.mock.calls).toEqual([["color"]]);
+    delete (document as Partial<Document>).getAnimations;
+  });
+
+  it("does not turn back at once", async () => {
+    sense.ground = DARK;
+    const node = pane();
+    node.animate = vi.fn(() => ({ cancel() {}, playState: "running", effect: null })) as never;
+    await later();
+    sense.ground = LIGHT;
+    refreshLenses();
+    await later(150);
+    expect(theme(node)).toBeNull();
+    sense.ground = DARK;
+    refreshLenses();
+    await later(150);
+    expect(theme(node)).toBeNull();
+    await later(600);
+    expect(theme(node)).toBe("dark");
+  });
+});
+
+describe("the page", () => {
+  it("does not see a pane go on its way to a theme it no longer has", async () => {
+    sense.ground = DARK;
+    const node = pane();
+    const cancel = vi.fn();
+    node.animate = vi.fn(() => ({ cancel, playState: "running", effect: null })) as never;
+    await later();
+    // Nobody knows what it lies on now, so it goes the way of the page, before and after.
+    await over({ sure: 0.1 });
+    expect(node.animate).toHaveBeenCalled();
+    expect(cancel).not.toHaveBeenCalled();
+    document.documentElement.style.setProperty("--mulbit-material-tone-regular", "dark");
+    document.documentElement.setAttribute("data-mulbit-theme", "dark");
+    await later(17);
+    expect(theme(node)).toBeNull();
+    expect(cancel).toHaveBeenCalled();
+    document.documentElement.removeAttribute("data-mulbit-theme");
+    await later();
+  });
+});
+
+describe("many panes", () => {
+  it("begin to turn a few at a time, and all of them before long", async () => {
+    sense.ground = LIGHT;
+    const nodes = Array.from({ length: 12 }, () => pane());
+    for (const node of nodes) node.animate = vi.fn(() => ({ cancel() {}, playState: "running", effect: null })) as never;
+    await later();
+    const dark = () => nodes.filter((node) => theme(node) === "dark").length;
+    const seen = [0];
+    sense.ground = DARK;
+    refreshLenses();
+    for (let i = 0; i < 20; i++) {
+      await later(16);
+      seen.push(dark());
+    }
+    expect(seen.at(-1)).toBe(12);
+    seen.slice(1).forEach((count, i) => expect(count - seen[i]!).toBeLessThanOrEqual(5));
+  });
+
+  it("forget one that is gone before its turn, and follow the ground if it changes meanwhile", async () => {
+    sense.ground = LIGHT;
+    const nodes = Array.from({ length: 12 }, () => pane());
+    for (const node of nodes) node.animate = vi.fn(() => ({ cancel() {}, playState: "running", effect: null })) as never;
+    await later();
+    sense.ground = DARK;
+    refreshLenses();
+    while (!nodes.some((node) => theme(node) === "dark")) await later(4);
+    const waits = nodes.find((node) => theme(node) === null)!;
+    undo.splice(nodes.indexOf(waits), 1)[0]!();
+    await later(400);
+    expect(theme(waits)).toBeNull();
+    expect(nodes.filter((node) => theme(node) === "dark")).toHaveLength(11);
+  });
+
+  it("are all as they should be before the first of them is seen", async () => {
+    sense.ground = DARK;
+    const nodes = Array.from({ length: 12 }, () => pane());
+    for (const node of nodes) node.animate = vi.fn() as never;
+    await later(17);
+    expect(nodes.every((node) => theme(node) === "dark")).toBe(true);
+  });
+
+  it("change as one sees it when they have been on the screen before the script was there", async () => {
+    sense.ground = DARK;
+    const node = document.body.appendChild(document.createElement("div"));
+    node.className = "mulbit-glass";
+    const animate = vi.fn(() => ({ cancel() {}, playState: "running", effect: null }));
+    node.animate = animate as never;
+    undo.push(attachAdaptation(node, { flip: true, seen: true }));
+    await later(100);
+    expect(theme(node)).toBe("dark");
+    const takes = () => (animate.mock.lastCall as unknown as [unknown, KeyframeAnimationOptions])[1].duration as number;
+    const first = takes();
+    await over(LIGHT);
+    // What was wrong from the start is made good more quickly than what changes under it.
+    expect(first).toBeLessThan(takes() / 2);
+  });
+});
+
+describe("a pane further down the page", () => {
+  it("is as it should be when it comes on the screen, though the script came late", async () => {
+    sense.ground = DARK;
+    const node = document.body.appendChild(document.createElement("div"));
+    node.className = "mulbit-glass";
+    node.getBoundingClientRect = () => new DOMRect(0, 3000, 100, 44);
+    node.animate = vi.fn() as never;
+    undo.push(attachAdaptation(node, { flip: true, seen: true }));
+    await later(100);
+    expect(theme(node)).toBe("dark");
+    expect(node.animate).not.toHaveBeenCalled();
+  });
+});
+
+describe("other panes", () => {
+  it("do not turn when they are thick or large", async () => {
+    sense.ground = { ...DARK, text: 0.3 };
+    const thick = pane({ flip: false });
+    const large = pane({ size: 300 });
+    await later();
+    expect([theme(thick), theme(large)]).toEqual([null, null]);
+    expect(thick).toHaveAttribute("data-over", "text");
+  });
+
+  it("do not turn in other glass or where nothing is seen through them", async () => {
+    sense.ground = DARK;
+    const inGlass = pane({ parent: document.body.appendChild(Object.assign(document.createElement("div"), { className: "mulbit-glass" })) });
+    const plain = [["transparency", "reduced"], ["transparency", "none"], ["contrast", "more"]].map(([setting, value]) => {
+      const around = document.body.appendChild(document.createElement("div"));
+      around.setAttribute(`data-mulbit-${setting}`, value!);
+      return pane({ parent: around });
+    });
+    await later();
+    expect([inGlass, ...plain].map(theme)).toEqual([null, null, null, null]);
+  });
+
+  it("turn with what lies beside them when they are only a layer", async () => {
+    sense.ground = DARK;
+    const dock = document.body.appendChild(document.createElement("div"));
+    const layer = pane({ parent: dock, "aria-hidden": "true" } as object);
+    await later();
+    expect(theme(layer)).toBeNull();
+    expect(theme(dock)).toBe("dark");
+    undo.splice(0).forEach((each) => each());
+    expect(theme(dock)).toBeNull();
+  });
+});
+
+describe("the shadow", () => {
+  it("has as many layers everywhere, so that one can run into the other", () => {
+    const layers = (value: string) => value.split(/,(?![^(]*\))/).length;
+    const tokens = readTokens(path.join(import.meta.dirname, "../../tokens")).flatMap((file) => file.tokens);
+    for (const { id, resolved } of tokens.filter((token) => /^shadow\.(none|glass-)/.test(token.id))) {
+      expect([id, layers(resolved.light!), layers(resolved.dark!)]).toEqual([id, 2, 2]);
+    }
+  });
+
+  it("knows text and an even light ground", async () => {
+    sense.ground = { ...LIGHT, even: true };
+    const node = pane();
+    await later();
+    expect(node).toHaveAttribute("data-over", "plain");
+    await over({ ...LIGHT, text: 0.12 });
+    expect(node).toHaveAttribute("data-over", "text");
+    expect(node.style.getPropertyValue("--mulbit-glass-text")).toBe("0.25");
+    // Lines of body text never cover all of it: there is space between them.
+    await over({ ...LIGHT, text: 0.72 });
+    expect(node.style.getPropertyValue("--mulbit-glass-text")).toBe("1");
+    await over({ ...LIGHT, text: 0.5 });
+    expect(node.style.getPropertyValue("--mulbit-glass-text")).toBe("0.75");
+    // A line that comes in is no reason to change it.
+    await over({ ...LIGHT, text: 0.6 });
+    expect(node.style.getPropertyValue("--mulbit-glass-text")).toBe("0.75");
+    await over(LIGHT);
+    expect(node).not.toHaveAttribute("data-over");
+    expect(node.style.getPropertyValue("--mulbit-glass-text")).toBe("");
+  });
+});
+
+describe("a calm ground", () => {
+  it("is bright all over under light glass and dark all over under dark glass", async () => {
+    sense.ground = { ...LIGHT, least: 0.9, most: 1 };
+    const dock = document.body.appendChild(document.createElement("div"));
+    const layer = pane({ parent: dock, "aria-hidden": "true" } as object);
+    await later();
+    expect(dock).toHaveAttribute("data-calm");
+    expect(layer).toHaveAttribute("data-calm");
+    // A dark spot is enough to end it, and so is something that cannot be read.
+    await over({ ...LIGHT, least: 0.5, most: 1 });
+    expect(dock).not.toHaveAttribute("data-calm");
+    await over({ ...LIGHT, least: 0.9, most: 1, sure: 0.9 });
+    expect(dock).not.toHaveAttribute("data-calm");
+    await over({ ...DARK, least: 0, most: 0.05 });
+    await later(600);
+    expect(theme(dock)).toBe("dark");
+    expect(dock).toHaveAttribute("data-calm");
+    undo.splice(0).forEach((each) => each());
+    expect(dock).not.toHaveAttribute("data-calm");
+  });
+
+  it("is no matter of the theme of the page for a pane with one of its own, and never comes to a large light one over black", async () => {
+    sense.ground = { ...DARK, least: 0, most: 0 };
+    const chosen = pane({ "data-mulbit-theme": "dark" } as object);
+    const large = pane({ size: 300 });
+    await later();
+    expect(chosen).toHaveAttribute("data-calm");
+    expect(large).not.toHaveAttribute("data-calm");
+  });
+});
+
+describe("watching", () => {
+  it("looks at every pane in the next frame when the page has another theme", async () => {
+    sense.ground = LIGHT;
+    pane();
+    pane();
+    await later();
+    document.dispatchEvent(new Event("scroll"));
+    await later(20);
+    const before = sense.looks;
+    document.documentElement.setAttribute("data-mulbit-theme", "dark");
+    await later(17);
+    expect(sense.looks).toBe(before + 2);
+    document.documentElement.removeAttribute("data-mulbit-theme");
+    await later();
+  });
+
+  it("looks when the page scrolls, not more than ten times a second, and not without a reason", async () => {
+    sense.ground = LIGHT;
+    pane();
+    await later();
+    const before = sense.looks;
+    await later(5000);
+    expect(sense.looks).toBe(before);
+    for (let i = 0; i < 60; i++) {
+      document.dispatchEvent(new Event("scroll"));
+      await later(16);
+    }
+    await later(200);
+    expect(sense.looks - before).toBeGreaterThan(5);
+    expect(sense.looks - before).toBeLessThan(13);
+  });
+
+  it("looks again at once where a picture was still being loaded, and only there", async () => {
+    sense.ground = LIGHT;
+    pane();
+    await later();
+    const node = pane();
+    sense.own.set(node, { ...DARK, pending: true });
+    await later();
+    expect(theme(node)).toBeNull();
+    const before = sense.looks;
+    sense.own.set(node, DARK);
+    pictures.loaded();
+    await later(17);
+    expect(sense.looks).toBe(before + 1);
+    expect(theme(node)).toBe("dark");
+  });
+
+  it("looks when something in the page changes, but not when glass does", async () => {
+    sense.ground = LIGHT;
+    const node = pane();
+    await later();
+    let before = sense.looks;
+    node.style.setProperty("--mulbit-glass-lit", ".5");
+    node.setAttribute("data-lit", "");
+    await later();
+    expect(sense.looks).toBe(before);
+    before = sense.looks;
+    document.body.append(document.createElement("p"));
+    await later();
+    expect(sense.looks).toBe(before + 1);
+  });
+
+  it("looks when the page gives a pane another place", async () => {
+    sense.ground = LIGHT;
+    const node = pane();
+    node.style.cssText = "position: fixed; top: 10px";
+    await later();
+    sense.ground = DARK;
+    node.style.top = "400px";
+    await later(200);
+    expect(theme(node)).toBe("dark");
+    sense.ground = LIGHT;
+    await later();
+    node.className += " at-the-top";
+    await later(200);
+    expect(theme(node)).toBeNull();
+  });
+
+  it("looks at once at a new one, however long the others take", async () => {
+    let wait = 0;
+    sense.ground = LIGHT;
+    for (let i = 0; i < 6; i++) pane();
+    await later();
+    const now = performance.now;
+    performance.now = () => now.call(performance) + (wait += 5);
+    document.dispatchEvent(new Event("scroll"));
+    await later(17);
+    sense.ground = DARK;
+    const node = pane();
+    await later(17);
+    performance.now = now;
+    expect(theme(node)).toBe("dark");
+  });
+
+  it("looks at what comes onto the screen while the page scrolls, before it is seen", async () => {
+    sense.ground = LIGHT;
+    pane();
+    await later();
+    sense.ground = undefined;
+    const below = pane();
+    await later(300);
+    document.dispatchEvent(new Event("scroll"));
+    await later(20);
+    // The others have been looked at just now and wait. This one was off the screen until then.
+    sense.own.set(below, DARK);
+    document.dispatchEvent(new Event("scroll"));
+    await later(17);
+    expect(theme(below)).toBe("dark");
+  });
+
+  it("stops when it is told to", async () => {
+    sense.ground = DARK;
+    const node = document.body.appendChild(document.createElement("div"));
+    const tell = vi.fn();
+    const stop = watchGround(node, tell);
+    await later();
+    expect(tell).toHaveBeenCalledWith(expect.objectContaining({ dark: true, known: true }));
+    stop();
+    tell.mockClear();
+    document.dispatchEvent(new Event("scroll"));
+    await later();
+    expect(tell).not.toHaveBeenCalled();
+  });
+});

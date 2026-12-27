@@ -9,7 +9,7 @@ const Check = (
 
 /** A drawing, as a real one would go to the region of the page. */
 const Pill = ({ children, icon, action }: { children: string; icon?: ReactNode; action?: string }) => (
-  <GlassSurface shape="pill" elevation="bar" style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 48, padding: action ? "6px 6px 6px 20px" : "6px 20px 6px 14px" }}>
+  <GlassSurface material="thick" shape="pill" elevation="bar" style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 48, padding: action ? "6px 6px 6px 20px" : "6px 20px 6px 14px" }}>
     {icon}
     <Text textStyle="t4" weight="medium" style={{ flex: 1, whiteSpace: "nowrap" }}>
       {children}

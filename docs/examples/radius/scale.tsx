@@ -27,7 +27,7 @@ export default function Scale() {
           <Text weight="semibold" tone="onGlass">
             {step}
           </Text>
-          <Text textStyle="t3" tone="onGlassMuted">
+          <Text textStyle="t3" tone="onGlass">
             {size}
           </Text>
         </GlassSurface>

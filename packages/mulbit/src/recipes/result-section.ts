@@ -22,10 +22,10 @@ export default defineSlotRecipe({
       wordBreak: "keep-all",
       overflowWrap: "anywhere",
     },
-    asset: { display: "flex", justifyContent: "center", maxWidth: "100%", color: color.fg.neutralSubtle, ".mulbit-glass &": { color: color.fg.onGlassMuted } },
+    asset: { display: "flex", justifyContent: "center", maxWidth: "100%", color: color.fg.neutralSubtle, _onGlass: { color: color.fg.onGlassMuted } },
     text: { display: "flex", flexDirection: "column", maxWidth: "400px" },
     title: { margin: 0, textWrap: "balance" },
-    description: { margin: 0, color: color.fg.neutralMuted, textWrap: "balance", ".mulbit-glass &": { color: color.fg.onGlassMuted } },
+    description: { margin: 0, color: color.fg.neutralMuted, textWrap: "balance", _onGlass: { color: color.fg.onGlassMuted } },
     actions: { display: "flex", flexDirection: "column", alignItems: "center", gap: dimension.x1, maxWidth: "100%" },
   },
   variants: {

@@ -11,23 +11,23 @@ const order = [
 
 export default function Order() {
   return (
-    <div style={{ position: "relative", width: "min(100%, 520px)", height: 5 * 50 + 72 }}>
+    <div style={{ position: "relative", width: "min(100%, 520px)", height: 5 * 58 + 72 }}>
       {order.map(([name, use, value], i) => (
         <GlassSurface
           key={name}
           elevation="floating"
           shape="none"
-          style={{ position: "absolute", top: i * 50, left: `${i * 5}%`, width: "75%", height: 72, padding: "7px 18px", borderRadius: 20 }}
+          style={{ position: "absolute", top: i * 58, left: `${i * 5}%`, width: "75%", height: 72, padding: "7px 18px", borderRadius: 20 }}
         >
           <HStack justify="between">
             <Text textStyle="t4" weight="semibold" tone="onGlass">
               {name}
             </Text>
-            <Text textStyle="t4" tone="onGlassMuted" style={{ fontVariantNumeric: "tabular-nums" }}>
+            <Text textStyle="t4" tone="onGlass" style={{ fontVariantNumeric: "tabular-nums" }}>
               {value}
             </Text>
           </HStack>
-          <Text as="p" textStyle="t2" tone="onGlassMuted" maxLines={1}>
+          <Text as="p" textStyle="t2" tone="onGlass" maxLines={1}>
             {use}
           </Text>
         </GlassSurface>

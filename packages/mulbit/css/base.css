@@ -9,10 +9,84 @@
 
 @layer components {
   @layer mulbit-base {
+    @supports not (corner-shape: superellipse(1.5)) {
+      :root:root {
+        --mulbit-corner-reach: 1;
+      }
+    }
+
+    @property --mulbit-glass-tinting {
+      syntax: "<number>";
+      inherits: true;
+      initial-value: .5;
+    }
+
+    [data-mulbit-glass="clear"] {
+      --mulbit-glass-tinting: 0;
+    }
+
+    [data-mulbit-glass="tinted"] {
+      --mulbit-glass-tinting: 1;
+    }
+
+    @property --mulbit-glass-presence {
+      syntax: "<number>";
+      inherits: false;
+      initial-value: 1;
+    }
+
+    @property --mulbit-glass-lit {
+      syntax: "<number>";
+      inherits: false;
+      initial-value: 0;
+    }
+
+    @property --mulbit-sheet-moved {
+      syntax: "<length>";
+      inherits: true;
+      initial-value: 0;
+    }
+
+    @property --mulbit-edge-least {
+      syntax: "<number>";
+      inherits: false;
+      initial-value: 0;
+    }
+
+    @property --mulbit-sidebar-space {
+      syntax: "<length>";
+      inherits: true;
+      initial-value: 0;
+    }
+
     @property --mulbit-glass-glow {
       syntax: "<number>";
       inherits: false;
       initial-value: 0;
+    }
+
+    @property --mulbit-glass-fill {
+      syntax: "<number>";
+      inherits: false;
+      initial-value: 1;
+    }
+
+    @property --mulbit-glass-x {
+      syntax: "<length-percentage>";
+      inherits: false;
+      initial-value: 50%;
+    }
+
+    @property --mulbit-glass-y {
+      syntax: "<length-percentage>";
+      inherits: false;
+      initial-value: 50%;
+    }
+
+    @property --mulbit-glass-turn {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
     }
 
     :where([class^="mulbit-"], [class*=" mulbit-"]), :where([class^="mulbit-"], [class*=" mulbit-"]):before, :where([class^="mulbit-"], [class*=" mulbit-"]):after {
@@ -22,6 +96,52 @@
     :where([class^="mulbit-"], [class*=" mulbit-"]) {
       -webkit-tap-highlight-color: transparent;
       font-family: var(--mulbit-font-family-sans);
+    }
+
+    @property --mulbit-glass-thickness {
+      syntax: "<number>";
+      inherits: false;
+      initial-value: 0;
+    }
+
+    @property --mulbit-glass-lens {
+      syntax: "*";
+      inherits: false
+    }
+
+    @property --mulbit-glass-light {
+      syntax: "*";
+      inherits: false
+    }
+
+    @property --mulbit-glass-tone {
+      syntax: "*";
+      inherits: false
+    }
+
+    @property --mulbit-glass-tone-step {
+      syntax: "*";
+      inherits: false
+    }
+
+    @property --mulbit-glass-shine {
+      syntax: "*";
+      inherits: false
+    }
+
+    @property --mulbit-glass-gain {
+      syntax: "*";
+      inherits: false
+    }
+
+    @property --mulbit-glass-bloom {
+      syntax: "*";
+      inherits: false
+    }
+
+    @property --mulbit-glass-depth {
+      syntax: "*";
+      inherits: false
     }
 
     :root {
@@ -51,28 +171,44 @@
       --mulbit-dimension-spacing-y-between-text: var(--mulbit-dimension-x1_5);
       --mulbit-dimension-touch-target: var(--mulbit-dimension-x11);
       --mulbit-dimension-dock-gap: var(--mulbit-dimension-x3);
-      --mulbit-material-blur-clear: 5px;
-      --mulbit-material-blur-lens-clear: 1px;
-      --mulbit-material-saturate-clear: 1.25;
-      --mulbit-material-blur-thin: 10px;
-      --mulbit-material-blur-lens-thin: 5px;
-      --mulbit-material-saturate-thin: 1.7;
-      --mulbit-material-blur-regular: 16px;
-      --mulbit-material-blur-lens-regular: 7px;
-      --mulbit-material-saturate-regular: 1.8;
-      --mulbit-material-blur-thick: 24px;
+      --mulbit-material-blur-clear: 3px;
+      --mulbit-material-blur-lens-clear: .5px;
+      --mulbit-material-saturate-clear: 1.2;
+      --mulbit-material-blur-thin: 8px;
+      --mulbit-material-blur-lens-thin: 1px;
+      --mulbit-material-saturate-thin: 1.5;
+      --mulbit-material-blur-regular: 11px;
+      --mulbit-material-blur-lens-regular: 1px;
+      --mulbit-material-saturate-regular: 1.5;
+      --mulbit-material-blur-thick: 16px;
+      --mulbit-material-blur-lens-thick: 2.5px;
       --mulbit-material-saturate-thick: 1.6;
-      --mulbit-material-blur-tinted: 10px;
-      --mulbit-material-saturate-tinted: 1.4;
-      --mulbit-material-lens-clear-bezel: 22px;
-      --mulbit-material-lens-clear-depth: 30px;
-      --mulbit-material-lens-clear-dispersion: .06;
-      --mulbit-material-lens-thin-bezel: 18px;
-      --mulbit-material-lens-thin-depth: 26px;
+      --mulbit-material-blur-tinted: 8px;
+      --mulbit-material-blur-lens-tinted: 2px;
+      --mulbit-material-saturate-tinted: 1.2;
+      --mulbit-material-blur-frosted: 32px;
+      --mulbit-material-lens-clear-bezel: 16px;
+      --mulbit-material-lens-clear-share: .29;
+      --mulbit-material-lens-clear-bend: 2.4;
+      --mulbit-material-lens-clear-dispersion: 0;
+      --mulbit-material-lens-clear-light: .4;
+      --mulbit-material-lens-thin-bezel: 16px;
+      --mulbit-material-lens-thin-share: .29;
+      --mulbit-material-lens-thin-bend: 2.55;
       --mulbit-material-lens-thin-dispersion: 0;
-      --mulbit-material-lens-regular-bezel: 22px;
-      --mulbit-material-lens-regular-depth: 34px;
+      --mulbit-material-lens-regular-bezel: 16px;
+      --mulbit-material-lens-regular-share: .29;
+      --mulbit-material-lens-regular-bend: 2.55;
       --mulbit-material-lens-regular-dispersion: 0;
+      --mulbit-material-lens-thick-bezel: 16px;
+      --mulbit-material-lens-thick-share: .29;
+      --mulbit-material-lens-thick-bend: 2.4;
+      --mulbit-material-lens-thick-dispersion: 0;
+      --mulbit-material-lens-tinted-bezel: 13px;
+      --mulbit-material-lens-tinted-share: .29;
+      --mulbit-material-lens-tinted-bend: 2.2;
+      --mulbit-material-lens-tinted-dispersion: 0;
+      --mulbit-material-lens-tinted-light: 1.4;
       --mulbit-radius-r1: 4px;
       --mulbit-radius-r1_5: 6px;
       --mulbit-radius-r2: 8px;
@@ -84,6 +220,8 @@
       --mulbit-radius-r7: 28px;
       --mulbit-radius-r8: 32px;
       --mulbit-radius-full: 9999px;
+      --mulbit-corner-shape: superellipse(1.53);
+      --mulbit-corner-reach: 1.34;
       --mulbit-font-family-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
       --mulbit-font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --mulbit-font-size-t1: .6875rem;
@@ -139,6 +277,7 @@
       --mulbit-easing-enter: cubic-bezier(0, 0, .15, 1);
       --mulbit-easing-exit: cubic-bezier(.4, 0, 1, 1);
       --mulbit-easing-liquid: cubic-bezier(.34, 1.36, .5, 1);
+      --mulbit-easing-settle: cubic-bezier(.3, 1.12, .45, 1);
       --mulbit-scale-press-lift: 1.04;
       --mulbit-scale-press-sink: .97;
       --mulbit-scale-enter: .94;
@@ -147,6 +286,7 @@
     @supports (transition-timing-function: linear(0,1)) {
       :root {
         --mulbit-easing-liquid: linear(0, .009, .035 2.1%, .141 4.4%, .723 12.9%, .938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.1, 1.078 30.1%, 1.049 32.5%, .994 37.3%, .981 40.2%, .974 43.4%, .975 46.6%, .997 58.1%, 1.003 65.4%, 1);
+        --mulbit-easing-settle: linear(0, .047 4%, .16 8%, .303 12%, .452 16%, .593 20%, .742 25%, .858 30%, .939 35%, .992 40%, 1.022 45%, 1.035 50%, 1.038 55%, 1.035 60%, 1.021 70%, 1.009 80%, 1.002 90%, 1);
       }
     }
 
@@ -156,6 +296,7 @@
         --mulbit-duration-exit: var(--mulbit-duration-d2);
         --mulbit-duration-morph: 0s;
         --mulbit-easing-liquid: ease-out;
+        --mulbit-easing-settle: ease-out;
         --mulbit-scale-press-lift: 1;
         --mulbit-scale-press-sink: 1;
         --mulbit-scale-enter: 1;
@@ -166,13 +307,22 @@
       --lightningcss-light: initial;
       --lightningcss-dark: ;
       color-scheme: light;
+      --mulbit-material-dissolve-dim: #00000057;
+      --mulbit-material-dissolve-over-dark: 0;
+      --mulbit-material-dissolve-over-bright: 0;
+      --mulbit-material-ambience-blur: 60px;
+      --mulbit-material-ambience-saturate: 1.4;
+      --mulbit-material-ambience-saturate-calm: 1.4;
+      --mulbit-material-ambience-saturate-plain: 3.2;
+      --mulbit-material-ambience-brightness: 1.04;
       --mulbit-color-fg-neutral: var(--mulbit-color-palette-gray-1000);
       --mulbit-color-fg-neutral-muted: var(--mulbit-color-palette-gray-800);
       --mulbit-color-fg-neutral-subtle: var(--mulbit-color-palette-gray-700);
       --mulbit-color-fg-neutral-inverted: var(--mulbit-color-palette-gray-00);
-      --mulbit-color-fg-on-glass: var(--mulbit-color-palette-gray-1000);
-      --mulbit-color-fg-on-glass-muted: var(--mulbit-color-palette-gray-900);
-      --mulbit-color-fg-on-glass-disabled: #0d1c336b;
+      --mulbit-color-fg-on-glass: #000;
+      --mulbit-color-fg-on-glass-muted: #2b2b2e;
+      --mulbit-color-fg-on-glass-disabled: #0000005c;
+      --mulbit-color-fg-on-glass-brand: #006e83;
       --mulbit-color-fg-on-media: var(--mulbit-color-palette-static-white);
       --mulbit-color-fg-placeholder: #62666c;
       --mulbit-color-fg-disabled: var(--mulbit-color-palette-gray-600);
@@ -203,8 +353,9 @@
       --mulbit-color-bg-neutral-weak-pressed: var(--mulbit-color-palette-gray-400);
       --mulbit-color-bg-neutral-alpha: #1a2b4212;
       --mulbit-color-bg-neutral-alpha-pressed: #1a2b4221;
-      --mulbit-color-bg-on-glass-weak: #0d1c3312;
-      --mulbit-color-bg-on-glass-weak-pressed: #0d1c3321;
+      --mulbit-color-bg-on-glass-weak: #00000010;
+      --mulbit-color-bg-on-glass-weak-pressed: #00000024;
+      --mulbit-color-bg-on-glass-selected: #0000001a;
       --mulbit-color-bg-on-glass-raised: #ffffffd9;
       --mulbit-color-bg-transparent: #1a2b4200;
       --mulbit-color-bg-transparent-pressed: #1a2b4212;
@@ -244,25 +395,53 @@
       --mulbit-color-stroke-critical-solid: var(--mulbit-color-palette-red-700);
       --mulbit-color-stroke-critical-weak: var(--mulbit-color-palette-red-400);
       --mulbit-color-stroke-focus-ring: var(--mulbit-color-palette-blue-700);
+      --mulbit-material-drop-fill: var(--mulbit-color-palette-static-white);
+      --mulbit-material-drop-shadow: 0 0 5px #0000000f, 0 1px 3px #0000001a, 0 3px 10px #00000014;
+      --mulbit-material-drop-mark: #ffffff80;
+      --mulbit-material-drop-mark-on-glass: #ffffff80;
+      --mulbit-material-drop-mark-rim: inset 0 0 2px 1.25px #fffffff2, 0 0 0 .4px #00000026;
+      --mulbit-material-drop-edge: 0 0 0 .4px #00000024;
+      --mulbit-material-drop-shine: #fffffff2;
+      --mulbit-material-drop-shade: #0000000e;
+      --mulbit-material-drop-sides: inset 2.1px 0 1.2px -1.4px #0000007a, inset -2.1px 0 1.2px -1.4px #0000005c;
+      --mulbit-material-drop-rim: #00000017;
+      --mulbit-material-drop-shadow-held: 0 1px 3px #0000000a, 0 10px 16px -2px #00000017;
+      --mulbit-material-drop-rose: #f08fee4d;
+      --mulbit-material-drop-aqua: #5fdcee40;
+      --mulbit-material-drop-amber: #ffdb6640;
+      --mulbit-material-tone-clear: url("#mulbit-tone-clear-light");
+      --mulbit-material-tone-thin: url("#mulbit-tone-thin-light");
+      --mulbit-material-tone-regular: url("#mulbit-tone-regular-light");
+      --mulbit-material-tone-thick: url("#mulbit-tone-thick-light");
+      --mulbit-material-tone-brand: url("#mulbit-tone-brand-light");
+      --mulbit-material-tone-critical: url("#mulbit-tone-critical-light");
+      --mulbit-material-tone-neutral: url("#mulbit-tone-neutral-light");
+      --mulbit-material-in-light: initial;
+      --mulbit-material-in-dark: ;
       --mulbit-material-tint-clear: #ffffff14;
-      --mulbit-material-tint-thin: #ffffff8c;
-      --mulbit-material-tint-regular: #ffffffb8;
-      --mulbit-material-tint-thick: #ffffffdb;
-      --mulbit-material-tint-brand: #06697ac2;
-      --mulbit-material-tint-critical: #ae1323c2;
-      --mulbit-material-tint-neutral: #151a20c2;
+      --mulbit-material-tint-thin: #ffffff76;
+      --mulbit-material-tint-regular: #ffffff76;
+      --mulbit-material-tint-thick: #ffffffb4;
+      --mulbit-material-tint-brand: #0a7385db;
+      --mulbit-material-tint-critical: #c3202ddb;
+      --mulbit-material-tint-neutral: #101215d6;
       --mulbit-material-brightness-clear: 1;
-      --mulbit-material-brightness-thin: 1;
-      --mulbit-material-brightness-regular: 1;
-      --mulbit-material-brightness-thick: 1;
+      --mulbit-material-brightness-thin: 1.15;
+      --mulbit-material-brightness-regular: 1.15;
+      --mulbit-material-brightness-thick: 1.2;
       --mulbit-material-brightness-tinted: .7;
       --mulbit-material-brightness-neutral: .7;
-      --mulbit-material-rim-bright: #ffffffe6;
-      --mulbit-material-rim-dim: #ffffff59;
-      --mulbit-material-rim-line: #0d1c3314;
-      --mulbit-material-glow-inner: #fff6;
-      --mulbit-material-glow-press: #fff9;
-      --mulbit-material-dim: #0000007a;
+      --mulbit-material-rim-bright: #ffffffdb;
+      --mulbit-material-rim-dim: #ffffff4f;
+      --mulbit-material-rim-line: #00000012;
+      --mulbit-material-rim-shade: #0000000d;
+      --mulbit-material-glow-inner: #ffffff4d;
+      --mulbit-material-glow-press: #fffc;
+      --mulbit-material-depth: .17;
+      --mulbit-material-dim: #00000082;
+      --mulbit-material-shade-over-plain: .065;
+      --mulbit-material-shade-over-text: .25;
+      --mulbit-material-glow-below: #ffffff38;
       --mulbit-color-palette-gray-00: #fff;
       --mulbit-color-palette-gray-100: #f6faff;
       --mulbit-color-palette-gray-200: #f0f4f9;
@@ -336,13 +515,13 @@
       --mulbit-color-palette-purple-1000: #331752;
       --mulbit-color-palette-static-white: #fff;
       --mulbit-color-palette-static-black: #000;
-      --mulbit-shadow-none: 0 0 #0000;
+      --mulbit-shadow-none: 0 0 #0000, 0 0 #0000;
       --mulbit-shadow-s1: 0 1px 3px #0d1c3314;
       --mulbit-shadow-s2: 0 2px 10px #0d1c331a;
       --mulbit-shadow-s3: 0 6px 24px #0d1c3324;
-      --mulbit-shadow-glass-control: 0 1px 2px #0d1c330f, 0 4px 12px #0d1c3314;
-      --mulbit-shadow-glass-bar: 0 2px 4px #0d1c330a, 0 10px 28px #0d1c331f;
-      --mulbit-shadow-glass-floating: 0 4px 8px #0d1c330d, 0 20px 56px #0d1c3333;
+      --mulbit-shadow-glass-control: 0 1px 3px #0000000f, 0 5px 18px #0000001a;
+      --mulbit-shadow-glass-bar: 0 1px 4px #0000000a, 0 8px 40px #0000001c;
+      --mulbit-shadow-glass-floating: 0 2px 8px #0000000d, 0 8px 32px #0000001c;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -350,13 +529,22 @@
         --lightningcss-light: ;
         --lightningcss-dark: initial;
         color-scheme: dark;
+        --mulbit-material-dissolve-dim: #00000057;
+        --mulbit-material-dissolve-over-dark: 1;
+        --mulbit-material-dissolve-over-bright: .82;
+        --mulbit-material-ambience-blur: 60px;
+        --mulbit-material-ambience-saturate: 1.4;
+        --mulbit-material-ambience-saturate-calm: 2.4;
+        --mulbit-material-ambience-saturate-plain: 2.4;
+        --mulbit-material-ambience-brightness: .9;
         --mulbit-color-fg-neutral: var(--mulbit-color-palette-gray-1000);
         --mulbit-color-fg-neutral-muted: var(--mulbit-color-palette-gray-800);
         --mulbit-color-fg-neutral-subtle: var(--mulbit-color-palette-gray-700);
         --mulbit-color-fg-neutral-inverted: var(--mulbit-color-palette-gray-100);
-        --mulbit-color-fg-on-glass: var(--mulbit-color-palette-gray-1000);
-        --mulbit-color-fg-on-glass-muted: var(--mulbit-color-palette-gray-900);
+        --mulbit-color-fg-on-glass: #fff;
+        --mulbit-color-fg-on-glass-muted: #e3e3e8;
         --mulbit-color-fg-on-glass-disabled: #ffffff6b;
+        --mulbit-color-fg-on-glass-brand: var(--mulbit-color-palette-aqua-800);
         --mulbit-color-fg-on-media: var(--mulbit-color-palette-static-white);
         --mulbit-color-fg-placeholder: var(--mulbit-color-palette-gray-700);
         --mulbit-color-fg-disabled: var(--mulbit-color-palette-gray-600);
@@ -389,6 +577,7 @@
         --mulbit-color-bg-neutral-alpha-pressed: #d8e6ff2e;
         --mulbit-color-bg-on-glass-weak: #ffffff1a;
         --mulbit-color-bg-on-glass-weak-pressed: #ffffff29;
+        --mulbit-color-bg-on-glass-selected: #ffffff24;
         --mulbit-color-bg-on-glass-raised: #ffffff2b;
         --mulbit-color-bg-transparent: #d8e6ff00;
         --mulbit-color-bg-transparent-pressed: #d8e6ff1c;
@@ -428,25 +617,53 @@
         --mulbit-color-stroke-critical-solid: var(--mulbit-color-palette-red-700);
         --mulbit-color-stroke-critical-weak: var(--mulbit-color-palette-red-400);
         --mulbit-color-stroke-focus-ring: var(--mulbit-color-palette-blue-700);
-        --mulbit-material-tint-clear: #24262d1a;
-        --mulbit-material-tint-thin: #14191e6b;
-        --mulbit-material-tint-regular: #14191e94;
-        --mulbit-material-tint-thick: #14191ed1;
-        --mulbit-material-tint-brand: #056171c2;
-        --mulbit-material-tint-critical: #a4071ec2;
-        --mulbit-material-tint-neutral: #f0f4f9c7;
-        --mulbit-material-brightness-clear: .9;
-        --mulbit-material-brightness-thin: .6;
-        --mulbit-material-brightness-regular: .6;
-        --mulbit-material-brightness-thick: .6;
+        --mulbit-material-drop-fill: var(--mulbit-color-palette-static-white);
+        --mulbit-material-drop-shadow: 0 0 5px #0000001f, 0 1px 3px #00000047, 0 3px 10px #0003;
+        --mulbit-material-drop-mark: #ffffff2b;
+        --mulbit-material-drop-mark-on-glass: #ffffff14;
+        --mulbit-material-drop-mark-rim: inset 0 0 1.5px .5px #ffffff38, 0 0 0 .5px #0000004d;
+        --mulbit-material-drop-edge: 0 0 0 .4px #ffffff4d;
+        --mulbit-material-drop-shine: #ffffff38;
+        --mulbit-material-drop-shade: #00000024;
+        --mulbit-material-drop-sides: inset 2.1px 0 1.2px -1.4px #fff6, inset -2.1px 0 1.2px -1.4px #fff6;
+        --mulbit-material-drop-rim: #ffffff24;
+        --mulbit-material-drop-shadow-held: 0 1px 3px #0003, 0 10px 16px -2px #0000005c;
+        --mulbit-material-drop-rose: #ff9df23d;
+        --mulbit-material-drop-aqua: #7fe9ff3d;
+        --mulbit-material-drop-amber: #ffd98a33;
+        --mulbit-material-tone-clear: url("#mulbit-tone-clear-dark");
+        --mulbit-material-tone-thin: url("#mulbit-tone-thin-dark");
+        --mulbit-material-tone-regular: url("#mulbit-tone-regular-dark");
+        --mulbit-material-tone-thick: url("#mulbit-tone-thick-dark");
+        --mulbit-material-tone-brand: url("#mulbit-tone-brand-dark");
+        --mulbit-material-tone-critical: url("#mulbit-tone-critical-dark");
+        --mulbit-material-tone-neutral: url("#mulbit-tone-neutral-dark");
+        --mulbit-material-in-light: ;
+        --mulbit-material-in-dark: initial;
+        --mulbit-material-tint-clear: #ffffff0f;
+        --mulbit-material-tint-thin: #ffffff12;
+        --mulbit-material-tint-regular: #ffffff12;
+        --mulbit-material-tint-thick: #ffffff13;
+        --mulbit-material-tint-brand: #087284db;
+        --mulbit-material-tint-critical: #c21f2cdb;
+        --mulbit-material-tint-neutral: #f4f6f9e0;
+        --mulbit-material-brightness-clear: 1;
+        --mulbit-material-brightness-thin: .42;
+        --mulbit-material-brightness-regular: .42;
+        --mulbit-material-brightness-thick: .3;
         --mulbit-material-brightness-tinted: .7;
         --mulbit-material-brightness-neutral: 1;
-        --mulbit-material-rim-bright: #ffffff80;
-        --mulbit-material-rim-dim: #ffffff1f;
-        --mulbit-material-rim-line: #00000052;
+        --mulbit-material-rim-bright: #ffffff91;
+        --mulbit-material-rim-dim: #ffffff2e;
+        --mulbit-material-rim-line: #00000012;
+        --mulbit-material-rim-shade: #0003;
         --mulbit-material-glow-inner: #ffffff14;
-        --mulbit-material-glow-press: #ffffff3d;
-        --mulbit-material-dim: #0000007a;
+        --mulbit-material-glow-press: #ffffff2d;
+        --mulbit-material-depth: .4;
+        --mulbit-material-dim: #00000082;
+        --mulbit-material-shade-over-plain: .12;
+        --mulbit-material-shade-over-text: .25;
+        --mulbit-material-glow-below: #fff0;
         --mulbit-color-palette-gray-00: #000;
         --mulbit-color-palette-gray-100: #0c1015;
         --mulbit-color-palette-gray-200: #14191e;
@@ -520,13 +737,13 @@
         --mulbit-color-palette-purple-1000: #f0e8ff;
         --mulbit-color-palette-static-white: #fff;
         --mulbit-color-palette-static-black: #000;
-        --mulbit-shadow-none: 0 0 #0000;
+        --mulbit-shadow-none: 0 0 #0000, 0 0 #0000;
         --mulbit-shadow-s1: 0 1px 3px #0006;
         --mulbit-shadow-s2: 0 2px 10px #0000008c;
         --mulbit-shadow-s3: 0 6px 24px #000000a6;
-        --mulbit-shadow-glass-control: 0 1px 2px #0000003d, 0 4px 12px #0000003d;
-        --mulbit-shadow-glass-bar: 0 2px 4px #0000003d, 0 10px 28px #0006;
-        --mulbit-shadow-glass-floating: 0 4px 8px #00000052, 0 20px 56px #0009;
+        --mulbit-shadow-glass-control: 0 1px 3px #0000001a, 0 5px 18px #00000024;
+        --mulbit-shadow-glass-bar: 0 1px 4px #0000001a, 0 8px 40px #0000002e;
+        --mulbit-shadow-glass-floating: 0 4px 8px #0000003d, 0 12px 40px #0006;
       }
     }
 
@@ -534,13 +751,22 @@
       --lightningcss-light: ;
       --lightningcss-dark: initial;
       color-scheme: dark;
+      --mulbit-material-dissolve-dim: #00000057;
+      --mulbit-material-dissolve-over-dark: 1;
+      --mulbit-material-dissolve-over-bright: .82;
+      --mulbit-material-ambience-blur: 60px;
+      --mulbit-material-ambience-saturate: 1.4;
+      --mulbit-material-ambience-saturate-calm: 2.4;
+      --mulbit-material-ambience-saturate-plain: 2.4;
+      --mulbit-material-ambience-brightness: .9;
       --mulbit-color-fg-neutral: var(--mulbit-color-palette-gray-1000);
       --mulbit-color-fg-neutral-muted: var(--mulbit-color-palette-gray-800);
       --mulbit-color-fg-neutral-subtle: var(--mulbit-color-palette-gray-700);
       --mulbit-color-fg-neutral-inverted: var(--mulbit-color-palette-gray-100);
-      --mulbit-color-fg-on-glass: var(--mulbit-color-palette-gray-1000);
-      --mulbit-color-fg-on-glass-muted: var(--mulbit-color-palette-gray-900);
+      --mulbit-color-fg-on-glass: #fff;
+      --mulbit-color-fg-on-glass-muted: #e3e3e8;
       --mulbit-color-fg-on-glass-disabled: #ffffff6b;
+      --mulbit-color-fg-on-glass-brand: var(--mulbit-color-palette-aqua-800);
       --mulbit-color-fg-on-media: var(--mulbit-color-palette-static-white);
       --mulbit-color-fg-placeholder: var(--mulbit-color-palette-gray-700);
       --mulbit-color-fg-disabled: var(--mulbit-color-palette-gray-600);
@@ -573,6 +799,7 @@
       --mulbit-color-bg-neutral-alpha-pressed: #d8e6ff2e;
       --mulbit-color-bg-on-glass-weak: #ffffff1a;
       --mulbit-color-bg-on-glass-weak-pressed: #ffffff29;
+      --mulbit-color-bg-on-glass-selected: #ffffff24;
       --mulbit-color-bg-on-glass-raised: #ffffff2b;
       --mulbit-color-bg-transparent: #d8e6ff00;
       --mulbit-color-bg-transparent-pressed: #d8e6ff1c;
@@ -612,25 +839,53 @@
       --mulbit-color-stroke-critical-solid: var(--mulbit-color-palette-red-700);
       --mulbit-color-stroke-critical-weak: var(--mulbit-color-palette-red-400);
       --mulbit-color-stroke-focus-ring: var(--mulbit-color-palette-blue-700);
-      --mulbit-material-tint-clear: #24262d1a;
-      --mulbit-material-tint-thin: #14191e6b;
-      --mulbit-material-tint-regular: #14191e94;
-      --mulbit-material-tint-thick: #14191ed1;
-      --mulbit-material-tint-brand: #056171c2;
-      --mulbit-material-tint-critical: #a4071ec2;
-      --mulbit-material-tint-neutral: #f0f4f9c7;
-      --mulbit-material-brightness-clear: .9;
-      --mulbit-material-brightness-thin: .6;
-      --mulbit-material-brightness-regular: .6;
-      --mulbit-material-brightness-thick: .6;
+      --mulbit-material-drop-fill: var(--mulbit-color-palette-static-white);
+      --mulbit-material-drop-shadow: 0 0 5px #0000001f, 0 1px 3px #00000047, 0 3px 10px #0003;
+      --mulbit-material-drop-mark: #ffffff2b;
+      --mulbit-material-drop-mark-on-glass: #ffffff14;
+      --mulbit-material-drop-mark-rim: inset 0 0 1.5px .5px #ffffff38, 0 0 0 .5px #0000004d;
+      --mulbit-material-drop-edge: 0 0 0 .4px #ffffff4d;
+      --mulbit-material-drop-shine: #ffffff38;
+      --mulbit-material-drop-shade: #00000024;
+      --mulbit-material-drop-sides: inset 2.1px 0 1.2px -1.4px #fff6, inset -2.1px 0 1.2px -1.4px #fff6;
+      --mulbit-material-drop-rim: #ffffff24;
+      --mulbit-material-drop-shadow-held: 0 1px 3px #0003, 0 10px 16px -2px #0000005c;
+      --mulbit-material-drop-rose: #ff9df23d;
+      --mulbit-material-drop-aqua: #7fe9ff3d;
+      --mulbit-material-drop-amber: #ffd98a33;
+      --mulbit-material-tone-clear: url("#mulbit-tone-clear-dark");
+      --mulbit-material-tone-thin: url("#mulbit-tone-thin-dark");
+      --mulbit-material-tone-regular: url("#mulbit-tone-regular-dark");
+      --mulbit-material-tone-thick: url("#mulbit-tone-thick-dark");
+      --mulbit-material-tone-brand: url("#mulbit-tone-brand-dark");
+      --mulbit-material-tone-critical: url("#mulbit-tone-critical-dark");
+      --mulbit-material-tone-neutral: url("#mulbit-tone-neutral-dark");
+      --mulbit-material-in-light: ;
+      --mulbit-material-in-dark: initial;
+      --mulbit-material-tint-clear: #ffffff0f;
+      --mulbit-material-tint-thin: #ffffff12;
+      --mulbit-material-tint-regular: #ffffff12;
+      --mulbit-material-tint-thick: #ffffff13;
+      --mulbit-material-tint-brand: #087284db;
+      --mulbit-material-tint-critical: #c21f2cdb;
+      --mulbit-material-tint-neutral: #f4f6f9e0;
+      --mulbit-material-brightness-clear: 1;
+      --mulbit-material-brightness-thin: .42;
+      --mulbit-material-brightness-regular: .42;
+      --mulbit-material-brightness-thick: .3;
       --mulbit-material-brightness-tinted: .7;
       --mulbit-material-brightness-neutral: 1;
-      --mulbit-material-rim-bright: #ffffff80;
-      --mulbit-material-rim-dim: #ffffff1f;
-      --mulbit-material-rim-line: #00000052;
+      --mulbit-material-rim-bright: #ffffff91;
+      --mulbit-material-rim-dim: #ffffff2e;
+      --mulbit-material-rim-line: #00000012;
+      --mulbit-material-rim-shade: #0003;
       --mulbit-material-glow-inner: #ffffff14;
-      --mulbit-material-glow-press: #ffffff3d;
-      --mulbit-material-dim: #0000007a;
+      --mulbit-material-glow-press: #ffffff2d;
+      --mulbit-material-depth: .4;
+      --mulbit-material-dim: #00000082;
+      --mulbit-material-shade-over-plain: .12;
+      --mulbit-material-shade-over-text: .25;
+      --mulbit-material-glow-below: #fff0;
       --mulbit-color-palette-gray-00: #000;
       --mulbit-color-palette-gray-100: #0c1015;
       --mulbit-color-palette-gray-200: #14191e;
@@ -704,13 +959,13 @@
       --mulbit-color-palette-purple-1000: #f0e8ff;
       --mulbit-color-palette-static-white: #fff;
       --mulbit-color-palette-static-black: #000;
-      --mulbit-shadow-none: 0 0 #0000;
+      --mulbit-shadow-none: 0 0 #0000, 0 0 #0000;
       --mulbit-shadow-s1: 0 1px 3px #0006;
       --mulbit-shadow-s2: 0 2px 10px #0000008c;
       --mulbit-shadow-s3: 0 6px 24px #000000a6;
-      --mulbit-shadow-glass-control: 0 1px 2px #0000003d, 0 4px 12px #0000003d;
-      --mulbit-shadow-glass-bar: 0 2px 4px #0000003d, 0 10px 28px #0006;
-      --mulbit-shadow-glass-floating: 0 4px 8px #00000052, 0 20px 56px #0009;
+      --mulbit-shadow-glass-control: 0 1px 3px #0000001a, 0 5px 18px #00000024;
+      --mulbit-shadow-glass-bar: 0 1px 4px #0000001a, 0 8px 40px #0000002e;
+      --mulbit-shadow-glass-floating: 0 4px 8px #0000003d, 0 12px 40px #0006;
     }
   }
 

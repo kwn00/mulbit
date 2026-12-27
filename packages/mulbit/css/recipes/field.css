@@ -32,12 +32,22 @@
       color: var(--mulbit-color-fg-disabled);
     }
 
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-field__label:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      color: var(--mulbit-color-fg-on-glass-disabled);
+    }
+
+    @media (forced-colors: active) {
+      :is(.mulbit-glass, .mulbit-on-glass) .mulbit-field__label:is(:disabled, [data-disabled], [aria-disabled="true"]), .mulbit-field__label:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+        color: graytext;
+      }
+    }
+
     .mulbit-field__required {
       color: var(--mulbit-color-fg-critical);
       margin-inline-start: 2px;
     }
 
-    .mulbit-glass .mulbit-field__required {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-field__required {
       color: var(--mulbit-color-fg-critical-contrast);
     }
 
@@ -49,7 +59,7 @@
       flex-shrink: 0;
     }
 
-    .mulbit-glass .mulbit-field__indicator {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-field__indicator {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 
@@ -72,7 +82,7 @@
       margin: 0;
     }
 
-    .mulbit-glass .mulbit-field__description {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-field__description {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 
@@ -93,7 +103,7 @@
       }
     }
 
-    .mulbit-glass .mulbit-field__error {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-field__error {
       color: var(--mulbit-color-fg-critical-contrast);
     }
 
@@ -108,7 +118,7 @@
       padding-inline-start: var(--mulbit-dimension-x3);
     }
 
-    .mulbit-glass .mulbit-field__count {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-field__count {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 
@@ -116,7 +126,7 @@
       color: var(--mulbit-color-fg-critical);
     }
 
-    .mulbit-glass .mulbit-field__count:is([data-invalid], [aria-invalid="true"]) {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-field__count:is([data-invalid], [aria-invalid="true"]) {
       color: var(--mulbit-color-fg-critical-contrast);
     }
   }

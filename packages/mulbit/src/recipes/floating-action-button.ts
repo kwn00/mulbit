@@ -14,6 +14,8 @@ export default defineSlotRecipe({
     root: {
       ...buttonBase.root,
       ...litGlass.pane,
+      // It floats over what scrolls. A finger that is dragged off it draws the glass along instead.
+      touchAction: "pinch-zoom",
       justifyContent: "flex-start",
       height: SIZE,
       minWidth: SIZE,

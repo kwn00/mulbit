@@ -68,7 +68,7 @@ import { Chip, ChipGroup, ChipGroupItem, ToggleChip } from "mulbit";
 
 ### Variant
 
-`glass`는 지도나 사진 위에 떠 있을 때, 기본인 `filled`는 카드와 유리 안에 씁니다. 켜진 칩은 색이 아니라 밝기가 뒤집혀서 색을 구분하기 어려워도 알 수 있습니다.
+`glass`는 지도나 사진 위에 떠 있을 때, 기본인 `filled`는 카드와 유리 안에 씁니다. 유리 칩은 하나하나 [뒤의 밝기에 맞춰](#adaptivity) 밝거나 어두운 유리가 됩니다. 켜진 칩은 색이 아니라 밝기가 뒤집혀서 색을 구분하기 어려워도 알 수 있습니다.
 
 <Example name="chip/variants" bg="reef" />
 
@@ -80,9 +80,11 @@ import { Chip, ChipGroup, ChipGroupItem, ToggleChip } from "mulbit";
 
 ### Overflow
 
-칩이 많으면 기본으로 다음 줄로 넘어갑니다. 좁은 화면에서 한 줄을 지켜야 한다면 `overflow="scroll"`로 옆으로 밀게 하세요. 부모의 여백 대신 `paddingInline`으로 여백을 주면 칩이 화면 가장자리까지 이어져 더 있다는 것을 알 수 있습니다.
+칩이 많으면 기본으로 다음 줄로 넘어갑니다. 좁은 화면에서 한 줄을 지켜야 한다면 `overflow="scroll"`로 옆으로 밀게 하세요. 부모의 여백 대신 `paddingInline`으로 여백을 주면 칩이 화면 가장자리까지 이어져 더 있다는 것을 알 수 있습니다. `filled`인 줄은 더 있는 쪽의 끝이 흐려집니다.
 
 <Example name="chip/overflow" bg="mist" height={360} />
+
+`glass`인 줄은 끝이 흐려지지 않습니다. 줄에 마스크를 씌우면 유리가 뒤를 볼 수 없기 때문입니다. 줄을 화면 끝까지 이어 마지막 칩이 화면에 걸리게 하세요. 이 줄은 그림자가 잘리지 않도록 아래에 20px을 더 차지하고 `margin`으로 되돌립니다. 간격을 바꿀 때는 `margin`을 직접 주지 말고 바깥 요소에 여백을 주세요.
 
 ### Form
 

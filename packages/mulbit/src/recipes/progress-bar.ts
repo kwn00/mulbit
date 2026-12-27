@@ -34,7 +34,7 @@ export default defineSlotRecipe({
     root: { position: "relative", display: "flex", flexDirection: "column", gap: dimension.x2, width: "100%", minWidth: 0, color: color.fg.neutral },
     header: { display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: dimension.x3, ...text("t4") },
     label: { minWidth: 0, fontWeight: vars.fontWeight.semibold, wordBreak: "keep-all", overflowWrap: "anywhere" },
-    value: { flexShrink: 0, marginInlineStart: "auto", color: color.fg.neutralMuted, fontVariantNumeric: "tabular-nums", ".mulbit-glass &": { color: color.fg.onGlassMuted } },
+    value: { flexShrink: 0, marginInlineStart: "auto", color: color.fg.neutralMuted, fontVariantNumeric: "tabular-nums", _onGlass: { color: color.fg.onGlassMuted } },
     track: {
       position: "relative",
       overflow: "hidden",

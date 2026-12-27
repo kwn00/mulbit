@@ -1,0 +1,113 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-ambience__host {
+      isolation: isolate;
+      color: var(--mulbit-color-fg-on-glass);
+      --mulbit-ambience-vivid: var(--mulbit-material-ambience-saturate);
+      position: relative;
+    }
+
+    .mulbit-ambience__host[data-calm] {
+      --mulbit-ambience-vivid: var(--mulbit-material-ambience-saturate-calm);
+    }
+
+    .mulbit-ambience__host:has( > [data-over]) {
+      --mulbit-ambience-vivid: var(--mulbit-material-ambience-saturate-plain);
+    }
+
+    .mulbit-ambience__light {
+      z-index: -2;
+      pointer-events: none;
+      contain: layout;
+      position: absolute;
+      inset: 0;
+    }
+
+    .mulbit-ambience__light:before {
+      content: "";
+      inset: calc(var(--mulbit-ambience-top, 112px) * -1) calc(var(--mulbit-ambience-right, 112px) * -1) calc(var(--mulbit-ambience-bottom, 112px) * -1) calc(var(--mulbit-ambience-left, 112px) * -1);
+      -webkit-backdrop-filter: blur(var(--mulbit-material-ambience-blur)) saturate(var(--mulbit-ambience-vivid)) brightness(var(--mulbit-material-ambience-brightness));
+      backdrop-filter: blur(var(--mulbit-material-ambience-blur)) saturate(var(--mulbit-ambience-vivid)) brightness(var(--mulbit-material-ambience-brightness));
+      transition: backdrop-filter var(--mulbit-duration-d8) var(--mulbit-easing-standard);
+      -webkit-mask-image: linear-gradient(to right, #0000 calc(var(--mulbit-ambience-left, 112px) + -44px), #00000014 calc(var(--mulbit-ambience-left, 112px) + -30px), #00000045 calc(var(--mulbit-ambience-left, 112px) + -16px), #0000008a calc(var(--mulbit-ambience-left, 112px) + -3px), #000000e6 calc(var(--mulbit-ambience-left, 112px) + 8px), #000000e6 calc(100% - var(--mulbit-ambience-right, 112px) - 8px), #0000008a calc(100% - var(--mulbit-ambience-right, 112px) - -3px), #00000045 calc(100% - var(--mulbit-ambience-right, 112px) - -16px), #00000014 calc(100% - var(--mulbit-ambience-right, 112px) - -30px), #0000 calc(100% - var(--mulbit-ambience-right, 112px) - -44px)), linear-gradient(to bottom, #0000 calc(var(--mulbit-ambience-top, 112px) + -44px), #00000014 calc(var(--mulbit-ambience-top, 112px) + -30px), #00000045 calc(var(--mulbit-ambience-top, 112px) + -16px), #0000008a calc(var(--mulbit-ambience-top, 112px) + -3px), #000000e6 calc(var(--mulbit-ambience-top, 112px) + 8px), #000000e6 calc(100% - var(--mulbit-ambience-bottom, 112px) - 8px), #0000008a calc(100% - var(--mulbit-ambience-bottom, 112px) - -3px), #00000045 calc(100% - var(--mulbit-ambience-bottom, 112px) - -16px), #00000014 calc(100% - var(--mulbit-ambience-bottom, 112px) - -30px), #0000 calc(100% - var(--mulbit-ambience-bottom, 112px) - -44px)), linear-gradient(to right, #000 calc(var(--mulbit-ambience-left, 112px) + 16px), #0009 calc(var(--mulbit-ambience-left, 112px) + 44px), #0000001a calc(var(--mulbit-ambience-left, 112px) + 92px), #0000001a calc(100% - var(--mulbit-ambience-right, 112px) - 92px), #0009 calc(100% - var(--mulbit-ambience-right, 112px) - 44px), #000 calc(100% - var(--mulbit-ambience-right, 112px) - 16px)), linear-gradient(to bottom, #000 calc(var(--mulbit-ambience-top, 112px) + 16px), #0009 calc(var(--mulbit-ambience-top, 112px) + 44px), #0000001a calc(var(--mulbit-ambience-top, 112px) + 92px), #0000001a calc(100% - var(--mulbit-ambience-bottom, 112px) - 92px), #0009 calc(100% - var(--mulbit-ambience-bottom, 112px) - 44px), #000 calc(100% - var(--mulbit-ambience-bottom, 112px) - 16px));
+      mask-image: linear-gradient(to right, #0000 calc(var(--mulbit-ambience-left, 112px) + -44px), #00000014 calc(var(--mulbit-ambience-left, 112px) + -30px), #00000045 calc(var(--mulbit-ambience-left, 112px) + -16px), #0000008a calc(var(--mulbit-ambience-left, 112px) + -3px), #000000e6 calc(var(--mulbit-ambience-left, 112px) + 8px), #000000e6 calc(100% - var(--mulbit-ambience-right, 112px) - 8px), #0000008a calc(100% - var(--mulbit-ambience-right, 112px) - -3px), #00000045 calc(100% - var(--mulbit-ambience-right, 112px) - -16px), #00000014 calc(100% - var(--mulbit-ambience-right, 112px) - -30px), #0000 calc(100% - var(--mulbit-ambience-right, 112px) - -44px)), linear-gradient(to bottom, #0000 calc(var(--mulbit-ambience-top, 112px) + -44px), #00000014 calc(var(--mulbit-ambience-top, 112px) + -30px), #00000045 calc(var(--mulbit-ambience-top, 112px) + -16px), #0000008a calc(var(--mulbit-ambience-top, 112px) + -3px), #000000e6 calc(var(--mulbit-ambience-top, 112px) + 8px), #000000e6 calc(100% - var(--mulbit-ambience-bottom, 112px) - 8px), #0000008a calc(100% - var(--mulbit-ambience-bottom, 112px) - -3px), #00000045 calc(100% - var(--mulbit-ambience-bottom, 112px) - -16px), #00000014 calc(100% - var(--mulbit-ambience-bottom, 112px) - -30px), #0000 calc(100% - var(--mulbit-ambience-bottom, 112px) - -44px)), linear-gradient(to right, #000 calc(var(--mulbit-ambience-left, 112px) + 16px), #0009 calc(var(--mulbit-ambience-left, 112px) + 44px), #0000001a calc(var(--mulbit-ambience-left, 112px) + 92px), #0000001a calc(100% - var(--mulbit-ambience-right, 112px) - 92px), #0009 calc(100% - var(--mulbit-ambience-right, 112px) - 44px), #000 calc(100% - var(--mulbit-ambience-right, 112px) - 16px)), linear-gradient(to bottom, #000 calc(var(--mulbit-ambience-top, 112px) + 16px), #0009 calc(var(--mulbit-ambience-top, 112px) + 44px), #0000001a calc(var(--mulbit-ambience-top, 112px) + 92px), #0000001a calc(100% - var(--mulbit-ambience-bottom, 112px) - 92px), #0009 calc(100% - var(--mulbit-ambience-bottom, 112px) - 44px), #000 calc(100% - var(--mulbit-ambience-bottom, 112px) - 16px));
+      position: absolute;
+      -webkit-mask-composite: source-in, source-in, source-over, source-over;
+      mask-composite: intersect, intersect, add, add;
+    }
+
+    @supports ((-webkit-backdrop-filter: blur(1px))) and (not (view-transition-name: none)) {
+      @media not (prefers-contrast: more) {
+        .mulbit-ambience__light:before {
+          -webkit-backdrop-filter: blur(60px) saturate(1.4) brightness(1.04);
+        }
+
+        :where([data-mulbit-theme="dark"]) .mulbit-ambience__light:before {
+          -webkit-backdrop-filter: blur(60px) saturate(1.4) brightness(.9);
+        }
+
+        @media (prefers-color-scheme: dark) {
+          :where(:root:not([data-mulbit-theme="light"])) .mulbit-ambience__light:before {
+            -webkit-backdrop-filter: blur(60px) saturate(1.4) brightness(.9);
+          }
+        }
+      }
+    }
+
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+      .mulbit-ambience__light {
+        display: none;
+      }
+    }
+
+    :where([data-mulbit-transparency="reduced"], [data-mulbit-transparency="none"], [data-mulbit-contrast="more"]) .mulbit-ambience__light, :where(.mulbit-glass) .mulbit-ambience__light {
+      display: none;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-ambience__light {
+        display: none;
+      }
+    }
+
+    .mulbit-ambience__pane {
+      inset: var(--mulbit-ambience-pane, 0);
+      z-index: -1;
+      border-radius: inherit;
+      corner-shape: inherit;
+      --mulbit-glass-shadow: var(--mulbit-shadow-none);
+      --mulbit-glass-depth: var(--mulbit-shadow-none);
+      position: absolute;
+    }
+
+    .mulbit-ambience__pane[data-over="text"] {
+      --mulbit-glass-shadow: var(--mulbit-shadow-glass-bar);
+    }
+
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+      .mulbit-ambience__pane {
+        --mulbit-glass-shadow: var(--mulbit-shadow-glass-bar);
+      }
+    }
+
+    :where([data-mulbit-transparency="reduced"], [data-mulbit-transparency="none"], [data-mulbit-contrast="more"]) .mulbit-ambience__pane {
+      --mulbit-glass-shadow: var(--mulbit-shadow-glass-bar);
+    }
+
+    .mulbit-ambience__host--shape_rounded {
+      --mulbit-corner: var(--mulbit-radius-r6);
+      border-radius: calc(var(--mulbit-radius-r6) * var(--mulbit-corner-reach));
+      corner-shape: var(--mulbit-corner-shape);
+    }
+
+    .mulbit-ambience__host--shape_pill {
+      border-radius: var(--mulbit-radius-full);
+    }
+  }
+}
+
+@layer utilities;

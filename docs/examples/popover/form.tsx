@@ -15,7 +15,7 @@ export default function Form() {
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger render={<ActionButton variant="glass">{`하루 ${goal}걸음`}</ActionButton>} />
-      <Popover.Content title="목표 바꾸기" material="thick">
+      <Popover.Content title="목표 바꾸기">
         <form onSubmit={save}>
           <VStack gap="x3">
             <TextField aria-label="하루 걸음 수" name="steps" size="medium" inputMode="numeric" defaultValue={goal.replace(",", "")} suffix="걸음" />

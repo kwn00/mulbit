@@ -8,6 +8,7 @@
   --color-fg-on-glass: var(--mulbit-color-fg-on-glass);
   --color-fg-on-glass-muted: var(--mulbit-color-fg-on-glass-muted);
   --color-fg-on-glass-disabled: var(--mulbit-color-fg-on-glass-disabled);
+  --color-fg-on-glass-brand: var(--mulbit-color-fg-on-glass-brand);
   --color-fg-on-media: var(--mulbit-color-fg-on-media);
   --color-fg-placeholder: var(--mulbit-color-fg-placeholder);
   --color-fg-disabled: var(--mulbit-color-fg-disabled);
@@ -40,6 +41,7 @@
   --color-bg-neutral-alpha-pressed: var(--mulbit-color-bg-neutral-alpha-pressed);
   --color-bg-on-glass-weak: var(--mulbit-color-bg-on-glass-weak);
   --color-bg-on-glass-weak-pressed: var(--mulbit-color-bg-on-glass-weak-pressed);
+  --color-bg-on-glass-selected: var(--mulbit-color-bg-on-glass-selected);
   --color-bg-on-glass-raised: var(--mulbit-color-bg-on-glass-raised);
   --color-bg-transparent: var(--mulbit-color-bg-transparent);
   --color-bg-transparent-pressed: var(--mulbit-color-bg-transparent-pressed);
@@ -104,6 +106,7 @@
   --ease-enter: var(--mulbit-easing-enter);
   --ease-exit: var(--mulbit-easing-exit);
   --ease-liquid: var(--mulbit-easing-liquid);
+  --ease-settle: var(--mulbit-easing-settle);
   --color-palette-gray-00: var(--mulbit-color-palette-gray-00);
   --color-palette-gray-100: var(--mulbit-color-palette-gray-100);
   --color-palette-gray-200: var(--mulbit-color-palette-gray-200);

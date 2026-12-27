@@ -4,16 +4,6 @@
   @layer mulbit-base, mulbit-glass;
 
   @layer mulbit {
-    @keyframes mulbit-scroll-edge {
-      from {
-        opacity: 0;
-      }
-
-      to {
-        opacity: 1;
-      }
-    }
-
     .mulbit-top-navigation__root {
       z-index: var(--mulbit-z-index-bar);
       align-items: center;
@@ -28,12 +18,13 @@
       position: relative;
     }
 
-    .mulbit-top-navigation__root > * {
+    .mulbit-top-navigation__root > :not([aria-hidden]) {
       pointer-events: auto;
     }
 
     .mulbit-top-navigation__leading {
       border-radius: var(--mulbit-radius-full);
+      touch-action: pinch-zoom;
       grid-column: 1;
       justify-self: start;
       display: flex;
@@ -44,7 +35,6 @@
     }
 
     .mulbit-top-navigation__leading:has(:is(:disabled, [aria-disabled="true"]):active) {
-      --mulbit-glass-glow: 0;
       scale: 1;
     }
 
@@ -62,8 +52,13 @@
       line-height: var(--mulbit-line-height-t6);
       font-weight: var(--mulbit-font-weight-bold);
       color: var(--mulbit-color-fg-neutral);
+      transition: color var(--mulbit-duration-d8) var(--mulbit-easing-standard);
       margin: 0;
       overflow: hidden;
+    }
+
+    :has( > [data-over-dark]) > * > .mulbit-top-navigation__title {
+      color: var(--mulbit-color-fg-on-media);
     }
 
     .mulbit-top-navigation__subtitle {
@@ -72,13 +67,19 @@
       font-size: var(--mulbit-font-size-t2);
       line-height: var(--mulbit-line-height-t2);
       font-weight: var(--mulbit-font-weight-regular);
-      color: var(--mulbit-color-fg-neutral-muted);
+      color: var(--mulbit-color-fg-on-glass-muted);
+      transition: color var(--mulbit-duration-d8) var(--mulbit-easing-standard);
       margin: 0;
       overflow: hidden;
     }
 
+    :has( > [data-over-dark]) > * > .mulbit-top-navigation__subtitle {
+      color: var(--mulbit-color-fg-on-media);
+    }
+
     .mulbit-top-navigation__trailing {
       border-radius: var(--mulbit-radius-full);
+      touch-action: pinch-zoom;
       grid-column: 3;
       justify-self: end;
       display: flex;
@@ -89,7 +90,6 @@
     }
 
     .mulbit-top-navigation__trailing:has(:is(:disabled, [aria-disabled="true"]):active) {
-      --mulbit-glass-glow: 0;
       scale: 1;
     }
 
@@ -210,7 +210,7 @@
       padding-inline: var(--mulbit-dimension-x1);
     }
 
-    .mulbit-top-navigation__heading--align_start:first-child {
+    .mulbit-top-navigation__heading--align_start:first-child, [aria-hidden] + .mulbit-top-navigation__heading--align_start {
       grid-column-start: 1;
     }
 
@@ -219,31 +219,14 @@
       padding-inline-end: 0;
     }
 
+    .mulbit-top-navigation__root--withSubtitle_true {
+      --mulbit-edge-further: var(--mulbit-dimension-x2_5);
+    }
+
     .mulbit-top-navigation__title--withSubtitle_true {
       font-size: var(--mulbit-font-size-t5);
       line-height: var(--mulbit-line-height-t5);
       font-weight: var(--mulbit-font-weight-bold);
-    }
-
-    .mulbit-top-navigation__root--scrollEdge_true:before {
-      content: "";
-      inset: 0;
-      bottom: calc(var(--mulbit-dimension-x5) * -1);
-      z-index: -1;
-      pointer-events: none;
-      background: linear-gradient(to bottom, color-mix(in srgb, var(--mulbit-scroll-edge, var(--mulbit-color-bg-layer-default)) 97%, transparent), color-mix(in srgb, var(--mulbit-scroll-edge, var(--mulbit-color-bg-layer-default)) 95%, transparent) calc(100% - 32px), color-mix(in srgb, var(--mulbit-scroll-edge, var(--mulbit-color-bg-layer-default)) 80%, transparent) calc(100% - 22px), color-mix(in srgb, var(--mulbit-scroll-edge, var(--mulbit-color-bg-layer-default)) 46%, transparent) calc(100% - 12px), color-mix(in srgb, var(--mulbit-scroll-edge, var(--mulbit-color-bg-layer-default)) 14%, transparent) calc(100% - 4px), transparent);
-      position: absolute;
-    }
-
-    @supports (animation-timeline: scroll()) {
-      .mulbit-top-navigation__root--scrollEdge_true:before {
-        opacity: 0;
-        animation-name: mulbit-scroll-edge;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll();
-        animation-range: 0 32px;
-      }
     }
   }
 }

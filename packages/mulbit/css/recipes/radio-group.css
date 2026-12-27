@@ -32,9 +32,19 @@
       cursor: not-allowed;
     }
 
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-radio-group__item:has([data-disabled]) {
+      color: var(--mulbit-color-fg-on-glass-disabled);
+    }
+
+    @media (forced-colors: active) {
+      :is(.mulbit-glass, .mulbit-on-glass) .mulbit-radio-group__item:has([data-disabled]), .mulbit-radio-group__item:has([data-disabled]) {
+        color: graytext;
+      }
+    }
+
     .mulbit-radio-group__control {
       outline-offset: 2px;
-      --mulbit-radio-rest: var(--mulbit-color-bg-on-glass-weak);
+      --mulbit-radio-rest: var(--mulbit-color-bg-transparent);
       --mulbit-radio-edge: var(--mulbit-color-fg-neutral-subtle);
       width: var(--mulbit-radio-size);
       height: var(--mulbit-radio-size);
@@ -175,7 +185,7 @@
       text-wrap: pretty;
     }
 
-    .mulbit-glass .mulbit-radio-group__description {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-radio-group__description {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 

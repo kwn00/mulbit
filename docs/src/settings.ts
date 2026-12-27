@@ -6,6 +6,7 @@ export const BACKDROPS = [
   { id: "mist", name: "안개", dark: false },
   { id: "leaf", name: "잎", dark: false },
   { id: "reef", name: "물빛", dark: false },
+  { id: "patchwork", name: "조각보", dark: false },
   { id: "dusk", name: "노을", dark: true },
   { id: "reef-night", name: "밤바다", dark: true },
   { id: "page", name: "배경 없음", dark: false },

@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe, type StyleObject } from "../recipe/define.ts";
-import { buttonBase, buttonIcon, focusRing, lineBox, lit, litGlass, resetButton, text, touchTarget } from "./utils/index.ts";
+import { buttonBase, buttonIcon, focusRing, lineBox, lit, litGlass, resetButton, softSides, text, touchTarget } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, radius, scale } = vars;
 
@@ -17,20 +17,21 @@ const size = (height: string, paddingX: string, gap: string, step: "t3" | "t4", 
   remove: { width: remove, height: remove, marginInlineStart: "-4px", marginInlineEnd: `calc((${lineBox(height, step)} - ${remove}) / 2 - ${paddingX})` },
 });
 
+const highlight = { background: "Highlight" };
+const forcedOn = { color: "HighlightText", ...highlight, forcedColorAdjust: "none", ...hovered(highlight), ...held(highlight) };
+
 /** Black on a light page and white on a dark one: the choice is seen without telling colours apart. */
 const filledOn = {
   color: color.fg.onNeutralSolid,
   background: color.bg.neutralSolid,
   ...hovered({ background: color.bg.neutralSolidPressed }),
   ...held({ background: color.bg.neutralSolidPressed }),
-  _forcedColors: { color: "HighlightText", background: "Highlight", forcedColorAdjust: "none" },
+  _forcedColors: forcedOn,
 };
 const disabledOn = { color: color.fg.neutralInverted, background: color.fg.disabled, _forcedColors: { color: "Canvas", background: "GrayText" } };
 const glassOn = {
   ...lit.neutral,
-  // The same light as before the press, so that it does not flare up at the turn.
-  "--mulbit-lit-color": lit.thin["--mulbit-lit-color"],
-  _forcedColors: { color: "HighlightText", background: "Highlight", forcedColorAdjust: "none" },
+  _forcedColors: forcedOn,
 };
 
 export default defineSlotRecipe({
@@ -96,17 +97,16 @@ export default defineSlotRecipe({
       },
       glass: {
         root: {
-          backgroundImage: "none",
           ...hovered({ "--mulbit-lit-veil": "var(--mulbit-lit-veil-on)" }),
           ...held({ "--mulbit-lit-veil": "var(--mulbit-lit-veil-on)", scale: scale.pressLift }),
           _open: { "--mulbit-lit-veil": "var(--mulbit-lit-veil-on)" },
           ...lit.thin,
+          // The button that removes it does not lift it.
           "&[data-removable]:not(:has(> [data-body]:active)):active": { scale: "1" },
           _pressed: glassOn,
           _checked: glassOn,
         },
-        // A chip that can only be removed does not light up where it is touched.
-        label: { ...litGlass.light, "span[data-body]:active > &": { _after: { opacity: 0 } } },
+        label: litGlass.light,
       },
     },
     size: {
@@ -125,7 +125,7 @@ export default defineSlotRecipe({
           // Room for the focus ring and the shadow, which the edge of a scrolling box would cut off.
           padding: dimension.x2,
           margin: `calc(${dimension.x2} * -1)`,
-          scrollPaddingInline: dimension.x4,
+          scrollPaddingInline: dimension.x8,
           "&::-webkit-scrollbar": { display: "none" },
         },
         root: { maxWidth: "none" },
@@ -142,5 +142,21 @@ export default defineSlotRecipe({
       },
     },
   },
+  compoundVariants: [
+    { variant: "filled", overflow: "scroll", css: { group: softSides } },
+    {
+      variant: "glass",
+      overflow: "scroll",
+      css: {
+        group: {
+          // The shadow of glass reaches further down. What lies there on the page can be pressed all the same.
+          paddingBottom: dimension.x5,
+          marginBottom: `calc(${dimension.x5} * -1)`,
+          pointerEvents: "none",
+          "& > *": { pointerEvents: "auto" },
+        },
+      },
+    },
+  ],
   defaultVariants: { variant: "filled", size: "medium", overflow: "wrap" },
 });

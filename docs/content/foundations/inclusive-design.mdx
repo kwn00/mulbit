@@ -6,7 +6,7 @@ keywords: ["접근성", "포용", "대비", "투명도 줄이기", "고대비", 
 
 <Example name="inclusive-design/transparency" height={440} />
 
-유리는 뒤에 무엇이 오느냐에 따라 모습이 달라집니다. 그래서 가장 불리한 배경에서도 글자가 읽히도록 투명도를 정하고, 비치는 화면이 불편한 사람에게는 불투명한 면을 보여줍니다. 위의 스위치를 켜면 그 모습을 볼 수 있습니다. 색과 크기, 자리는 그대로라서 사용법을 다시 익힐 필요가 없습니다.
+유리는 뒤에 무엇이 오느냐에 따라 모습이 달라집니다. 그래서 가장 불리한 배경에서도 글자가 읽히도록 색조를 정하고, 비치는 화면이 불편한 사람에게는 뒤가 보이지 않는 유리를 보여줍니다. 위에서 골라 보세요. 크기와 자리는 그대로라서 사용법을 다시 익힐 필요가 없습니다.
 
 ## Contrast
 
@@ -14,17 +14,17 @@ keywords: ["접근성", "포용", "대비", "투명도 줄이기", "고대비", 
 
 | 재질 | 글자 | 최소 대비 |
 | --- | --- | --- |
-| `thin` | `color.fg.on-glass` | 4.5:1 |
-| `regular` | `color.fg.on-glass`, `color.fg.on-glass-muted` | 4.5:1 |
-| `thick` | `color.fg.on-glass` | 7:1 |
+| `thin` `regular` `thick` | `color.fg.on-glass` | 4.5:1 |
+| `regular` | `color.fg.on-glass-muted` | 3:1 |
 | `thick` | `color.fg.on-glass-muted` | 4.5:1 |
 | `brand` `neutral` `critical` | 각 색유리의 글자 | 4.5:1 |
 | `clear` | 뒤에 `material.dim`을 깐 `color.fg.on-media` | 3:1 |
 
 아래는 시스템이 보장하지 못하므로 직접 확인해야 합니다.
 
-- `clear`의 3:1은 큰 글자와 아이콘의 기준입니다. 본문을 올리지 마세요.
-- 유리에 다른 색의 글자를 쓴다면 `regular`나 `thick` 위에서 `-contrast`가 붙은 색을 고르세요. 이 짝은 4.5:1을 넘습니다. `color.fg.brand`나 `color.fg.neutral-subtle`은 불투명한 면에 맞춘 색이라 유리 위에서는 흐려질 수 있습니다.
+- 3:1은 큰 글자와 아이콘의 기준입니다. `clear`와 `regular` 위에 작은 보조 글자나 본문을 올리지 마세요. 본문은 `thick`이나 불투명한 면에 둡니다.
+- 유리에 다른 색의 글자를 쓴다면 `-contrast`가 붙은 색을 고르세요. `thick` 위에서는 4.5:1, `regular` 위에서는 3:1을 넘습니다. `color.fg.brand`나 `color.fg.neutral-subtle`은 불투명한 면에 맞춘 색이라 유리 위에서는 흐려질 수 있습니다.
+- 사용자에게 유리의 [진하기를 고르게](#tinting) 했다면, 0.5보다 맑은 쪽에서는 위의 값을 지키지 않습니다. 사용자가 직접 골랐을 때만 그렇게 보여 주세요.
 - 초점 링은 유리 바깥에 그려집니다. 화면의 기본 면에서는 3:1을 넘지만, 파란 사진 바로 위에서는 덜 보일 수 있습니다.
 - 사용할 수 없는 컨트롤의 글자는 일부러 옅게 그립니다. 대비가 2:1에 못 미치기도 하므로, 왜 쓸 수 없는지는 옆에 글로 알려주세요.
 
@@ -34,11 +34,13 @@ keywords: ["접근성", "포용", "대비", "투명도 줄이기", "고대비", 
 
 | 설정 | 달라지는 것 |
 | --- | --- |
-| 투명도 줄이기 | 유리가 불투명한 면이 되고 1px 테두리가 생깁니다. 흐림과 굴절은 꺼집니다 |
-| 대비 높이기 | 투명도 줄이기와 같습니다 |
+| 투명도 줄이기 | 유리가 서리처럼 뿌옇게 됩니다. 뒤의 모양은 사라지고 옅은 색만 남습니다. 굴절은 꺼집니다 |
+| 대비 높이기 | 유리가 거의 불투명해지고 글자색과 같은 2px 테두리가 생깁니다 |
 | 강제 색상(Windows 고대비) | 시스템 색으로 그리고, 선택된 것은 강조 색으로 표시합니다 |
 | 동작 줄이기 | 옮겨 가고 부푸는 움직임이 사라지고 서서히 나타나기만 합니다 |
 | 글자 크기 | 글자 크기와 줄 높이가 `rem`이라 함께 커집니다. 버튼, 칩, 탭, 하단 바는 높이도 따라 자랍니다 |
+
+두 설정을 켜면 유리는 [뒤에 맞춰](#adaptivity) 밝고 어두워지지 않고 페이지의 테마를 따릅니다. 끌면 렌즈가 되던 손잡이도 불투명하게 남습니다.
 
 ### In-app setting
 
@@ -47,6 +49,14 @@ keywords: ["접근성", "포용", "대비", "투명도 줄이기", "고대비", 
 ```ts
 document.documentElement.dataset.mulbitTransparency = "reduced";
 ```
+
+| 속성 | 모습 |
+| --- | --- |
+| `data-mulbit-transparency="reduced"` | 투명도 줄이기와 같습니다. 뿌연 유리 |
+| `data-mulbit-transparency="none"` | 유리를 쓰지 않습니다. 불투명한 면과 1px 테두리 |
+| `data-mulbit-contrast="more"` | 대비 높이기와 같습니다 |
+
+뒤가 얼마나 비칠지 조금씩 고르게 하려면 [Tinting](#tinting)의 슬라이더를 쓰세요.
 
 화면의 일부에만 붙여도 됩니다. 이때는 속성을 바꾼 뒤에 `refreshLenses()`를 불러 굴절을 다시 맞추고, Dialog처럼 `body`에 그려지는 것은 바뀌지 않는다는 점을 기억하세요.
 
@@ -84,7 +94,7 @@ Dialog와 Bottom Sheet는 열려 있는 동안 초점을 안에 두고, 닫히�
 
 보이는 크기가 작아도 따로 놓인 컨트롤의 누를 수 있는 영역은 44px입니다. 점선이 그 영역입니다. 작은 컨트롤을 바짝 붙이면 이 영역이 겹쳐 옆의 것이 눌립니다. 32px 버튼을 위아래로 쌓는다면 12px 이상 띄우세요.
 
-Segmented Control의 칸과 Tabs처럼 한 줄에 붙어 있는 것은 크기에 따라 32px에서 44px까지 보이는 높이만큼만 눌립니다. 손가락으로 쓰는 화면에서는 `small`을 피하세요.
+Segmented Control의 칸과 Tabs처럼 한 줄에 붙어 있는 것은 크기에 따라 36px에서 44px까지 보이는 높이만큼만 눌립니다. 손가락으로 쓰는 화면에서는 `small`을 피하세요.
 
 ## Names
 
@@ -135,6 +145,7 @@ Segmented Control의 칸과 Tabs처럼 한 줄에 붙어 있는 것은 크기에
 ## Related
 
 <Cards>
+  <Card href="#tinting" title="Tinting">유리를 얼마나 맑게 볼지 사용자가 고르게 합니다.</Card>
   <Card href="#state" title="State">초점, 오류, 읽기 전용의 모습입니다.</Card>
   <Card href="#browser-support" title="Browser Support">유리를 그릴 수 없을 때의 모습입니다.</Card>
   <Card href="#writing" title="Writing">버튼과 오류에 쓰는 말입니다.</Card>

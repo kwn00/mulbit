@@ -1,7 +1,7 @@
 ---
 title: Using Glass
 description: 유리를 놓을 자리와 놓지 않을 자리를 정하는 원칙입니다.
-keywords: ["배치", "겹치기", "레이어", "원칙", "가이드"]
+keywords: ["배치", "겹치기", "레이어", "원칙", "가이드", "유리 안의 유리", "nested", "bar", "opacity"]
 ---
 
 유리는 화면 위에 떠 있는 것을 위한 재질입니다. 읽을 내용은 종이처럼 불투명하게 두고, 그 위를 오가는 컨트롤만 유리로 만듭니다.
@@ -12,7 +12,7 @@ keywords: ["배치", "겹치기", "레이어", "원칙", "가이드"]
 
 ### 떠 있는 것만 유리로 만들기
 
-내비게이션, 떠 있는 버튼, 메뉴, Dialog가 유리입니다. 본문, 목록, 표, 긴 폼은 유리가 아닙니다. 모든 것이 비치면 무엇이 앞에 있는지 알 수 없습니다.
+내비게이션, 떠 있는 버튼, 메뉴, Dialog, Sidebar가 유리입니다. 본문, 목록, 표, 긴 폼은 유리가 아닙니다. 모든 것이 비치면 무엇이 앞에 있는지 알 수 없습니다.
 
 <DoDont
   do="내용은 불투명한 면에 두고 그 위의 바만 유리로 띄웁니다."
@@ -24,23 +24,37 @@ keywords: ["배치", "겹치기", "레이어", "원칙", "가이드"]
 
 ### 유리 안에는 평평한 면 놓기
 
-유리 안의 유리는 뒤를 볼 수 없습니다. 브라우저가 바깥 유리까지만 뒤로 치기 때문입니다. 유리 안에 놓을 컨트롤은 [Action Button](#action-button)의 `neutralWeak`나 [Chip](#chip)의 `filled`처럼 평평한 variant를 쓰세요. 실수로 유리를 넣더라도 스스로 평평해집니다.
+유리 안의 유리는 뒤를 볼 수 없습니다. 브라우저가 바깥 유리까지만 뒤로 치기 때문입니다. 유리 안에 놓을 컨트롤은 [Action Button](#action-button)의 `neutralWeak`나 [Chip](#chip)의 `filled`처럼 평평한 variant를 쓰세요. 실수로 유리를 넣더라도 스스로 평평한 면이 됩니다.
+
+<DoDont
+  do="유리 하나에 평평한 버튼을 담아 한 겹으로 보입니다."
+  dont="유리마다 테두리와 그림자가 있어 무엇이 어디에 놓였는지 헷갈립니다."
+  doExample="glass-layout/do-flat-inside"
+  dontExample="glass-layout/dont-stack"
+  bg="reef"
+/>
 
 ### 뒤에 비칠 것을 두기
 
 유리는 뒤에 있는 것으로 모습이 정해집니다. 바는 내용과 따로 줄을 나누지 말고, 내용이 바 아래로 지나가게 하세요. 대신 스크롤 영역의 끝에 [바의 높이만큼 여백](#spacing--screen)을 둡니다.
 
+바 아래로 지나가는 글자가 바의 글자와 겹쳐 읽기 어렵다면 [Scroll Edge](#scroll-edge)를 함께 씁니다. 내용이 바에 닿기 전에 부드럽게 흐려집니다. Top Navigation과 화면에 고정한 Bottom Navigation에는 이미 들어 있습니다.
+
+### 사진 위에서는 유리에 맡기기
+
+유리는 뒤가 어두우면 [스스로 어두워집니다](#adaptivity). 사진이 바뀔 때마다 버튼의 색을 고를 필요가 없습니다. 유리 위의 글자와 아이콘에는 `color.fg.on-glass`나 `currentColor`를 쓰세요. 직접 적은 색은 함께 바뀌지 않습니다.
+
 ### 가까운 버튼은 한 몸으로 묶기
 
-함께 쓰는 버튼은 작은 유리 여러 개보다 [Button Group](#button-group) 하나가 낫습니다. 따로 둔다면 8px 이상 띄웁니다.
+함께 쓰는 아이콘 버튼은 작은 유리 여러 개보다 [Button Group](#button-group) 하나가 낫습니다. 글자가 적힌 버튼과 가장 중요한 행동은 따로 떼어 [Toolbar](#toolbar)에 나란히 놓습니다. 따로 둔 유리는 8px 이상 띄웁니다. 붙었다 떨어지는 버튼은 [Glass Group](#glass-group)이 물방울처럼 이어 줍니다.
 
 ### 모서리의 중심을 맞추기
 
-유리 안쪽 요소의 둥글기는 바깥 둥글기에서 여백을 뺀 값입니다. 바깥이 32px이고 여백이 8px이면 안쪽은 24px입니다. 두 모서리의 중심이 같아져 간격이 고르게 보입니다.
+유리 안쪽 요소의 둥글기는 바깥 둥글기에서 여백을 뺀 값입니다. 바깥이 32px이고 여백이 8px이면 안쪽은 24px입니다. 두 모서리의 중심이 같아져 간격이 고르게 보입니다. [`concentric`](#radius--concentric-corners)이 이 값을 계산합니다.
 
 ## Animation
 
-유리를 서서히 나타나게 할 때는 유리 요소 자체의 `opacity`를 움직이세요. 유리를 감싼 요소를 움직이면 애니메이션이 끝날 때까지 뒤가 비치지 않습니다.
+유리를 서서히 나타나게 할 때는 유리 요소 자체의 `opacity`를 움직이거나 [`materialize`](#motion--materialize)를 켜세요. 유리를 감싼 요소의 `opacity`를 움직이면 애니메이션이 끝날 때까지 뒤가 비치지 않습니다.
 
 | 감싼 요소에 써도 되는 것 | 쓰면 안 되는 것 |
 | --- | --- |
@@ -48,3 +62,14 @@ keywords: ["배치", "겹치기", "레이어", "원칙", "가이드"]
 | `overflow: hidden` `border-radius` | `filter` `mask` `clip-path` |
 | `position: fixed` `isolation` | `mix-blend-mode` `backdrop-filter` |
 | `will-change: transform` | `will-change: opacity` |
+
+같은 이유로 가장자리를 흐리게 자르는 `mask`를 유리가 든 스크롤 영역에 걸지 마세요. 그 안의 유리가 모두 뒤를 보지 못합니다.
+
+## Related
+
+<Cards>
+  <Card href="#material" title="Material">위에 올릴 내용에 맞는 유리를 고릅니다.</Card>
+  <Card href="#adaptivity" title="Adaptivity">뒤에 있는 것을 보고 밝기와 그림자를 맞춥니다.</Card>
+  <Card href="#scroll-edge" title="Scroll Edge">바 아래로 지나가는 내용을 풀어 줍니다.</Card>
+  <Card href="#toolbar" title="Toolbar">여러 유리 조각을 한 줄로 놓습니다.</Card>
+</Cards>

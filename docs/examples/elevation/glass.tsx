@@ -15,7 +15,7 @@ export default function Glass() {
           <Text weight="semibold" tone="onGlass">
             {elevation}
           </Text>
-          <Text textStyle="t3" tone="onGlassMuted">
+          <Text textStyle="t3" tone="onGlass">
             {use}
           </Text>
         </GlassSurface>

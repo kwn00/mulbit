@@ -7,7 +7,7 @@ export default function Thumbnail() {
       <ActionButton variant="glass" size="xsmall">
         보기 설정
       </ActionButton>
-      <GlassSurface elevation="floating" style={{ display: "grid", gap: 10, width: 208, padding: 16, borderRadius: 22 }}>
+      <GlassSurface material="thick" elevation="floating" style={{ display: "grid", gap: 10, width: 208, padding: 16, borderRadius: 22 }}>
         <VStack gap="x2">
           <Text textStyle="t4" weight="bold">
             보기 설정

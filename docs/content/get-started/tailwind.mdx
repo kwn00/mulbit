@@ -31,6 +31,8 @@ Mulbit의 스타일은 Tailwind의 `components` 레이어 안에 들어 있습�
 | `radius.*` | `rounded-r3` `rounded-full` |
 | `font-size.*` | `text-t5` (줄 높이 포함) |
 | `shadow.*` | `shadow-s2` `shadow-glass-floating` |
-| `easing.*` | `ease-liquid` `ease-enter` |
+| `easing.*` | `ease-liquid` `ease-settle` |
 
 테마를 바꾸면 유틸리티의 색도 함께 바뀝니다. `dark:`를 붙일 필요가 없습니다.
+
+유리의 흐림과 굴절(`material.*`)은 유틸리티로 나오지 않습니다. 클래스 몇 개로는 유리가 되지 않으므로 [Glass Surface](#glass-surface)를 쓰세요. 뒤가 어두워 스스로 [어두워진 유리](#adaptivity) 안에서도 유틸리티의 색은 함께 바뀝니다.

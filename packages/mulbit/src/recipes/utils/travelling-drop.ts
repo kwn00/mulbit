@@ -1,95 +1,114 @@
 import { vars } from "../../generated/vars.ts";
 import type { StyleObject } from "../../recipe/define.ts";
+import { DROP_COLOR, dropLens, LIFTED_LENS } from "./liquid.ts";
+import { PLAIN, PLAIN_SETTING } from "./plain.ts";
 
 const { color, duration, easing, material, radius, shadow } = vars;
-
-const ahead = `calc(${duration.morph} * .7) ${easing.enter}`;
-const behind = `calc(${duration.morph} * 2) ${easing.liquid}`;
+const { drop } = material;
 
 /**
- * The mark that travels to the chosen one, on the variables of `useTravellingMark`. Its two ends move on
- * their own: the one in front sets off fast and stops at its place, the one behind follows and swings.
- * So the mark is drawn out on the way and squeezed as it lands, like a drop, and never leaves the bar.
+ * The mark that travels to the chosen one, on the variables of `useTravellingMark`. The layout always has it at
+ * the chosen one. On its way, and while it is held, it is drawn somewhere else, drawn out or squeezed.
  */
 export const travellingDrop: StyleObject = {
   position: "absolute",
   top: "var(--mulbit-mark-y)",
   height: "var(--mulbit-mark-height)",
   left: "var(--mulbit-mark-x)",
-  right: "calc(100% - var(--mulbit-mark-x) - var(--mulbit-mark-width))",
-  // Never squeezed more than this, however far it came. The automatic margin below keeps the front end in place then.
-  minWidth: "calc(var(--mulbit-mark-width) * .88)",
+  width: "var(--mulbit-mark-width)",
+  transform: "var(--mulbit-drop-fill, none)",
   zIndex: -1,
   borderRadius: radius.full,
   pointerEvents: "none",
   visibility: "hidden",
   "[data-mark] > &": { visibility: "visible" },
-  "[data-mark=left] > &": { marginRight: "auto", transition: `left ${ahead}, right ${behind}, background-color ${duration.d4} ${easing.standard}` },
-  "[data-mark=right] > &": { marginLeft: "auto", transition: `right ${ahead}, left ${behind}, background-color ${duration.d4} ${easing.standard}` },
 };
 
-const PLAIN = "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)";
-const PLAIN_SETTING = '[data-mulbit-transparency="reduced"]';
-
-/** The mark as something raised from its row. While it is held it clears up, for the lens above it. */
+/** The mark as something raised from its row. As it is lifted it fades, and the lens above the row takes its place. */
 export const raisedDrop: StyleObject = {
   ...travellingDrop,
-  "--mulbit-mark-fill": color.bg.onGlassRaised,
+  "--mulbit-mark-fill": drop.mark,
+  _onGlass: { "--mulbit-mark-fill": drop.markOnGlass },
   background: "var(--mulbit-mark-fill)",
-  boxShadow: `0 0 0 .5px ${material.rim.line}, ${shadow.glassControl}`,
-  "[data-mark=still] > &": { transition: `background-color ${duration.d4} ${easing.standard}, box-shadow ${duration.d4} ${easing.standard}` },
-  "[data-held] > &": { background: color.bg.transparent, boxShadow: shadow.none },
-  "[data-disabled] > &": { background: color.bg.onGlassWeak, boxShadow: shadow.none },
-  _forcedColors: { background: "Highlight", "[data-held] > &": { background: "Highlight" }, "[data-disabled] > &": { background: "none", outline: "1px solid GrayText" } },
-  // There is no lens then.
-  [PLAIN]: { "[data-held] > &": { background: "var(--mulbit-mark-fill)" } },
-  [`${PLAIN_SETTING} [data-held] > &`]: { background: "var(--mulbit-mark-fill)" },
+  boxShadow: drop.markRim,
+  opacity: "var(--mulbit-drop-veil, 1)",
+  transition: DROP_COLOR,
+  "[data-disabled] > &": { boxShadow: shadow.none },
+  _forcedColors: { background: "Highlight", "[data-disabled] > &": { background: "none", outline: "1px solid GrayText" } },
 };
 
-/** For a mark on a pane of glass: white on glass that has turned solid would not be seen. */
+/** For a mark on a pane of glass. The pane is bright already, so the mark is a shade darker, and flat. */
 export const raisedFromPane: StyleObject = {
-  [PLAIN]: {
-    "--mulbit-mark-fill": color.bg.onGlassWeakPressed,
-    boxShadow: shadow.none,
-    "[data-held] > &": { background: "var(--mulbit-mark-fill)" },
-  },
-  [`${PLAIN_SETTING} &`]: { "--mulbit-mark-fill": color.bg.onGlassWeakPressed, boxShadow: shadow.none },
+  "--mulbit-mark-fill": color.bg.onGlassWeak,
+  _onGlass: { "--mulbit-mark-fill": color.bg.onGlassWeak },
+  boxShadow: shadow.none,
+  "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": { "--mulbit-mark-fill": color.bg.onGlassWeakPressed },
+  [`${PLAIN_SETTING} &`]: { "--mulbit-mark-fill": color.bg.onGlassWeakPressed },
 };
 
-/** The label on the mark when the reader has colours of their own. */
-export const onHighlight: StyleObject = { color: "HighlightText", forcedColorAdjust: "none" };
+/** The label on the mark when the reader has colours of their own. The colour of a pointer over it must not take its place. */
+export const onHighlight: StyleObject = { color: "HighlightText", forcedColorAdjust: "none", _hover: { color: "HighlightText" } };
+
+/** The colours of the items while the lens is held or on its way: what lies under it is the one. They come after that of the chosen item. */
+export const underLens = (one: string, others: string): StyleObject => ({
+  ":has(> [data-under]) > &:not([data-under])": { color: others, _forcedColors: { color: "CanvasText" } },
+  "&[data-under]": { color: one, _forcedColors: onHighlight },
+});
 
 /** What the chosen one wears until the mark has been measured: on the server and in the first frame. */
 export const unmarked = "[data-marked]:not([data-mark]) > &";
 
-/** How far the lens reaches out over the mark on every side. */
-const REACH = "5px";
+/** How far the lens reaches out over the mark: to the sides, and above and below. A row that is low beside its mark sets it. */
+const REACH = { x: "9px", y: "var(--mulbit-mark-reach, 7px)" };
+const HEIGHT = `(var(--mulbit-mark-height) + ${REACH.y} * 2)`;
 
 /**
- * The lens a held mark turns into. It lies over the labels and bends them as it is dragged across. It is
- * `clear` glass, and not there at all while nothing is held.
+ * The lens a mark turns into while it is held or on its way. It lies over the labels and the edges of the row,
+ * which show through it, bent at its rim. There is nothing of it at rest. What scrolls under it says how far
+ * with `--mulbit-mark-scroll`.
  */
 export const heldLens: StyleObject = {
+  ...dropLens("prism"),
   position: "absolute",
-  top: `calc(var(--mulbit-mark-y) - ${REACH})`,
-  left: `calc(var(--mulbit-mark-x) - ${REACH})`,
-  width: `calc(var(--mulbit-mark-width) + ${REACH} * 2)`,
-  height: `calc(var(--mulbit-mark-height) + ${REACH} * 2)`,
+  top: `calc(var(--mulbit-mark-y) - ${REACH.y})`,
+  // At rest it waits where it cannot make the page any wider.
+  left: 0,
+  width: `calc(var(--mulbit-mark-width) + ${REACH.x} * 2)`,
+  height: `calc${HEIGHT}`,
+  "--mulbit-drop-cap": `calc(${HEIGHT} / 2)`,
   zIndex: 1,
-  borderRadius: radius.full,
-  pointerEvents: "none",
-  backdropFilter: `var(--mulbit-glass-lens) saturate(${material.saturate.clear})`,
-  boxShadow: `0 0 0 .5px ${material.rim.line}, inset 0 0 8px ${material.glow.inner}, ${shadow.glassBar}`,
-  opacity: 0,
-  visibility: "hidden",
-  // It grows to its own size and not beyond it: what a lens shows is blurred when it is enlarged.
-  scale: ".86",
-  transition: `opacity ${duration.d5} ${easing.standard}, visibility ${duration.d5}, scale ${duration.morph} ${easing.liquid}`,
-  "[data-mark=left] > &, [data-mark=right] > &": {
-    transition: `opacity ${duration.d5} ${easing.standard}, visibility ${duration.d5}, scale ${duration.morph} ${easing.liquid}, left ${ahead}`,
-  },
-  "[data-held] > &": { opacity: 1, visibility: "visible", scale: "1" },
-  _reducedMotion: { scale: "1" },
-  [`${PLAIN}, (forced-colors: active)`]: { display: "none" },
-  [`${PLAIN_SETTING} &`]: { display: "none" },
+  "[data-lifted] &": { ...LIFTED_LENS, left: `calc(var(--mulbit-mark-x) - var(--mulbit-mark-scroll, 0px) - ${REACH.x})` },
+};
+
+/** What lies under the lens is a little larger, as in a magnifying glass. For what is written in an item. */
+export const magnified: StyleObject = {
+  transition: `scale ${duration.d3} ${easing.standard}`,
+  "[data-under] > &": { scale: "1.1" },
+  _reducedMotion: { transition: "none", "[data-under] > &": { scale: "1" } },
+  [PLAIN]: { "[data-under] > &": { scale: "1" } },
+  [`${PLAIN_SETTING} [data-under] > &`]: { scale: "1" },
+};
+
+/**
+ * The surface of a row that the lens makes smaller, as an element of its own with `data-drop-track`. It draws
+ * the row twice: what is outside the lens, and its smaller picture inside. `fill` is what the surface looks like.
+ */
+export const sunkenTrack = (fill: StyleObject): StyleObject => {
+  const layer: StyleObject = { content: '""', position: "absolute", inset: 0, borderRadius: "inherit", ...fill };
+  return {
+    position: "absolute",
+    inset: 0,
+    zIndex: -2,
+    borderRadius: "inherit",
+    pointerEvents: "none",
+    _before: { ...layer, clipPath: "var(--mulbit-drop-out, none)" },
+    _after: {
+      ...layer,
+      display: "none",
+      // Nothing of it when there is no lens.
+      clipPath: "var(--mulbit-drop-in, inset(50%))",
+      transform: "var(--mulbit-drop-sunk, none)",
+      "[data-lifted] &": { display: "block" },
+    },
+  };
 };

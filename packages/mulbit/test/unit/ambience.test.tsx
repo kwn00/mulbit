@@ -1,0 +1,63 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { render, screen } from "@testing-library/react";
+import { createRef } from "react";
+import { renderToString } from "react-dom/server";
+import { expect, it } from "vitest";
+import { GlassSurface } from "../../src/components/glass-surface/index.ts";
+import { liesOnGlass } from "../../src/glass/support.ts";
+import { expectAccessible } from "./a11y.ts";
+
+it("puts the light and the glass under the content, which is no pane itself", async () => {
+  const ref = createRef<HTMLDivElement>();
+  render(
+    <GlassSurface ambient ref={ref} material="thick" className="mine" data-testid="pane">
+      <p>물가 산책</p>
+    </GlassSurface>,
+  );
+  const host = screen.getByTestId("pane");
+  expect(ref.current).toBe(host);
+  expect(host).toHaveClass("mine", "mulbit-ambience__host--shape_rounded");
+  // Its own filter would hide the page from the light.
+  expect(host).not.toHaveClass("mulbit-glass");
+  expect(host).toHaveTextContent("물가 산책");
+  const [light, pane, content] = host.children;
+  expect(light).toHaveAttribute("aria-hidden", "true");
+  expect(pane).toHaveClass("mulbit-glass--material_thick");
+  expect(pane).toHaveAttribute("aria-hidden", "true");
+  expect(content).toHaveTextContent("물가 산책");
+  await expectAccessible();
+});
+
+it("is an ordinary pane without it", () => {
+  render(<GlassSurface render={<a href="#lake">호수</a>} />);
+  const link = screen.getByRole("link", { name: "호수" });
+  expect(link).toHaveClass("mulbit-glass");
+  expect(link.querySelector("[aria-hidden]")).toBeNull();
+});
+
+it("is drawn on the server", () => {
+  expect(renderToString(<GlassSurface ambient>호수</GlassSurface>)).toContain("mulbit-ambience__light");
+});
+
+it("counts what lies on it as on glass, as it does in a pane", () => {
+  const css = readFileSync(path.join(import.meta.dirname, "../../css/styles.css"), "utf8");
+  // Whatever a recipe says of its component on glass.
+  expect(css.match(/(?<!\()\.mulbit-glass \./g)).toBeNull();
+  expect(css).toContain(":is(.mulbit-glass, .mulbit-on-glass) .mulbit-text--tone_neutral");
+
+  render(
+    <>
+      <GlassSurface ambient data-testid="ambient">
+        <GlassSurface data-testid="on" />
+        <GlassSurface ambient data-testid="twice" />
+      </GlassSurface>
+      <GlassSurface data-testid="alone" />
+    </>,
+  );
+  const paneOf = (name: string) => screen.getByTestId(name).querySelector(":scope > .mulbit-glass")!;
+  expect(liesOnGlass(paneOf("ambient"))).toBe(false);
+  expect(liesOnGlass(screen.getByTestId("alone"))).toBe(false);
+  expect(liesOnGlass(screen.getByTestId("on"))).toBe(true);
+  expect(liesOnGlass(paneOf("twice"))).toBe(true);
+});

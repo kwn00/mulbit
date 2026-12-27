@@ -1,19 +1,32 @@
 ---
 title: Browser Support
 description: 브라우저마다 유리가 어떻게 보이는지, 무엇이 대신하는지 설명합니다.
-keywords: ["브라우저", "지원", "Safari", "사파리", "Firefox", "Chrome", "호환성"]
+keywords: ["브라우저", "지원", "Safari", "사파리", "Firefox", "Chrome", "호환성", "아이폰"]
 ---
 
-굴절은 Chromium 계열 브라우저만 그릴 수 있습니다. 나머지 브라우저에서도 흐림, 색, 빛은 그대로라서 유리로 보입니다. 레이아웃과 글자의 대비는 어디서나 같습니다.
+가장자리에서 뒤가 접혀 보이는 굴절은 Chromium 계열 브라우저만 그릴 수 있습니다. 나머지 브라우저에서는 가장자리가 빛나는 흐린 유리로 보입니다. 레이아웃과 동작, 글자의 대비 기준은 어디서나 같습니다.
 
-| 브라우저 | 흐림과 색 | 테두리의 빛 | 굴절 |
-| --- | --- | --- | --- |
-| Chrome, Edge, 삼성 인터넷 등 Chromium 109 이상 | <Yes /> | <Yes /> | <Yes /> |
-| Safari 16.4 이상, iOS의 모든 브라우저 | <Yes /> | <Yes /> | |
-| Firefox 121 이상 | <Yes /> | <Yes /> | |
+| 유리의 모습 | Chromium 109 이상 | Safari 18 이상 | Safari 16.4 이상 | Firefox 121 이상 |
+| --- | --- | --- | --- | --- |
+| 흐림과 색 | <Yes /> | <Yes /> | <Yes /> | <Yes /> |
+| 테두리에 맺힌 빛 | <Yes /> | <Yes /> | <Yes /> | <Yes /> |
+| 테두리의 굴절 | <Yes /> | | | |
+| 뒤가 어두우면 어두워지기 | <Yes /> | <Yes /> | | <Yes /> |
+| 들린 손잡이의 렌즈 | <Yes /> | 빛과 색만 | 빛과 색만 | 빛과 색만 |
+
+Chrome, Edge, 삼성 인터넷이 Chromium 계열입니다. iPhone과 iPad에서는 이름이 Chrome인 브라우저도 Safari와 같은 엔진을 쓰므로 Safari 열을 보세요.
+
+## What differs
+
+같은 스타일을 쓰지만 유리의 색을 만드는 방법이 다릅니다.
+
+- **Chromium**에서는 필터가 뒤의 밝기마다 다르게 밝히거나 어둡게 합니다. 뒤의 색이 또렷하게 남고, 테두리에는 안쪽 풍경이 뒤집혀 비칩니다.
+- **Safari와 Firefox**에서는 뒤를 더 많이 흐리고 옅은 색을 덮습니다. 어두운 곳이 조금 더 뿌옇고, 테두리에는 굴절 대신 그려 넣은 빛과 옅은 그늘이 있습니다. 물방울처럼 움직이고, 모이고, 자라나는 동작은 똑같습니다.
+- **모서리**가 옆면으로 부드럽게 이어지는 모양은 `corner-shape`를 아는 브라우저에서만 보입니다. 다른 곳에서는 보통의 둥근 모서리입니다.
+- **Firefox 127 이하**에서는 멈추는 높이가 여럿인 Bottom Sheet가 높이 사이를 미끄러지지 않고 건너뜁니다. 사이드바를 여닫을 때 페이지도 한 번에 자리를 옮깁니다.
 
 <Note title="확인한 범위">
-  자동 테스트는 Chromium에서 돌아갑니다. Safari와 Firefox는 같은 스타일을 쓰되 굴절만 빠지도록 만들었지만, 실제 기기에서 확인하지는 못했습니다. 출시 전에 대상 기기에서 확인해 주세요. Safari 17 이하에서는 어두운 페이지 안의 밝은 [`ThemeScope`](#theming--part-of-a-page)에 놓인 유리가 조금 어둡게 보일 수 있습니다.
+  자동 테스트는 Chromium에서 돌아갑니다. Safari와 Firefox의 모습은 Chromium에서 굴절을 끄고, 오래된 버전이 모르는 CSS를 걷어 낸 채로 확인했습니다. 실제 Safari와 Firefox, 휴대폰에서는 아직 확인하지 못했습니다. 출시 전에 대상 기기에서 확인해 주세요. 헤드리스 브라우저로 화면을 찍을 때 주의할 점은 [Refraction](#refraction--in-screenshots)에 있습니다.
 </Note>
 
 ## Fallbacks
@@ -22,31 +35,35 @@ keywords: ["브라우저", "지원", "Safari", "사파리", "Firefox", "Chrome",
 
 | 상황 | 유리가 바뀌는 모습 |
 | --- | --- |
-| 굴절을 못 그리는 브라우저 | 더 흐린 유리 |
+| 굴절을 못 그리는 브라우저 | 더 흐린 유리와 그려 넣은 테두리 |
 | 배경 필터가 없는 브라우저 | 불투명한 면과 테두리 |
-| 투명도 줄이기를 켠 사용자 | 불투명한 면과 테두리 |
-| 대비 높이기를 켠 사용자 | 불투명한 면과 테두리 |
+| 투명도 줄이기를 켠 사용자 | 뒤의 색만 어렴풋한 서리 낀 유리. 굴절이 없고 페이지의 테마를 따릅니다 |
+| 대비 높이기를 켠 사용자 | 거의 흰색이나 검은색인 면과 2px의 진한 테두리 |
 | 강제 색상 모드(Windows 고대비) | 시스템 색과 테두리 |
-| 모션 줄이기를 켠 사용자 | 움직임 없이 서서히 나타남 |
+| 모션 줄이기를 켠 사용자 | 부풀거나 자라나지 않고 서서히 나타남. 누른 자리의 빛은 남습니다 |
+| 인쇄 | 불투명한 면과 테두리 |
+
+창이 뒤로 물러나면 유리도 그림자와 빛을 거두고 차분해집니다. 원하지 않으면 `<html data-mulbit-window="off">`로 끕니다.
 
 ## Turning it off
 
-사용자의 설정과 별개로 앱에서 직접 끌 수 있습니다. `<html>`이나 일부 영역에 속성을 붙이세요. 사양이 낮은 기기를 위한 설정을 만들 때 쓰기 좋습니다.
+사용자의 설정과 별개로 앱에서 직접 정할 수 있습니다. `<html>`이나 일부 영역에 속성을 붙이세요. 사양이 낮은 기기를 위한 설정을 만들 때 쓰기 좋습니다.
 
-```html
-<!-- 굴절만 끄기: 흐린 유리 -->
-<html data-mulbit-refraction="off">
+| 속성 | 유리의 모습 |
+| --- | --- |
+| `data-mulbit-refraction="off"` | 굴절만 끈 흐린 유리. Safari와 Firefox에서 보이는 모습입니다 |
+| `data-mulbit-transparency="reduced"` | 서리 낀 유리 |
+| `data-mulbit-transparency="none"` | 불투명한 면 |
+| `data-mulbit-contrast="more"` | 대비를 높인 면과 테두리 |
 
-<!-- 유리를 모두 끄기: 불투명한 면 -->
-<html data-mulbit-transparency="reduced">
-```
-
-<Example name="browser-support/compare" bg="dawn" height={320} />
+<Example name="browser-support/compare" bg="patchwork" height={400} />
 
 일부 영역에 붙인 속성은 그 안에서 열린 Dialog와 메뉴에는 닿지 않습니다. `<body>` 끝에 그려지기 때문입니다. 화면이 그려진 뒤에 일부 영역의 속성을 바꿀 때는 [`refreshLenses()`](#inclusive-design--in-app-setting)도 불러야 합니다. `<html>`에 붙이면 둘 다 신경 쓰지 않아도 됩니다.
+
+유리가 비치는 정도만 바꾸려면 [Tinting](#tinting)을 보세요.
 
 ## Content Security Policy
 
 굴절에 쓰는 이미지는 브라우저 안에서 만들어 `data:` 주소로 넘깁니다. CSP를 쓴다면 `img-src`에 `data:`를 허용하세요. 막혀 있으면 굴절 없이 흐린 유리로 보입니다.
 
-테마를 먼저 적용하는 [`getThemeScript()`](#theming--color-mode-switch)는 인라인 스크립트입니다. `script-src`에 nonce를 쓴다면 같은 값을 `<script nonce={nonce}>`로 넘기세요.
+테마와 유리의 진하기를 먼저 적용하는 [`getThemeScript()`](#theming--color-mode-switch)와 `getGlassTintingScript()`는 인라인 스크립트입니다. `script-src`에 nonce를 쓴다면 같은 값을 `<script nonce={nonce}>`로 넘기세요.

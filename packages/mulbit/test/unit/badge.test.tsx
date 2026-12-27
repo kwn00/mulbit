@@ -36,7 +36,7 @@ it("lies on deeper glass when its words are coloured", () => {
     </Badge>,
   );
   // `contrast.test.ts` says which text can be read on which glass.
-  expect(container.firstChild).toHaveClass("mulbit-glass--material_regular");
+  expect(container.firstChild).toHaveClass("mulbit-glass--material_thick");
   rerender(
     <Badge variant="glass" tone="neutral">
       대기 중

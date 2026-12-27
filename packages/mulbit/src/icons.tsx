@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import { type ComponentPropsWithoutRef, forwardRef } from "react";
 
 /** The few icons the components bring along. Every one can be replaced through a prop. */
 const stroke = {
@@ -12,15 +12,16 @@ const stroke = {
   focusable: false,
 } as const;
 
-type IconProps = SVGProps<SVGSVGElement>;
+type IconProps = ComponentPropsWithoutRef<"svg">;
+/** They take a ref, as Base UI hands one to what it draws with `render`. */
 const line = (d: string) =>
-  function LineIcon(props: IconProps) {
+  forwardRef<SVGSVGElement, IconProps>(function LineIcon(props, ref) {
     return (
-      <svg {...stroke} {...props}>
+      <svg {...stroke} {...props} ref={ref}>
         <path d={d} />
       </svg>
     );
-  };
+  });
 
 export const CloseIcon = /* @__PURE__ */ line("M6 6l12 12M18 6L6 18");
 export const CheckIcon = /* @__PURE__ */ line("M5 12.5l4.5 4.5L19 7.5");
@@ -32,6 +33,8 @@ export const ChevronLeftIcon = /* @__PURE__ */ line("M14.5 6l-6 6 6 6");
 export const ChevronUpDownIcon = /* @__PURE__ */ line("M8 9.5l4-4 4 4M8 14.5l4 4 4-4");
 export const ArrowLeftIcon = /* @__PURE__ */ line("M19 12H5M11 6l-6 6 6 6");
 export const SearchIcon = /* @__PURE__ */ line("M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8");
+/** A window with a column at its side. */
+export const SidebarIcon = /* @__PURE__ */ line("M7 4.5h10a3.500 3.500 0 0 1 3.500 3.500v8a3.500 3.500 0 0 1-3.500 3.500H7A3.500 3.500 0 0 1 3.500 16V8A3.500 3.500 0 0 1 7 4.500zM9.500 4.500v15");
 /** Three dots, drawn as very short lines. */
 export const MoreIcon = (props: IconProps) => (
   <svg {...stroke} strokeWidth={3.4} {...props}>

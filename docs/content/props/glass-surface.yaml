@@ -1,11 +1,16 @@
 GlassSurfaceProps:
+  adaptive: 뒤에 있는 것에 맞춰 어둡거나 밝은 유리로 바뀌고, 글자 위에서는 그림자를 더 진하게 드리울지. 끄면 둘레의 테마를 따릅니다.
   material: 유리의 재질. 올려놓을 내용이 많을수록 두꺼운 것을 고릅니다.
   elevation: 떠 있는 높이. 높을수록 그림자가 멀리 퍼집니다.
   shape: 모서리의 모양. `none`이면 `border-radius`를 직접 줍니다.
-  interactive: 누르면 부풀고 빛이 퍼집니다. 초점 테두리도 함께 생깁니다. `render`로 버튼이나 링크를 그릴 때 씁니다.
+  interactive: 누르면 빛이 퍼지고, 부풀며 손끝을 따라옵니다. 초점 테두리도 함께 생깁니다. `render`로 버튼이나 링크를 그릴 때 씁니다.
+  materialize: 페이지에 놓일 때 뒤를 점점 휘게 하며 나타납니다.
+  ambient: 옆에 있는 것의 색이 가장자리와 그림자에 번집니다. `regular`나 `thick`으로 만든 큰 판 하나에 쓰고, `interactive`와 함께 쓸 수 없습니다.
 UseGlassOptions:
   material: 유리의 재질
   elevation: 떠 있는 높이
   shape: 모서리의 모양. `none`이면 요소의 `border-radius`를 따릅니다.
-  interactive: 누르면 부풀고 빛이 퍼집니다. 초점 테두리도 함께 생깁니다.
+  interactive: 누르면 빛이 퍼지고, 부풀며 손끝을 따라옵니다. 초점 테두리도 함께 생깁니다.
+  adaptive: 뒤에 있는 것에 밝기와 그림자를 맞춥니다. `false`면 둘레의 테마를 따릅니다.
+  materialize: 페이지에 놓일 때 뒤를 점점 휘게 하며 나타납니다. Base UI로 여닫는 요소는 켜지 않아도 그렇게 합니다.
   disabled: 유리를 입히지 않습니다. 유리가 아닌 variant가 함께 있는 컴포넌트에서 씁니다.

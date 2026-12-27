@@ -1,0 +1,102 @@
+---
+title: Scroll Edge
+description: 떠 있는 바 아래로 지나가는 내용을 서서히 묻어 바의 글자를 읽히게 합니다.
+keywords: ["스크롤 엣지", "스크롤 가장자리", "흐려지는 가장자리", "상단 바 배경", "고정 머리글", "표 머리글", "scroll edge", "sticky header", "fade"]
+---
+
+<Example name="scroll-edge/preview" bg="mist" height={600} />
+
+<UseWhen
+  use={["직접 만든 바에 유리가 아닌 글자가 놓이고 그 아래로 내용이 지나갈 때", "표의 머리글처럼 작은 글자를 위에 붙여 둘 때"]}
+  avoid={["Top Navigation이나 화면에 고정한 Bottom Navigation일 때: 이미 들어 있습니다", "바 위의 모든 것이 유리일 때: 유리는 스스로 읽힙니다", "아래로 지나가는 내용이 없을 때"]}
+/>
+
+## Usage
+
+```tsx
+import { ScrollEdge } from "mulbit";
+
+<header style={{ position: "sticky", top: 0, zIndex: 1 }}>
+  <ScrollEdge />
+  <h2>물가 사진</h2>
+</header>
+```
+
+`position`과 `zIndex`가 있는 바 안에 넣으면 바의 모든 것 뒤에 깔립니다. 바에는 배경을 주지 마세요. 내용이 바 아래로 들어올 때만 나타나고, 맨 위에 있을 때는 보이지 않습니다.
+
+바를 불투명하게 칠하는 대신 쓰는 것입니다. 바의 높이가 끊기지 않고 내용이 화면 끝까지 이어져 보이면서도, 글자 뒤는 페이지의 색에 가까워져 잘 읽힙니다.
+
+## Examples
+
+### Hard
+
+`variant="hard"`는 바의 높이만큼 고르게 덮고 끝에 가는 선을 긋습니다. 표의 머리글처럼 글자가 작고 옅은 바에 씁니다. 기본인 `soft`는 바깥으로 36px까지 서서히 옅어집니다.
+
+<Example name="scroll-edge/hard" bg="leaf" height={420} />
+
+### Bottom
+
+아래에 붙는 바에는 `side="bottom"`을 줍니다. 위로 갈수록 옅어지고, 끝까지 내리면 사라집니다.
+
+바가 스크롤되는 영역의 안이 아니라 옆에 있다면 그 영역의 `ref`를 `scroller`로 넘기세요. 넘기지 않으면 바를 감싼 요소 중에서 가장 가까운 스크롤 영역이나 페이지를 봅니다. 그 영역이 스크롤되지 않으면 아무것도 나타나지 않습니다.
+
+<Example name="scroll-edge/bottom" bg="dawn" height={520} />
+
+### Color
+
+내용은 `bg.layer-default` 색으로 묻힙니다. 배경이 다른 페이지라면 `--mulbit-scroll-edge`에 그 색을 넣으세요. 위의 예제도 대화의 배경에 맞춰 바꾼 것입니다. 값은 물려받으므로 배경을 정하는 요소에 한 번만 적으면 됩니다. [Top Navigation](#top-navigation)과 [Bottom Navigation](#bottom-navigation)도 같은 값을 씁니다.
+
+```css
+.page {
+  background: var(--mulbit-color-bg-layer-basement);
+  --mulbit-scroll-edge: var(--mulbit-color-bg-layer-basement);
+}
+```
+
+### Over pictures
+
+밝은 바 아래로 어두운 내용이 지나가면 밝은색으로 덮는 대신 조금 어둡게 합니다. 이때 요소에 `data-over-dark`가 붙으므로, 유리가 아닌 글자를 이 속성에 맞춰 밝게 바꾸세요. 밝은 내용 위에서는 `data-over-bright`가 붙습니다. 예제의 사진을 밀면 제목의 색이 따라 바뀝니다.
+
+<Example name="scroll-edge/over-picture" bg="reef" height={520} />
+
+유리로 된 버튼은 스스로 바뀌고, [Top Navigation](#top-navigation)은 제목까지 함께 바꿉니다. `hard`에는 이 두 속성이 붙지 않습니다.
+
+## Guidelines
+
+### 작은 글자 아래에는 hard 쓰기
+
+`soft`는 바의 끝으로 갈수록 내용이 비칩니다. 굵은 제목은 읽히지만, 작고 옅은 글자는 뒤의 글과 섞입니다.
+
+<DoDont
+  do="머리글 뒤가 고르게 덮여 표의 줄과 섞이지 않습니다."
+  dont="머리글 뒤로 지나가는 줄이 비쳐 두 글이 겹쳐 보입니다."
+  doExample="scroll-edge/do-hard"
+  dontExample="scroll-edge/dont-soft"
+  bg="mist"
+/>
+
+### 한 가장자리에 하나만 두기
+
+바가 두 겹이면 가장 바깥의 하나에만 넣으세요. 겹쳐 놓으면 흐림이 두 번 더해져 바의 높이보다 넓게 뿌예집니다.
+
+## Props
+
+<Props of="ScrollEdgeProps" />
+
+## Accessibility
+
+- 꾸밈일 뿐이라 `aria-hidden`이고, 누르는 일을 가로막지 않습니다.
+- 투명도 줄이기나 대비 높이기를 켠 사용자에게는 바의 높이만큼 페이지의 색으로 덮고 선을 긋습니다. 강제 색상 모드에서도 같습니다.
+- 스크롤되는 영역 안에 초점을 받을 것이 없다면 `tabIndex={0}`을 주세요. 그래야 키보드로도 내용을 밀 수 있습니다.
+
+## Specification
+
+<Spec recipe="scroll-edge" />
+
+### Attributes
+
+| 속성 | 언제 붙는지 |
+| --- | --- |
+| `data-over-dark` | `soft`이고 아래에 어두운 내용이 있을 때 |
+| `data-over-bright` | `soft`이고 아래에 밝은 내용이 있을 때 |
+| `data-band-over-dark`, `data-band-over-bright` | `soft`가 투명도 줄이기나 대비 높이기 때문에 띠로 덮었을 때 위의 둘을 대신합니다. 글자는 페이지의 색 위에 있으므로 바꾸지 않아도 됩니다 |

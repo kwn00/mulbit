@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover as BasePopover } from "@base-ui/react/popover";
-import { forwardRef, type ReactNode } from "react";
+import { forwardRef, type ReactNode, useRef } from "react";
 import { popover } from "../../generated/recipes/popover.ts";
 import { type GlassMaterial, useGlass } from "../../glass/use-glass.ts";
 import { CloseIcon } from "../../icons.tsx";
@@ -9,9 +9,11 @@ import { useLabels } from "../../labels.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { over, overGlass, useAnchor, usePopOut } from "../../utils/use-pop-out.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
 import { useSoftEdges } from "../../utils/use-soft-edges.ts";
 import { warnOnce } from "../../utils/warn.ts";
+import { useOpenerFocus } from "./use-opener-focus.ts";
 
 export type PopoverRootProps<Payload = unknown> = BasePopover.Root.Props<Payload>;
 /** Holds the state. The page around it stays usable, unless it is `modal`. */
@@ -34,7 +36,7 @@ export const PopoverClose = BasePopover.Close;
 
 export interface PopoverContentProps
   extends Omit<BasePopover.Popup.Props, "title">,
-    Pick<BasePopover.Positioner.Props, "side" | "align" | "sideOffset"> {
+    Pick<BasePopover.Positioner.Props, "side" | "align"> {
   /** What it is about. Without one the popover needs an `aria-label`. */
   title?: ReactNode;
   description?: ReactNode;
@@ -42,11 +44,14 @@ export interface PopoverContentProps
   side?: BasePopover.Positioner.Props["side"];
   /** Which edge of the trigger it lines up with. @default "center" */
   align?: BasePopover.Positioner.Props["align"];
-  /** How far from the trigger, in px. @default 8 */
-  sideOffset?: BasePopover.Positioner.Props["sideOffset"];
+  /**
+   * How far from the trigger, in px. `"over"` puts it in the place of the trigger, which turns into the popover
+   * and comes back when it closes. @default "over" for a trigger that is a pane of glass itself, otherwise 8
+   */
+  sideOffset?: BasePopover.Positioner.Props["sideOffset"] | "over";
   /** A round button in the corner that closes it. @default false */
   showCloseButton?: boolean | undefined;
-  /** `thick` reads better when there are inputs or a lot of text in it. @default "regular" */
+  /** `regular` shows more of what is behind it. Its text then has to be `color.fg.on-glass`. @default "thick" */
   material?: GlassMaterial | undefined;
   /** Where the popover is put. @default document.body */
   container?: BasePopover.Portal.Props["container"];
@@ -58,9 +63,9 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(fu
     description,
     side = "bottom",
     align = "center",
-    sideOffset = 8,
+    sideOffset,
     showCloseButton = false,
-    material = "regular",
+    material = "thick",
     container,
     className,
     children,
@@ -71,6 +76,9 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(fu
   const labels = useLabels();
   const classes = popover({ closable: showCloseButton });
   const pane = useGlass({ material, elevation: "floating" });
+  const popOut = usePopOut();
+  const { anchor, anchorRef } = useAnchor();
+  const popup = useRef<HTMLDivElement>(null);
   const edges = useSoftEdges();
   const returnFocus = useReturnFocus(props.finalFocus !== undefined);
   if (!title && !props["aria-label"] && !props["aria-labelledby"]) {
@@ -78,32 +86,34 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(fu
   }
   return (
     <BasePopover.Portal container={container} {...useScopedTheme()}>
-      <BasePopover.Positioner className={classes.positioner} side={side} align={align} sideOffset={sideOffset} collisionPadding={12}>
+      <BasePopover.Positioner className={classes.positioner} anchor={anchor} side={side} align={align} sideOffset={sideOffset === "over" ? over : (sideOffset ?? ((given) => overGlass(popup.current, given, 8)))} collisionPadding={12}>
         <BasePopover.Popup
           {...props}
-          ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, returnFocus)}
+          ref={useMergedRefs<HTMLDivElement>(ref, popup, pane.ref, anchorRef, popOut, returnFocus, useOpenerFocus())}
           className={withClass(cx(pane.className, classes.popup), className)}
         >
-          {/* Without words it still keeps what follows clear of the button. */}
-          {(title || description || showCloseButton) && (
-            <div className={classes.header}>
-              {title && <BasePopover.Title className={classes.title}>{title}</BasePopover.Title>}
-              {description && (
-                <BasePopover.Description className={classes.description}>{description}</BasePopover.Description>
-              )}
-            </div>
-          )}
-          {children && (
-            <div className={classes.body} ref={edges}>
-              {children}
-            </div>
-          )}
-          {/* Last in the order of focus, first in the corner. */}
-          {showCloseButton && (
-            <BasePopover.Close className={classes.close} aria-label={labels.close}>
-              <CloseIcon width="16" height="16" />
-            </BasePopover.Close>
-          )}
+          <div className={classes.content}>
+            {/* Without words it still keeps what follows clear of the button. */}
+            {(title || description || showCloseButton) && (
+              <div className={classes.header}>
+                {title && <BasePopover.Title className={classes.title}>{title}</BasePopover.Title>}
+                {description && (
+                  <BasePopover.Description className={classes.description}>{description}</BasePopover.Description>
+                )}
+              </div>
+            )}
+            {children && (
+              <div className={classes.body} ref={edges}>
+                {children}
+              </div>
+            )}
+            {/* Last in the order of focus, first in the corner. */}
+            {showCloseButton && (
+              <BasePopover.Close className={classes.close} aria-label={labels.close}>
+                <CloseIcon width="16" height="16" />
+              </BasePopover.Close>
+            )}
+          </div>
         </BasePopover.Popup>
       </BasePopover.Positioner>
     </BasePopover.Portal>

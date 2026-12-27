@@ -19,6 +19,13 @@ export const ArrowRight = line("M5 12h14M13 6l6 6-6 6");
 export const ArrowLeft = line("M19 12H5M11 6l-6 6 6 6");
 export const ChevronDown = line("M6 9.500l6 6 6-6");
 export const List = line("M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01");
+/** Half of it is clear and half is full. */
+export const Tinting = (props: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden {...props}>
+    <circle cx="12" cy="12" r="8.500" />
+    <path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor" stroke="none" />
+  </svg>
+);
 export const Lens = line("M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM7.500 12A4.500 4.500 0 0 1 12 7.500");
 export const Link = line("M10 14a4 4 0 0 0 5.700 0l3.600-3.600a4 4 0 0 0-5.700-5.700L12.500 5.800M14 10a4 4 0 0 0-5.700 0l-3.600 3.600a4 4 0 0 0 5.700 5.700l1.100-1.100");
 export const Heart = line("M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20z");

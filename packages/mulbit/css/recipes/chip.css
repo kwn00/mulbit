@@ -265,6 +265,16 @@
         forced-color-adjust: none;
         background: highlight;
       }
+
+      @media (hover: hover) and (pointer: fine) {
+        .mulbit-chip__root--variant_filled[data-pressed]:not([data-popup-open]):not([data-removable]):hover:not(:disabled, [data-disabled], [aria-disabled="true"]), .mulbit-chip__root--variant_filled[data-pressed]:not([data-popup-open]):has( > [data-body]:is(button, a):hover:not(:disabled, [data-disabled], [aria-disabled="true"])) {
+          background: highlight;
+        }
+      }
+
+      .mulbit-chip__root--variant_filled[data-pressed]:not([data-popup-open]):not([data-removable]):active:not(:disabled, [data-disabled], [aria-disabled="true"]), .mulbit-chip__root--variant_filled[data-pressed]:not([data-popup-open]):has( > [data-body]:is(button, a):active:not(:disabled, [data-disabled], [aria-disabled="true"])) {
+        background: highlight;
+      }
     }
 
     .mulbit-chip__root--variant_filled:is([data-checked], [aria-checked="true"]) {
@@ -288,14 +298,21 @@
         forced-color-adjust: none;
         background: highlight;
       }
+
+      @media (hover: hover) and (pointer: fine) {
+        .mulbit-chip__root--variant_filled:is([data-checked], [aria-checked="true"]):not([data-removable]):hover:not(:disabled, [data-disabled], [aria-disabled="true"]), .mulbit-chip__root--variant_filled:is([data-checked], [aria-checked="true"]):has( > [data-body]:is(button, a):hover:not(:disabled, [data-disabled], [aria-disabled="true"])) {
+          background: highlight;
+        }
+      }
+
+      .mulbit-chip__root--variant_filled:is([data-checked], [aria-checked="true"]):not([data-removable]):active:not(:disabled, [data-disabled], [aria-disabled="true"]), .mulbit-chip__root--variant_filled:is([data-checked], [aria-checked="true"]):has( > [data-body]:is(button, a):active:not(:disabled, [data-disabled], [aria-disabled="true"])) {
+        background: highlight;
+      }
     }
 
     .mulbit-chip__root--variant_glass {
       --mulbit-lit-veil-color: var(--mulbit-material-glow-press);
-      --mulbit-lit-veil-on: .5;
-      --mulbit-lit-color: var(--mulbit-material-rim-bright);
-      --mulbit-lit-strength: .9;
-      background-image: none;
+      --mulbit-lit-veil-on: .4;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -313,11 +330,10 @@
       --mulbit-lit-veil: var(--mulbit-lit-veil-on);
     }
 
-    .mulbit-glass .mulbit-chip__root--variant_glass {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-chip__root--variant_glass {
       --mulbit-lit-rim: transparent;
       --mulbit-lit-veil-color: var(--mulbit-color-bg-neutral-alpha);
       --mulbit-lit-veil-on: 1;
-      --mulbit-lit-strength: 0;
     }
 
     @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
@@ -325,15 +341,13 @@
         --mulbit-lit-rim: transparent;
         --mulbit-lit-veil-color: var(--mulbit-color-bg-neutral-alpha);
         --mulbit-lit-veil-on: 1;
-        --mulbit-lit-strength: 0;
       }
     }
 
-    [data-mulbit-transparency="reduced"] .mulbit-chip__root--variant_glass {
+    :is([data-mulbit-transparency="reduced"], [data-mulbit-transparency="none"], [data-mulbit-contrast="more"]) .mulbit-chip__root--variant_glass {
       --mulbit-lit-rim: transparent;
       --mulbit-lit-veil-color: var(--mulbit-color-bg-neutral-alpha);
       --mulbit-lit-veil-on: 1;
-      --mulbit-lit-strength: 0;
     }
 
     .mulbit-chip__root--variant_glass[data-removable]:not(:has( > [data-body]:active)):active {
@@ -343,11 +357,9 @@
     .mulbit-chip__root--variant_glass[data-pressed]:not([data-popup-open]) {
       --mulbit-lit-veil-color: var(--mulbit-color-bg-neutral-solid-pressed);
       --mulbit-lit-veil-on: .7;
-      --mulbit-lit-color: var(--mulbit-material-rim-bright);
-      --mulbit-lit-strength: .26;
     }
 
-    .mulbit-glass .mulbit-chip__root--variant_glass[data-pressed]:not([data-popup-open]) {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-chip__root--variant_glass[data-pressed]:not([data-popup-open]) {
       --mulbit-lit-rim: transparent;
     }
 
@@ -357,7 +369,7 @@
       }
     }
 
-    [data-mulbit-transparency="reduced"] .mulbit-chip__root--variant_glass[data-pressed]:not([data-popup-open]) {
+    :is([data-mulbit-transparency="reduced"], [data-mulbit-transparency="none"], [data-mulbit-contrast="more"]) .mulbit-chip__root--variant_glass[data-pressed]:not([data-popup-open]) {
       --mulbit-lit-rim: transparent;
     }
 
@@ -367,16 +379,24 @@
         forced-color-adjust: none;
         background: highlight;
       }
+
+      @media (hover: hover) and (pointer: fine) {
+        .mulbit-chip__root--variant_glass[data-pressed]:not([data-popup-open]):not([data-removable]):hover:not(:disabled, [data-disabled], [aria-disabled="true"]), .mulbit-chip__root--variant_glass[data-pressed]:not([data-popup-open]):has( > [data-body]:is(button, a):hover:not(:disabled, [data-disabled], [aria-disabled="true"])) {
+          background: highlight;
+        }
+      }
+
+      .mulbit-chip__root--variant_glass[data-pressed]:not([data-popup-open]):not([data-removable]):active:not(:disabled, [data-disabled], [aria-disabled="true"]), .mulbit-chip__root--variant_glass[data-pressed]:not([data-popup-open]):has( > [data-body]:is(button, a):active:not(:disabled, [data-disabled], [aria-disabled="true"])) {
+        background: highlight;
+      }
     }
 
     .mulbit-chip__root--variant_glass:is([data-checked], [aria-checked="true"]) {
       --mulbit-lit-veil-color: var(--mulbit-color-bg-neutral-solid-pressed);
       --mulbit-lit-veil-on: .7;
-      --mulbit-lit-color: var(--mulbit-material-rim-bright);
-      --mulbit-lit-strength: .26;
     }
 
-    .mulbit-glass .mulbit-chip__root--variant_glass:is([data-checked], [aria-checked="true"]) {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-chip__root--variant_glass:is([data-checked], [aria-checked="true"]) {
       --mulbit-lit-rim: transparent;
     }
 
@@ -386,7 +406,7 @@
       }
     }
 
-    [data-mulbit-transparency="reduced"] .mulbit-chip__root--variant_glass:is([data-checked], [aria-checked="true"]) {
+    :is([data-mulbit-transparency="reduced"], [data-mulbit-transparency="none"], [data-mulbit-contrast="more"]) .mulbit-chip__root--variant_glass:is([data-checked], [aria-checked="true"]) {
       --mulbit-lit-rim: transparent;
     }
 
@@ -394,6 +414,16 @@
       .mulbit-chip__root--variant_glass:is([data-checked], [aria-checked="true"]) {
         color: highlighttext;
         forced-color-adjust: none;
+        background: highlight;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .mulbit-chip__root--variant_glass:is([data-checked], [aria-checked="true"]):not([data-removable]):hover:not(:disabled, [data-disabled], [aria-disabled="true"]), .mulbit-chip__root--variant_glass:is([data-checked], [aria-checked="true"]):has( > [data-body]:is(button, a):hover:not(:disabled, [data-disabled], [aria-disabled="true"])) {
+          background: highlight;
+        }
+      }
+
+      .mulbit-chip__root--variant_glass:is([data-checked], [aria-checked="true"]):not([data-removable]):active:not(:disabled, [data-disabled], [aria-disabled="true"]), .mulbit-chip__root--variant_glass:is([data-checked], [aria-checked="true"]):has( > [data-body]:is(button, a):active:not(:disabled, [data-disabled], [aria-disabled="true"])) {
         background: highlight;
       }
     }
@@ -413,34 +443,6 @@
       transition: opacity var(--mulbit-duration-color) var(--mulbit-easing-standard);
       position: absolute;
       inset: 0;
-    }
-
-    .mulbit-chip__label--variant_glass:after {
-      content: "";
-      z-index: -1;
-      border-radius: inherit;
-      pointer-events: none;
-      background: radial-gradient(circle at var(--mulbit-glass-x, 50%) var(--mulbit-glass-y, 50%), var(--mulbit-lit-color), transparent calc(var(--mulbit-glass-glow) * 100%));
-      opacity: 0;
-      transition: opacity var(--mulbit-duration-d8) var(--mulbit-easing-standard), --mulbit-glass-glow 0s var(--mulbit-duration-d8);
-      position: absolute;
-      inset: 0;
-    }
-
-    :active:not(:disabled, [data-disabled], [aria-disabled="true"]) > .mulbit-chip__label--variant_glass:after {
-      opacity: var(--mulbit-lit-strength);
-      --mulbit-glass-glow: 1;
-      transition: opacity var(--mulbit-duration-d1) var(--mulbit-easing-standard), --mulbit-glass-glow var(--mulbit-duration-d8) var(--mulbit-easing-enter);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .mulbit-chip__label--variant_glass:after {
-        --mulbit-glass-glow: 1;
-      }
-    }
-
-    span[data-body]:active > .mulbit-chip__label--variant_glass:after {
-      opacity: 0;
     }
 
     .mulbit-chip__root--size_small {
@@ -520,7 +522,7 @@
       scrollbar-width: none;
       padding: var(--mulbit-dimension-x2);
       margin: calc(var(--mulbit-dimension-x2) * -1);
-      scroll-padding-inline: var(--mulbit-dimension-x4);
+      scroll-padding-inline: var(--mulbit-dimension-x8);
       flex-wrap: nowrap;
       overflow-x: auto;
     }
@@ -560,6 +562,21 @@
         color: canvas;
         background: graytext;
       }
+    }
+
+    .mulbit-chip__group--variant_filled.mulbit-chip__group--overflow_scroll {
+      -webkit-mask: linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent);
+      mask: linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent);
+    }
+
+    .mulbit-chip__group--variant_glass.mulbit-chip__group--overflow_scroll {
+      padding-bottom: var(--mulbit-dimension-x5);
+      margin-bottom: calc(var(--mulbit-dimension-x5) * -1);
+      pointer-events: none;
+    }
+
+    .mulbit-chip__group--variant_glass.mulbit-chip__group--overflow_scroll > * {
+      pointer-events: auto;
     }
   }
 }

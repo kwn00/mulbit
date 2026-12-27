@@ -8,11 +8,11 @@ export interface ButtonGroupVariants {
   layout?: "withText" | "iconOnly" | undefined;
 }
 
-export type ButtonGroupSlot = "root" | "item" | "icon" | "text" | "separator";
+export type ButtonGroupSlot = "root" | "item" | "icon" | "text" | "separator" | "bar" | "spacer";
 
 export const buttonGroup = /* @__PURE__ */ createSlotRecipe<ButtonGroupSlot, ButtonGroupVariants>(
   "mulbit-button-group",
-  ["root","item","icon","text","separator"],
+  ["root","item","icon","text","separator","bar","spacer"],
   {"size":["small","medium","large"],"layout":["withText","iconOnly"]},
   {"size":"medium","layout":"withText"},
 );

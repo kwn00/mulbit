@@ -1,12 +1,32 @@
 ---
 title: Motion
-description: 유리가 움직이는 시간과 가속도, 그리고 움직임을 줄이는 방법입니다.
-keywords: ["모션", "애니메이션", "트랜지션", "가속도", "이징", "스프링", "easing", "duration", "transition", "모션 줄이기", "reduced motion"]
+description: 유리가 손끝에 답하고, 나타나고, 자리를 옮기는 방법입니다.
+keywords: ["모션", "빛", "물방울", "눌림", "나타나기", "materialize", "interactive", "애니메이션", "트랜지션", "가속도", "이징", "스프링", "easing", "duration", "transition", "모션 줄이기", "reduced motion"]
 ---
 
-<Example name="motion/easings" bg="page" height={560} />
+<Example name="motion/light" bg="reef" height={260} />
 
-움직임은 물처럼 빠르게 반응하고 부드럽게 멎습니다. 누른 순간 바로 답하고, 자리를 옮길 때는 살짝 넘쳤다가 돌아옵니다. 장식으로 움직이지 않고, 무엇이 어디에서 와서 어디로 갔는지 알려 줄 때만 움직입니다.
+버튼을 누른 채로 끌어 보세요. 유리는 물처럼 빠르게 답하고 부드럽게 멎습니다. 장식으로 움직이지 않고, 손끝에 답할 때와 무엇이 어디에서 와서 어디로 갔는지 알려 줄 때만 움직입니다.
+
+## Touch
+
+작은 유리를 누르면 두 가지가 함께 일어납니다. 떠 있는 유리 버튼, 칩, 하단 바, Button Group이 모두 이렇게 답합니다.
+
+- **빛이 안에서 퍼집니다.** 누른 자리에서 시작해 유리를 채우고, 테두리를 따라 한 바퀴 돕니다. 110px 안에 있는 다른 유리에도 옅게 번집니다. 흰색을 덮는 것이 아니라 뒤를 밝히는 것이라서 뒤의 색이 그대로 남습니다.
+- **모양이 휩니다.** 손가락에는 최대 15px, 마우스에는 4px까지 부풀고, 누른 채로 끌면 그쪽으로 따라오며 길고 얇아집니다. 놓으면 출렁이며 돌아옵니다.
+
+여러 버튼이 유리 한 장에 있으면 유리 전체가 한 몸으로 움직입니다. 불투명한 요소와 유리 안의 평평한 컨트롤은 반대로 조금 가라앉습니다.
+
+<Example name="motion/press" bg="reef" height={320} />
+
+직접 만든 유리에는 [`GlassSurface`의 `interactive`](#glass-surface--interactive)를 켜세요. 키보드 초점의 링도 함께 붙습니다. 움직임의 세기는 아래 토큰이 정합니다. `scale.press-lift`가 1이면 유리는 빛나기만 하고 모양은 그대로입니다.
+
+| 토큰 | 크기 | 쓰는 때 |
+| --- | --- | --- |
+| `scale.press-lift` | 1.04 | 유리. 클래스 이름만 붙인 유리는 이 크기로 커집니다 |
+| `scale.press-sink` | 0.97 | 불투명한 요소와 유리 안의 평평한 컨트롤 |
+
+같은 비율이라도 넓은 요소는 더 많이 움직입니다. 그래서 너비를 가득 채운 버튼과 카드는 이 비율을 절반 안팎으로 줄여 씁니다.
 
 ## Duration
 
@@ -24,12 +44,15 @@ keywords: ["모션", "애니메이션", "트랜지션", "가속도", "이징", "
 
 ## Easing
 
+<Example name="motion/easings" bg="page" height={640} />
+
 | 토큰 | 움직임 | 쓰는 때 |
 | --- | --- | --- |
 | `easing.standard` | 부드럽게 출발해 부드럽게 멎습니다 | 색, 크기, 펼침처럼 제자리에서 바뀔 때 |
 | `easing.enter` | 빠르게 들어와 천천히 멎습니다 | 화면에 나타날 때 |
 | `easing.exit` | 천천히 출발해 빠르게 나갑니다 | 화면에서 사라질 때 |
-| `easing.liquid` | 목적지를 10%쯤 넘쳤다 돌아옵니다 | 작은 유리를 누르거나 선택 표시가 옮겨 갈 때 |
+| `easing.liquid` | 목적지를 10%쯤 넘쳤다 돌아옵니다 | 작은 유리의 크기, 아이콘과 표시가 튀어나올 때 |
+| `easing.settle` | 4%만 넘쳤다 돌아옵니다 | 메뉴와 바처럼 멀리 가거나 크기가 많이 바뀌는 유리 |
 | `easing.linear` | 처음부터 끝까지 고릅니다 | 스피너처럼 끝없이 돌 때 |
 
 ```css
@@ -38,45 +61,46 @@ keywords: ["모션", "애니메이션", "트랜지션", "가속도", "이징", "
 }
 ```
 
-## Liquid
+## Springs
 
-`easing.liquid`는 스프링의 움직임을 CSS의 `linear()`로 옮긴 것입니다. 물방울이 자리를 잡을 때처럼 한 번 넘쳤다가 돌아옵니다. `linear()`를 모르는 브라우저에서는 비슷하게 넘치는 `cubic-bezier`가 대신합니다. 칸을 옮기거나 손잡이를 끌어 보세요.
+`easing.liquid`와 `easing.settle`은 스프링의 움직임을 CSS의 `linear()`로 옮긴 것입니다. `linear()`를 모르는 브라우저에서는 비슷하게 넘치는 `cubic-bezier`가 대신합니다. 넘치는 움직임은 유리의 크기와 자리에만 씁니다. 투명도나 색은 넘칠 곳이 없으므로 `standard`나 `enter`를 쓰세요.
+
+손끝을 따라다니는 것은 CSS가 아니라 스크립트의 스프링이 움직입니다. Switch와 Slider의 손잡이, Segmented Control과 Bottom Navigation의 표시는 누르면 맑은 렌즈로 들리고, 빨리 끌면 길어지고, 끝에 닿으면 눌립니다. 언제든 도중에 되돌릴 수 있습니다. 칸을 옮기거나 손잡이를 끌어 보세요.
 
 <Example name="motion/liquid" bg="dawn" height={300} />
 
-넘치는 움직임은 작은 것에만 어울립니다. 화면만큼 큰 판이 넘쳤다 돌아오면 어지럽고, 투명도나 색은 넘칠 곳이 없습니다. 이런 때에는 `standard`나 `enter`를 쓰세요.
-
-## Press
-
-누르면 재질에 따라 다르게 답합니다. 떠 있는 유리는 손끝으로 당겨지듯 조금 부풀며 밝아지고, 면에 놓인 불투명한 요소는 조금 가라앉습니다.
-
-<Example name="motion/press" bg="reef" height={320} />
-
-| 토큰 | 크기 | 쓰는 때 |
-| --- | --- | --- |
-| `scale.press-lift` | 1.04 | 작은 유리 |
-| `scale.press-sink` | 0.97 | 불투명한 요소와 유리 안의 평평한 컨트롤 |
-
-같은 비율이라도 넓은 요소는 더 많이 움직입니다. 그래서 너비를 가득 채운 버튼과 카드는 이 비율을 절반 안팎으로 줄여 씁니다. 직접 만든 유리에는 `GlassSurface`의 `interactive`를 켜면 부푸는 움직임과 빛, 키보드 초점의 링이 함께 붙습니다.
-
 ## Enter and exit
 
-나타날 때는 `scale.enter`(0.94)에서 시작해 제 크기로 자라고, 사라질 때는 더 짧게 끝냅니다. 사용자는 이미 다음 일로 넘어갔기 때문입니다. Dialog, Popover, Select의 목록이 이렇게 움직입니다. 버튼 옆에서 솟아나는 Menu와 Tooltip은 더 작은 크기에서 시작해 `easing.liquid`로 커지고, Bottom Sheet는 화면 아래에서 올라옵니다.
+나타날 때는 `scale.enter`(0.94)에서 시작해 제 크기로 자라고, 사라질 때는 더 짧게 끝냅니다. 사용자는 이미 다음 일로 넘어갔기 때문입니다.
 
 <Example name="motion/enter-exit" bg="mist" height={300} />
 
 유리를 서서히 나타나게 할 때는 유리 요소 자체의 `opacity`를 움직이세요. 감싼 요소의 `opacity`를 움직이면 다 나타날 때까지 뒤가 비치지 않습니다. 감싼 요소에 써도 되는 속성은 [Using Glass](#glass-layout--animation)에 있습니다.
 
+### Materialize
+
+`GlassSurface`와 `useGlass`의 `materialize`를 켜면 유리가 투명한 채로 있다가 점점 굴절하고 빛나며 나타납니다. 뒤의 그림이 휘는 것으로 유리가 생긴 것을 알 수 있습니다.
+
+<Example name="motion/materialize" bg="page" height={380} />
+
+페이지에 놓일 때 한 번만 일어납니다. 사라지는 모습까지 필요하면 Base UI의 팝업처럼 `data-starting-style`과 `data-ending-style`이 붙는 요소에 `useGlass`를 쓰세요. 그런 요소는 `materialize` 없이도 같은 방법으로 나타나고 사라집니다.
+
+### From its button
+
+Menu, Popover, Select의 목록은 누른 자리에서 자라나고, 유리 버튼으로 연 Dialog도 그 버튼에서 자라납니다. 버튼을 덮는 판은 버튼을 대신하고, 닫히면 다시 버튼으로 돌아갑니다. 무엇에서 나온 판인지 말로 설명하지 않아도 알 수 있습니다. 키보드로 열면 기다리지 않도록 바로 나타납니다.
+
+Bottom Sheet는 화면 아래에서, Sidebar는 옆에서 들어옵니다.
+
 ## Reduced motion
 
-움직임을 보면 어지럽거나 속이 불편한 사람이 있습니다. 시스템에서 모션 줄이기를 켜면 토큰의 값이 바뀌어, 자리를 옮기고 부푸는 움직임이 사라지고 짧은 페이드만 남습니다. 아래 토큰으로 만든 움직임은 따로 할 일이 없습니다.
+움직임을 보면 어지럽거나 속이 불편한 사람이 있습니다. 시스템에서 모션 줄이기를 켜면 토큰의 값이 바뀌어, 자리를 옮기고 부푸는 움직임이 사라지고 짧은 페이드만 남습니다. 유리는 누르면 빛나기만 하고, `materialize`와 버튼에서 자라나는 움직임도 하지 않습니다. 아래 토큰으로 만든 움직임은 따로 할 일이 없습니다.
 
 | 토큰 | 기본 | 모션 줄이기 |
 | --- | --- | --- |
 | `duration.enter` | 300ms | 100ms |
 | `duration.exit` | 200ms | 100ms |
 | `duration.morph` | 400ms | 0ms |
-| `easing.liquid` | 스프링 | `ease-out` |
+| `easing.liquid` `easing.settle` | 스프링 | `ease-out` |
 | `scale.press-lift` `scale.press-sink` `scale.enter` | 1.04 / 0.97 / 0.94 | 1 |
 
 `duration.d1`부터 `duration.d10`까지는 바뀌지 않습니다. 이 단계로 먼 거리를 옮긴다면 직접 멈춰야 합니다. 화면 밖에서 미끄러져 들어오는 판이 그렇습니다.
@@ -93,7 +117,7 @@ keywords: ["모션", "애니메이션", "트랜지션", "가속도", "이징", "
 
 ### 이동과 투명도만 움직이기
 
-`transform`, `translate`, `scale`, `opacity`는 배치를 다시 계산하지 않아 매끄럽습니다. `width`나 `height`를 움직이면 매 순간 배치가 바뀌고, 유리라면 렌즈도 새로 만들어야 합니다. 색의 변화는 넓은 면이 아니라면 괜찮습니다.
+`transform`, `translate`, `scale`, `opacity`는 배치를 다시 계산하지 않아 매끄럽습니다. `width`나 `height`를 움직이면 매 순간 배치가 바뀌고, 유리라면 렌즈도 다시 만들어야 합니다. 색의 변화는 넓은 면이 아니라면 괜찮습니다.
 
 ### 여러 가지를 한꺼번에 움직이지 않기
 
@@ -116,3 +140,11 @@ keywords: ["모션", "애니메이션", "트랜지션", "가속도", "이징", "
 ### Scale tokens
 
 <Tokens prefix="scale." />
+
+## Related
+
+<Cards>
+  <Card href="#state" title="State">누르거나 고른 모습이 어떻게 달라지는지입니다.</Card>
+  <Card href="#glass-group" title="Glass Group">가까워지면 이어지고 멀어지면 나뉘는 유리입니다.</Card>
+  <Card href="#refraction" title="Refraction">유리가 움직일 때 굴절에 드는 비용입니다.</Card>
+</Cards>

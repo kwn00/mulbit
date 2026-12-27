@@ -5,6 +5,7 @@ import { type ComponentPropsWithoutRef, type CSSProperties, forwardRef, type Rea
 import { card, type CardVariants } from "../../generated/recipes/card.ts";
 import { useGlass } from "../../glass/use-glass.ts";
 import { cx } from "../../utils/class-name.ts";
+import { useMergedRefs } from "../../utils/refs.ts";
 import type { RenderProps } from "../../utils/types.ts";
 
 /** The parts look the same in every card. What differs comes to them through custom properties. */
@@ -24,11 +25,12 @@ export interface CardProps extends RenderProps<"div">, Omit<CardVariants, "media
  */
 export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({ render, className, ...props }, ref) {
   const [variants, rest] = card.split(props);
-  const pane = useGlass({ material: "regular", elevation: "bar", disabled: variants.variant !== "glass" });
+  // It holds text in more than one colour, so it is as thick as a menu.
+  const pane = useGlass({ material: "thick", elevation: "bar", disabled: variants.variant !== "glass" });
   return useRender({
     defaultTagName: rest.onClick ? "button" : "div",
     render,
-    ref: [ref, pane.ref],
+    ref: useMergedRefs<HTMLElement>(ref, pane.ref),
     props: { ...rest, className: cx(pane.className, card(variants).root, className) },
   });
 });

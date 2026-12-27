@@ -1,30 +1,57 @@
 ---
 title: Material
-description: 유리의 종류와 각각을 쓰는 자리입니다.
-keywords: ["재질", "유리", "glass", "머티리얼", "반투명", "blur"]
+description: 유리의 종류와 쓰는 자리, 위에 놓을 수 있는 글자입니다.
+keywords: ["재질", "유리", "glass", "머티리얼", "반투명", "blur", "색유리", "투명", "대비"]
 ---
 
 <Example name="material/materials" bg="dawn" height={420} />
 
-유리는 두께로 나뉩니다. 얇을수록 뒤가 많이 비치고, 두꺼울수록 글자가 잘 읽힙니다. 올려놓을 내용이 많을수록 두꺼운 유리를 쓰세요.
+유리는 위에 무엇을 올릴지에 따라 고릅니다. 짧은 라벨은 뒤가 많이 비치는 유리에서도 읽히지만, 여러 줄의 글은 두꺼운 유리가 필요합니다.
+
+## Tone
+
+흰색을 반투명하게 덮으면 어두운 곳과 밝은 곳이 똑같이 희어져서 뒤의 색이 뿌옇게 바랩니다. Mulbit의 유리는 뒤의 밝기에 따라 다르게 작용합니다. 어두운 곳은 검은 글자가 읽힐 만큼만 밝히고, 밝은 곳은 거의 그대로 지나가게 합니다. 그래서 글자가 읽히면서도 뒤의 색이 살아 있습니다.
+
+<Example name="material/tone" bg="page" height={320} />
+
+두 판은 검은색을 똑같은 회색까지 밝힙니다. 글자가 읽히는 정도는 같지만, 흰 막에서는 노랑과 파랑이 바래고 유리에서는 제 색으로 남습니다.
+
+어두운 테마에서는 반대입니다. 밝은 곳일수록 많이 눌러 흰 글자가 읽히게 하고, 어두운 곳은 조금만 누릅니다. 그러면서 옅어진 색을 되살립니다.
+
+이 계산은 SVG 필터가 합니다. 배경에 SVG 필터를 쓰지 못하는 Safari와 Firefox에서는 `brightness()`와 `saturate()`, 옅은 색으로 비슷하게 맞춥니다. 뒤의 색이 조금 더 바래지만 글자의 대비는 같은 기준을 지킵니다.
 
 ## Materials
 
 | 재질 | 쓰는 자리 | 위에 놓을 수 있는 글자 |
 | --- | --- | --- |
-| `clear` | 사진과 영상 위의 컨트롤 | 흰 글자와 아이콘. 뒤를 어둡게 해야 합니다 |
-| `thin` | 버튼, 칩, 상단 바의 버튼처럼 작은 요소 | 짧은 라벨 |
-| `regular` | 하단 내비게이션, Button Group, 메뉴, Popover, Snackbar, 유리 입력창 | 라벨과 보조 글자 |
-| `thick` | Dialog, Alert Dialog, Bottom Sheet | 본문과 입력 요소 |
-| `brand` `neutral` `critical` | 화면에서 가장 중요한 행동 하나 | 흰 글자. 어두운 테마의 `neutral`은 흰 유리라서 검은 글자입니다 |
+| `clear` | 사진과 영상 위의 컨트롤 | `on-media`로 쓴 아이콘과 큰 글자. 뒤를 어둡게 해야 합니다 |
+| `thin` | 버튼, 칩, 상단 바의 버튼 | `on-glass`로 쓴 라벨 |
+| `regular` | 하단 내비게이션, Button Group, Segmented Control, 유리 입력창 | `on-glass`로 쓴 라벨. 아이콘과 굵은 라벨에는 `on-glass-muted`와 `…-contrast`도 됩니다 |
+| `thick` | Menu, Select의 목록, Popover, Snackbar, Dialog, Bottom Sheet, Sidebar, 유리 Card | 본문, 보조 글자, 색 있는 글자, 입력 요소 |
+| `brand` `critical` | 화면에서 가장 중요한 행동 하나 | 흰 글자. 유리의 색이 조금 섞입니다 |
+| `neutral` | 색 없이 강조할 때, 켜진 Chip, Tooltip | 흰 글자. 어두운 테마에서는 흰 유리라서 검은 글자입니다 |
 
-`thin`, `regular`, `thick`의 투명도는 계산으로 정한 값입니다. 뒤에 어떤 색이 오더라도 유리 위의 글자(`color.fg.on-glass`)는 대비 4.5:1을 넘습니다. 보조 글자(`color.fg.on-glass-muted`)는 `regular`와 `thick`에서만 이 기준을 지키므로 `thin`에는 쓰지 않습니다.
+`thin`과 `regular`는 색조가 같습니다. 굴절을 그리지 못하는 브라우저에서 `regular`가 조금 더 흐릴 뿐입니다. 뒤가 비치는 정도가 아니라 쓰는 자리로 고르세요.
 
-테두리의 [굴절](#refraction)은 `clear`, `thin`, `regular`에만 있습니다. `thick`과 색유리는 색이 진해서 굴절이 비쳐 보이지 않습니다.
+[두께](#adaptivity--thickness)는 재질이 아니라 크기에서 정해집니다. 같은 `regular`라도 넓은 판이 좁은 바보다 더 흐리고 그림자가 깊습니다.
+
+## Text on glass
+
+유리는 뒤가 무엇이든 읽혀야 하므로 가장 나쁜 배경으로 확인합니다. 흐림과 굴절은 뒤에 있는 색을 섞을 뿐이라서, 모든 색 위에서 읽히면 어떤 사진 위에서도 읽힙니다.
+
+| 글자 | `thin` `regular` | `thick` |
+| --- | --- | --- |
+| `color.fg.on-glass` | 4.5:1 | 4.5:1 |
+| `color.fg.on-glass-muted` | `regular`에서 3:1 | 4.5:1 |
+| `color.fg.…-contrast` | `regular`에서 3:1 | 4.5:1 |
+
+3:1은 아이콘과 큰 글자의 기준입니다. 작은 보조 글자를 써야 한다면 `thick`을 고르세요. `regular` 위의 색 있는 글자는 유리가 [뒤에 맞춰 밝고 어두워질 때](#adaptivity--light-and-dark)의 값이므로, 짧은 변이 120px보다 큰 판에는 쓰지 않습니다.
+
+`Text`와 `Card`는 유리 안에서 보조 글자와 색 있는 글자를 알맞은 토큰으로 스스로 바꿉니다. 모든 짝은 [Color](#color--contrast)에 있습니다.
 
 ## Clear glass
 
-`clear`는 거의 투명해서 글자가 읽히는지를 뒤에 있는 것이 결정합니다. 직접 고른 사진이나 영상 위에서만 쓰고, 밝은 부분이 있다면 `material.dim`으로 뒤를 어둡게 하세요.
+`clear`는 거의 투명해서 글자가 읽히는지를 뒤에 있는 것이 결정합니다. 뒤에 맞춰 바뀌지도 않습니다. 직접 고른 사진이나 영상 위에서만 쓰고, 밝은 부분이 있다면 `material.dim`으로 뒤를 어둡게 하세요.
 
 <DoDont
   do="사진의 어두운 부분 위에 놓거나 뒤를 어둡게 해서 아이콘이 또렷합니다."
@@ -35,24 +62,45 @@ keywords: ["재질", "유리", "glass", "머티리얼", "반투명", "blur"]
 
 ## Light
 
-빛은 언제나 왼쪽 위에서 들어와 오른쪽 아래로 빠져나갑니다. 모든 유리의 테두리가 같은 방향으로 빛나기 때문에 여러 컴포넌트가 한 화면에 있어도 같은 공간에 놓인 것처럼 보입니다. 밝은 배경에서도 가장자리를 알아볼 수 있도록 바깥에는 아주 옅은 어두운 선이 하나 더 있습니다.
+빛은 언제나 왼쪽 위에서 들어와 오른쪽 아래로 빠져나갑니다. 모든 유리의 테두리가 같은 방향으로 빛나기 때문에 여러 컴포넌트가 한 화면에 있어도 같은 공간에 놓인 것처럼 보입니다. 굴절을 그리는 브라우저에서는 이 빛이 뒤의 색을 모은 것이라서, 노란 배경 위에서는 노랗게 빛납니다.
+
+그림이나 사진 위에서는 바깥에 옅은 어두운 선이 하나 더 있어 가장자리를 알아볼 수 있습니다. 단색과 글자 위에서는 그리지 않습니다.
 
 ## Dark theme
 
-어두운 테마의 유리는 색을 더 칠하는 대신 뒤를 먼저 어둡게 만듭니다. 덕분에 밝은 테마보다 더 많이 비치면서도 흰 글자가 잘 읽힙니다.
+어두운 테마의 유리는 색을 칠하는 대신 뒤를 어둡게 합니다. 사진의 모양과 색이 그대로 비치면서 흰 글자가 읽힙니다.
 
 <Example name="material/materials" bg="dusk" height={420} />
 
+## Guidelines
+
+### 색유리는 하나만 쓰기
+
+`brand`나 `critical`은 다음에 무엇을 누를지 알려 줍니다. 한 화면에 색유리가 둘이면 어느 쪽이 먼저인지 알 수 없습니다. 나머지는 `thin`으로 두세요.
+
+### 뒤의 색으로 분위기 정하기
+
+유리에 색을 입히기보다 뒤에 놓을 사진과 색을 고르세요. 유리는 뒤의 색을 받아 보여 주므로, 같은 바도 화면마다 다른 분위기가 됩니다.
+
 ## Tokens
 
+### Tint
+
+SVG 필터를 쓰지 못하는 브라우저가 뒤에 덮는 색입니다. 색유리의 `material.tint.brand`를 바꿀 때는 `color.bg.brand-solid`도 함께 바꾸세요. SVG 필터를 쓰는 브라우저는 그 색으로 유리를 물들입니다.
+
 <Tokens prefix="material.tint." />
+
+### Blur
+
+`blur`는 굴절 없는 유리, `blur-lens`는 굴절하는 유리의 값입니다. 테두리의 굴절이 유리임을 알려 주면 훨씬 덜 흐려도 됩니다. 버튼 크기에서의 값이고, 판이 크면 더 흐려집니다.
 
 <Tokens prefix="material.blur" />
 
 ## Related
 
 <Cards>
-  <Card href="#refraction" title="Refraction">테두리에서 빛이 꺾이는 원리와 조절하는 방법입니다.</Card>
+  <Card href="#refraction" title="Refraction">테두리에서 뒤가 접혀 보이는 원리와 조절하는 방법입니다.</Card>
+  <Card href="#adaptivity" title="Adaptivity">뒤에 있는 것을 보고 밝기와 그림자를 맞춥니다.</Card>
+  <Card href="#tinting" title="Tinting">유리를 얼마나 맑게 볼지 사용자가 고르게 합니다.</Card>
   <Card href="#glass-layout" title="Using Glass">유리를 놓을 자리와 놓지 않을 자리입니다.</Card>
-  <Card href="#glass-surface" title="Glass Surface">유리판을 직접 만드는 컴포넌트입니다.</Card>
 </Cards>

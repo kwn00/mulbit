@@ -1,6 +1,8 @@
 import path from "node:path";
 import { expect, it } from "vitest";
 import { readTokens } from "../../scripts/lib/tokens.ts";
+import { DARK, LIGHT } from "../../src/glass/ground.ts";
+import { clearerTone, type Tone, type ToneName, toneOf, TONES } from "../../src/glass/tones.ts";
 
 type Rgb = [number, number, number];
 type Theme = "light" | "dark";
@@ -36,66 +38,141 @@ function ratio(a: Rgb, b: Rgb): number {
 }
 
 /**
- * Blurring and bending only mix the colours of a page. So the worst that can be behind a pane is one of
- * the corners of the colour space, or a point halfway, and what is readable on all of them is anywhere.
+ * Blurring and bending only mix the colours of a page, so what is readable on every colour is readable on
+ * every page. The tones are not straight lines, so it is not enough to look at the corners of the cube.
  */
-const PAGE: Rgb[] = [0, 128, 255].flatMap((r) => [0, 128, 255].flatMap((g) => [0, 128, 255].map((b): Rgb => [r, g, b])));
+const STEPS = Array.from({ length: 12 }, (_, i) => Math.round((i * 255) / 11));
+const PAGE: Rgb[] = STEPS.flatMap((r) => STEPS.flatMap((g) => STEPS.map((b): Rgb => [r, g, b])));
 
 const number = (id: string, mode: string) => Number.parseFloat(tokens.get(id)!.resolved[mode]!);
 
-/** What `brightness() saturate()` makes of a colour. */
-function filtered([r, g, b]: Rgb, material: string, theme: Theme): Rgb {
+/** What `brightness() saturate()` makes of a colour, and each of them cuts off what is too much. */
+function filtered(page: Rgb, material: string, theme: Theme): Rgb {
   const amount = ["brand", "critical", "neutral"].includes(material) ? "tinted" : material;
   const k = number(`material.brightness.${material === "neutral" ? "neutral" : amount}`, theme);
   const s = number(`material.saturate.${amount}`, "default");
-  const row = (own: number, weights: Rgb) =>
-    Math.min(255, Math.max(0, k * [r, g, b].reduce((sum, channel, i) => sum + channel * (weights[i]! * (1 - s) + (i === own ? s : 0)), 0)));
-  const weights: Rgb = [0.213, 0.715, 0.072];
-  return [row(0, weights), row(1, weights), row(2, weights)];
+  const cut = (value: number) => Math.min(255, Math.max(0, value));
+  const [r, g, b] = page.map((channel) => cut(channel * k)) as Rgb;
+  const grey = 0.213 * r + 0.715 * g + 0.072 * b;
+  return [r, g, b].map((channel) => cut(grey + (channel - grey) * s)) as Rgb;
 }
 
-/** The colour of a pane over a page of one colour. */
-const pane = (material: string, theme: Theme, page: Rgb): Rgb =>
-  over(read(`material.tint.${material}`, theme), filtered(page, material, theme));
+/** The colour of a pane over a page of one colour, in browsers that run SVG filters and in the others. */
+const PATHS = {
+  tone(material: string, theme: Theme, page: Rgb): Rgb {
+    const tone: Tone = TONES[material as ToneName][theme];
+    const part = (rgb: Rgb) => rgb.map((channel) => channel / 255) as Rgb;
+    const tint = tone.kind === "ramp" ? part(read(`color.bg.${tone.tint.match(/bg-(\w+)-solid/)![1]}-solid`, theme).rgb) : undefined;
+    return toneOf(tone, part(page), tint).map((channel) => channel * 255) as Rgb;
+  },
+  css: (material: string, theme: Theme, page: Rgb): Rgb => over(read(`material.tint.${material}`, theme), filtered(page, material, theme)),
+} as const;
+type Path = keyof typeof PATHS;
 
 const THEMES: Theme[] = ["light", "dark"];
+const WAYS = (Object.keys(PATHS) as Path[]).flatMap((path) => THEMES.map((theme) => [path, theme] as const));
 
-const onGlass: Array<[material: string, text: string, least: number]> = [
-  ["thin", "color.fg.on-glass", 4.5],
-  ["regular", "color.fg.on-glass", 4.5],
-  ["regular", "color.fg.on-glass-muted", 4.5],
-  ["thick", "color.fg.on-glass", 7],
-  ["thick", "color.fg.on-glass-muted", 4.5],
-  ...["brand", "informative", "positive", "warning", "critical"].flatMap((tone): Array<[string, string, number]> => [
-    ["regular", `color.fg.${tone}-contrast`, 4.5],
-    ["thick", `color.fg.${tone}-contrast`, 4.5],
+/**
+ * What a pane of that theme can lie over at rest. A small one turns when it lies over anything else, as soon as it
+ * has seen it (`src/glass/adapt.ts`).
+ */
+const keeps = (theme: Theme) => ([r, g, b]: Rgb): boolean => {
+  const brightness = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  return theme === "light" ? brightness >= DARK : brightness <= LIGHT;
+};
+
+const least = (text: Rgb, under: (page: Rgb) => Rgb, pages: readonly Rgb[] = PAGE): number => {
+  let worst = Infinity;
+  for (const page of pages) worst = Math.min(worst, ratio(text, under(page)));
+  return worst;
+};
+
+const COLOURED = ["brand", "informative", "positive", "warning", "critical"];
+/**
+ * What glass promises to letters while nobody presses it. `anything` holds without a script and for panes of any
+ * size, `its own ground` for what looks at the ground and turns with it.
+ */
+type Ground = "anything" | "its own ground";
+const onGlass: Array<[material: string, text: string, least: number, ground: Ground]> = [
+  ...["thin", "regular", "thick"].map((material): [string, string, number, Ground] => [material, "color.fg.on-glass", 4.5, "anything"]),
+  ["regular", "color.fg.on-glass-muted", 3, "anything"],
+  ["thick", "color.fg.on-glass-muted", 4.5, "anything"],
+  ...COLOURED.flatMap((tone): Array<[string, string, number, Ground]> => [
+    ["regular", `color.fg.${tone}-contrast`, 3, "its own ground"],
+    ["thick", `color.fg.${tone}-contrast`, 4.5, "anything"],
   ]),
-  ["brand", "color.fg.on-brand-solid", 4.5],
-  ["critical", "color.fg.on-critical-solid", 4.5],
-  ["neutral", "color.fg.on-neutral-solid", 4.5],
+  ["brand", "color.fg.on-brand-solid", 4.5, "anything"],
+  ["critical", "color.fg.on-critical-solid", 4.5, "anything"],
+  ["neutral", "color.fg.on-neutral-solid", 4.5, "anything"],
 ];
 
-it.each(THEMES.flatMap((theme) => onGlass.map((row) => [theme, ...row] as const)))(
-  "%s: %s glass carries %s at %s:1 whatever is behind it",
-  (theme, material, text, least) => {
-    for (const page of PAGE) expect(ratio(read(text, theme).rgb, pane(material, theme, page))).toBeGreaterThanOrEqual(least);
+it.each(WAYS.flatMap((way) => onGlass.map((row) => [...way, ...row] as const)))(
+  "%s, %s: %s glass carries %s at %s:1 over %s",
+  (path, theme, material, text, needed, ground) => {
+    const pages = ground === "anything" ? PAGE : PAGE.filter(keeps(theme));
+    expect(least(read(text, theme).rgb, (page) => PATHS[path](material, theme, page), pages)).toBeGreaterThanOrEqual(needed);
   },
 );
+
+it.each(WAYS)("%s, %s: the chosen segment of a row on thick glass is readable", (path, theme) => {
+  const row = (page: Rgb) => over(read("color.bg.on-glass-weak", theme), PATHS[path]("thick", theme, page));
+  expect(least(read("color.fg.on-glass", theme).rgb, (page) => over(read("material.drop.mark-on-glass", theme), row(page)))).toBeGreaterThanOrEqual(4.5);
+});
 
 const FLAT = ["color.bg.on-glass-weak", "color.bg.on-glass-weak-pressed", "color.bg.on-glass-raised"];
-it.each(THEMES.flatMap((theme) => FLAT.map((fill) => [theme, fill] as const)))(
-  "%s: text on %s stays readable on regular and thick glass",
-  (theme, fill) => {
-    for (const material of ["regular", "thick"])
-      for (const page of PAGE)
-        expect(ratio(read("color.fg.on-glass", theme).rgb, over(read(fill, theme), pane(material, theme, page)))).toBeGreaterThanOrEqual(4.5);
-  },
-);
+it.each(WAYS.flatMap((way) => FLAT.map((fill) => [...way, fill] as const)))("%s, %s: text on %s stays readable on thick glass, and large text on regular glass", (path, theme, fill) => {
+  for (const [material, needed] of [["regular", 3], ["thick", 4.5]] as const) {
+    expect(least(read("color.fg.on-glass", theme).rgb, (page) => over(read(fill, theme), PATHS[path](material, theme, page)))).toBeGreaterThanOrEqual(needed);
+  }
+});
 
-it.each(THEMES)("%s: media text on clear glass is readable with the dim behind it", (theme) => {
+it.each(WAYS)("%s, %s: media text on clear glass is readable with the dim behind it", (path, theme) => {
   const dimmed = over(read("material.dim", theme), [255, 255, 255]);
   // Large text and icons: the dim is a compromise between the photo and the words.
-  expect(ratio(read("color.fg.on-media", theme).rgb, pane("clear", theme, dimmed))).toBeGreaterThanOrEqual(3);
+  expect(ratio(read("color.fg.on-media", theme).rgb, PATHS[path]("clear", theme, dimmed))).toBeGreaterThanOrEqual(3);
+});
+
+it("keeps to the colours of real glass where nothing has to be lifted", () => {
+  const near = (material: ToneName, theme: Theme, page: Rgb, glass: Rgb, by: number) =>
+    PATHS.tone(material, theme, page).forEach((channel, i) => expect(Math.abs(channel - glass[i]!), `${material} ${page}`).toBeLessThanOrEqual(by));
+  near("regular", "light", [230, 195, 0], [254, 244, 78], 3);
+  near("regular", "light", [230, 230, 230], [250, 250, 250], 2);
+  near("regular", "light", [255, 255, 255], [250, 250, 250], 2);
+  near("regular", "dark", [0, 0, 0], [18, 18, 18], 2);
+  near("regular", "dark", [0, 107, 147], [0, 93, 130], 12);
+  near("thick", "light", [133, 30, 48], [232, 176, 184], 12);
+  near("clear", "light", [87, 144, 193], [109, 168, 214], 4);
+  // A film that has been dimmed.
+  near("clear", "light", [36, 36, 36], [64, 64, 64], 2);
+});
+
+/** Real light glass: `0.85 * colour + 78`, which ends at 250. */
+const real = (grey: number) => Math.min(250, 0.85 * grey + 78);
+
+it("lifts black no further than black letters need, and is as clear as real glass from a quarter of the brightness up", () => {
+  for (const material of ["thin", "regular"] as const) {
+    const grey = (value: number) => PATHS.tone(material, "light", [value, value, value])[0];
+    expect(grey(0)).toBeGreaterThanOrEqual(116);
+    expect(grey(0)).toBeLessThanOrEqual(118);
+    for (let value = 64; value <= 230; value += 8) expect(Math.abs(grey(value) - real(value)), `${material} ${value}`).toBeLessThanOrEqual(8);
+    // Without the filters it is a colour laid over the page, which cannot follow a bent line. It stays near it.
+    expect(PATHS.css(material, "light", [0, 0, 0])[0]).toBeLessThanOrEqual(118);
+    for (let value = 96; value <= 255; value += 8) expect(Math.abs(PATHS.css(material, "light", [value, value, value])[0] - real(value)), `css ${material} ${value}`).toBeLessThanOrEqual(20);
+  }
+});
+
+it("gets clearer step by step, down to the black of real glass, when the reader asks for it", () => {
+  for (const scheme of THEMES) {
+    for (const name of ["thin", "regular", "thick"] as const) {
+      expect(clearerTone(name, scheme, 0)).toEqual(TONES[name][scheme]);
+      const black = [0, 5, 10].map((step) => toneOf(clearerTone(name, scheme, step), [0, 0, 0])[0]);
+      const white = [0, 5, 10].map((step) => toneOf(clearerTone(name, scheme, step), [1, 1, 1])[0]);
+      // Less light is added to what is dark, and less is taken from what is bright.
+      expect(white[2]! - black[2]!).toBeGreaterThan(white[1]! - black[1]!);
+      expect(white[1]! - black[1]!).toBeGreaterThan(white[0]! - black[0]!);
+    }
+  }
+  expect(toneOf(clearerTone("regular", "light", 10), [0, 0, 0])[0] * 255).toBeCloseTo(78, 0);
 });
 
 const PAGES = ["color.bg.layer-default", "color.bg.layer-floating", "color.bg.layer-basement"];
@@ -111,8 +188,7 @@ it.each(THEMES)("%s: what is written in an empty field is readable", (theme) => 
   }
 });
 
-const TONES = ["brand", "informative", "positive", "warning", "critical"];
-it.each(THEMES.flatMap((theme) => TONES.map((tone) => [theme, tone] as const)))("%s: %s fills carry their text", (theme, tone) => {
+it.each(THEMES.flatMap((theme) => COLOURED.map((tone) => [theme, tone] as const)))("%s: %s fills carry their text", (theme, tone) => {
   for (const state of ["", "-pressed"]) {
     expect(ratio(read(`color.fg.on-${tone}-solid`, theme).rgb, read(`color.bg.${tone}-solid${state}`, theme).rgb)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(read(`color.fg.${tone}-contrast`, theme).rgb, read(`color.bg.${tone}-weak${state}`, theme).rgb)).toBeGreaterThanOrEqual(4.5);

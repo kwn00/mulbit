@@ -1,5 +1,5 @@
 CardProps:
-  variant: 면의 재질. 대부분은 `solid`이고 `glass`는 사진 위에 놓는 카드에 씁니다.
+  variant: '면의 재질. 대부분은 `solid`이고 `glass`는 사진 위에 놓는 카드에 씁니다. 유리는 모서리가 4px 더 둥급니다.'
   padding: '둘레의 여백. `none`은 0, `medium`은 20px, `large`는 24px입니다.'
 CardHeaderProps:
   title: 제목. `headingLevel`에 맞는 제목 태그로 그려집니다.

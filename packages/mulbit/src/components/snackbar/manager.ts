@@ -121,8 +121,11 @@ export const snackbar = /* @__PURE__ */ Object.assign((message: string | Snackba
   },
   /** Closes the one with this id, or all of them. */
   dismiss(id?: string): void {
-    if (id === undefined) waiting.clear();
-    else waiting.delete(id);
+    for (const [each, { onClose }] of [...waiting]) {
+      if (id !== undefined && id !== each) continue;
+      waiting.delete(each);
+      onClose?.();
+    }
     manager.close(id);
   },
 });

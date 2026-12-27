@@ -44,11 +44,14 @@
 .install pre { flex: 1 1 200px; padding: 8px 14px; }
 
 /* Examples */
-.example { margin-inline: 0; margin-block-end: 0; border: 1px solid var(--site-line); border-radius: 24px; overflow: clip; }
+/* The picture itself has the round corners, and nothing cuts it off: shadows and held lenses may reach over its edge, and
+   under round corners that clip, Chromium loses the outline of a GlassGroup. */
+.example { --round: 23px; margin-inline: 0; margin-block-end: 0; border: 1px solid var(--site-line); border-radius: 24px; }
+.example .stage, .example-code { border-radius: 0 0 var(--round) var(--round); }
 .example-head > :first-child { flex: none; }
 .example-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 12px 8px 10px; }
 .example-code { max-height: 520px; overflow: auto; border-top: 1px solid var(--site-line); }
-.do-dont .stage { overflow: clip; }
+.do-dont .stage { border-radius: 20px 20px 0 0; }
 .stage { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; color: var(--mulbit-color-fg-neutral); background: var(--mulbit-color-bg-layer-basement) center / cover; font-size: 1rem; line-height: 1.5; }
 .stage[data-align="start"] { place-items: start; }
 .stage[data-align="stretch"] { place-items: stretch; }
@@ -57,7 +60,7 @@
 .backdrops span { width: 18px; height: 18px; border-radius: 99px; background: var(--mulbit-color-bg-layer-basement) center / 240%; box-shadow: inset 0 0 0 1px #0d1c3324; transition: scale .2s; }
 .backdrops :checked + span { scale: 1.12; outline: 2px solid var(--site-ink); outline-offset: 2px; }
 .backdrops :focus-visible + span { outline: 2px solid var(--mulbit-color-stroke-focus-ring); outline-offset: 2px; }
-@media (max-width: 479px) { .backdrops { gap: 0; } .backdrops label { width: 21px; } .backdrops span { width: 14px; height: 14px; } .stage { padding: 20px 16px !important; } }
+@media (max-width: 479px) { .backdrops { gap: 0; } .backdrops label { width: 21px; } .backdrops span { width: 14px; height: 14px; } .stage { padding: 32px 16px !important; } }
 
 .use-when { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; }
 .use-when > div { padding: 20px 24px 22px; border-radius: 20px; background: var(--site-fill); }
@@ -66,7 +69,7 @@
 .use-when ul { margin: 0; padding-left: 18px; font-size: .9375rem; line-height: 1.65; }
 .use-when code, .do-dont figcaption code { padding: 1px 5px; border-radius: 5px; background: var(--site-fill); font-size: .9em; }
 .do-dont { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
-.do-dont figure { display: grid; grid-template-rows: 1fr auto; margin: 0; border-radius: 20px; overflow: clip; background: var(--site-fill); }
+.do-dont figure { display: grid; grid-template-rows: 1fr auto; margin: 0; border-radius: 20px; background: var(--site-fill); }
 .do-dont figcaption { padding: 14px 18px 16px; font-size: .9375rem; line-height: 1.6; }
 .do-dont figcaption strong { display: block; color: var(--mulbit-color-fg-positive); }
 .do-dont [data-bad] figcaption strong { color: var(--mulbit-color-fg-critical); }
@@ -126,6 +129,7 @@ tr:hover .token-name .copy, .token-name .copy:focus-visible { opacity: 1; }
 .tiles > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 32px 24px; }
 .tile { display: flex; flex-direction: column; min-width: 0; text-decoration: none; }
 .tile-stage { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; margin-bottom: 14px; padding: 16px; border-radius: 24px; overflow: clip; background: var(--mulbit-color-bg-layer-basement) center / cover; color: var(--mulbit-color-fg-neutral); line-height: 1.5; }
+.tile-stage:has([class*="glass-group"]) { overflow: visible; }
 .tile strong { font-size: 1.125rem; font-weight: 600; letter-spacing: -.01em; }
 .tile > span:last-child { font-size: .875rem; line-height: 1.6; color: var(--site-muted); }
 .steps { counter-reset: step; padding-left: 28px; border-left: 1px solid var(--mulbit-color-stroke-neutral-weak); margin-left: 14px; }

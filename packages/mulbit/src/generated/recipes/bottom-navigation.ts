@@ -4,15 +4,15 @@ import { createSlotRecipe } from "../../recipe/runtime.ts";
 export interface BottomNavigationVariants {
   /** @default "fixed" */
   position?: "fixed" | "static" | undefined;
-  /** @default "neutral" */
-  tone?: "neutral" | "brand" | undefined;
+  /** @default "brand" */
+  tone?: "brand" | "neutral" | undefined;
 }
 
-export type BottomNavigationSlot = "root" | "dock" | "pane" | "indicator" | "item" | "icon" | "glyph" | "badge" | "label" | "lens" | "iconButton";
+export type BottomNavigationSlot = "root" | "edge" | "row" | "dock" | "pane" | "indicator" | "item" | "icon" | "glyph" | "badge" | "label" | "lens" | "accessory" | "trailing" | "iconButton" | "search" | "searchButton" | "searchField";
 
 export const bottomNavigation = /* @__PURE__ */ createSlotRecipe<BottomNavigationSlot, BottomNavigationVariants>(
   "mulbit-bottom-navigation",
-  ["root","dock","pane","indicator","item","icon","glyph","badge","label","lens","iconButton"],
-  {"position":["fixed","static"],"tone":["neutral","brand"]},
-  {"position":"fixed","tone":"neutral"},
+  ["root","edge","row","dock","pane","indicator","item","icon","glyph","badge","label","lens","accessory","trailing","iconButton","search","searchButton","searchField"],
+  {"position":["fixed","static"],"tone":["brand","neutral"]},
+  {"position":"fixed","tone":"brand"},
 );

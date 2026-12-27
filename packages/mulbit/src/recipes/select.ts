@@ -1,16 +1,19 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
 import { fieldBox, forcedEdge, glassBox } from "./text-field.ts";
-import { focusRing, iconSlot, lineBox, presence, resetButton, shield, text, truncate } from "./utils/index.ts";
+import { corners, focusRing, iconSlot, lineBox, popOut, presence, resetButton, shield, text, truncate, whenPlain } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, radius, scale, zIndex } = vars;
 
 // The pane has a background of its own, which "none" would take away.
 const { background: _, ...bareButton } = resetButton;
 const thinEdge = { _after: { boxShadow: `inset 0 0 0 1px ${color.stroke.neutralWeak}` } };
-const muted = { color: color.fg.neutralMuted, ".mulbit-glass &": { color: color.fg.onGlassMuted } };
+const muted = { color: color.fg.neutralMuted, _onGlass: { color: color.fg.onGlassMuted } };
+/** The corners of the list, as those of a menu. */
+const CORNER = `(${radius.r8} + ${dimension.x2})`;
+
 const size = (height: string, paddingX: string, gap: string, corner: string, icon: string) => ({
-  trigger: { height: lineBox(height, "t5"), paddingInline: paddingX, gap, borderRadius: corner },
+  trigger: { height: lineBox(height, "t5"), paddingInline: paddingX, gap, ...corners(corner) },
   prefixIcon: iconSlot(icon),
   icon: iconSlot(icon),
 });
@@ -37,7 +40,7 @@ export default defineSlotRecipe({
       "@media (forced-colors: active)": forcedEdge("&:is(:focus-visible,[data-popup-open])"),
     },
     value: { ...truncate, flex: "1 1 0", minWidth: 0 },
-    placeholder: { color: color.fg.placeholder, ".mulbit-glass &": { color: color.fg.onGlassMuted }, ":disabled &": { color: "inherit" } },
+    placeholder: { color: color.fg.placeholder, _onGlass: { color: color.fg.onGlassMuted }, ":disabled &": { color: "inherit" } },
     prefixIcon: { ...muted, ":disabled > &": { color: "inherit" } },
     icon: {
       ...muted,
@@ -50,36 +53,41 @@ export default defineSlotRecipe({
     positioner: { zIndex: zIndex.popup, outline: "none", ...shield },
     popup: {
       ...presence({ from: { scale: scale.enter } }),
+      ...popOut.pane,
       transformOrigin: "var(--transform-origin)",
       minWidth: "var(--anchor-width)",
       // Beside a narrow trigger it takes the room it needs. Under a wide one the two are one column.
-      maxWidth: "max(var(--anchor-width), min(var(--available-width), 240px))",
-      borderRadius: radius.r5,
+      maxWidth: "max(var(--anchor-width), min(var(--available-width), 250px))",
+      ...corners(`calc${CORNER}`),
       _focusVisible: { outlineStyle: "none" },
       ...text("t5"),
     },
     // It scrolls itself, up to the round corners of the glass, which stays where it is.
     list: {
+      ...popOut.content,
       // Half a row at the end tells that there are more.
-      maxHeight: `min(var(--available-height), ${dimension.x2} + 8.5 * ${dimension.touchTarget})`,
-      padding: dimension.x2,
+      maxHeight: `min(var(--available-height), ${dimension.x2_5} + 8.5 * 42px)`,
+      padding: dimension.x2_5,
       borderRadius: "inherit",
+      cornerShape: "inherit",
       overflowY: "auto",
       overscrollBehavior: "contain",
-      scrollPaddingBlock: dimension.x2,
+      scrollPaddingBlock: dimension.x2_5,
       scrollbarWidth: "thin",
       scrollbarColor: `${color.bg.onGlassWeakPressed} transparent`,
       outline: "none",
     },
     group: { "& + &": { marginTop: dimension.x2 } },
-    groupLabel: { ...text("t3", "semibold"), padding: `${dimension.x2} ${dimension.x2_5} ${dimension.x1}`, color: color.fg.onGlassMuted, wordBreak: "keep-all" },
+    groupLabel: { ...text("t3", "semibold"), padding: `${dimension.x2} ${dimension.x3_5} ${dimension.x1}`, color: color.fg.onGlassMuted, wordBreak: "keep-all" },
     item: {
       display: "flex",
       alignItems: "flex-start",
       gap: dimension.x2_5,
-      minHeight: dimension.touchTarget,
-      padding: dimension.x2_5,
-      borderRadius: radius.r3,
+      minHeight: "42px",
+      paddingBlock: "9px",
+      paddingInlineStart: dimension.x2,
+      paddingInlineEnd: dimension.x3_5,
+      borderRadius: `calc(${CORNER} - ${dimension.x2_5})`,
       color: color.fg.onGlass,
       outline: "none",
       cursor: "pointer",
@@ -100,9 +108,9 @@ export default defineSlotRecipe({
       "[data-disabled] &": { color: "inherit" },
       _forcedColors: { color: "inherit" },
     },
-    // Its room is always there, so that the text does not move when it comes.
-    indicator: { ...iconSlot(dimension.x5), marginBlock: "2px", marginInlineEnd: "-4px" },
-    empty: { padding: dimension.x2_5, color: color.fg.onGlassMuted },
+    // Before the label, in a column of its own. Its room is always there, so that the text does not move when it comes.
+    indicator: { ...iconSlot(dimension.x4), marginBlock: "4px" },
+    empty: { padding: `${dimension.x2_5} ${dimension.x3_5}`, color: color.fg.onGlassMuted },
   },
   variants: {
     variant: {
@@ -117,8 +125,7 @@ export default defineSlotRecipe({
         trigger: {
           ...glassBox,
           // The ring for the keyboard takes the place of the edge that solid glass has.
-          ':where([data-mulbit-transparency="reduced"]) &': thinEdge,
-          "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": thinEdge,
+          ...whenPlain(thinEdge),
         },
       },
     },

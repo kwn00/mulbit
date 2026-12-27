@@ -20,6 +20,21 @@ const ICONS: Partial<Record<SnackbarTone, ReactNode>> = {
   loading: <ProgressCircle size="inherit" tone="inherit" aria-hidden role={undefined} aria-label={undefined} />,
 };
 
+const useIsoLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
+
+/** What a snackbar says anew, such as how something ended, comes into focus while the pill grows to it and still cuts it off. */
+function useNewWords({ title, description, type }: Toast.Root.ToastObject<SnackbarData>) {
+  const node = useRef<HTMLDivElement>(null);
+  const said = useRef({ title, description, type });
+  useIsoLayoutEffect(() => {
+    const before = said.current;
+    said.current = { title, description, type };
+    if (before.title === title && before.description === description && before.type === type) return;
+    node.current?.animate?.([{ opacity: 0, filter: "blur(6px)" }, {}], { duration: 260, easing: "ease-out" });
+  }, [title, description, type]);
+  return node;
+}
+
 type Placement = NonNullable<SnackbarVariants["placement"]>;
 /** Out over the nearest edge, or to either side. */
 const SWIPES = { bottom: ["down", "left", "right"], top: ["up", "left", "right"] } as const;
@@ -28,7 +43,7 @@ function Snackbar({ toast, front, placement }: { toast: Toast.Root.ToastObject<S
   const labels = useLabels();
   const tone = (toast.type ?? "neutral") as SnackbarTone;
   const classes = recipe({ placement, tone });
-  const pane = useGlass({ material: "regular", elevation: "bar" });
+  const pane = useGlass({ material: "thick", elevation: "bar" });
   const icon = toast.data?.icon ?? ICONS[tone];
   const stays = toast.timeout === 0 && tone !== "loading";
   const close = () => manager.close(toast.id);
@@ -44,7 +59,7 @@ function Snackbar({ toast, front, placement }: { toast: Toast.Root.ToastObject<S
       {...(toast.priority === "high" ? { "aria-hidden": undefined, "aria-live": "off" as const } : {})}
     >
       <div className={classes.clip}>
-        <Toast.Content className={classes.content} data-icon={icon ? "" : undefined}>
+        <Toast.Content ref={useNewWords(toast)} className={classes.content} data-icon={icon ? "" : undefined}>
           <div className={classes.message}>
             {icon && (
               <span className={classes.icon} aria-hidden>
@@ -73,8 +88,10 @@ function Snackbar({ toast, front, placement }: { toast: Toast.Root.ToastObject<S
   );
 }
 
-const useIsoLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
+/** Px from which on it is no longer a pill: its corners have straight sides between them. */
+const TALL = 64;
 const part = (slot: string) => `.${recipe.className}__${slot}`;
+const sizeOf = ({ offsetWidth, offsetHeight }: HTMLElement) => `${offsetWidth} ${offsetHeight}`;
 
 /**
  * Writes down how wide each snackbar would like to be, and the size of the one in front. CSS needs them
@@ -84,12 +101,15 @@ function useSizes(region: { readonly current: HTMLElement | null }, order: strin
   useIsoLayoutEffect(() => {
     const node = region.current;
     if (!node) return;
-    const measure = () => {
+    const measure = (told?: ReadonlyMap<Element, string>) => {
       for (const root of node.querySelectorAll<HTMLElement>(part("root"))) {
         const content = root.querySelector<HTMLElement>(part("content"));
-        if (!content?.offsetWidth) continue;
+        if (!content?.offsetWidth || (told && told.get(content) !== sizeOf(content))) continue;
+        const tall = content.offsetHeight >= TALL;
+        root.toggleAttribute("data-tall", tall);
         root.style.setProperty("--mulbit-snackbar-width", `${content.offsetWidth}px`);
         if (!root.hasAttribute("data-front")) continue;
+        node.toggleAttribute("data-front-tall", tall);
         node.style.setProperty("--mulbit-snackbar-front-width", `${content.offsetWidth}px`);
         node.style.setProperty("--mulbit-snackbar-front-height", `${content.offsetHeight}px`);
       }
@@ -97,10 +117,13 @@ function useSizes(region: { readonly current: HTMLElement | null }, order: strin
     measure();
     if (typeof ResizeObserver === "undefined") return;
     let frame = 0;
-    // A frame later: what changes here has observers of its own, which must not find it in the same one.
-    const sizes = new ResizeObserver(() => {
+    const told = new Map<Element, string>();
+    // A frame later: what changes here has observers of its own, which must not find it in the same one. And only
+    // to a size we have been told of. For any other one Base UI has yet to measure, which cuts a motion to it short.
+    const sizes = new ResizeObserver((news) => {
+      for (const { target } of news) told.set(target, sizeOf(target as HTMLElement));
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(measure);
+      frame = requestAnimationFrame(() => measure(told));
     });
     for (const content of node.querySelectorAll(part("content"))) sizes.observe(content);
     return () => {

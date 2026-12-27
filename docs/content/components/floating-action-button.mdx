@@ -28,13 +28,13 @@ import { FloatingActionButton } from "mulbit";
 />
 ```
 
-버튼에는 정해진 자리가 없습니다. 화면마다 아래에 놓이는 것이 다르기 때문입니다. 보통은 오른쪽 아래, 화면 끝에서 20px 떨어진 곳에 띄웁니다.
+버튼에는 정해진 자리가 없습니다. 화면마다 아래에 놓이는 것이 다르기 때문입니다. 보통은 오른쪽 아래, 화면 끝에서 20px 떨어진 곳에 띄웁니다. 버튼 위에서 시작한 손가락은 화면을 스크롤하지 않습니다. 유리가 손가락을 조금 따라왔다가 놓을 때 돌아옵니다.
 
 ## Examples
 
 ### Tone
 
-`brand`가 기본입니다. 화면에 색이 많거나 다른 색유리 버튼이 있다면 `neutral`을 쓰세요. `glass`는 지도를 움직였을 때 나타나는 "다시 찾기"처럼, 필요할 때만 잠깐 보이는 보조 행동에 어울립니다.
+`brand`가 기본입니다. 화면에 색이 많거나 다른 색유리 버튼이 있다면 `neutral`을 쓰세요. `glass`는 지도를 움직였을 때 나타나는 "다시 찾기"처럼, 필요할 때만 잠깐 보이는 보조 행동에 어울립니다. 이 유리는 어두운 내용 위를 지날 때 [스스로 어두워집니다](#adaptivity).
 
 <Example name="floating-action-button/tones" bg="dawn" height={240} />
 
@@ -52,7 +52,7 @@ import { FloatingActionButton } from "mulbit";
 
 <Example name="floating-action-button/position" bg="reef" height={560} />
 
-실제 화면에서는 `fixed`로 두고 `--mulbit-dock-space`를 더하세요. 고정된 독이 있을 때 그 높이에 8px을 더한 값이고, 독이 없는 화면에서는 함께 적은 `0px`이 쓰입니다. 글자를 키워 쓰는 사용자의 독은 더 높은데, 이 값도 함께 커집니다.
+실제 화면에서는 `fixed`로 두고 `--mulbit-dock-space`를 더하세요. 고정된 독이 화면 아래를 얼마나 차지하는지 알려주는 값이라, 더하면 버튼이 독에서 8px 위에 놓입니다. 독이 없는 화면에서는 함께 적은 `0px`이 쓰입니다. 독이 높아지면 이 값도 함께 커집니다.
 
 ```tsx
 <FloatingActionButton
@@ -68,9 +68,13 @@ import { FloatingActionButton } from "mulbit";
 
 ### Menu
 
-새로 만들 수 있는 것이 여러 가지라면 버튼을 늘리지 말고 [Menu](#menu)를 여세요. 버튼이 화면 아래에 있으니 메뉴는 `side="top"`, `align="end"`로 엽니다.
+새로 만들 수 있는 것이 여러 가지라면 버튼을 늘리지 말고 [Menu](#menu)를 여세요. 버튼이 그 자리에서 메뉴로 펼쳐지고, 닫으면 다시 버튼이 됩니다. 버튼이 화면 아래에 있으니 메뉴는 `side="top"`, `align="end"`로 엽니다.
 
 <Example name="floating-action-button/menu" bg="dawn" height={420} />
+
+### Speed dial
+
+버튼 하나에서 동그란 버튼 두세 개가 갈라져 나오게 하려면 [Glass Group](#glass-group)을 쓰세요. 묶음 안의 유리는 물방울처럼 떨어져 나왔다가 닫을 때 하나로 합쳐집니다. 아이콘만으로 뜻이 통하는 행동에만 어울리고, 이름을 읽어야 고를 수 있다면 Menu가 낫습니다.
 
 ### Link
 
@@ -137,7 +141,7 @@ import { FloatingActionButton } from "mulbit";
 - <kbd>Enter</kbd>와 <kbd>Space</kbd>로 누를 수 있습니다. `render`로 그린 링크는 <kbd>Enter</kbd>로 엽니다.
 - `label`은 접혀 있을 때도 버튼의 이름으로 읽힙니다. 아이콘은 스크린 리더가 지나칩니다.
 - 색유리와 `glass` 위의 글자는 뒤로 어떤 내용이 지나가도 대비 4.5:1을 넘습니다.
-- 움직임 줄이기를 켠 사용자에게는 버튼의 너비가 늘고 주는 과정 없이 바로 바뀝니다.
+- 움직임 줄이기를 켠 사용자에게는 버튼의 너비가 늘고 주는 과정 없이 바로 바뀝니다. 누를 때 빛은 번지지만 부풀거나 끌려오지 않습니다.
 
 ## Specification
 

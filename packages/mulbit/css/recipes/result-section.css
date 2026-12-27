@@ -25,7 +25,7 @@
       display: flex;
     }
 
-    .mulbit-glass .mulbit-result-section__asset {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-result-section__asset {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 
@@ -46,7 +46,7 @@
       margin: 0;
     }
 
-    .mulbit-glass .mulbit-result-section__description {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-result-section__description {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 

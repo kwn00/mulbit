@@ -3,18 +3,35 @@
 /** What an SVG filter needs to know of each material. It cannot read CSS variables. */
 export const materialLenses = {
   "clear": {
-    "bezel": 22,
-    "depth": 30,
-    "dispersion": 0.06
+    "bezel": 16,
+    "share": 0.29,
+    "bend": 2.4,
+    "dispersion": 0,
+    "light": 0.4
   },
   "thin": {
-    "bezel": 18,
-    "depth": 26,
+    "bezel": 16,
+    "share": 0.29,
+    "bend": 2.55,
     "dispersion": 0
   },
   "regular": {
-    "bezel": 22,
-    "depth": 34,
+    "bezel": 16,
+    "share": 0.29,
+    "bend": 2.55,
     "dispersion": 0
+  },
+  "thick": {
+    "bezel": 16,
+    "share": 0.29,
+    "bend": 2.4,
+    "dispersion": 0
+  },
+  "tinted": {
+    "bezel": 13,
+    "share": 0.29,
+    "bend": 2.2,
+    "dispersion": 0,
+    "light": 1.4
   }
 } as const;

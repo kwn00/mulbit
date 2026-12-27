@@ -5,7 +5,7 @@ export default function Press() {
     <VStack gap="x5" align="center" style={{ width: "min(100%, 320px)" }}>
       <HStack gap="x3">
         <ActionButton variant="glass" size="large">
-          부푸는 유리
+          끌려오는 유리
         </ActionButton>
         <ActionButton size="large">색유리</ActionButton>
       </HStack>

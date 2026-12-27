@@ -1,6 +1,6 @@
 ButtonGroupProps:
   material: 유리의 재질. `thin`은 뒤가 더 비치고 `regular`는 라벨이 더 잘 읽힙니다.
-  size: 안에 있는 모든 버튼의 크기
+  size: 안에 있는 모든 버튼의 크기. `Toolbar` 안에서는 지정하지 않으면 Toolbar의 크기를 따릅니다.
   disabled: 모든 버튼을 사용할 수 없게 합니다.
   orientation: 버튼을 늘어놓는 방향. 방향키의 방향도 함께 바뀝니다.
   loopFocus: 방향키로 끝에 이르면 처음으로 돌아갈지

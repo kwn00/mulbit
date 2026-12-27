@@ -8,6 +8,7 @@ import {
   type ReactNode,
   type RefObject,
   useContext,
+  useEffect,
   useImperativeHandle,
   useMemo,
   useRef,
@@ -19,6 +20,7 @@ import { useLabels } from "../../labels.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { useAnchored, usePopOut } from "../../utils/use-pop-out.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
 import { useSoftEdges } from "../../utils/use-soft-edges.ts";
 import { warnOnce } from "../../utils/warn.ts";
@@ -30,9 +32,13 @@ interface Answering {
   /** Keeps the dialog open until the work is done, and closes it if it went well. */
   waitFor: (work: PromiseLike<unknown>) => Promise<void>;
   cancel: RefObject<HTMLButtonElement | null>;
+  /** Closes it as the answer that changes nothing does. */
+  leave: () => void;
 }
 
 const AnsweringContext = createContext<Answering | null>(null);
+/** Whether the dialog lies over its button. Its answers are all grey then, as they lie one over the other. */
+const AnchoredContext = createContext(false);
 
 function useAnswering(part: string): Answering {
   const answering = useContext(AnsweringContext);
@@ -42,7 +48,10 @@ function useAnswering(part: string): Answering {
 
 export type AlertDialogRootProps<Payload = unknown> = BaseAlertDialog.Root.Props<Payload>;
 
-/** Holds the state. Pressing beside the dialog never closes it. Escape does, unless an action is under way. */
+/**
+ * Holds the state. Pressing beside the dialog does not close it, unless it is `anchored` to its button. Escape
+ * does, unless an action is under way.
+ */
 export function AlertDialogRoot<Payload = unknown>({
   onOpenChange,
   onOpenChangeComplete,
@@ -50,6 +59,8 @@ export function AlertDialogRoot<Payload = unknown>({
   ...props
 }: AlertDialogRootProps<Payload>) {
   const [busy, setBusy] = useState(false);
+  /** How many actions have come to an end that lets it close. */
+  const [done, setDone] = useState(0);
   /** What the dialog waits for just now. */
   const waited = useRef<PromiseLike<unknown>>(undefined);
   const cancel = useRef<HTMLButtonElement>(null);
@@ -62,25 +73,32 @@ export function AlertDialogRoot<Payload = unknown>({
     () => ({
       busy,
       cancel,
+      leave: () => actions.current?.close(),
       // It fails with the work, so that an error nobody caught is reported as any other is.
       waitFor: async (work) => {
         waited.current = work;
         setBusy(true);
-        let done = false;
+        let well = false;
         try {
-          done = (await work) !== false;
+          well = (await work) !== false;
         } finally {
           // If the dialog was closed from outside in the meantime, it may be open again for something else.
           if (waited.current === work) {
             waited.current = undefined;
-            if (done) actions.current?.close();
-            else setBusy(false);
+            if (well) {
+              actions.current?.close();
+              setDone((before) => before + 1);
+            } else setBusy(false);
           }
         }
       },
     }),
     [busy],
   );
+  // Whoever holds its state may have kept it open. Then it can be answered again.
+  useEffect(() => {
+    if (done && props.open) setBusy(false);
+  }, [done, props.open]);
   return (
     <AnsweringContext.Provider value={answering}>
       <BaseAlertDialog.Root<Payload>
@@ -115,13 +133,19 @@ export type AlertDialogTriggerProps<Payload = unknown> = BaseAlertDialog.Trigger
 /** What opens the dialog: `<AlertDialog.Trigger render={<ActionButton />}>`. */
 export const AlertDialogTrigger = BaseAlertDialog.Trigger;
 
-export interface AlertDialogContentProps extends Omit<BaseAlertDialog.Popup.Props, "title">, AlertDialogVariants {
+export interface AlertDialogContentProps extends Omit<BaseAlertDialog.Popup.Props, "title">, Omit<AlertDialogVariants, "tone"> {
   /** What is asked, in one line: "사진을 삭제할까요?" */
   title?: ReactNode;
   /** What happens then, above all what cannot be undone. */
   description?: ReactNode;
   /** The answers: an `AlertDialog.Cancel` and then an `AlertDialog.Action`. */
   children?: ReactNode;
+  /**
+   * It comes out of its button and lies over it, with the answers one over the other: for a choice that belongs
+   * to what was just pressed. Pressing beside it is the same as `AlertDialog.Cancel`. Opened from code it is in the
+   * middle of the screen. @default false
+   */
+  anchored?: boolean | undefined;
   /** Where the dialog is put. @default document.body */
   container?: BaseAlertDialog.Portal.Props["container"];
 }
@@ -130,10 +154,15 @@ export const AlertDialogContent = forwardRef<HTMLDivElement, AlertDialogContentP
   { title, description, container, className, children, ...props },
   ref,
 ) {
-  const { cancel } = useAnswering("Content");
+  const { cancel, leave } = useAnswering("Content");
+  /** Whether what is pressed is beside the dialog. */
+  const beside = useRef(false);
   const [variants, rest] = alertDialog.split(props);
   const classes = alertDialog(variants);
   const pane = useGlass({ material: "thick", elevation: "floating" });
+  const anchored = !!variants.anchored;
+  const popOut = usePopOut({ far: !anchored });
+  const place = useAnchored(anchored);
   const edges = useSoftEdges();
   const returnFocus = useReturnFocus(rest.finalFocus !== undefined);
   if (!title && !rest["aria-label"] && !rest["aria-labelledby"]) {
@@ -142,23 +171,36 @@ export const AlertDialogContent = forwardRef<HTMLDivElement, AlertDialogContentP
   return (
     <BaseAlertDialog.Portal container={container} {...useScopedTheme()}>
       <BaseAlertDialog.Backdrop className={classes.backdrop} forceRender />
-      <BaseAlertDialog.Viewport className={classes.viewport}>
+      <BaseAlertDialog.Viewport
+        className={classes.viewport}
+        onPointerDown={(event) => {
+          beside.current = event.target === event.currentTarget;
+        }}
+        onClick={(event) => {
+          // A press that began in the dialog and ends beside it, as when text is marked, is a click on what is around both.
+          if (anchored && beside.current && event.target === event.currentTarget) leave();
+        }}
+      >
         <BaseAlertDialog.Popup
           // The answer that changes nothing, whatever order the two are in.
           initialFocus={() => cancel.current ?? true}
           {...rest}
-          ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, returnFocus)}
+          ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, place, popOut, returnFocus)}
           className={withClass(cx(pane.className, classes.popup), className)}
         >
-          {(title || description) && (
-            <div className={classes.text} ref={edges}>
-              {title && <BaseAlertDialog.Title className={classes.title}>{title}</BaseAlertDialog.Title>}
-              {description && (
-                <BaseAlertDialog.Description className={classes.description}>{description}</BaseAlertDialog.Description>
-              )}
+          <div className={classes.content}>
+            {(title || description) && (
+              <div className={classes.text} ref={edges}>
+                {title && <BaseAlertDialog.Title className={classes.title}>{title}</BaseAlertDialog.Title>}
+                {description && (
+                  <BaseAlertDialog.Description className={classes.description}>{description}</BaseAlertDialog.Description>
+                )}
+              </div>
+            )}
+            <div className={classes.footer}>
+              <AnchoredContext.Provider value={anchored}>{children}</AnchoredContext.Provider>
             </div>
-          )}
-          <div className={classes.footer}>{children}</div>
+          </div>
         </BaseAlertDialog.Popup>
       </BaseAlertDialog.Viewport>
     </BaseAlertDialog.Portal>
@@ -200,11 +242,12 @@ export interface AlertDialogActionProps extends Omit<ActionButtonProps, "variant
 
 /** Does what was asked about. It says "확인" if it is given no label, but the name of the action is better. */
 export const AlertDialogAction = forwardRef<HTMLButtonElement, AlertDialogActionProps>(function AlertDialogAction(
-  { tone = "brand", onClick, children, ...props },
+  { tone = "brand", onClick, children, className, ...props },
   ref,
 ) {
   const labels = useLabels();
   const { busy, waitFor } = useAnswering("Action");
+  const grey = useContext(AnchoredContext);
   return (
     <BaseAlertDialog.Close
       ref={ref}
@@ -215,7 +258,12 @@ export const AlertDialogAction = forwardRef<HTMLButtonElement, AlertDialogAction
         if (later || answer === false) event.preventBaseUIHandler();
       }}
       render={
-        <ActionButton {...props} variant={tone === "critical" ? "criticalSolid" : "brandSolid"} loading={busy}>
+        <ActionButton
+          {...props}
+          className={cx(grey && alertDialog({ tone }).action, className)}
+          variant={grey ? "neutralWeak" : tone === "critical" ? "criticalSolid" : "brandSolid"}
+          loading={busy}
+        >
           {children ?? labels.confirm}
         </ActionButton>
       }

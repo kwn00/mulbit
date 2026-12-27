@@ -27,7 +27,7 @@ import { ToggleButton } from "mulbit";
 
 ### Variant
 
-`glass`는 지도나 사진 위에 떠 있을 때 쓰고, 켜지면 색유리로 바뀝니다. 기본인 `filled`는 옅은 면이라 카드나 유리 안에 놓기 좋습니다.
+`glass`는 지도나 사진 위에 떠 있을 때 쓰고, 켜지면 `tone`의 색유리로 바뀝니다. 꺼져 있을 때는 [뒤가 어두우면 어두운 유리](#adaptivity)가 됩니다. 기본인 `filled`는 옅은 면이라 카드나 유리 안에 놓기 좋습니다.
 
 <Example name="toggle-button/variants" bg="leaf" />
 
@@ -66,7 +66,7 @@ import { ToggleButton } from "mulbit";
 
 ### Size
 
-`medium`은 44px입니다. `small`과 `xsmall`은 보이는 크기는 작아도 누를 수 있는 영역은 44px입니다. 글자를 키워 쓰는 사용자에게는 버튼도 글자에 맞춰 높아집니다.
+높이는 `large` 52px, `medium` 44px, `small` 36px, `xsmall` 32px입니다. 작은 두 크기도 누를 수 있는 영역은 44px입니다. 글자를 키워 쓰는 사용자에게는 버튼도 글자에 맞춰 높아집니다.
 
 <Example name="toggle-button/sizes" bg="leaf" height={220} />
 
@@ -114,7 +114,7 @@ import { ToggleButton } from "mulbit";
 - <kbd>Space</kbd>와 <kbd>Enter</kbd>로 켜고 끕니다.
 - 켜져 있는지는 `aria-pressed`로 읽힙니다. 라벨에 상태를 적지 않아도 됩니다.
 - 아이콘은 스크린 리더가 지나칩니다. `icon`만 있는 버튼에 `aria-label`이 없으면 개발 중에 콘솔로 알려줍니다.
-- 켜진 버튼의 글자는 뒤에 무엇이 오든 대비 4.5:1을 넘습니다.
+- 켜졌을 때와 꺼졌을 때 모두 글자는 뒤에 무엇이 오든 대비 4.5:1을 넘습니다.
 
 ## Specification
 

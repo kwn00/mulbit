@@ -5,4 +5,6 @@ export {
   type BottomNavigationItemProps as ItemProps,
   BottomNavigationRoot as Root,
   type BottomNavigationRootProps as RootProps,
+  BottomNavigationSearch as Search,
+  type BottomNavigationSearchProps as SearchProps,
 } from "./bottom-navigation.tsx";

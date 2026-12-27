@@ -19,7 +19,7 @@ export default function Items() {
       </Text>
       <Menu.Root>
         <Menu.Trigger render={<ActionButton variant="neutralWeak">편집</ActionButton>} />
-        <Menu.Content align="end" sideOffset={14}>
+        <Menu.Content align="end">
           <Menu.Item prefixIcon={Pen} suffix="⌘R">
             이름 바꾸기
           </Menu.Item>

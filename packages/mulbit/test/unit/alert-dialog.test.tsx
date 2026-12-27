@@ -231,3 +231,63 @@ it("asks for the action once, however often it is pressed, and can be opened by 
   await act(async () => work.resolve());
   await gone();
 });
+
+it("lies over its button when it is anchored, and pressing beside it leaves everything as it was", async () => {
+  const leave = vi.fn();
+  render(
+    <AlertDialog.Root onOpenChange={leave}>
+      <AlertDialog.Trigger render={<ActionButton>닫기</ActionButton>} />
+      <AlertDialog.Content anchored title="쓰던 글을 저장할까요?">
+        <AlertDialog.Cancel>계속 쓰기</AlertDialog.Cancel>
+        <AlertDialog.Action>임시 저장</AlertDialog.Action>
+        <AlertDialog.Action tone="critical">버리기</AlertDialog.Action>
+      </AlertDialog.Content>
+    </AlertDialog.Root>,
+  );
+  await userEvent.click(screen.getByRole("button", { name: "닫기" }));
+  const dialog = await screen.findByRole("alertdialog", { name: "쓰던 글을 저장할까요?" });
+  await expectAccessible(dialog);
+  expect(screen.getByRole("button", { name: "계속 쓰기" })).toHaveFocus();
+  // One over the other they are all grey, and the letters of one of them say what it does.
+  expect(screen.getByRole("button", { name: "버리기" })).toHaveClass("mulbit-action-button__root--variant_neutralWeak", "mulbit-alert-dialog__action--tone_critical");
+  await userEvent.click(dialog);
+  expect(dialog).toBeInTheDocument();
+  await userEvent.click(document.querySelector(".mulbit-alert-dialog__viewport")!);
+  await gone();
+  expect(leave).toHaveBeenLastCalledWith(false, expect.anything());
+});
+
+it("can be answered again when whoever holds its state keeps it open after the action", async () => {
+  const work = deferred();
+  render(
+    <Example open onOpenChange={() => {}}>
+      <AlertDialog.Cancel />
+      <AlertDialog.Action onClick={() => work.promise}>삭제</AlertDialog.Action>
+    </Example>,
+  );
+  await screen.findByRole("alertdialog");
+  const button = screen.getByRole("button", { name: "삭제" });
+  await userEvent.click(button);
+  expect(button).toHaveAttribute("aria-busy", "true");
+  await act(async () => work.resolve());
+  await waitFor(() => expect(button).not.toHaveAttribute("aria-busy"));
+  expect(screen.getByRole("button", { name: "취소" })).toBeEnabled();
+});
+
+it("does not close when a press that began in it ends beside it, as when text is chosen", async () => {
+  render(
+    <AlertDialog.Root defaultOpen>
+      <AlertDialog.Content anchored title="쓰던 글을 저장할까요?">
+        <AlertDialog.Cancel>계속 쓰기</AlertDialog.Cancel>
+      </AlertDialog.Content>
+    </AlertDialog.Root>,
+  );
+  const dialog = await screen.findByRole("alertdialog");
+  const beside = document.querySelector(".mulbit-alert-dialog__viewport")!;
+  // The browser then sends the click to what is around both.
+  await userEvent.pointer([{ keys: "[MouseLeft>]", target: dialog }, { target: beside }, { keys: "[/MouseLeft]", target: beside }]);
+  await new Promise((done) => setTimeout(done, 50));
+  expect(dialog).toBeInTheDocument();
+  await userEvent.click(beside);
+  await gone();
+});

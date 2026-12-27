@@ -3,7 +3,7 @@ import { ActionButton, GlassSurface, Text } from "mulbit";
 /** A drawing, as a real one would go to the region of the page. */
 export default function DoResult() {
   return (
-    <GlassSurface shape="pill" elevation="bar" inert style={{ display: "flex", alignItems: "center", gap: 20, padding: "6px 6px 6px 20px" }}>
+    <GlassSurface material="thick" shape="pill" elevation="bar" inert style={{ display: "flex", alignItems: "center", gap: 20, padding: "6px 6px 6px 20px" }}>
       <Text textStyle="t4" weight="medium">
         메모를 지웠어요
       </Text>

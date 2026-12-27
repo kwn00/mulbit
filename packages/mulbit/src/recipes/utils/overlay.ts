@@ -4,7 +4,7 @@ import { FOCUS_RING_TRANSITION, focusRing } from "./focus-ring.ts";
 import { touchTarget } from "./icon.ts";
 import { resetButton } from "./text.ts";
 
-const { color, dimension, duration, easing, radius, scale, zIndex } = vars;
+const { color, dimension, duration, easing, material, radius, scale, zIndex } = vars;
 
 /**
  * Where what covers the page lies. One that opens out of something that floats itself, a menu or a
@@ -26,6 +26,14 @@ export const centred: StyleObject = {
   paddingBlock: `max(${dimension.x4}, env(safe-area-inset-top)) max(${dimension.x4}, env(safe-area-inset-bottom))`,
   paddingInline: `max(${dimension.x4}, env(safe-area-inset-left), env(safe-area-inset-right))`,
   "&[hidden]": { display: "none" },
+};
+
+/**
+ * What goes on beyond an end of a row that scrolls sideways fades out there, with `useOverflowFade`. Not for a row
+ * with glass in it, which the mask would cut off from the page.
+ */
+export const softSides: StyleObject = {
+  mask: "linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent)",
 };
 
 /**
@@ -106,3 +114,40 @@ export const besideCorner = (room: string, height: string) => ({
  * has to be over the bars of the page as well, or they could still be pressed.
  */
 export const shield: StyleObject = { '[role="presentation"]:has(+ &)': { zIndex: zIndex.popup } };
+
+/**
+ * For a popup with `usePopOut`, which grows out of what opened it. `pane` goes on the popup and `content` on its
+ * one child. While it moves, the pane has a size of its own at every moment and the content keeps the size it
+ * will have in the end. The pane is brighter at first: it is lit from the press that opened it.
+ */
+export const popOut = {
+  pane: {
+    "&[data-popping]": { position: "absolute", overflow: "clip", transition: "none" },
+    _after: {
+      content: '""',
+      position: "absolute",
+      inset: 0,
+      zIndex: -1,
+      borderRadius: "inherit",
+      cornerShape: "inherit",
+      background: material.glow.press,
+      opacity: 0,
+      pointerEvents: "none",
+      _forcedColors: { display: "none" },
+    },
+  },
+  content: {
+    "[data-popping] > &": {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      flex: "none",
+      width: "var(--mulbit-pop-width)",
+      height: "var(--mulbit-pop-height)",
+      maxWidth: "none",
+      maxHeight: "none",
+      transformOrigin: "0 0",
+    },
+    "[data-popping=blurred] > &": { pointerEvents: "none" },
+  },
+} satisfies Record<string, StyleObject>;

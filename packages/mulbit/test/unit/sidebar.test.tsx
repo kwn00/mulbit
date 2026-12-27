@@ -1,0 +1,239 @@
+import path from "node:path";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createRef } from "react";
+import { renderToString } from "react-dom/server";
+import { afterEach, expect, it, vi } from "vitest";
+import { readTokens } from "../../scripts/lib/tokens.ts";
+import { Sidebar, type SidebarRootProps } from "../../src/components/sidebar/index.ts";
+import { type Rgb, TONES, toneOf } from "../../src/glass/tones.ts";
+import { expectAccessible } from "./a11y.ts";
+
+const plain = window.matchMedia;
+afterEach(() => void (window.matchMedia = plain));
+const makeNarrow = () => {
+  window.matchMedia = ((media: string) => ({ media, matches: media.includes("max-width"), addEventListener() {}, removeEventListener() {} })) as unknown as typeof plain;
+};
+
+const App = (props: SidebarRootProps) => (
+  <Sidebar.Root {...props}>
+    <Sidebar.Content aria-label="음악">
+      <Sidebar.Header title="물결 음악">
+        <Sidebar.Trigger data-testid="inside" />
+      </Sidebar.Header>
+      <Sidebar.Body>
+        <Sidebar.Group>
+          <Sidebar.Item value="home">홈</Sidebar.Item>
+          <Sidebar.Item value="live" render={<a href="#live" />} suffix={3}>
+            라디오
+          </Sidebar.Item>
+        </Sidebar.Group>
+        <Sidebar.Group label="보관함" collapsible>
+          <Sidebar.Item value="albums">앨범</Sidebar.Item>
+        </Sidebar.Group>
+      </Sidebar.Body>
+      <Sidebar.Footer>
+        <Sidebar.Item value="me">김하늘</Sidebar.Item>
+      </Sidebar.Footer>
+    </Sidebar.Content>
+    <main>
+      <Sidebar.Trigger hideWhenOpen data-testid="outside" />
+      <h1>홈</h1>
+    </main>
+  </Sidebar.Root>
+);
+
+it("is a navigation with lists of items, one of which is the page that is shown", async () => {
+  const changed = vi.fn();
+  render(<App defaultValue="home" onValueChange={changed} />);
+  const nav = screen.getByRole("navigation", { name: "음악" });
+  expect(within(nav).getAllByRole("list")).toHaveLength(2);
+  expect(within(nav).getByRole("list", { name: "보관함" })).toHaveTextContent("앨범");
+  expect(screen.getByRole("button", { name: "홈" })).toHaveAttribute("aria-current", "page");
+  await userEvent.click(screen.getByRole("link", { name: /라디오/ }));
+  expect(changed).toHaveBeenCalledExactlyOnceWith("live", { event: expect.any(Event) });
+  expect(screen.getByRole("link", { name: /라디오/ })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("button", { name: "홈" })).not.toHaveAttribute("aria-current");
+  await expectAccessible();
+});
+
+it("folds a group away", async () => {
+  render(<App />);
+  const label = screen.getByRole("button", { name: "보관함" });
+  expect(label).toHaveAttribute("aria-expanded", "true");
+  await userEvent.click(label);
+  expect(label).toHaveAttribute("aria-expanded", "false");
+  await waitFor(() => expect(screen.queryByRole("button", { name: "앨범" })).not.toBeInTheDocument());
+});
+
+it("closes and opens, and the focus goes to the button that takes over", async () => {
+  const changed = vi.fn();
+  render(<App onOpenChange={changed} data-testid="root" />);
+  expect(screen.getByTestId("root")).toHaveAttribute("data-open");
+  expect(screen.queryByTestId("outside")).not.toBeInTheDocument();
+  await userEvent.click(screen.getByTestId("inside"));
+  expect(changed).toHaveBeenLastCalledWith(false, { event: expect.any(Event) });
+  expect(screen.getByTestId("root")).not.toHaveAttribute("data-open");
+  const outside = screen.getByTestId("outside");
+  expect(outside).toHaveAttribute("aria-expanded", "false");
+  expect(outside).toHaveAccessibleName("사이드바");
+  expect(outside).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  expect(screen.getByTestId("inside")).toHaveFocus();
+  expect(screen.getByTestId("inside")).toHaveAttribute("aria-expanded", "true");
+});
+
+it("does not lose the focus when the page opens and closes it, as with a shortcut", () => {
+  const { rerender } = render(<App open />);
+  act(() => screen.getByRole("button", { name: "앨범" }).focus());
+  rerender(<App open={false} />);
+  expect(screen.getByTestId("outside")).toHaveFocus();
+  rerender(<App open />);
+  expect(screen.getByTestId("inside")).toHaveFocus();
+  // Whoever is on the page stays there.
+  const heading = screen.getByRole("heading", { name: "홈" });
+  heading.tabIndex = -1;
+  act(() => heading.focus());
+  rerender(<App open={false} />);
+  expect(heading).toHaveFocus();
+  rerender(<App open />);
+  expect(heading).toHaveFocus();
+});
+
+it("leaves its state to whoever holds it", async () => {
+  const opened = vi.fn();
+  const chosen = vi.fn();
+  render(<App open onOpenChange={opened} value={null} onValueChange={chosen} />);
+  await userEvent.click(screen.getByTestId("inside"));
+  expect(opened).toHaveBeenCalledOnce();
+  expect(screen.getByTestId("inside")).toHaveAttribute("aria-expanded", "true");
+  await userEvent.click(screen.getByRole("button", { name: "홈" }));
+  expect(chosen).toHaveBeenCalledOnce();
+  expect(screen.getByRole("button", { name: "홈" })).not.toHaveAttribute("aria-current");
+});
+
+it("lies over a narrow page, closed at first, and goes when something has been chosen", async () => {
+  makeNarrow();
+  const chosen = vi.fn();
+  render(<App onValueChange={chosen} />);
+  expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+  const trigger = screen.getByTestId("outside");
+  expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await userEvent.click(trigger);
+  const dialog = await screen.findByRole("dialog", { name: "음악" });
+  expect(within(dialog).getByRole("navigation", { name: "음악" })).toBeInTheDocument();
+  await userEvent.click(within(dialog).getByRole("button", { name: "홈" }));
+  expect(chosen).toHaveBeenCalledOnce();
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  await userEvent.click(trigger);
+  await screen.findByRole("dialog");
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+});
+
+it("keeps the focus when the window gets too narrow for it, as when the page is zoomed", async () => {
+  const listeners = new Set<() => void>();
+  let narrow = false;
+  window.matchMedia = ((media: string) => ({
+    media,
+    get matches() {
+      return narrow && media.includes("max-width");
+    },
+    addEventListener: (_: string, listener: () => void) => void (media.includes("max-width") && listeners.add(listener)),
+    removeEventListener: (_: string, listener: () => void) => void listeners.delete(listener),
+  })) as unknown as typeof plain;
+  render(<App />);
+  screen.getByRole("button", { name: "앨범" }).focus();
+  const turn = (to: boolean) => act(() => ((narrow = to), listeners.forEach((listener) => listener())));
+  turn(true);
+  expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+  expect(screen.getByTestId("outside")).toHaveFocus();
+  // The focus of somebody who is on the page stays where it is.
+  screen.getByRole("heading", { name: "홈" }).tabIndex = -1;
+  screen.getByRole("heading", { name: "홈" }).focus();
+  turn(false);
+  expect(screen.getByRole("heading", { name: "홈" })).toHaveFocus();
+});
+
+it("stays beside the page in a frame, however narrow the window is", () => {
+  makeNarrow();
+  render(<App position="absolute" />);
+  expect(screen.getByRole("navigation", { name: "음악" })).toHaveAttribute("data-open");
+});
+
+it("stands beside the page on the server", () => {
+  const html = renderToString(<App defaultValue="home" />);
+  expect(html).toContain("<nav");
+  expect(html).toContain('aria-current="page"');
+});
+
+it("leaves it to CSS on the server which of the triggers is wanted, and takes that page over as it is", () => {
+  const box = document.body.appendChild(document.createElement("div"));
+  box.innerHTML = renderToString(<App />);
+  // On a narrow page this one is all there is.
+  expect(within(box).getByTestId("outside")).toHaveAttribute("data-sidebar-trigger", "spare");
+  const wrong = vi.spyOn(console, "error").mockImplementation(() => {});
+  render(<App />, { container: box, hydrate: true });
+  expect(wrong).not.toHaveBeenCalled();
+  expect(screen.queryByTestId("outside")).toBeNull();
+  wrong.mockRestore();
+  box.remove();
+});
+
+it("shows a picture once, however many copies lie beside it", async () => {
+  const ref = createRef<HTMLDivElement>();
+  render(
+    <Sidebar.Root>
+      <Sidebar.Bleed ref={ref} className="mine">
+        <img src="/lake.webp" alt="호수" />
+      </Sidebar.Bleed>
+    </Sidebar.Root>,
+  );
+  expect(ref.current).toHaveClass("mine");
+  expect(screen.getAllByRole("img")).toHaveLength(1);
+  expect(ref.current!.querySelectorAll("img").length).toBeGreaterThan(1);
+  await expectAccessible();
+});
+
+it("passes on refs, class names and styles", () => {
+  const root = createRef<HTMLDivElement>();
+  const content = createRef<HTMLElement>();
+  render(
+    <Sidebar.Root ref={root} className="one" variant="docked">
+      <Sidebar.Content ref={content} className="two" style={{ width: 200 }} aria-label="메뉴" />
+    </Sidebar.Root>,
+  );
+  expect(root.current).toHaveClass("one", "mulbit-sidebar__root--variant_docked");
+  expect(content.current).toBe(screen.getByRole("navigation"));
+  expect(content.current).toHaveClass("two", "mulbit-ambience__host");
+  expect(content.current).toHaveStyle({ width: "200px" });
+});
+
+const tokens = new Map(
+  readTokens(path.join(import.meta.dirname, "../../tokens"))
+    .flatMap((file) => file.tokens)
+    .map((token) => [token.id, token]),
+);
+const colour = (id: string, theme: "light" | "dark") => {
+  const [, r, g, b, a = "ff"] = /^#(..)(..)(..)(..)?$/.exec(tokens.get(id)!.resolved[theme]!)!;
+  return { rgb: [r, g, b].map((part) => Number.parseInt(part!, 16) / 255) as unknown as Rgb, alpha: Number.parseInt(a, 16) / 255 };
+};
+const luminance = (rgb: Rgb) =>
+  rgb.reduce((sum, channel, i) => sum + (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][i]!, 0);
+
+it.each(["light", "dark"] as const)("%s: the chosen row can be read on its pill", (theme) => {
+  const pill = colour("color.bg.on-glass-selected", theme);
+  const least = (ink: string, pages: Rgb[]) =>
+    Math.min(
+      ...pages.map((page) => {
+        const row = toneOf(TONES.thick[theme], page).map((channel, i) => pill.rgb[i]! * pill.alpha + channel * (1 - pill.alpha)) as unknown as Rgb;
+        const [high, low] = [luminance(row), luminance(colour(ink, theme).rgb)].sort((a, b) => b - a) as [number, number];
+        return (high + 0.05) / (low + 0.05);
+      }),
+    );
+  const any = [0, 0.5, 1].flatMap((r) => [0, 0.5, 1].flatMap((g) => [0, 0.5, 1].map((b): Rgb => [r, g, b])));
+  const pages = ["layer-default", "layer-basement", "layer-floating"].map((name) => colour(`color.bg.${name}`, theme).rgb);
+  expect(least("color.fg.on-glass", any)).toBeGreaterThanOrEqual(4.5);
+  expect(least("color.fg.brand-contrast", any)).toBeGreaterThanOrEqual(3);
+  expect(least("color.fg.brand-contrast", pages)).toBeGreaterThanOrEqual(4.5);
+});

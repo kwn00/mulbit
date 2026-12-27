@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { BottomNavigation, Card, CardHeader, CardMedia, NotificationBadge } from "mulbit";
 
 const HOME = "M4 10.800l8-6.800 8 6.800V20H4z";
@@ -15,8 +15,8 @@ const icon = (d: string, fill = "none") => (
 const screens: Record<string, string[][]> = {
   home: [
     ["reef", "얕은 바다", "오늘은 물속이 5미터까지 보여요"],
-    ["dusk", "노을 지는 만", "해는 저녁 7시 42분에 져요"],
     ["leaf", "연못 숲길", "수련이 피기 시작했어요"],
+    ["dusk", "노을 지는 만", "해는 저녁 7시 42분에 져요"],
   ],
   map: [
     ["mist", "안개 호수", "여기서 걸어서 12분"],
@@ -37,10 +37,12 @@ const screens: Record<string, string[][]> = {
 
 export default function Preview() {
   const [screen, setScreen] = useState("home");
+  const page = useRef<HTMLDivElement>(null);
 
   return (
-    <div style={{ position: "relative", width: "min(100%, 360px)", height: 600, borderRadius: 44, overflow: "hidden", background: "var(--mulbit-color-bg-layer-basement)" }}>
-      <div key={screen} tabIndex={0} style={{ display: "grid", gap: 12, height: "100%", padding: "16px 16px 96px", overflowY: "auto" }}>
+    // 이 상자가 화면을 대신합니다. `contain`이 있어 고정된 독이 그 안에 놓입니다.
+    <div style={{ contain: "layout", width: "min(100%, 360px)", height: 600, borderRadius: 44, overflow: "hidden", background: "var(--mulbit-color-bg-layer-default)" }}>
+      <div key={screen} ref={page} tabIndex={0} style={{ display: "grid", gap: 16, height: "100%", padding: "16px 16px calc(24px + var(--mulbit-dock-space, 0px))", overflowY: "auto" }}>
         {screens[screen]!.map(([picture, title, description]) => (
           <Card key={title}>
             <CardMedia ratio={4 / 3}>
@@ -51,13 +53,7 @@ export default function Preview() {
         ))}
       </div>
 
-      <BottomNavigation.Root
-        aria-label="주요 화면"
-        value={screen}
-        onValueChange={setScreen}
-        position="static"
-        style={{ position: "absolute", insetInline: 12, bottom: 12 }}
-      >
+      <BottomNavigation.Root aria-label="주요 화면" value={screen} onValueChange={setScreen} scroller={page}>
         <BottomNavigation.Item value="home" icon={icon(HOME)} activeIcon={icon(HOME, "currentColor")}>
           홈
         </BottomNavigation.Item>

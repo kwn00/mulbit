@@ -16,3 +16,8 @@ tokens:
   radius.r7: { default: 28px }
   radius.r8: { default: 32px }
   radius.full: { default: 9999px }
+
+  # 이어지는 모서리. 원의 4분의 1이 아니라 변에서부터 서서히 휘어서, 같은 크기로 보이려면 더 멀리서 시작한다.
+  # 모르는 브라우저에서는 reach가 1이고 모서리는 둥글다 (src/css/base.css). 알약 모양의 끝은 원에 가까워서 쓰지 않는다.
+  corner.shape: { default: "superellipse(1.53)", description: "corner-shape. 둥근 사각형의 휘는 정도" }
+  corner.reach: { default: "1.34", description: "그 모서리의 반지름이 같아 보이는 원의 몇 배인지" }

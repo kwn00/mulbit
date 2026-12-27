@@ -10,11 +10,11 @@ export interface SwitchVariants {
   labelPosition?: "end" | "start" | undefined;
 }
 
-export type SwitchSlot = "root" | "control" | "thumb" | "text" | "label" | "description";
+export type SwitchSlot = "root" | "control" | "track" | "thumb" | "lens" | "text" | "label" | "description";
 
 export const switchRecipe = /* @__PURE__ */ createSlotRecipe<SwitchSlot, SwitchVariants>(
   "mulbit-switch",
-  ["root","control","thumb","text","label","description"],
+  ["root","control","track","thumb","lens","text","label","description"],
   {"size":["small","medium"],"tone":["brand","neutral"],"labelPosition":["end","start"]},
   {"size":"medium","tone":"brand","labelPosition":"end"},
 );

@@ -1,10 +1,22 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe, type StyleObject } from "../recipe/define.ts";
-import { buttonBase, buttonSizes, lit, litGlass } from "./utils/index.ts";
+import { aloneIcons, buttonBase, buttonSizes, lit, litGlass, merge } from "./utils/index.ts";
 
-const { color, scale } = vars;
+const { color, scale, shadow } = vars;
 
 const glassy = (colors: StyleObject) => ({ root: { ...litGlass.pane, ...colors }, label: litGlass.light });
+/** In another pane it is a plain fill, without the light and the shade of an edge. */
+const deep = (colors: StyleObject) => glassy(merge(colors, { _onGlass: { "--mulbit-glass-rim-opacity": 0, boxShadow: shadow.none } }));
+
+const weak = (ink: string, fill: string, pressed: string) => ({
+  root: {
+    color: ink,
+    background: fill,
+    _hover: { background: pressed },
+    _open: { background: pressed },
+    _active: { background: pressed, scale: scale.pressSink },
+  },
+});
 
 export default defineSlotRecipe({
   name: "action-button",
@@ -20,30 +32,16 @@ export default defineSlotRecipe({
   },
   variants: {
     variant: {
-      brandSolid: glassy(lit.brand),
-      neutralSolid: glassy(lit.neutral),
-      criticalSolid: glassy(lit.critical),
+      brandSolid: deep(lit.brand),
+      neutralSolid: deep(lit.neutral),
+      criticalSolid: deep(lit.critical),
       glass: glassy(lit.thin),
       // In another pane it is a flat fill and no longer over a picture.
-      clear: glassy({ ...lit.clear, ".mulbit-glass &": { "--mulbit-lit-rim": "transparent" }, ".mulbit-glass &:not(:disabled,[data-disabled])": { color: color.fg.onGlass } }),
-      neutralWeak: {
-        root: {
-          color: color.fg.neutral,
-          background: color.bg.onGlassWeak,
-          _hover: { background: color.bg.onGlassWeakPressed },
-          _open: { background: color.bg.onGlassWeakPressed },
-          _active: { background: color.bg.onGlassWeakPressed, scale: scale.pressSink },
-        },
-      },
-      ghost: {
-        root: {
-          color: color.fg.neutral,
-          background: color.bg.transparent,
-          _hover: { background: color.bg.transparentPressed },
-          _open: { background: color.bg.transparentPressed },
-          _active: { background: color.bg.transparentPressed, scale: scale.pressSink },
-        },
-      },
+      clear: glassy({ ...lit.clear, _onGlass: { "--mulbit-lit-rim": "transparent" }, ":is(.mulbit-glass, .mulbit-on-glass) &:not(:disabled,[data-disabled])": { color: color.fg.onGlass } }),
+      neutralWeak: weak(color.fg.neutral, color.bg.onGlassWeak, color.bg.onGlassWeakPressed),
+      brandWeak: weak(color.fg.brandContrast, color.bg.brandWeak, color.bg.brandWeakPressed),
+      criticalWeak: weak(color.fg.criticalContrast, color.bg.criticalWeak, color.bg.criticalWeakPressed),
+      ghost: weak(color.fg.neutral, color.bg.transparent, color.bg.transparentPressed),
     },
     size: buttonSizes,
     layout: {
@@ -60,9 +58,13 @@ export default defineSlotRecipe({
     disabled: { true: { root: { color: color.fg.disabled, background: color.bg.disabled } } },
   },
   compoundVariants: [
+    ...aloneIcons,
     { variant: "ghost", disabled: true, css: { root: { background: color.bg.transparent } } },
-    { fullWidth: true, variant: "neutralWeak", css: { root: { _active: { scale: `calc(1 + (${scale.pressSink} - 1) * .5)` } } } },
-    { fullWidth: true, variant: "ghost", css: { root: { _active: { scale: `calc(1 + (${scale.pressSink} - 1) * .5)` } } } },
+    ...(["neutralWeak", "brandWeak", "criticalWeak", "ghost"] as const).map((variant) => ({
+      fullWidth: true,
+      variant,
+      css: { root: { _active: { scale: `calc(1 + (${scale.pressSink} - 1) * .5)` } } },
+    })),
   ],
   defaultVariants: { variant: "brandSolid", size: "medium", layout: "withText" },
 });

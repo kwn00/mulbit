@@ -1,0 +1,11 @@
+ToolbarProps:
+  size: 안에 있는 모든 버튼의 크기
+  orientation: 늘어놓는 방향. 방향키의 방향도 함께 바뀝니다.
+  loopFocus: 방향키로 끝에 이르면 처음으로 돌아갈지
+ToolbarButtonProps:
+  variant: '강조하는 정도와 생김새. 화면을 끝내는 행동 하나에만 `brandSolid`를 씁니다.'
+  prefixIcon: 라벨 앞의 아이콘
+  suffixIcon: 라벨 뒤의 아이콘
+  icon: 라벨 대신 놓이는 아이콘. `aria-label`이 꼭 필요합니다.
+  loading: 라벨 자리에 스피너를 보여주고 누름을 무시합니다. 너비와 초점은 그대로입니다.
+  disabled: 지금은 사용할 수 없는 상태. 방향키가 건너뜁니다.

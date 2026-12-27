@@ -10,6 +10,7 @@ export default function EnterExit() {
     <VStack gap="x6" align="center">
       {/* 유리를 감싼 요소가 아니라 유리 자체의 opacity를 움직입니다. */}
       <GlassSurface
+        material="thick"
         elevation="floating"
         aria-hidden={!open}
         style={{

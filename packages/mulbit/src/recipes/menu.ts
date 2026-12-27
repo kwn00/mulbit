@@ -1,11 +1,18 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { FOCUS_RING_TRANSITION, focusRing, iconSlot, presence, shield, text } from "./utils/index.ts";
+import { corners, FOCUS_RING_TRANSITION, focusRing, iconSlot, popOut, presence, shield, text } from "./utils/index.ts";
 
-const { color, dimension, duration, easing, radius, zIndex } = vars;
+const { color, dimension, duration, easing, radius, scale, zIndex } = vars;
 
 /** The popup's radius less its padding is the radius of a row, so the fill of a row runs along the edge. */
-const PADDING = dimension.x2;
+const PADDING = dimension.x2_5;
+const inner = (corner: string) => `calc(${corner} - ${PADDING})`;
+/** The corners of a menu. They are the roundest there are, since the ends of its rows lie in them. */
+const CORNER = `(${radius.r8} + ${dimension.x2})`;
+/** A row of a finger's width, with nothing between it and the next one. */
+const ROW = "42px";
+/** In a menu with rows that can be ticked, the others leave the place of the tick free. */
+const BESIDE_TICKS = "[role=presentation]:has([role=menuitemcheckbox],[role=menuitemradio]) &:not([role=menuitemcheckbox],[role=menuitemradio])";
 
 export default defineSlotRecipe({
   name: "menu",
@@ -29,9 +36,9 @@ export default defineSlotRecipe({
   base: {
     positioner: { zIndex: zIndex.popup, outline: "none", ...shield },
     popup: {
-      ...presence({ from: { scale: ".7" }, enter: duration.morph, easing: easing.liquid }),
-      // It wells up out of the corner next to its button. The drop is seen before it has its size.
-      transition: `opacity ${duration.enter} ${easing.enter}, scale ${duration.morph} ${easing.liquid}`,
+      // It grows out of its button. This is for when there is none, or less motion is wanted.
+      ...presence({ from: { scale: scale.enter } }),
+      ...popOut.pane,
       transformOrigin: "var(--transform-origin)",
       display: "flex",
       flexDirection: "column",
@@ -43,10 +50,12 @@ export default defineSlotRecipe({
     // The rows scroll in here and not in the popup, whose rim would scroll along. They fade out over the
     // padding, which has nothing in it unless they are scrolled.
     list: {
+      ...popOut.content,
       flex: "0 1 auto",
       minHeight: 0,
       padding: PADDING,
       borderRadius: "inherit",
+      cornerShape: "inherit",
       overflowY: "auto",
       overscrollBehavior: "contain",
       scrollPaddingBlock: PADDING,
@@ -104,9 +113,8 @@ export default defineSlotRecipe({
       "[data-disabled] &": { color: "inherit" },
       _forcedColors: { color: "inherit" },
     },
-    // Its place is kept while it is not there, so that nothing moves when it comes.
+    // Before the label, in a column of its own. Its place is kept while it is not there, so that nothing moves when it comes.
     check: {
-      marginInlineEnd: "-3px",
       opacity: 0,
       scale: ".6",
       transition: `opacity ${duration.color} ${easing.standard}, scale ${duration.morph} ${easing.liquid}`,
@@ -118,31 +126,48 @@ export default defineSlotRecipe({
       _rtl: { transform: "scaleX(-1)" },
       _forcedColors: { color: "inherit" },
     },
-    separator: { height: "1px", background: color.stroke.neutralWeak, _forcedColors: { background: "CanvasText" } },
+    separator: { height: "1px", background: color.stroke.neutralSubtle, _forcedColors: { background: "CanvasText" } },
   },
   variants: {
     size: {
       medium: {
-        popup: { minWidth: "220px", borderRadius: radius.r6 },
-        groupLabel: { padding: `${dimension.x2} ${dimension.x3} ${dimension.x1}`, ...text("t3", "semibold") },
-        item: { gap: dimension.x3, minHeight: dimension.x11, padding: `${dimension.x2_5} ${dimension.x3}`, borderRadius: radius.r4, ...text("t5") },
-        icon: iconSlot(dimension.x5),
+        popup: { minWidth: "250px", ...corners(`calc${CORNER}`) },
+        groupLabel: { padding: `${dimension.x2} ${dimension.x3_5} ${dimension.x1}`, ...text("t3", "semibold") },
+        item: {
+          gap: dimension.x3,
+          minHeight: ROW,
+          padding: `${dimension.x2_5} ${dimension.x3_5}`,
+          borderRadius: inner(CORNER),
+          ...text("t5"),
+          lineHeight: 1.375,
+          "&:is([role=menuitemcheckbox],[role=menuitemradio])": { gap: dimension.x2_5, paddingInlineStart: dimension.x2 },
+          [BESIDE_TICKS]: { paddingInlineStart: `calc(${dimension.x2} + ${dimension.x4} + ${dimension.x2_5})` },
+        },
+        icon: iconSlot("22px"),
         description: text("t3"),
         suffix: text("t4"),
-        check: iconSlot(dimension.x5),
+        check: iconSlot(dimension.x4),
         chevron: iconSlot(dimension.x4_5),
-        separator: { margin: `${dimension.x1_5} ${dimension.x3}` },
+        separator: { margin: `${dimension.x2_5} ${dimension.x3_5}` },
       },
       small: {
-        popup: { minWidth: "180px", borderRadius: radius.r5 },
-        groupLabel: { padding: `${dimension.x1_5} ${dimension.x2_5} ${dimension.x1}`, ...text("t2", "semibold") },
-        item: { gap: dimension.x2, minHeight: dimension.x9, padding: `${dimension.x2} ${dimension.x2_5}`, borderRadius: radius.r3, ...text("t4") },
+        popup: { minWidth: "190px", ...corners(radius.r7) },
+        groupLabel: { padding: `${dimension.x1_5} ${dimension.x3} ${dimension.x1}`, ...text("t2", "semibold") },
+        item: {
+          gap: dimension.x2_5,
+          minHeight: dimension.x9,
+          padding: `${dimension.x2} ${dimension.x3}`,
+          borderRadius: inner(radius.r7),
+          ...text("t4"),
+          "&:is([role=menuitemcheckbox],[role=menuitemradio])": { gap: dimension.x2, paddingInlineStart: dimension.x1_5 },
+          [BESIDE_TICKS]: { paddingInlineStart: `calc(${dimension.x1_5} + ${dimension.x3_5} + ${dimension.x2})` },
+        },
         icon: iconSlot(dimension.x4_5),
         description: text("t2"),
         suffix: text("t3"),
-        check: iconSlot(dimension.x4),
+        check: iconSlot(dimension.x3_5),
         chevron: iconSlot(dimension.x4),
-        separator: { margin: `${dimension.x1} ${dimension.x2_5}` },
+        separator: { margin: `${dimension.x1_5} ${dimension.x3}` },
       },
     },
     tone: {

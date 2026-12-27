@@ -1,12 +1,12 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
 import { fieldBox, fieldInput, glassBox } from "./text-field.ts";
-import { text } from "./utils/index.ts";
+import { corners, text } from "./utils/index.ts";
 
 const { color, dimension, lineHeight, radius } = vars;
 
 const size = (paddingX: string, paddingY: string, corner: string) => ({
-  root: { borderRadius: corner, ...text("t5") },
+  root: { ...corners(corner), ...text("t5") },
   input: { paddingInline: paddingX, "--mulbit-text-area-padding": paddingY },
 });
 const rows = (count: string) => `calc(${count} * ${lineHeight.t5} + 2 * var(--mulbit-text-area-padding))`;

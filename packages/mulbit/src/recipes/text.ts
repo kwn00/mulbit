@@ -7,7 +7,7 @@ const { color, fontSize, fontWeight } = vars;
 /** The weight is a variant of its own. */
 const step = (name: keyof typeof fontSize) => ({ ...text(name), fontWeight: undefined });
 /** A colour for opaque surfaces, and the one that takes its place in a pane, where the first would be too weak. */
-const tone = (onPage: string, onGlass: string) => ({ color: onPage, ".mulbit-glass &": { color: onGlass } });
+const tone = (onPage: string, onGlass: string) => ({ color: onPage, _onGlass: { color: onGlass } });
 
 export default defineRecipe({
   name: "text",

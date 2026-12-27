@@ -25,8 +25,7 @@ pnpm docs:build    # docs/dist에 정적 사이트를 만듭니다
 ## 배포
 
 ```sh
-cd packages/mulbit
-npm version minor        # 처음 올리는 0.1.0에서는 건너뜁니다
+cd packages/mulbit       # package.json의 version, CHANGELOG.md와 문서의 changelog.mdx를 먼저 고칩니다
 pnpm -w run docs:build   # 패키지에 담을 문서(llms)를 새 버전으로 만듭니다
 pnpm publish             # 올리기 전에 패키지를 다시 빌드합니다
 ```

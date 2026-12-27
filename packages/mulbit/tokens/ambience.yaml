@@ -1,0 +1,19 @@
+kind: Tokens
+metadata:
+  id: ambience
+  name: Ambience
+  description: 유리와 그 둘레가 주고받는 빛입니다. 지나가는 내용이 바 아래에서 묻히는 정도와, 옆의 색이 큰 유리에 번지는 정도를 정합니다.
+collection: color
+tokens:
+  # 어두운 내용 위에서는 페이지의 색으로 덮지 않고 이 색으로 살짝 어둡게만 한다. 밝은 글자가 읽힌다.
+  material.dissolve.dim: { light: "#00000057", dark: "#00000057", description: "어두운 내용이 바 아래로 지날 때 덮는 색" }
+  material.dissolve.over-dark: { light: "0", dark: "1", description: "그때 남는 페이지 색의 비율. 어두운 테마에서는 페이지의 색이 이미 어둡다" }
+  # 사진이 처음부터 바 아래에 있을 때. 밝은 테마의 글자는 어두운 사진 위에서 스스로 밝아지지만, 어두운 테마의 흰 글자는 이만큼 어두워져야 읽힌다.
+  material.dissolve.over-bright: { light: "0", dark: ".82", description: "밝은 내용 위에서, 아직 스크롤하지 않았을 때도 덮는 정도" }
+  # 둘레를 크게 흐린 빛. 흐리면서 옅어진 색을 되살린다.
+  material.ambience.blur: { light: 60px, dark: 60px, description: "둘레의 색이 퍼지는 거리" }
+  # 한 가지 색인 페이지에서는 옆의 색이 바탕과 섞여 옅어지므로 많이 살린다. 이미 진한 그림 위에서 그러면 형광색이 된다.
+  material.ambience.saturate: { light: "1.4", dark: "1.4", description: "그림 위에서 퍼진 빛의 선명함" }
+  material.ambience.saturate-calm: { light: "1.4", dark: "2.4", description: "뒤가 모두 테마처럼 밝거나 어두울 때의 선명함" }
+  material.ambience.saturate-plain: { light: "3.2", dark: "2.4", description: "뒤가 밝은 한 가지 색이거나 글일 때의 선명함" }
+  material.ambience.brightness: { light: "1.04", dark: ".9", description: "퍼진 빛의 밝기. 밝은 테마에서는 그림자처럼 어두워지지 않는다" }

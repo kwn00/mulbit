@@ -10,11 +10,11 @@ export interface DialogVariants {
   footerLayout?: "row" | "stack" | undefined;
 }
 
-export type DialogSlot = "backdrop" | "viewport" | "popup" | "header" | "title" | "description" | "body" | "footer" | "close";
+export type DialogSlot = "backdrop" | "viewport" | "popup" | "content" | "header" | "title" | "description" | "body" | "footer" | "close";
 
 export const dialog = /* @__PURE__ */ createSlotRecipe<DialogSlot, DialogVariants>(
   "mulbit-dialog",
-  ["backdrop","viewport","popup","header","title","description","body","footer","close"],
+  ["backdrop","viewport","popup","content","header","title","description","body","footer","close"],
   {"size":["small","medium","large"],"closable":["true"],"modeless":["true"],"footerLayout":["row","stack"]},
   {"size":"medium","footerLayout":"row"},
 );

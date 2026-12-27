@@ -7,11 +7,11 @@ export interface BottomSheetVariants {
   snapping?: boolean | undefined;
 }
 
-export type BottomSheetSlot = "backdrop" | "viewport" | "popup" | "grabber" | "header" | "title" | "description" | "body" | "footer" | "close";
+export type BottomSheetSlot = "backdrop" | "viewport" | "popup" | "frame" | "pane" | "content" | "grabber" | "header" | "title" | "description" | "body" | "footer" | "close";
 
 export const bottomSheet = /* @__PURE__ */ createSlotRecipe<BottomSheetSlot, BottomSheetVariants>(
   "mulbit-bottom-sheet",
-  ["backdrop","viewport","popup","grabber","header","title","description","body","footer","close"],
+  ["backdrop","viewport","popup","frame","pane","content","grabber","header","title","description","body","footer","close"],
   {"closable":["true"],"modeless":["true"],"snapping":["true"]},
   {},
 );

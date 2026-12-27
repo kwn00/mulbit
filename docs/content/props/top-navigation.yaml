@@ -6,7 +6,7 @@ TopNavigationRootProps:
   trailing: '제목 뒤에 놓는 것. `TopNavigation.IconButton` 하나에서 셋. 안에 든 것이 유리 하나를 함께 씁니다.'
   align: '제목의 자리. `center`는 안쪽 화면에, `start`는 첫 화면에 어울립니다.'
   position: '`sticky`는 스크롤해도 위에 붙어 있고, `static`은 내용과 함께 올라갑니다.'
-  scrollEdge: '아래로 지나가는 내용이 페이지의 색으로 서서히 묻히게 합니다. 색은 `--mulbit-scroll-edge`로 바꿉니다. 사진 위에 놓을 때는 `false`로 끕니다.'
+  scrollEdge: '아래로 지나가는 내용을 다루는 방법. `"soft"`는 화면 끝으로 갈수록 페이지의 색에 묻고, `"hard"`는 고른 띠와 선을 둡니다. `true`는 `"soft"`와 같고 `false`는 그대로 비칩니다. 색은 `--mulbit-scroll-edge`로 바꿉니다.'
 TopNavigationIconButtonProps:
   icon: 22px 아이콘
   aria-label: 버튼의 이름. 아이콘만으로는 알 수 없으므로 꼭 필요합니다.

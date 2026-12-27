@@ -29,7 +29,7 @@ it("puts a picture, a heading, text and actions together", async () => {
 
 it("is glass when asked to be", () => {
   const { container } = render(<Card variant="glass">글</Card>);
-  expect(container.firstElementChild).toHaveClass("mulbit-glass", "mulbit-glass--material_regular");
+  expect(container.firstElementChild).toHaveClass("mulbit-glass", "mulbit-glass--material_thick");
 });
 
 it("is a button with `onClick`, and works from the keyboard", async () => {

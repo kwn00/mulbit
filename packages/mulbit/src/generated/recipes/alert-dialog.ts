@@ -4,13 +4,16 @@ import { createSlotRecipe } from "../../recipe/runtime.ts";
 export interface AlertDialogVariants {
   /** @default "small" */
   size?: "small" | "medium" | undefined;
+  /** @default "brand" */
+  tone?: "brand" | "critical" | undefined;
+  anchored?: boolean | undefined;
 }
 
-export type AlertDialogSlot = "backdrop" | "viewport" | "popup" | "text" | "title" | "description" | "footer";
+export type AlertDialogSlot = "backdrop" | "viewport" | "popup" | "content" | "text" | "title" | "description" | "footer" | "action";
 
 export const alertDialog = /* @__PURE__ */ createSlotRecipe<AlertDialogSlot, AlertDialogVariants>(
   "mulbit-alert-dialog",
-  ["backdrop","viewport","popup","text","title","description","footer"],
-  {"size":["small","medium"]},
-  {"size":"small"},
+  ["backdrop","viewport","popup","content","text","title","description","footer","action"],
+  {"size":["small","medium"],"tone":["brand","critical"],"anchored":["true"]},
+  {"size":"small","tone":"brand"},
 );

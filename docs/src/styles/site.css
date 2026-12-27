@@ -41,35 +41,27 @@ h1:focus, main:focus { outline: none; }
 .skip { position: fixed; z-index: 2000; top: 12px; left: 12px; padding: 10px 18px; border-radius: 99px; background: var(--site-ink); color: var(--site-page); text-decoration: none; translate: 0 -80px; }
 .skip:focus { translate: 0; }
 
-/* Header */
-.header {
-  position: sticky; top: 0; z-index: 100;
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
-  height: var(--site-header); max-width: 1552px; margin: 0 auto; padding: 0 20px;
-  pointer-events: none;
-}
-.header > * { pointer-events: auto; }
-/* What scrolls beneath fades into the page before it reaches the capsules. The fade is a sibling and no
-   mask, which would cut the glass off from the page. */
-.header-edge { position: fixed; inset: 0 0 auto; z-index: 99; height: 96px; pointer-events: none; opacity: 0; transition: opacity .3s; background: linear-gradient(var(--site-page) 20%, color-mix(in srgb, var(--site-page) 72%, transparent) 60%, transparent); }
-.header-edge[data-scrolled] { opacity: 1; }
-.header-edge[data-home] { display: none; }
+/* Header. It is as wide as the window, for the edge in which the page dissolves beneath it. */
+.header { position: sticky; top: 0; z-index: 100; pointer-events: none; }
+.header-row { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; height: var(--site-header); max-width: 1552px; margin: 0 auto; padding: 0 20px; }
+.header-row > * { pointer-events: auto; }
 .header-mark { justify-self: start; display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 18px 1px 14px; text-decoration: none; font-size: 1.125rem; font-weight: 600; letter-spacing: -.025em; }
 .header-mark svg { color: var(--mulbit-color-fg-brand); }
 .header-nav { display: flex; gap: 2px; padding: 4px; }
 .header-nav a { padding: 8px 16px; border-radius: 99px; font-size: .9375rem; line-height: 1.25rem; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color .15s; }
 .header-nav a:hover { background: var(--mulbit-color-bg-on-glass-weak); }
 .header-nav a[aria-current] { background: var(--mulbit-color-bg-on-glass-weak-pressed); }
-.header-tools { justify-self: end; display: flex; padding: 4px; }
-.header-tools button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 99px; background: none; cursor: pointer; transition: background-color .15s; }
-.header-tools button:hover { background: var(--mulbit-color-bg-on-glass-weak); }
+.header-tools { justify-self: end; }
 .header .header-menu { display: none; }
 @media (max-width: 967px) {
-  .header { height: 68px; padding: 0 16px; grid-template-columns: 1fr auto; }
-  .header-nav { display: none; }
-  .header .header-menu { display: grid; }
-  .header-tools button { width: 40px; height: 40px; }
+  :root { --site-header: 68px; }
+  .header-row { padding: 0 16px; grid-template-columns: 1fr auto; }
+  .header-nav.mulbit-glass { display: none; }
+  .header .header-menu { display: flex; }
 }
+@media (max-width: 359px) { .header-mark span { display: none; } .header-mark.mulbit-glass { padding-right: 14px; } }
+
+.tinting p { display: flex; justify-content: space-between; margin: 6px 2px 0; font-size: .875rem; line-height: 1.25rem; }
 
 /* Shell */
 .shell { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 1552px; margin: 0 auto; padding: 0 20px; }
@@ -101,7 +93,7 @@ h1:focus, main:focus { outline: none; }
 
 /* Article */
 .page { min-width: 0; }
-.article { max-width: 860px; margin: 0 auto; padding: 32px 0 0; }
+.article { max-width: 860px; margin: 0 auto; padding: 32px 0 0; overflow-x: clip; overflow-clip-margin: 48px; }
 [data-wide] .article { max-width: none; }
 @media (min-width: 1280px) { .article { padding: 48px 32px 0; } }
 .article-top { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin-bottom: 16px; }
@@ -132,7 +124,7 @@ h1:focus, main:focus { outline: none; }
 /* Panels */
 .search-backdrop { position: fixed; inset: 0; z-index: 1000; min-height: 100dvh; background: var(--mulbit-color-bg-overlay); transition: opacity .2s; }
 .search-backdrop[data-starting-style], .search-backdrop[data-ending-style] { opacity: 0; }
-.search.mulbit-glass { position: fixed; z-index: 1000; top: max(16px, 14vh); left: 50%; width: min(640px, calc(100vw - 32px)); max-height: min(560px, 80vh); translate: -50% 0; display: flex; flex-direction: column; padding: 12px; border-radius: 32px; outline: none; transition: opacity .2s, scale .25s cubic-bezier(0, 0, .15, 1); }
+.search.mulbit-glass { position: fixed; z-index: 1000; top: max(16px, 14vh); left: 50%; width: min(640px, calc(100vw - 32px)); max-height: min(560px, 80vh); translate: -50% 0; display: flex; flex-direction: column; padding: 12px; outline: none; transition: opacity .2s, scale .25s cubic-bezier(0, 0, .15, 1); }
 .search[data-starting-style], .search[data-ending-style] { opacity: 0; scale: .97; }
 .search ul { flex: 1; min-height: 0; margin: 10px 0 0; padding: 0; list-style: none; overflow-y: auto; border-radius: 20px; }
 .search li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 14px; border-radius: 14px; cursor: pointer; }

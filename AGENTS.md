@@ -15,11 +15,11 @@ tokens/*.yaml ─► src/generated/vars.ts ─► src/recipes/*.ts ─► css/**
 | --- | --- |
 | `tokens/` | Every value. Colours have `light` and `dark`; motion has `reduced`. |
 | `src/recipe/` | `defineRecipe`, `defineSlotRecipe`, the state names (`conditions.ts`), and the small runtime. |
-| `src/recipes/utils/` | `focusRing`, `presence`, `backdrop`, `text`, `lineBox`, `truncate`, `resetButton`, `iconSlot`, `buttonIcon`, `touchTarget`, `merge`, `liquidThumb`, `litGlass` and `lit` (how a glass button answers a pointer), `softScroll`, `centred` and `answers` (panes over the page), `travellingDrop`, `raisedDrop` and `heldLens` (the mark that travels in a row). Use them before writing your own. |
+| `src/recipes/utils/` | `focusRing`, `presence`, `backdrop`, `text`, `lineBox`, `truncate`, `disabledText`, `resetButton`, `iconSlot`, `buttonIcon`, `touchTarget`, `merge`, `dropFill`, `dropLens` and `lensSize` (a thumb that lifts into a lens), `sunkenTrack` and `magnified` (what is seen through it), `litGlass` and `lit` (how a glass button answers a pointer), `softScroll`, `centred`, `answers` and `popOut` (panes over the page), `corners` and `concentric`, `whenPlain` (less transparency, more contrast), `oldSafari`, `travellingDrop`, `raisedDrop` and `heldLens` (the mark that travels in a row). Use them before writing your own. |
 | `src/recipes/glass.ts` | The pane every glass component wears. |
-| `src/glass/` | The lens: optics, displacement maps, `useGlass`. |
-| `src/theme/` | `ThemeScope` with `useScopedTheme`, `useColorMode`, the script for the `<head>`. |
-| `src/utils/` | What components share: `buttonProps`, `useReturnFocus`, `useKoreanTypeahead`, `tenSteps`, `useMergedRefs`, `cx` and `withClass`, `warnOnce`. See Components for when to use them. |
+| `src/glass/` | `use-glass.ts` (the hook) and `ambience.tsx` (a large pane as a layer, with the light of what is beside it). What is seen: `optics.ts`, `field.ts` and `lens.ts` (the fold at the rim, as maps and SVG filters), `tones.ts` (what glass makes of the colours behind it), `attach.ts` (keeps both fitting to size, corners and settings), `appear.ts` (materialize), `corners.ts`. What it does: `life.ts`, a script of its own that comes after the first picture, through `withLife` in `later.ts`: `sense.ts`, `paint.ts` and `ground.ts` (how bright it is behind a pane), `adapt.ts` (turns with that), `touch.ts` and `flex.ts` (light and give), `recede.ts` (the window). `support.ts` says where glass is plain. |
+| `src/theme/` | `ThemeScope` with `useScopedTheme`, `useColorMode`, `useGlassTinting`, the scripts for the `<head>`. |
+| `src/utils/` | What components share: `buttonProps`, `useReturnFocus`, `useKoreanTypeahead`, `tenSteps`, `useMergedRefs`, `usePopOut` and `useAnchor`, `useTravellingMark`, `cx` and `withClass`, `warnOnce`. See Components for when to use them. |
 | `src/components/<name>/` | `<name>.tsx`, `index.ts`, and `namespace.ts` for compound components. |
 | `test/unit/` | Vitest, jsdom and axe. |
 | `test/browser/` | Scenes for a real browser. `node test/browser/shot.mjs <scene> --port <free port>` takes pictures, `run.mjs` checks them. |
@@ -28,13 +28,34 @@ Models to copy from: `action-button` (leaf), `text-field` (input with a field), 
 
 ## Glass
 
-1. **Glass is for what floats**: bars, buttons over content, menus, dialogs. Content (cards of text, lists, tables) is opaque by default.
-2. **The filter is on the element that fades.** Put `useGlass` on Base UI's Popup, never on a wrapper or a layer inside it. An ancestor with `opacity`, `filter`, `mask`, `clip-path`, `mix-blend-mode`, `will-change: opacity` or its own `backdrop-filter` cuts glass off from the page. Ancestors may move and scale. `SegmentedControl` and `BottomNavigation` have the pane on a layer inside their root on purpose: a lens lies over it and has to see the page. They never fade.
-3. **No glass in glass.** Controls inside a pane are flat: `color.bg.onGlassWeak`, `onGlassWeakPressed`, `onGlassRaised`. (Glass put into glass flattens itself, see `nested` in the recipe, but don't build on it.)
-4. **Text on glass** is `fg.onGlass` on `thin`, `regular` and `thick`, and `fg.onGlassMuted` on `regular` and `thick`. Coloured text on glass uses the `-contrast` step. `fg.neutralMuted` and `neutralSubtle` are for opaque surfaces. On `clear` glass text is `fg.onMedia` and needs something dark behind it.
-5. `::before` of a pane is its lit rim. `::after` is yours.
-6. Disabled glass is flat and grey, not see-through: no `opacity` on a pane. A disabled label that lies directly on glass, in a bar or a menu, is `fg.onGlassDisabled`.
-7. Materials: `thin` small controls, `regular` bars and menus, `thick` dialogs and sheets, `clear` over photos, `brand` / `neutral` / `critical` for the one action that matters.
+1. **Glass is for what floats**: bars, buttons over content, menus, dialogs, a sidebar. Content (cards of text, lists, tables) is opaque by default.
+2. **The filter is on the element that fades.** Put `useGlass` on Base UI's Popup, never on a wrapper or a layer inside it. An ancestor with `opacity`, `filter`, `mask`, `clip-path`, `mix-blend-mode`, `will-change: opacity` or its own `backdrop-filter` cuts glass off from the page. Ancestors may move and scale.
+3. **A pane may be a layer** in an element that never fades, where something has to lie over the glass and still see the page: the lens of `SegmentedControl`, `Tabs` (`pill`) and `BottomNavigation`, a `BottomSheet` with `snapPoints`, `useAmbientGlass` (`Sidebar`, `GlassSurface` with `ambient`). The layer is `aria-hidden` and comes first. What a page puts over it goes into an element with the class `mulbit-on-glass`, or it would not know that it lies on glass (`_onGlass`, `nested`).
+4. **One pane per component, and no glass in glass.** Controls inside a pane are flat: `color.bg.onGlassWeak`, `onGlassWeakPressed`, `onGlassRaised`. (Glass put into glass flattens itself, see `nested` in the recipe, but don't build on it.) `GlassGroup` is the exception: many items share one sheet that `flow.ts` cuts out anew in every frame.
+5. **Text on glass** has a contract, held by `contrast.test.ts` over every colour a page can have, with the SVG tones and without. `fg.onGlass` has 4.5:1 on `thin`, `regular` and `thick`. `fg.onGlassMuted` and coloured text (`-contrast`) have 4.5:1 on `thick`, and only 3:1 on `regular`: icons and large or bold labels. For coloured text on `regular` even that takes a pane that turns with its ground. Small secondary text means `thick`. `fg.onGlassBrand` is for `[data-calm]` only. `fg.neutralMuted` and `neutralSubtle` are for opaque surfaces. On `clear` glass text is `fg.onMedia` and needs something dark behind it.
+6. **A small pane has a theme of its own.** `thin` and `regular` up to 120px turn dark over what is dark, with all that lies on them, so what is on glass takes its colours from tokens. `data-mulbit-theme` on the component, or `adaptive: false`, stops that.
+7. `::before` of a pane is its lit rim. `::after` is yours, except on popups with `popOut`.
+8. Disabled glass is flat and grey, not see-through: no `opacity` on a pane. A disabled label that lies directly on glass, in a bar or a menu, is `fg.onGlassDisabled`; elsewhere spread `disabledText`, which is right on glass and beside it.
+9. Materials: `thin` small controls, `regular` bars and glass fields, `thick` whatever holds text (menus, lists, popovers, snackbars, dialogs, sheets, cards, the sidebar), `clear` over photos, `brand` / `neutral` / `critical` for the one action that matters.
+10. Rounded boxes have `corners(radius)`, and what lies in them `concentric(distance)`. Pills are plain `radius.full`.
+
+What a pane says about itself. Read it in a recipe, never write it:
+
+| On a pane | Meaning |
+| --- | --- |
+| `data-lens` | A lens is on it (`_lens`). `bend`: it is too large for light in the filter, and the rim is painted. |
+| `data-mulbit-theme` | It has turned away from the theme around it. On the element it is a layer in, if it is one. |
+| `data-over` | It lies over `text`, or over one `plain` light colour. The shadow goes by that. |
+| `data-calm` | Nothing behind it is against its theme. Also on the element it is a layer in. |
+| `data-lit` | The light of a touch is on it. |
+| `data-popping` | A popup on its way out of its button or back (`popOut`). |
+| `--mulbit-glass-thickness` | 0 for a button to 1 for what fills a phone: rim, blur and shadow follow it. |
+
+## Weight
+
+- What is not in the first picture of a page is not in its first script. `later(() => import("./x.ts"))` shares a script that comes later; what it does is told whether it is `late`, and nothing may break without it. Never import `life.ts`, what it exports, or `pop-out.ts` by a plain `import`: `later.test.tsx` follows the imports and notices.
+- A new recipe that is much like another one goes beside it in `TOGETHER` in `scripts/build.ts`, and two that meet on one element into `stylesheet.test.ts`.
+- A custom property that a pane works out anew in every frame is registered in `base.css` with `inherits: false`, or all that is in the pane is looked at again.
 
 ## Recipes
 
@@ -48,7 +69,9 @@ Models to copy from: `action-button` (leaf), `text-field` (input with a field), 
 - Transitions, not keyframes, for what opens and closes. Never write a logical shorthand (`inset-inline`) in `transition`.
 - Logical properties for left and right (`paddingInline`, `insetInlineEnd`). Korean text: `wordBreak: "keep-all"` on headings and descriptions.
 - Forced colours: a state that is only a background needs `_forcedColors`.
-- `focusRing()`, `liquidThumb()` and other utilities bring keys like `_forcedColors` and `_reducedMotion` along. Setting such a key again after spreading them drops theirs without a word. Use `merge(focusRing(), { … })`, which keeps both. Spread and set it only to replace all of it.
+- `focusRing()`, `dropLens()` and other utilities bring keys like `_forcedColors` and `_reducedMotion` along. Setting such a key again after spreading them drops theirs without a word. Use `merge(focusRing(), { … })`, which keeps both. Spread and set it only to replace all of it.
+- What the reader's settings change (less transparency, more contrast, and the attributes that ask for the same) goes into `whenPlain(…)`, never into a media query alone: `plain.test.ts` finds what misses one of them.
+- What Chrome 109, Safari 16.4 or Firefox 121 lacks stands in `@supports` (`color-mix`, relative colours, `linear()`). A backdrop filter with variables in it needs `oldSafari()`, and a mask of several layers with variables is written as `maskImage` and `maskComposite`.
 - In `glass.ts`, what is around a pane stands in `:where(…)` and adds no weight. Otherwise a component could not change its pane in `styles.unlayered.css`, where no layer helps it. `run.mjs` compares the two sheets.
 - `resetButton` has `background: none`. Don't spread it on a pane, it would take the tint away.
 - Right to left is `_rtl` or `[dir="rtl"] &`, never `:dir()`: Lightning CSS turns that into a list of languages.
@@ -58,14 +81,16 @@ Models to copy from: `action-button` (leaf), `text-field` (input with a field), 
 - `"use client"` in each `.tsx`; `index.ts` and `namespace.ts` have none.
 - `forwardRef` with a named function (React 18 is supported). Imports with the file ending (`./x.tsx`).
 - Variants come from the recipe: `const [variants, rest] = recipe.split(props)`. Defaults live in the recipe only.
-- `className`, `style` and the rest go on the outermost visible element; `ref` on the element one interacts with. Inner parts through `classNames?: Partial<Record<Slot, string>>` where useful.
+- `className`, `style` and the rest go on the outermost visible element; `ref` on the element one interacts with. Several refs on one element go through `useMergedRefs`, never as an array to `useRender`: an inline ref of the page would take the glass off and put it back with every render.
+- What a ref has to find in an element is marked in the markup (`data-drop-lens`), not by another ref. Strict mode hides that mistake.
+- Inner parts through `classNames?: Partial<Record<Slot, string>>` where useful.
 - `render`, as in Base UI, to draw another element. No `asChild`, no `as` (except where a heading level or list tag has to be chosen).
 - A button that `render` may draw as something else takes its props from `buttonProps(props, { render, busy })`. A link knows neither `disabled` nor `type`, so it has to say that it is disabled and turn presses away itself.
 - Names: `variant` (emphasis), `tone` (meaning), `size` (`small` `medium` `large`), `prefixIcon` / `suffixIcon` (icons), `prefix` / `suffix` (anything), `title`, `description`, `errorMessage`, `label`. Callbacks get the value first and Base UI's details second: `onValueChange(value, details)`, `onOpenChange(open, details)`.
 - Three shapes: a **leaf** (`<Badge>`), a **family** (`<RadioGroup>` + `<RadioGroupItem>`), a **compound** namespace (`Dialog.Root`, `Dialog.Content`), whose parts are also exported flat (`DialogContent`). `Content` already has portal, positioner, backdrop and popup in it.
 - Inputs take the `FieldProps` (`label`, `description`, `errorMessage`, …) through `splitFieldProps` and `<Field>`.
 - An input goes back to its default when its form is reset: `useFieldValue` and `useChecked` in `field/use-field-value.ts` do that. `largeStep` starts as `tenSteps(step, max - min)`.
-- What is drawn at the end of the document has `{...useScopedTheme()}` on its `Portal`, or a `ThemeScope` around it would not reach it. The ref of its popup includes `useReturnFocus(props.finalFocus !== undefined)`, for when what opened it is gone. A popup with rows to choose from has `useKoreanTypeahead()` as `onKeyDownCapture`.
+- What is drawn at the end of the document has `{...useScopedTheme()}` on its `Portal`, or a `ThemeScope` around it would not reach it. The ref of its popup includes `useReturnFocus(props.finalFocus !== undefined)`, for when what opened it is gone. What grows out of its button has `usePopOut()` in that ref too, one child that holds all of its content, and `popOut` in the recipe; it is placed by `useAnchor()`, as glass swells under a finger. A popup with rows to choose from has `useKoreanTypeahead()` as `onKeyDownCapture`.
 - Built-in words come from `useLabels()`. Built-in icons from `src/icons.tsx`, replaceable by a prop.
 - Behaviour comes from Base UI (`@base-ui/react/<part>`). Don't rebuild what it has.
 - Props have a JSDoc line where the name does not say it all, with `@default`. They end up in the docs. Plain English, short sentences, no history.
@@ -73,7 +98,7 @@ Models to copy from: `action-button` (leaf), `text-field` (input with a field), 
 
 ## Checks
 
-`pnpm typecheck`, `pnpm test`, and look at your scene in light and dark, with `--refraction off` and `--transparency reduced`. Unit tests are about behaviour: roles and names, keyboard, controlled and uncontrolled use, form values, refs. Every component has an axe check.
+`pnpm typecheck`, `pnpm test`, and look at your scene in light and dark, with `--refraction off` and `--transparency reduced`. `run.mjs` checks what a machine can see; `--shard 1/4` splits it. A headless browser has no graphics card, and draws bent glass wrong where a transform makes it smaller or turns it, or where the window cuts it off under an emulated device ratio. Look at such places with `shot.mjs … --headed` before you call it a fault. Unit tests are about behaviour: roles and names, keyboard, controlled and uncontrolled use, form values, refs. Every component has an axe check.
 
 ## Docs
 

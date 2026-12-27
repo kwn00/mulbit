@@ -9,6 +9,7 @@ import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { useKoreanTypeahead } from "../../utils/korean-typeahead.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { useAnchor, usePopOut } from "../../utils/use-pop-out.ts";
 
 export type SelectRootProps<Value = string, Multiple extends boolean | undefined = false> = BaseSelect.Root.Props<Value, Multiple>;
 /** Give it the `items` as `[{ value, label }]`, so that the trigger knows the label of the chosen one before the list was open. */
@@ -69,12 +70,15 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(func
   ref,
 ) {
   const classes = select();
-  const pane = useGlass({ material: "regular", elevation: "floating" });
+  const pane = useGlass({ material: "thick", elevation: "floating" });
+  const popOut = usePopOut();
+  const { anchor, anchorRef } = useAnchor();
   const search = useKoreanTypeahead();
   return (
     <BaseSelect.Portal container={container} {...useScopedTheme()}>
       <BaseSelect.Positioner
         className={classes.positioner}
+        anchor={anchor}
         side={side}
         align={align}
         sideOffset={sideOffset}
@@ -83,7 +87,7 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(func
       >
         <BaseSelect.Popup
           {...props}
-          ref={useMergedRefs<HTMLDivElement>(ref, pane.ref)}
+          ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, anchorRef, popOut)}
           className={withClass(cx(pane.className, classes.popup), className)}
           onKeyDownCapture={(event) => {
             onKeyDownCapture?.(event);
@@ -132,6 +136,9 @@ export const SelectItem = forwardRef<HTMLElement, SelectItemProps>(function Sele
   const classes = select();
   return (
     <BaseSelect.Item {...props} ref={ref} className={withClass(classes.item, className)}>
+      <span className={classes.indicator} aria-hidden>
+        <BaseSelect.ItemIndicator render={<CheckIcon />} />
+      </span>
       {prefixIcon && (
         <span className={classes.itemIcon} aria-hidden>
           {prefixIcon}
@@ -142,9 +149,6 @@ export const SelectItem = forwardRef<HTMLElement, SelectItemProps>(function Sele
           {children}
         </BaseSelect.ItemText>
         {description && <span className={classes.itemDescription}>{description}</span>}
-      </span>
-      <span className={classes.indicator} aria-hidden>
-        <BaseSelect.ItemIndicator render={<CheckIcon />} />
       </span>
     </BaseSelect.Item>
   );

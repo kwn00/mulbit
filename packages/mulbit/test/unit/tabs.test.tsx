@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { Tabs, type TabsListProps, type TabsRootProps } from "../../src/components/tabs/index.ts";
@@ -67,4 +67,94 @@ it("puts class name and style on the bar and the ref on the list", () => {
   expect(ref.current).toBe(screen.getByRole("tablist"));
   expect(ref.current!.parentElement).toHaveClass("mine", "mulbit-tabs__bar");
   expect(ref.current!.parentElement).toHaveStyle({ marginTop: "3px" });
+});
+
+it("lifts the pill into the lens that comes after the list", async () => {
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(80);
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(40);
+  HTMLElement.prototype.scrollTo = vi.fn();
+  render(<Example defaultValue="news" list={{ variant: "pill" }} />);
+  fireEvent.pointerDown(open(), { button: 0, buttons: 1, isPrimary: true, pointerId: 1, clientX: 40 });
+  const bar = screen.getByRole("tablist").parentElement!;
+  await waitFor(() => expect(bar.style.getPropertyValue("--mulbit-drop-lens")).toContain("scale"));
+  fireEvent.pointerUp(document, { pointerId: 1 });
+  vi.restoreAllMocks();
+});
+
+it("moves the pill by hand where all tabs fit, and leaves a row that scrolls to the finger", async () => {
+  // jsdom has no layout: every tab is 80px wide, one beside the other.
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(80);
+  vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (this: HTMLElement) {
+    return this.matches("[role=tab]") ? screen.getAllByRole("tab").indexOf(this) * 80 : 0;
+  });
+  HTMLElement.prototype.scrollTo = vi.fn();
+  const drag = (x: number, to: number) => {
+    fireEvent.pointerDown(open(), { button: 0, buttons: 1, isPrimary: true, pointerId: 1, clientX: x });
+    fireEvent.pointerMove(document, { buttons: 1, pointerId: 1, clientX: to });
+    fireEvent.pointerUp(document, { pointerId: 1 });
+  };
+  render(<Example defaultValue="news" list={{ variant: "pill" }} />);
+  drag(40, 110);
+  expect(open()).toHaveAccessibleName(/후기/);
+  const list = screen.getByRole("tablist");
+  list.style.overflowX = "auto";
+  vi.spyOn(list, "scrollWidth", "get").mockReturnValue(500);
+  vi.spyOn(list, "clientWidth", "get").mockReturnValue(200);
+  drag(120, 30);
+  expect(open()).toHaveAccessibleName(/후기/);
+  vi.restoreAllMocks();
+});
+
+it("tells of a tab that the pill is put down on once, and gives it the focus", async () => {
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(80);
+  vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (this: HTMLElement) {
+    return this.matches("[role=tab]") ? screen.getAllByRole("tab").indexOf(this) * 80 : 0;
+  });
+  HTMLElement.prototype.scrollTo = vi.fn();
+  const told = vi.fn();
+  render(<Example defaultValue="news" onValueChange={told} list={{ variant: "pill" }} />);
+  open().focus();
+  told.mockClear();
+  // Not in `act`: in a page the new value is not drawn yet when the pointer is let go.
+  const point = (type: string, x: number) =>
+    (type === "pointerdown" ? open() : document).dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, button: 0, buttons: 1, clientX: x }), { pointerId: 1, isPrimary: true }));
+  point("pointerdown", 40);
+  point("pointermove", 110);
+  point("pointerup", 110);
+  await waitFor(() => expect(screen.getByRole("tab", { name: /후기/ })).toHaveFocus());
+  expect(open()).toHaveAccessibleName(/후기/);
+  expect(told).toHaveBeenCalledOnce();
+  vi.restoreAllMocks();
+});
+
+it("fades out only where tabs go on, also after some of them have gone", async () => {
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(80);
+  vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (this: HTMLElement) {
+    return this.matches("[role=tab]") ? [...this.parentElement!.querySelectorAll("[role=tab]")].indexOf(this) * 80 : 0;
+  });
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(200);
+  // The mark is still on its way back from the end.
+  vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(320);
+  HTMLElement.prototype.scrollTo = vi.fn();
+  const Many = ({ count }: { count: number }) => (
+    <Tabs.Root value="1">
+      <Tabs.List aria-label="여행지">
+        {Array.from({ length: count }, (_, i) => (
+          <Tabs.Trigger key={i} value={String(i)}>
+            {i}
+          </Tabs.Trigger>
+        ))}
+      </Tabs.List>
+    </Tabs.Root>
+  );
+  const { rerender } = render(<Many count={2} />);
+  const list = screen.getByRole("tablist");
+  expect(list).not.toHaveAttribute("data-overflowing");
+  rerender(<Many count={4} />);
+  await waitFor(() => expect(list).toHaveAttribute("data-overflowing"));
+  expect(list.style.getPropertyValue("--mulbit-fade-right")).toBe("24px");
+  rerender(<Many count={2} />);
+  await waitFor(() => expect(list).not.toHaveAttribute("data-overflowing"));
+  expect(list.style.getPropertyValue("--mulbit-fade-right")).toBe("0px");
+  vi.restoreAllMocks();
 });

@@ -1,53 +1,97 @@
 ---
 title: Refraction
-description: 테두리에서 빛이 꺾이는 원리와 조절하는 방법입니다.
-keywords: ["굴절", "렌즈", "lens", "displacement", "변위", "성능"]
+description: 유리의 테두리에서 뒤가 접혀 보이는 원리와 조절하는 방법입니다.
+keywords: ["굴절", "렌즈", "lens", "displacement", "변위", "성능", "attachLens", "refreshLenses", "bezel", "bend", "테두리"]
 ---
 
-<Example name="refraction/playground" bg="page" height={420} />
+<Example name="refraction/playground" bg="page" height={440} />
+
+유리를 끌어서 옮겨 보세요. 가운데는 뒤가 그대로 보이고, 테두리에서는 안쪽의 그림이 접혀 한 번 더 보입니다.
 
 ## How it works
 
-판의 가운데는 평평하고 테두리는 둥글게 깎여 있습니다. 평평한 곳을 지나는 빛은 곧게 나아가고, 깎인 곳을 지나는 빛은 두꺼운 쪽으로 꺾입니다. 그래서 테두리에는 바로 뒤가 아니라 조금 더 안쪽의 풍경이 보입니다.
+판의 가운데는 평평하고 테두리는 둥글게 깎여 있습니다. 평평한 곳에서는 바로 뒤가 보입니다. 깎인 곳에서는 시선이 안쪽으로 꺾이는데, 바깥으로 갈수록 많이 꺾여서 맨 끝에는 테두리 너비의 2.5배쯤 안쪽에 있는 것이 보입니다. 그래서 테두리에 가까운 무늬는 두 번 보입니다. 한 번은 제자리에, 한 번은 뒤집혀 눌린 모습으로 나타납니다.
 
-1. 유리의 굴절률(1.5)과 깎인 모양으로 테두리의 각 지점에서 빛이 얼마나 꺾이는지 계산합니다.
-2. 계산한 값을 빨강과 초록 채널에 담은 작은 이미지로 만듭니다.
-3. 브라우저의 배경 필터가 이 이미지를 보고 뒤의 픽셀을 옮겨 그립니다.
+1. 유리의 크기와 둥글기로 테두리의 각 지점이 얼마나 안쪽을 비출지 계산합니다.
+2. 계산한 값을 작은 이미지에 담습니다. 빨강과 초록이 가로와 세로로 옮길 거리이고, 파랑이 테두리에 맺히는 빛입니다.
+3. 브라우저의 배경 필터가 이 이미지를 보고 뒤의 픽셀을 옮기고 테두리를 밝힙니다.
 
-이미지는 재질, 크기, 둥글기가 같은 유리끼리 함께 쓰고, 화면에서 멀어진 유리의 렌즈는 떼어 냅니다. 크기가 바뀌는 동안에는 거친 이미지로 따라가다가 멈추면 다시 곱게 그립니다. Shadow DOM 안이나 출처가 같은 `iframe` 안에 그린 유리도 똑같이 굴절합니다.
+모양과 크기가 같은 유리는 이미지 하나를 함께 쓰고, 화면에서 멀어진 유리의 렌즈는 떼어 냅니다. 크기가 바뀌는 동안에는 거친 이미지로 따라가다가 멈추면 다시 곱게 그립니다. Shadow DOM 안이나 출처가 같은 `iframe` 안에 그린 유리도 똑같이 굴절합니다.
 
-굴절을 그리지 못하는 브라우저와 `data:` 이미지를 막는 [콘텐츠 보안 정책](#browser-support--content-security-policy)에서는 굴절 없이 흐린 유리로 보입니다. 위반을 보고만 하는 정책(`Content-Security-Policy-Report-Only`)에서는 그대로 굴절합니다.
+굴절을 그리지 못하는 브라우저와 `data:` 이미지를 막는 [콘텐츠 보안 정책](#browser-support--content-security-policy)에서는 흐린 유리로 보입니다. 테두리의 빛은 CSS로 그립니다. 위반을 보고만 하는 정책(`Content-Security-Policy-Report-Only`)에서는 그대로 굴절합니다.
 
 ## Adjusting
 
-컴포넌트의 굴절은 재질마다 정해져 있습니다. `clear`, `thin`, `regular`가 굴절하고, 색이 진한 `thick`과 색유리(`brand` `neutral` `critical`)는 굴절하지 않습니다. `GlassSurface`나 `useGlass`로 만든 유리에는 `attachLens`로 원하는 렌즈를 붙일 수 있습니다. 재질에 딸린 렌즈와 겹치지 않도록 `refraction={false}`를 함께 지정하세요.
+컴포넌트의 굴절은 재질마다 정해져 있습니다. 색유리와 `thick`을 포함해 모든 재질이 굴절합니다. 끄려면 `GlassSurface`나 `useGlass`에 `refraction={false}`를 넘기고, 한꺼번에 끄려면 [속성](#browser-support--turning-it-off)을 씁니다.
 
-| 옵션 | 뜻 | 기본값 | 권장하는 범위 |
-| --- | --- | --- | --- |
-| `bezel` | 둥글게 깎인 테두리의 너비(px) | 20 | 12~28. 판의 절반을 넘지 않습니다 |
-| `depth` | 뒤까지의 거리(px). 클수록 많이 휩니다 | 24 | 16~60 |
-| `dispersion` | 테두리에서 색이 갈라지는 정도 | 0 | 0~0.08. 0보다 크면 세 번 그립니다 |
+직접 만든 유리에는 `attachLens`로 다른 렌즈를 붙일 수 있습니다. 재질에 딸린 렌즈와 겹치지 않도록 `refraction={false}`를 함께 지정하세요.
 
 ```tsx
 import { useEffect, useRef } from "react";
 import { attachLens, GlassSurface } from "mulbit";
 
-function Lens() {
+function Loupe() {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => attachLens(ref.current!, { bezel: 28, depth: 48, dispersion: 0.05 }), []);
-  return (
-    <GlassSurface ref={ref} material="clear" refraction={false} style={{ width: 160, height: 160 }} />
-  );
+  useEffect(() => attachLens(ref.current!, { bezel: 24, dispersion: 0.04 }), []);
+  return <GlassSurface ref={ref} material="clear" shape="pill" refraction={false} style={{ width: 160, height: 160 }} />;
 }
 ```
 
+| 옵션 | 뜻 | 기본값 | 권장하는 범위 |
+| --- | --- | --- | --- |
+| `bezel` | 깎인 테두리의 너비(px). 버튼 크기일 때의 값이고, 판이 크면 1.8배까지 넓어집니다 | 16 | 10~28 |
+| `share` | 테두리가 짧은 변에서 차지할 수 있는 가장 큰 비율 | 0.29 | 0.2~0.4 |
+| `bend` | 맨 끝에서 얼마나 안쪽이 보이는지. 테두리 너비의 배수입니다 | 2.55 | 1.5~3. 1보다 작으면 접히지 않습니다 |
+| `dispersion` | 테두리에서 색이 갈라지는 정도 | 0 | 0~0.1. 0보다 크면 세 번 그립니다 |
+| `light` | 테두리에 맺히는 빛의 세기 | 1 | 0~1.5 |
+| `crisp` | 가운데를 조금도 흐리지 않습니다. 작은 글자를 비춰 볼 때 쓰고, 네 번 더 그립니다 | `false` | |
+| `materialize` | 페이지에 놓일 때 [굴절하며 나타납니다](#motion--materialize) | `false` | |
+
+재질마다 정해진 값은 아래와 같습니다. 나머지 옵션은 기본값을 씁니다. `material.lens.*` 토큰에도 같은 값이 있지만 빌드할 때 스크립트에 들어가므로, CSS에서 덮어써도 바뀌지 않습니다.
+
+| 재질 | `bezel` | `bend` | `light` |
+| --- | --- | --- | --- |
+| `clear` | 16 | 2.4 | 0.4 |
+| `thin` `regular` | 16 | 2.55 | 1 |
+| `thick` | 16 | 2.4 | 1 |
+| `brand` `neutral` `critical` | 13 | 2.2 | 1.4 |
+
+## When to refresh
+
+유리는 자기 크기, 인라인 스타일과 클래스로 바뀐 둥글기, `<html>`에 붙인 `data-mulbit-` 속성을 스스로 알아챕니다. 아래처럼 밖에서 바뀐 것은 `refreshLenses()`로 알려 주세요. 화면의 모든 유리가 다시 살펴봅니다.
+
+- `<html>`이 아닌 요소의 `data-mulbit-transparency`, `data-mulbit-refraction`, `data-mulbit-contrast`, `data-mulbit-glass`를 바꿨을 때
+- 바깥 요소의 클래스나 미디어 쿼리 때문에 유리의 [둥글기만](#radius--radius-and-refraction) 바뀌었을 때
+- 스크립트의 애니메이션으로 유리나 [그 뒤를 옮겼을 때](#adaptivity--moving-things)
+
 ## Performance
 
-비용은 유리의 개수보다 넓이가 좌우합니다. 뒤에서 무언가 움직이는 동안에만 다시 그리고, 화면이 멈춰 있으면 비용이 들지 않습니다. 렌즈는 유리가 화면에 나타날 때 만드므로, 크기가 서로 다른 유리 수십 개가 한꺼번에 나타나면 그만큼 시간이 듭니다.
+비용은 유리의 개수보다 넓이가 좌우합니다. 뒤에서 무언가 움직이는 동안에만 다시 그리고, 화면이 멈춰 있으면 비용이 들지 않습니다. 렌즈는 유리가 화면에 가까워질 때 만드므로, 크기가 서로 다른 유리 수십 개가 한꺼번에 나타나면 그만큼 시간이 듭니다.
 
-- **화면 전체를 덮는 유리는 만들지 마세요.** 뒤를 가리고 싶다면 어두운 막(`color.bg.overlay`)으로 충분합니다. 약 700 × 600px보다 넓은 유리에는 렌즈가 붙지 않습니다.
+- **화면 전체를 덮는 유리는 만들지 마세요.** 뒤를 가리고 싶다면 어두운 막(`color.bg.overlay`)으로 충분합니다. 약 700 × 600px보다 넓은 유리는 굴절 없이 색조만 남습니다. 20px보다 얇은 유리도 굴절하지 않습니다.
 - **반복되는 목록의 항목마다 유리를 쓰지 마세요.** 목록은 불투명한 면으로 두고 그 위의 바 하나만 유리로 만듭니다.
 - **`width`나 `height` 대신 `transform`을 움직이세요.** 크기가 바뀌면 렌즈를 다시 만들어야 하지만 이동과 확대는 그대로 따라옵니다.
 - **`will-change: backdrop-filter`를 쓰지 마세요.** 이 속성이 붙은 요소 안의 유리는 뒤를 보지 못합니다.
 
 사양이 낮은 기기에서는 [굴절을 끌 수 있습니다](#browser-support--turning-it-off).
+
+### In screenshots
+
+그래픽 카드가 없는 헤드리스 Chromium에서 `deviceScaleFactor`를 흉내 내면, 창 밖으로 잘렸거나 작아지거나 돌아간 유리가 잘못 그려집니다. 화면을 찍어 비교하는 테스트에서는 브라우저를 같은 배율로 띄우세요.
+
+```ts title="playwright.config.ts"
+export default {
+  use: {
+    deviceScaleFactor: 2,
+    launchOptions: { args: ["--force-device-scale-factor=2"] },
+  },
+};
+```
+
+## Related
+
+<Cards>
+  <Card href="#material" title="Material">재질마다 다른 색조와 흐림입니다.</Card>
+  <Card href="#adaptivity" title="Adaptivity">뒤에 있는 것을 보고 밝기와 그림자를 맞춥니다.</Card>
+  <Card href="#browser-support" title="Browser Support">굴절을 그리지 못하는 브라우저에서의 모습입니다.</Card>
+</Cards>

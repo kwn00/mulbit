@@ -21,6 +21,18 @@ export const lineBox = (height: string, step: Step): string => `max(${height}, c
 /** One line that ends in an ellipsis. */
 export const truncate: StyleObject = { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
 
+const { color } = vars;
+const forcedGrey: StyleObject = { color: "GrayText" };
+/**
+ * The colour of words that cannot be used. On glass it is seen through, so that it stands out from any of it. Browsers
+ * grey out only their own controls by themselves when the reader has colours of their own.
+ */
+export const disabledText: StyleObject = {
+  color: color.fg.disabled,
+  _onGlass: { color: color.fg.onGlassDisabled, _forcedColors: forcedGrey },
+  _forcedColors: forcedGrey,
+};
+
 /** What a `<button>` brings along and nobody wants. */
 export const resetButton: StyleObject = {
   appearance: "none",

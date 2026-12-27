@@ -1,29 +1,26 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { FOCUS_RING_TRANSITION, focusRingWithin, liquidThumb, text } from "./utils/index.ts";
+import { disabledText, DROP_COLOR, dropFill, dropLens, FOCUS_RING_TRANSITION, lensSize, text, truncate } from "./utils/index.ts";
 
-const { color, dimension, duration, easing, radius } = vars;
-
-/** Only the thumb that is held turns into a lens. The other one of a range has `data-dragging` too. */
-const HELD = "&[data-dragging]:focus-within";
+const { color, dimension, radius } = vars;
 
 /** Half a thumb: what the rail is longer than the way of the thumb's middle, at either end. */
 const HALF = "calc(var(--mulbit-slider-thumb) / 2)";
 
-const size = (thumb: number, height: number, rail: number) => ({
+const size = (thumb: number, height: number, rail: number, lens: readonly [number, number]) => ({
   control: { "--mulbit-slider-thumb": `${thumb}px` },
   track: { height: rail, marginBlock: (height - rail) / 2 },
   thumb: { width: thumb, height },
+  lens: lensSize(...lens),
 });
 
-const LOOKS = `background-color ${duration.d4} ${easing.standard}, box-shadow ${duration.d4} ${easing.standard}, ${FOCUS_RING_TRANSITION}`;
-const LIQUID = `scale ${duration.morph} ${easing.liquid}, ${LOOKS}`;
-const TRAVEL = `${duration.d3} ${easing.standard}`;
+/** How far a thumb is seen from where its value puts it, along the line. The coloured part ends in its middle. */
+const lag = (end: "start" | "end") => `var(--mulbit-slider-lag-${end}, 0px)`;
 
 export default defineSlotRecipe({
   name: "slider",
   description: "정해진 범위에서 대략의 값이나 구간을 밀어서 고릅니다.",
-  slots: ["field", "root", "value", "control", "track", "range", "thumb", "mark", "markLabels", "markLabel"],
+  slots: ["field", "root", "value", "control", "track", "range", "thumb", "lens", "mark", "markLabels", "markLabel"],
   base: {
     /**
      * The label and the value share the first line, although one belongs to the field and the other to the
@@ -38,7 +35,7 @@ export default defineSlotRecipe({
       },
     },
     root: { display: "contents" },
-    value: { gridColumn: 2, ...text("t4", "medium"), color: color.fg.neutralMuted, fontVariantNumeric: "tabular-nums", ".mulbit-glass &": { color: color.fg.onGlassMuted }, _disabled: { color: color.fg.disabled } },
+    value: { gridColumn: 2, ...text("t4", "medium"), color: color.fg.neutralMuted, fontVariantNumeric: "tabular-nums", _onGlass: { color: color.fg.onGlassMuted }, _disabled: disabledText },
     control: {
       gridColumn: "1 / -1",
       // A grid keeps the margins of the track and of the labels under it apart. The labels would touch the thumb.
@@ -75,37 +72,41 @@ export default defineSlotRecipe({
       },
     },
     range: {
-      transition: `width ${TRAVEL}, inset-inline-start ${TRAVEL}`,
-      "&[data-dragging]:not([data-stepped])": { transition: "none" },
-      _reducedMotion: { "&, &[data-dragging]": { transition: "none" } },
       _before: {
         content: '""',
         position: "absolute",
         insetBlock: 0,
         insetInlineStart: `calc(${HALF} * -1)`,
-        insetInlineEnd: 0,
-        borderStartStartRadius: radius.full,
-        borderEndStartRadius: radius.full,
+        insetInlineEnd: `calc(${lag("end")} * -1)`,
+        // Round at the end as well, where the lens shows it.
+        borderRadius: radius.full,
         background: "var(--mulbit-slider-fill)",
-        _forcedColors: { background: "Highlight" },
+        transition: DROP_COLOR,
+        ":has(> [data-lifted=up]) > &": { background: "var(--mulbit-slider-fill-pressed)" },
+        _forcedColors: { "&, :has(> [data-lifted=up]) > &": { background: "Highlight" } },
       },
       // Between two thumbs it goes from the middle of one to the middle of the other.
-      "&[data-range]::before": { insetInlineStart: 0, borderRadius: 0 },
+      "&[data-range]::before": { insetInlineStart: lag("start") },
     },
     thumb: {
-      ...liquidThumb(HELD, "1.28"),
-      ...focusRingWithin(),
-      "--mulbit-glass-solid": color.palette.staticWhite,
       borderRadius: radius.full,
-      transition: `inset-inline-start ${TRAVEL}, ${LIQUID}`,
-      "&[data-dragging]:not([data-stepped])": { transition: LIQUID },
-      _reducedMotion: { "&, &[data-dragging]": { transition: LOOKS }, [HELD]: { scale: "1" } },
-      "@media (forced-colors: active)": {
-        background: "ButtonText",
-        outlineWidth: 0,
-        _focusWithin: { outlineColor: "Highlight", outlineWidth: "2px" },
+      outline: "none",
+      // The ring goes along with the drop, and not ahead of it.
+      _before: {
+        content: '""',
+        position: "absolute",
+        inset: 0,
+        borderRadius: radius.full,
+        outline: "2px solid transparent",
+        outlineOffset: "2px",
+        transform: "var(--mulbit-drop-fill, none)",
+        transition: FOCUS_RING_TRANSITION,
+        _forcedColors: { outlineWidth: 0 },
       },
+      _focusWithin: { _before: { outlineColor: color.stroke.focusRing, _forcedColors: { outlineColor: "Highlight", outlineWidth: "2px" } } },
+      _after: { ...dropFill, content: '""', position: "absolute", inset: 0, _forcedColors: { background: "ButtonText" } },
     },
+    lens: dropLens("plain"),
     mark: {
       position: "absolute",
       top: "50%",
@@ -125,18 +126,18 @@ export default defineSlotRecipe({
       width: 0,
       whiteSpace: "nowrap",
       color: color.fg.neutralMuted,
-      ".mulbit-glass &": { color: color.fg.onGlassMuted },
+      _onGlass: { color: color.fg.onGlassMuted },
       // At the ends a short label is centred under the thumb, and a long one grows inwards from the end of the rail.
-      "&:is([data-edge=start],[data-edge=end])": { width: "auto", minWidth: "var(--mulbit-slider-thumb)" },
+      "&:is([data-edge=start],[data-edge=end])": { display: "block", width: "auto", minWidth: "var(--mulbit-slider-thumb)", maxWidth: `calc(50% + ${HALF})`, textAlign: "center", ...truncate },
       "&[data-edge=start]": { insetInlineStart: `calc(${HALF} * -1)` },
       "&[data-edge=end]": { insetInlineEnd: `calc(${HALF} * -1)` },
     },
   },
   variants: {
-    size: { small: size(28, 20, 4), medium: size(36, 26, 6) },
+    size: { small: size(24, 20, 5, [30, 26]), medium: size(28, 24, 7, [36, 30]) },
     tone: {
-      brand: { control: { "--mulbit-slider-fill": color.bg.brandSolid } },
-      neutral: { control: { "--mulbit-slider-fill": color.bg.neutralSolid } },
+      brand: { control: { "--mulbit-slider-fill": color.bg.brandSolid, "--mulbit-slider-fill-pressed": color.bg.brandSolidPressed } },
+      neutral: { control: { "--mulbit-slider-fill": color.bg.neutralSolid, "--mulbit-slider-fill-pressed": color.bg.neutralSolidPressed } },
     },
   },
   defaultVariants: { size: "medium", tone: "brand" },

@@ -8,7 +8,7 @@ export default function DoOneHeight() {
         <ListItem title="오리발" />
         <ListItem title="구명조끼" />
       </List>
-      <ActionButton variant="glass" style={{ position: "absolute", right: 12, bottom: 12 }}>
+      <ActionButton style={{ position: "absolute", right: 12, bottom: 12 }}>
         준비물 추가
       </ActionButton>
     </div>

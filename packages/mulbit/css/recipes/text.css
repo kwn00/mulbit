@@ -134,7 +134,7 @@
       color: var(--mulbit-color-fg-neutral-muted);
     }
 
-    .mulbit-glass .mulbit-text--tone_neutralMuted {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-text--tone_neutralMuted {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 
@@ -142,7 +142,7 @@
       color: var(--mulbit-color-fg-neutral-subtle);
     }
 
-    .mulbit-glass .mulbit-text--tone_neutralSubtle {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-text--tone_neutralSubtle {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 
@@ -150,7 +150,7 @@
       color: var(--mulbit-color-fg-brand);
     }
 
-    .mulbit-glass .mulbit-text--tone_brand {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-text--tone_brand {
       color: var(--mulbit-color-fg-brand-contrast);
     }
 
@@ -158,7 +158,7 @@
       color: var(--mulbit-color-fg-informative);
     }
 
-    .mulbit-glass .mulbit-text--tone_informative {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-text--tone_informative {
       color: var(--mulbit-color-fg-informative-contrast);
     }
 
@@ -166,7 +166,7 @@
       color: var(--mulbit-color-fg-positive);
     }
 
-    .mulbit-glass .mulbit-text--tone_positive {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-text--tone_positive {
       color: var(--mulbit-color-fg-positive-contrast);
     }
 
@@ -174,7 +174,7 @@
       color: var(--mulbit-color-fg-warning);
     }
 
-    .mulbit-glass .mulbit-text--tone_warning {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-text--tone_warning {
       color: var(--mulbit-color-fg-warning-contrast);
     }
 
@@ -182,7 +182,7 @@
       color: var(--mulbit-color-fg-critical);
     }
 
-    .mulbit-glass .mulbit-text--tone_critical {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-text--tone_critical {
       color: var(--mulbit-color-fg-critical-contrast);
     }
 

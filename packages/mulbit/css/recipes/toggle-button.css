@@ -87,7 +87,7 @@
       margin-inline-end: -2px;
     }
 
-    .mulbit-toggle-button__icon.mulbit-toggle-button__icon {
+    .mulbit-toggle-button__icon.mulbit-toggle-button__icon.mulbit-toggle-button__icon {
       grid-template-rows: minmax(0, 1fr);
       display: grid;
     }
@@ -187,14 +187,21 @@
         forced-color-adjust: none;
         background: highlight;
       }
+
+      @media (hover: hover) and (pointer: fine) {
+        .mulbit-toggle-button__root--variant_filled[data-pressed]:not([data-popup-open]):hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+          background: highlight;
+        }
+      }
+
+      .mulbit-toggle-button__root--variant_filled[data-pressed]:not([data-popup-open]):active:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+        background: highlight;
+      }
     }
 
     .mulbit-toggle-button__root--variant_glass {
       --mulbit-lit-veil-color: var(--mulbit-material-glow-press);
-      --mulbit-lit-veil-on: .5;
-      --mulbit-lit-color: var(--mulbit-material-rim-bright);
-      --mulbit-lit-strength: .9;
-      background-image: none;
+      --mulbit-lit-veil-on: .4;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -213,11 +220,10 @@
       }
     }
 
-    .mulbit-glass .mulbit-toggle-button__root--variant_glass {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-toggle-button__root--variant_glass {
       --mulbit-lit-rim: transparent;
       --mulbit-lit-veil-color: var(--mulbit-color-bg-neutral-alpha);
       --mulbit-lit-veil-on: 1;
-      --mulbit-lit-strength: 0;
     }
 
     @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
@@ -225,25 +231,21 @@
         --mulbit-lit-rim: transparent;
         --mulbit-lit-veil-color: var(--mulbit-color-bg-neutral-alpha);
         --mulbit-lit-veil-on: 1;
-        --mulbit-lit-strength: 0;
       }
     }
 
-    [data-mulbit-transparency="reduced"] .mulbit-toggle-button__root--variant_glass {
+    :is([data-mulbit-transparency="reduced"], [data-mulbit-transparency="none"], [data-mulbit-contrast="more"]) .mulbit-toggle-button__root--variant_glass {
       --mulbit-lit-rim: transparent;
       --mulbit-lit-veil-color: var(--mulbit-color-bg-neutral-alpha);
       --mulbit-lit-veil-on: 1;
-      --mulbit-lit-strength: 0;
     }
 
     .mulbit-toggle-button__root--variant_glass[data-pressed]:not([data-popup-open]) {
       --mulbit-lit-veil-color: var(--mulbit-toggle-veil);
       --mulbit-lit-veil-on: .7;
-      --mulbit-lit-color: var(--mulbit-material-rim-bright);
-      --mulbit-lit-strength: .26;
     }
 
-    .mulbit-glass .mulbit-toggle-button__root--variant_glass[data-pressed]:not([data-popup-open]) {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-toggle-button__root--variant_glass[data-pressed]:not([data-popup-open]) {
       --mulbit-lit-rim: transparent;
       --mulbit-lit-veil-color: var(--mulbit-toggle-fill-pressed);
     }
@@ -255,7 +257,7 @@
       }
     }
 
-    [data-mulbit-transparency="reduced"] .mulbit-toggle-button__root--variant_glass[data-pressed]:not([data-popup-open]) {
+    :is([data-mulbit-transparency="reduced"], [data-mulbit-transparency="none"], [data-mulbit-contrast="more"]) .mulbit-toggle-button__root--variant_glass[data-pressed]:not([data-popup-open]) {
       --mulbit-lit-rim: transparent;
       --mulbit-lit-veil-color: var(--mulbit-toggle-fill-pressed);
     }
@@ -264,6 +266,16 @@
       .mulbit-toggle-button__root--variant_glass[data-pressed]:not([data-popup-open]) {
         color: highlighttext;
         forced-color-adjust: none;
+        background: highlight;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .mulbit-toggle-button__root--variant_glass[data-pressed]:not([data-popup-open]):hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+          background: highlight;
+        }
+      }
+
+      .mulbit-toggle-button__root--variant_glass[data-pressed]:not([data-popup-open]):active:not(:disabled, [data-disabled], [aria-disabled="true"]) {
         background: highlight;
       }
     }
@@ -283,30 +295,6 @@
       transition: opacity var(--mulbit-duration-color) var(--mulbit-easing-standard);
       position: absolute;
       inset: 0;
-    }
-
-    .mulbit-toggle-button__label--variant_glass:after {
-      content: "";
-      z-index: -1;
-      border-radius: inherit;
-      pointer-events: none;
-      background: radial-gradient(circle at var(--mulbit-glass-x, 50%) var(--mulbit-glass-y, 50%), var(--mulbit-lit-color), transparent calc(var(--mulbit-glass-glow) * 100%));
-      opacity: 0;
-      transition: opacity var(--mulbit-duration-d8) var(--mulbit-easing-standard), --mulbit-glass-glow 0s var(--mulbit-duration-d8);
-      position: absolute;
-      inset: 0;
-    }
-
-    :active:not(:disabled, [data-disabled], [aria-disabled="true"]) > .mulbit-toggle-button__label--variant_glass:after {
-      opacity: var(--mulbit-lit-strength);
-      --mulbit-glass-glow: 1;
-      transition: opacity var(--mulbit-duration-d1) var(--mulbit-easing-standard), --mulbit-glass-glow var(--mulbit-duration-d8) var(--mulbit-easing-enter);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .mulbit-toggle-button__label--variant_glass:after {
-        --mulbit-glass-glow: 1;
-      }
     }
 
     .mulbit-toggle-button__root--size_xsmall {
@@ -449,6 +437,86 @@
         color: canvas;
         background: graytext;
       }
+    }
+
+    .mulbit-toggle-button__icon--size_xsmall.mulbit-toggle-button__icon--layout_iconOnly {
+      width: var(--mulbit-dimension-x4_5);
+      height: var(--mulbit-dimension-x4_5);
+      min-width: var(--mulbit-dimension-x4_5);
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+    }
+
+    .mulbit-toggle-button__icon--size_xsmall.mulbit-toggle-button__icon--layout_iconOnly > svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mulbit-toggle-button__icon--size_xsmall.mulbit-toggle-button__icon--layout_iconOnly:is(:has(.mulbit-avatar__root), :not(:has(svg))) {
+      width: auto;
+    }
+
+    .mulbit-toggle-button__icon--size_small.mulbit-toggle-button__icon--layout_iconOnly {
+      width: var(--mulbit-dimension-x5);
+      height: var(--mulbit-dimension-x5);
+      min-width: var(--mulbit-dimension-x5);
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+    }
+
+    .mulbit-toggle-button__icon--size_small.mulbit-toggle-button__icon--layout_iconOnly > svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mulbit-toggle-button__icon--size_small.mulbit-toggle-button__icon--layout_iconOnly:is(:has(.mulbit-avatar__root), :not(:has(svg))) {
+      width: auto;
+    }
+
+    .mulbit-toggle-button__icon--size_medium.mulbit-toggle-button__icon--layout_iconOnly {
+      width: var(--mulbit-dimension-x6);
+      height: var(--mulbit-dimension-x6);
+      min-width: var(--mulbit-dimension-x6);
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+    }
+
+    .mulbit-toggle-button__icon--size_medium.mulbit-toggle-button__icon--layout_iconOnly > svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mulbit-toggle-button__icon--size_medium.mulbit-toggle-button__icon--layout_iconOnly:is(:has(.mulbit-avatar__root), :not(:has(svg))) {
+      width: auto;
+    }
+
+    .mulbit-toggle-button__icon--size_large.mulbit-toggle-button__icon--layout_iconOnly {
+      width: var(--mulbit-dimension-x7);
+      height: var(--mulbit-dimension-x7);
+      min-width: var(--mulbit-dimension-x7);
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+    }
+
+    .mulbit-toggle-button__icon--size_large.mulbit-toggle-button__icon--layout_iconOnly > svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mulbit-toggle-button__icon--size_large.mulbit-toggle-button__icon--layout_iconOnly:is(:has(.mulbit-avatar__root), :not(:has(svg))) {
+      width: auto;
     }
   }
 }

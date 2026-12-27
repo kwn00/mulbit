@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { FOCUS_RING_TRANSITION, focusRing, iconSlot, resetButton, text, touchTarget } from "./utils/index.ts";
+import { corners, FOCUS_RING_TRANSITION, focusRing, iconSlot, resetButton, text, touchTarget } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, material, radius, scale, zIndex } = vars;
 
@@ -25,7 +25,7 @@ const small = "calc(1 - min(var(--toast-index), 4) * .07)";
 /** Where it comes from and goes to: a little towards the edge of the screen. */
 const gone = at("0px", "calc(var(--mulbit-snackbar-away) * -70%)", ".8");
 
-const moves = `transform ${duration.morph} ${easing.liquid}, opacity ${duration.enter} ${easing.enter}, width ${duration.morph} ${easing.standard}, height ${duration.morph} ${easing.standard}, ${FOCUS_RING_TRANSITION}`;
+const moves = `transform ${duration.morph} ${easing.liquid}, opacity ${duration.enter} ${easing.enter}, width ${duration.morph} ${easing.standard}, height ${duration.morph} ${easing.standard}, border-radius ${duration.morph} ${easing.standard}, corner-shape ${duration.morph} ${easing.standard}, ${FOCUS_RING_TRANSITION}`;
 
 export default defineSlotRecipe({
   name: "snackbar",
@@ -57,6 +57,9 @@ export default defineSlotRecipe({
       width: "var(--mulbit-snackbar-front-width, fit-content)",
       height: "var(--mulbit-snackbar-front-height, auto)",
       borderRadius: radius.r6,
+      cornerShape: "round",
+      // One line is a pill, whose ends are round. The component says when there is more in it, or in the one in front.
+      "&[data-tall][data-expanded], [data-front-tall] > &:not([data-expanded])": { ...corners(radius.r6) },
       pointerEvents: "auto",
       userSelect: "none",
       touchAction: "none",
@@ -70,8 +73,10 @@ export default defineSlotRecipe({
       },
       // In the stack only the edge of the ones behind is seen, so the tint of the rest runs out: it would
       // shine through the glass in front. A size can be animated, which a gradient cannot.
-      "--mulbit-glass-tint": `linear-gradient(var(--mulbit-snackbar-under), ${material.tint.regular} 30%, transparent 70%)`,
+      "--mulbit-glass-tint": `linear-gradient(var(--mulbit-snackbar-under), ${material.tint.thick} 30%, transparent 70%)`,
       backgroundSize: "100% 400%",
+      // Glass with a lens has its colour from a filter and no tint.
+      _lens: { "--mulbit-glass-tint": "transparent" },
       "&:not([data-front],[data-expanded],[data-ending-style])": {
         backgroundSize: "100% 100%",
         transition: `${moves}, background-size ${duration.morph} ${easing.standard}`,
@@ -105,6 +110,7 @@ export default defineSlotRecipe({
       height: "100%",
       overflow: "hidden",
       borderRadius: "inherit",
+      cornerShape: "inherit",
     },
     // Always as large as it would like to be, whatever the size of the pill is just now.
     content: {

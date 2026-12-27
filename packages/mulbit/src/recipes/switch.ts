@@ -1,24 +1,27 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { FOCUS_RING_TRANSITION, focusRing, liquidThumb, text, touchTarget } from "./utils/index.ts";
+import { disabledText, DROP_COLOR, dropFill, dropLens, FOCUS_RING_TRANSITION, focusRing, lensSize, sunkenTrack, text, touchTarget } from "./utils/index.ts";
 
-const { color, dimension, duration, easing, radius } = vars;
+const { color, dimension, radius } = vars;
 
-/** Pressed anywhere on its row, but not on a link in the label. */
-const HELD = "label:active:not(:has([data-disabled],[data-readonly],a:active,button:active)) &, :active:not([data-disabled],[data-readonly]) > &";
-
-const size = (width: number, height: number, thumb: number, step: "t4" | "t5") => ({
+/** The thumb is a wide pill with 2px of the track round it. The lens it lifts into is half as large again. */
+const size = (width: number, height: number, thumb: number, lens: readonly [number, number], step: "t4" | "t5") => ({
   root: { gap: dimension.x2_5, ...text(step) },
-  control: { width, height, "--mulbit-switch-travel": `${width - thumb - 6}px` },
-  thumb: { width: thumb, height: height - 6 },
+  control: { width, height, "--mulbit-switch-travel": `${width - thumb - 4}px` },
+  thumb: { width: thumb, height: height - 4 },
+  lens: lensSize(...lens),
   // The first line of the label is level with the middle of the switch.
   text: { paddingBlock: `calc((${height}px - 1lh) / 2)` },
 });
 
+/** The side it is on, or the one it is being dragged to. */
+const ON = "&:is([data-checked]:not([data-toward=off]),[data-toward=on])";
+const HELD = "[data-lifted=up]";
+
 export default defineSlotRecipe({
   name: "switch",
   description: "누르는 즉시 적용되는 켜기와 끄기입니다.",
-  slots: ["root", "control", "thumb", "text", "label", "description"],
+  slots: ["root", "control", "track", "thumb", "lens", "text", "label", "description"],
   base: {
     root: {
       position: "relative",
@@ -29,7 +32,7 @@ export default defineSlotRecipe({
       cursor: "pointer",
       userSelect: "none",
       "&:has([data-readonly])": { cursor: "default" },
-      "&:has([data-disabled])": { color: color.fg.disabled, cursor: "not-allowed" },
+      "&:has([data-disabled])": { ...disabledText, cursor: "not-allowed" },
     },
     control: {
       ...focusRing(),
@@ -37,59 +40,63 @@ export default defineSlotRecipe({
       position: "relative",
       display: "inline-flex",
       flexShrink: 0,
-      padding: "3px",
+      padding: "2px",
       border: 0,
       borderRadius: radius.full,
-      background: color.bg.onGlassWeakPressed,
+      "--mulbit-switch-track": color.bg.onGlassWeakPressed,
       cursor: "inherit",
-      transition: `background-color ${duration.d4} ${easing.standard}, ${FOCUS_RING_TRANSITION}`,
-      _checked: { background: "var(--mulbit-switch-fill)" },
+      // A drag sideways turns the switch and does not move the page.
+      touchAction: "pan-y",
+      transition: FOCUS_RING_TRANSITION,
+      [ON]: { "--mulbit-switch-track": "var(--mulbit-switch-fill)", [`&${HELD}`]: { "--mulbit-switch-track": "var(--mulbit-switch-fill-pressed)" } },
       "&[data-disabled]": { opacity: 0.45 },
       "@media (forced-colors: active)": {
-        padding: "2px",
+        padding: "1px",
         border: "1px solid ButtonText",
         outlineWidth: 0,
         _focusVisible: { outlineColor: "Highlight", outlineWidth: "2px" },
-        _checked: { background: "Highlight", borderColor: "Highlight" },
+        "--mulbit-switch-track": "Canvas",
+        [ON]: { "--mulbit-switch-track": "Highlight", borderColor: "Highlight", [`&${HELD}`]: { "--mulbit-switch-track": "Highlight" } },
       },
     },
+    track: { ...sunkenTrack({ background: "var(--mulbit-switch-track)", transition: DROP_COLOR, _forcedColors: { forcedColorAdjust: "none" } }), zIndex: "auto" },
     thumb: {
-      ...liquidThumb(HELD, "1.24"),
-      "--mulbit-glass-solid": color.palette.staticWhite,
+      position: "relative",
       display: "block",
       borderRadius: radius.full,
       outline: "none",
-      translate: "0 0",
       _checked: {
         translate: "var(--mulbit-switch-travel) 0",
         '[dir="rtl"] &': { translate: "calc(var(--mulbit-switch-travel) * -1) 0" },
       },
-      "@media (forced-colors: active)": { background: "ButtonText", _checked: { background: "HighlightText" } },
+      _after: {
+        ...dropFill,
+        content: '""',
+        position: "absolute",
+        inset: 0,
+        _forcedColors: { background: "ButtonText" },
+      },
+      _forcedColors: { _checked: { _after: { background: "HighlightText" } } },
     },
+    lens: dropLens("prism"),
     text: { display: "flex", flexDirection: "column", gap: "2px", minWidth: 0, wordBreak: "keep-all", overflowWrap: "anywhere" },
     label: {},
     description: {
       ...text("t3"),
       color: color.fg.neutralMuted,
       textWrap: "pretty",
-      ".mulbit-glass &": { color: color.fg.onGlassMuted },
+      _onGlass: { color: color.fg.onGlassMuted },
       "label:has([data-disabled]) &": { color: "inherit" },
     },
   },
   variants: {
-    size: { small: size(46, 26, 26, "t4"), medium: size(58, 32, 34, "t5") },
+    size: { small: size(52, 24, 32, [48, 30], "t4"), medium: size(64, 28, 38, [60, 38], "t5") },
     tone: {
-      brand: { control: { "--mulbit-switch-fill": color.bg.brandSolid } },
+      brand: { control: { "--mulbit-switch-fill": color.bg.brandSolid, "--mulbit-switch-fill-pressed": color.bg.brandSolidPressed } },
       neutral: {
-        control: { "--mulbit-switch-fill": color.bg.neutralSolid },
+        control: { "--mulbit-switch-fill": color.bg.neutralSolid, "--mulbit-switch-fill-pressed": color.bg.neutralSolidPressed },
         // In the dark theme the track is as white as the drop, which then has to be black.
-        thumb: {
-          _checked: {
-            "--mulbit-glass-tint": color.fg.onNeutralSolid,
-            "--mulbit-glass-solid": color.fg.onNeutralSolid,
-            '[data-mulbit-transparency="reduced"] &': { background: color.fg.onNeutralSolid },
-          },
-        },
+        thumb: { _checked: { _after: { background: color.fg.onNeutralSolid } } },
       },
     },
     labelPosition: { end: {}, start: { root: { flexDirection: "row-reverse", justifyContent: "space-between", width: "100%" } } },

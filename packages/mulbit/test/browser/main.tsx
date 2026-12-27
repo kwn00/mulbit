@@ -1,6 +1,6 @@
 /**
  * Scenes to look at and to test in a real browser, one file each in `scenes/`:
- *   /?scene=action-button&theme=dark&bg=reef&refraction=off&transparency=reduced
+ *   /?scene=action-button&theme=dark&bg=reef&refraction=off&transparency=reduced&contrast=more
  */
 import { type ComponentType, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -11,7 +11,7 @@ const query = new URLSearchParams(location.search);
 const name = query.get("scene") ?? "";
 const html = document.documentElement;
 html.setAttribute("data-mulbit-theme", query.get("theme") ?? "light");
-for (const setting of ["refraction", "transparency"]) {
+for (const setting of ["refraction", "transparency", "contrast"]) {
   const value = query.get(setting);
   if (value) html.setAttribute(`data-mulbit-${setting}`, value);
 }

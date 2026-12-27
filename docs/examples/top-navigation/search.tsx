@@ -7,17 +7,19 @@ export default function Search() {
   const [word, setWord] = useState("");
 
   return (
-    <div style={{ width: "min(100%, 360px)", height: 320, borderRadius: 36, overflow: "auto", isolation: "isolate", background: "var(--mulbit-color-bg-layer-default)" }}>
-      <TopNavigation.Root align="start" leading={<TopNavigation.BackButton />}>
-        <SearchField variant="glass" size="medium" placeholder="물가 이름" value={word} onValueChange={setWord} />
-      </TopNavigation.Root>
-      <List aria-label="찾은 물가">
-        {places
-          .filter((place) => place.includes(word.trim()))
-          .map((place) => (
-            <ListItem key={place} title={place} />
-          ))}
-      </List>
+    <div style={{ width: "min(100%, 360px)", height: 320, borderRadius: 36, overflow: "hidden", isolation: "isolate", background: "var(--mulbit-color-bg-layer-default)" }}>
+      <div style={{ height: "100%", overflowY: "auto" }}>
+        <TopNavigation.Root align="start" leading={<TopNavigation.BackButton />}>
+          <SearchField variant="glass" size="medium" placeholder="물가 이름" value={word} onValueChange={setWord} />
+        </TopNavigation.Root>
+        <List aria-label="찾은 물가">
+          {places
+            .filter((place) => place.includes(word.trim()))
+            .map((place) => (
+              <ListItem key={place} title={place} />
+            ))}
+        </List>
+      </div>
     </div>
   );
 }

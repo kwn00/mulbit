@@ -29,6 +29,8 @@ export const conditions = {
   _ending: ["&[data-ending-style]"],
   /** A lens is on this pane: it bends what lies behind it, so it needs less blur. */
   _lens: ["&[data-lens]"],
+  /** It lies on glass: in a pane, or in an element whose glass is a layer behind what is in it. */
+  _onGlass: [":is(.mulbit-glass, .mulbit-on-glass) &"],
   _placeholder: ["&::placeholder"],
   _before: ["&::before"],
   _after: ["&::after"],

@@ -8,13 +8,15 @@ const icon = (d: string) => (
 
 function Screen({ rows, ...bar }: TopNavigationRootProps & { rows: string[] }) {
   return (
-    <div style={{ height: 280, borderRadius: 32, overflow: "auto", isolation: "isolate", background: "var(--mulbit-color-bg-layer-default)" }}>
-      <TopNavigation.Root headingLevel={2} {...bar} />
-      <List aria-label={`${bar.title} 목록`}>
-        {rows.map((row) => (
-          <ListItem key={row} title={row} />
-        ))}
-      </List>
+    <div style={{ height: 280, borderRadius: 32, overflow: "hidden", isolation: "isolate", background: "var(--mulbit-color-bg-layer-default)" }}>
+      <div style={{ height: "100%", overflowY: "auto" }}>
+        <TopNavigation.Root headingLevel={2} {...bar} />
+        <List aria-label={`${bar.title} 목록`}>
+          {rows.map((row) => (
+            <ListItem key={row} title={row} />
+          ))}
+        </List>
+      </div>
     </div>
   );
 }

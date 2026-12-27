@@ -1,5 +1,5 @@
 SegmentedControlProps:
-  onValueChange: 다른 항목을 골랐을 때 불립니다. 고른 항목의 `value`가 첫 번째 인자입니다.
+  onValueChange: 다른 항목을 골랐을 때 불립니다. 고른 항목의 `value`가 첫 번째 인자입니다. 끌어서 고르면 손을 뗄 때 한 번 불립니다.
   variant: '바탕. `filled`는 카드와 Dialog 안에, `glass`는 내용 위에 떠 있을 때 씁니다.'
   value: 고른 항목의 `value`. 직접 관리할 때 씁니다.
   defaultValue: 처음에 골라둘 항목의 `value`

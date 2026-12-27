@@ -15,14 +15,15 @@ AlertDialogTriggerProps:
 AlertDialogContentProps:
   title: '한 줄로 된 물음. "사진을 삭제할까요?"처럼 씁니다.'
   description: 그 뒤에 일어날 일. 되돌릴 수 없다면 여기에 적습니다.
-  children: 답하는 버튼. `AlertDialog.Cancel` 다음에 `AlertDialog.Action`을 놓습니다.
-  size: 최대 너비. 차례로 320, 440px입니다.
+  children: 답하는 버튼. `AlertDialog.Cancel` 다음에 `AlertDialog.Action`을 놓습니다. `anchored`면 마지막 버튼이 맨 위에 옵니다.
+  anchored: 누른 버튼에서 자라나 그 자리를 덮습니다. 답은 위아래로 쌓이고, 바깥을 누르면 취소와 같습니다. 코드로 열면 화면 가운데에 뜹니다.
+  size: 최대 너비. 차례로 320, 440px입니다. `anchored`면 언제나 240px입니다.
   initialFocus: 열릴 때 초점이 갈 곳. 지정하지 않으면 취소 버튼입니다.
   finalFocus: 닫힌 뒤 초점이 갈 곳. 지정하지 않으면 트리거로, 트리거가 사라졌다면 그것을 둘러싼 가장 가까운 요소나 `<main>`으로 갑니다.
 AlertDialogCancelProps:
   disabled: 누를 수 없는 상태. 행동을 처리하는 동안에는 저절로 켜집니다.
   icon: 라벨 대신 놓이는 아이콘. `aria-label`이 꼭 필요합니다.
 AlertDialogActionProps:
-  tone: 무언가를 없애는 행동이면 `critical`을 씁니다.
+  tone: 무언가를 없애는 행동이면 `critical`을 씁니다. `anchored`인 창에서는 글자만 붉어집니다.
   onClick: 물은 일을 실행합니다. 프로미스를 돌려주면 끝날 때까지 기다리고, 실패하거나 `false`를 돌려주면 창을 닫지 않습니다.
   icon: 라벨 대신 놓이는 아이콘. `aria-label`이 꼭 필요합니다.

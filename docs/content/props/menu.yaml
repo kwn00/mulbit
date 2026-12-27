@@ -23,9 +23,9 @@ MenuTriggerProps:
   closeDelay: 마우스가 떠나고 닫힐 때까지의 시간(ms). `openOnHover`와 함께 씁니다.
 MenuContentProps:
   size: '한 줄의 크기. `small`은 마우스로 쓰는 빽빽한 화면에 씁니다.'
-  side: 트리거의 어느 쪽으로 열지. 자리가 모자라면 반대쪽으로 열립니다.
+  side: 트리거에서 어느 쪽으로 열지. 자리가 모자라면 반대쪽으로 열립니다.
   align: 트리거의 어느 끝에 맞출지
-  sideOffset: 트리거와의 간격(px)
+  sideOffset: '`"over"`는 트리거를 덮고, 닫히면 트리거가 돌아옵니다. 숫자는 트리거와의 간격(px)이고 트리거는 그대로 보입니다.'
   alignOffset: 맞춘 끝에서 옆으로 옮기는 거리(px)
   collisionPadding: 화면 가장자리와 적어도 이만큼 띄웁니다(px).
   finalFocus: 닫힌 뒤 초점이 갈 곳. 지정하지 않으면 트리거로, 트리거가 사라졌다면 그것을 둘러싼 가장 가까운 요소나 `<main>`으로 갑니다.
@@ -91,7 +91,7 @@ MenuSubTriggerProps:
 MenuSubContentProps:
   side: '항목의 어느 쪽으로 열지. `inline-end`는 글을 읽는 방향의 끝 쪽입니다.'
   align: '항목의 어느 끝에 맞출지. `start`는 위쪽입니다.'
-  sideOffset: 항목과의 간격(px)
-  alignOffset: 맞춘 끝에서 옮기는 거리(px). -8이면 하위 메뉴의 첫 항목이 연 항목과 나란히 놓입니다.
+  sideOffset: '항목과의 간격(px). 기본값이면 바깥 메뉴의 가장자리에서 조금 떨어집니다. `"over"`는 연 항목을 덮습니다.'
+  alignOffset: 맞춘 끝에서 옮기는 거리(px). 기본값이면 하위 메뉴의 첫 항목이 연 항목과 나란히 놓입니다.
   collisionPadding: 화면 가장자리와 적어도 이만큼 띄웁니다(px).
   finalFocus: 닫힌 뒤 초점이 갈 곳. 지정하지 않으면 연 항목으로 돌아갑니다.

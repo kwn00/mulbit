@@ -5,6 +5,7 @@ import { forwardRef, type ReactNode } from "react";
 import { badge, type BadgeVariants } from "../../generated/recipes/badge.ts";
 import { useGlass } from "../../glass/use-glass.ts";
 import { cx } from "../../utils/class-name.ts";
+import { useMergedRefs } from "../../utils/refs.ts";
 import type { RenderProps } from "../../utils/types.ts";
 
 export interface BadgeProps extends RenderProps<"span">, BadgeVariants {
@@ -30,13 +31,13 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
   const [variants, rest] = badge.split(props);
   const classes = badge(variants);
   // Coloured words need deeper glass than black ones to be read over any picture.
-  const material = (variants.tone ?? badge.defaults.tone) === "neutral" ? "thin" : "regular";
+  const material = (variants.tone ?? badge.defaults.tone) === "neutral" ? "thin" : "thick";
   // Too small for a lens: its rim would be all there is.
   const pane = useGlass({ material, elevation: "flat", refraction: false, disabled: variants.variant !== "glass" });
   return useRender({
     defaultTagName: "span",
     render,
-    ref: [ref, pane.ref],
+    ref: useMergedRefs<HTMLElement>(ref, pane.ref),
     props: {
       ...rest,
       className: cx(pane.className, classes.root, className),

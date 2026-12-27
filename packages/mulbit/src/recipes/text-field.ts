@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe, type StyleObject } from "../recipe/define.ts";
-import { FOCUS_RING_TRANSITION, focusRing, iconSlot, lineBox, resetButton, text } from "./utils/index.ts";
+import { corners, disabledText, FOCUS_RING_TRANSITION, focusRing, iconSlot, lineBox, resetButton, text } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, radius } = vars;
 
@@ -35,6 +35,7 @@ export function fieldBox(active: string): StyleObject {
       position: "absolute",
       inset: 0,
       borderRadius: "inherit",
+      cornerShape: "inherit",
       pointerEvents: "none",
       ...edge("1px", color.stroke.neutralWeak),
       transition: `box-shadow ${duration.color} ${easing.standard}`,
@@ -45,7 +46,7 @@ export function fieldBox(active: string): StyleObject {
     // What can only be read is not a well to write in.
     "&:is([data-readonly],:has(:is(input,textarea):read-only:not(:disabled)))": { background: color.bg.transparent },
     [DISABLED]: {
-      color: color.fg.disabled,
+      ...disabledText,
       background: color.bg.onGlassWeak,
       cursor: "not-allowed",
       // Glass that cannot be used is flat.
@@ -76,7 +77,7 @@ export const fieldInput: StyleObject = {
   letterSpacing: "inherit",
   cursor: "inherit",
   _placeholder: { color: color.fg.placeholder, opacity: 1 },
-  ".mulbit-glass &::placeholder": { color: color.fg.onGlassMuted },
+  ":is(.mulbit-glass, .mulbit-on-glass) &::placeholder": { color: color.fg.onGlassMuted },
   "&:disabled::placeholder": { color: "inherit" },
   _forcedColors: { "&:disabled": { color: "GrayText" } },
   // The browser paints its own colours over what it filled in. They wait until it no longer matters.
@@ -87,7 +88,7 @@ const beside: StyleObject = {
   flexShrink: 0,
   color: color.fg.neutralMuted,
   userSelect: "none",
-  ".mulbit-glass &": { color: color.fg.onGlassMuted },
+  _onGlass: { color: color.fg.onGlassMuted },
   ":has(> :disabled) > &": { color: "inherit" },
 };
 
@@ -128,7 +129,7 @@ export default defineSlotRecipe({
       userSelect: "none",
       transition: `color ${duration.color} ${easing.standard}, opacity ${duration.color} ${easing.standard}, ${FOCUS_RING_TRANSITION}`,
       "@starting-style": { opacity: 0 },
-      ".mulbit-glass &": { color: color.fg.onGlassMuted, "& > svg": { opacity: 0.75 } },
+      _onGlass: { color: color.fg.onGlassMuted, "& > svg": { opacity: 0.75 } },
       _hover: { color: color.fg.neutral },
       _active: { color: color.fg.neutral },
       // Easy to hit, but never over the text before it.
@@ -142,17 +143,17 @@ export default defineSlotRecipe({
     },
     size: {
       medium: {
-        root: { height: lineBox(dimension.x11, "t5"), paddingInline: dimension.x3_5, gap: dimension.x2, borderRadius: radius.r3, ...text("t5") },
+        root: { height: lineBox(dimension.x11, "t5"), paddingInline: dimension.x3_5, gap: dimension.x2, ...corners(radius.r3), ...text("t5") },
         prefixIcon: iconSlot(dimension.x4_5),
         suffixIcon: iconSlot(dimension.x4_5),
       },
       large: {
-        root: { height: lineBox(dimension.x13, "t5"), paddingInline: dimension.x4_5, gap: dimension.x2_5, borderRadius: radius.r4, ...text("t5") },
+        root: { height: lineBox(dimension.x13, "t5"), paddingInline: dimension.x4_5, gap: dimension.x2_5, ...corners(radius.r4), ...text("t5") },
         prefixIcon: iconSlot(dimension.x5),
         suffixIcon: iconSlot(dimension.x5),
       },
     },
-    shape: { rounded: {}, pill: { root: { borderRadius: radius.full } } },
+    shape: { rounded: {}, pill: { root: { borderRadius: radius.full, cornerShape: "round" } } },
   },
   defaultVariants: { variant: "filled", size: "large", shape: "rounded" },
 });

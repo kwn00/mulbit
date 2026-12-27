@@ -1,12 +1,9 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
 import { fieldBox, fieldInput, glassBox } from "./text-field.ts";
-import { iconSlot, lineBox, resetButton, text, touchTarget } from "./utils/index.ts";
+import { disabledText, iconSlot, lineBox, resetButton, text, touchTarget } from "./utils/index.ts";
 
-const { color, dimension, duration, easing, material, radius, scale, shadow } = vars;
-
-/** The line keeps the drop visible on bright glass. */
-const lying = (height: string) => `0 0 0 .5px ${material.rim.line}, ${height}`;
+const { color, dimension, duration, easing, radius } = vars;
 
 const size = (height: string, icon: string, step: Parameters<typeof text>[0]) => ({
   root: { height: lineBox(height, step), ...text(step, "semibold") },
@@ -41,13 +38,12 @@ export default defineSlotRecipe({
       borderRadius: radius.full,
       userSelect: "none",
       touchAction: "manipulation",
-      // Two drops lying in the well. One that can go no further sinks into it.
-      background: color.bg.onGlassRaised,
-      boxShadow: lying(shadow.s1),
-      transition: ["background-color", "color", "box-shadow", "scale"].map((name) => `${name} ${duration.press} ${easing.standard}`).join(", "),
-      _hover: { boxShadow: lying(shadow.s2) },
-      _active: { background: color.bg.onGlassWeakPressed, boxShadow: shadow.none, scale: scale.pressSink },
-      _disabled: { color: color.fg.disabled, background: color.bg.transparent, boxShadow: shadow.none, cursor: "not-allowed" },
+      // Flat, as both lie on one surface. What is pressed answers with a round shade.
+      background: color.bg.transparent,
+      transition: ["background-color", "color"].map((name) => `${name} ${duration.press} ${easing.standard}`).join(", "),
+      _hover: { background: color.bg.onGlassWeak },
+      _active: { background: color.bg.onGlassWeakPressed },
+      _disabled: { ...disabledText, background: color.bg.transparent, cursor: "not-allowed" },
       _forcedColors: { border: "1px solid ButtonBorder" },
     },
     icon: {},

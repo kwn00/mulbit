@@ -13,7 +13,7 @@
       display: flex;
     }
 
-    .mulbit-glass .mulbit-accordion__root {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-accordion__root {
       color: var(--mulbit-color-fg-on-glass);
       --mulbit-accordion-muted: var(--mulbit-color-fg-on-glass-muted);
     }
@@ -86,9 +86,19 @@
     }
 
     .mulbit-accordion__trigger:is(:disabled, [data-disabled], [aria-disabled="true"]) {
-      cursor: not-allowed;
       color: var(--mulbit-color-fg-disabled);
-      --mulbit-accordion-muted: var(--mulbit-color-fg-disabled);
+      cursor: not-allowed;
+      --mulbit-accordion-muted: currentColor;
+    }
+
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-accordion__trigger:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      color: var(--mulbit-color-fg-on-glass-disabled);
+    }
+
+    @media (forced-colors: active) {
+      :is(.mulbit-glass, .mulbit-on-glass) .mulbit-accordion__trigger:is(:disabled, [data-disabled], [aria-disabled="true"]), .mulbit-accordion__trigger:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+        color: graytext;
+      }
     }
 
     .mulbit-accordion__prefixIcon {
@@ -215,7 +225,7 @@
       box-shadow: 0 0 0 1px var(--mulbit-color-stroke-neutral-subtle), var(--mulbit-shadow-s1);
     }
 
-    .mulbit-glass .mulbit-accordion__item--variant_separated {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-accordion__item--variant_separated {
       background: var(--mulbit-color-bg-on-glass-weak);
       box-shadow: none;
     }

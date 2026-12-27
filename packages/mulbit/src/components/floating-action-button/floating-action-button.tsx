@@ -6,6 +6,7 @@ import { type FloatingActionButtonVariants, floatingActionButton } from "../../g
 import { type GlassMaterial, useGlass } from "../../glass/use-glass.ts";
 import { buttonProps } from "../../utils/button-props.ts";
 import { cx } from "../../utils/class-name.ts";
+import { useMergedRefs } from "../../utils/refs.ts";
 import type { RenderProps } from "../../utils/types.ts";
 import { warnOnce } from "../../utils/warn.ts";
 
@@ -46,7 +47,7 @@ export const FloatingActionButton = forwardRef<HTMLButtonElement, FloatingAction
   return useRender({
     defaultTagName: "button",
     render,
-    ref: [ref, pane.ref],
+    ref: useMergedRefs<HTMLElement>(ref, pane.ref),
     props: {
       ...buttonProps({ ...rest, disabled }, { render }),
       className: cx(pane.className, classes.root, className),

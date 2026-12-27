@@ -14,7 +14,7 @@ const items = [
 export default function Tone() {
   return (
     <VStack gap="x6">
-      {(["neutral", "brand"] as const).map((tone) => (
+      {(["brand", "neutral"] as const).map((tone) => (
         <BottomNavigation.Root key={tone} tone={tone} aria-label={`${tone} 예시`} defaultValue="home" position="static">
           {items.map(({ value, label, d }) => (
             <BottomNavigation.Item key={value} value={value} icon={icon(d)} activeIcon={icon(d, "currentColor")}>

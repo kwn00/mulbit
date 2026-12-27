@@ -1,10 +1,12 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { expect, expectTypeOf, it, vi } from "vitest";
+import { afterEach, expect, expectTypeOf, it, vi } from "vitest";
 import { Slider } from "../../src/components/slider/index.ts";
 import { enLabels, LabelsProvider } from "../../src/labels.tsx";
 import { expectAccessible } from "./a11y.ts";
+
+afterEach(() => vi.restoreAllMocks());
 
 it("has a name, a description and a value that is written as it is read out", async () => {
   render(<Slider label="밝기" description="밤에는 낮아져요" defaultValue={0.7} max={1} step={0.1} format={{ style: "percent" }} showValue />);
@@ -135,4 +137,117 @@ it("puts a description of the page's own on its thumbs", () => {
     </>,
   );
   expect(screen.getByRole("slider")).toHaveAccessibleDescription("밤에는 낮아져요");
+});
+
+/** jsdom has no layout. */
+function withLayout(track = 200) {
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+    return this.className.includes("slider__track") ? track : this.className.includes("slider__lens") ? 36 : 28;
+  });
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(24);
+}
+/** How far to either side a thumb is seen from its place, until it rests. */
+async function strays(thumb: HTMLElement): Promise<number> {
+  let most = 0;
+  await waitFor(() => expect(thumb).toHaveAttribute("data-lifted"));
+  await waitFor(
+    () => {
+      most = Math.max(most, Math.abs(parseFloat(/translate\((.+?)px/.exec(thumb.style.getPropertyValue("--mulbit-drop-fill"))?.[1] ?? "0")));
+      expect(thumb).not.toHaveAttribute("data-lifted");
+    },
+    { interval: 5, timeout: 2000 },
+  );
+  return most;
+}
+
+it("lifts the thumb that is pressed and lets the coloured part follow it", async () => {
+  withLayout();
+  const { container } = render(<Slider aria-label="가격대" defaultValue={[20, 70]} />);
+  const control = container.querySelector<HTMLElement>(".mulbit-slider__control")!;
+  const [from, to] = [...container.querySelectorAll("[data-drop]")];
+  expect(from).not.toHaveAttribute("data-lifted");
+  fireEvent.pointerDown(from!, { button: 0, buttons: 1, pointerId: 1, clientX: 40 });
+  await waitFor(() => expect(from).toHaveAttribute("data-lifted", "up"));
+  expect(to).not.toHaveAttribute("data-lifted");
+  fireEvent.pointerUp(document, { pointerId: 1 });
+  await waitFor(() => expect(from).not.toHaveAttribute("data-lifted"));
+  // A key sends it on its way as well, and the coloured part lags behind the value just as the thumb does.
+  fireEvent.keyDown(screen.getAllByRole("slider")[1]!, { key: "End" });
+  await waitFor(() => expect(parseFloat(control.style.getPropertyValue("--mulbit-slider-lag-end"))).toBeLessThan(0));
+  await waitFor(() => expect(to).not.toHaveAttribute("data-lifted"), { timeout: 2000 });
+  expect(control.style.getPropertyValue("--mulbit-slider-lag-end")).toBe("");
+});
+
+it("lifts the thumb the finger goes on with, where thumbs change places", async () => {
+  withLayout();
+  const { container } = render(<Slider aria-label="가격대" defaultValue={[20, 70]} thumbCollisionBehavior="swap" />);
+  const [from, to] = [...container.querySelectorAll("[data-drop]")];
+  fireEvent.pointerDown(from!, { button: 0, buttons: 1, pointerId: 1, clientX: 40 });
+  await waitFor(() => expect(from).toHaveAttribute("data-lifted", "up"));
+  // What the slider does when they have met.
+  fireEvent.focusIn(to!.querySelector("input")!);
+  await waitFor(() => expect(to).toHaveAttribute("data-lifted", "up"));
+  await waitFor(() => expect(from).not.toHaveAttribute("data-lifted"), { timeout: 2000 });
+  fireEvent.pointerUp(document, { pointerId: 1 });
+  await waitFor(() => expect(to).not.toHaveAttribute("data-lifted"), { timeout: 2000 });
+});
+
+it("lifts the lower thumb of two at the very end, which is the one that can be moved", async () => {
+  withLayout();
+  const { container } = render(<Slider aria-label="가격대" defaultValue={[100, 100]} />);
+  const [from, to] = [...container.querySelectorAll("[data-drop]")];
+  fireEvent.pointerDown(to!, { button: 0, buttons: 1, pointerId: 1, clientX: 300 });
+  await waitFor(() => expect(from).toHaveAttribute("data-lifted", "up"));
+  expect(to).not.toHaveAttribute("data-lifted");
+  fireEvent.pointerUp(document, { pointerId: 1 });
+});
+
+it.each([
+  ["got wider", 200],
+  ["was not shown at first", 0],
+])("goes on from where it is seen after it %s", async (_, before) => {
+  withLayout(before);
+  const { container } = render(<Slider aria-label="음량" defaultValue={50} />);
+  const thumb = container.querySelector<HTMLElement>("[data-drop]")!;
+  withLayout(600);
+  fireEvent.keyDown(screen.getByRole("slider"), { key: "ArrowRight" });
+  // One step is 6px, and the thumb was 200 to 300px from here.
+  expect(await strays(thumb)).toBeLessThan(10);
+});
+
+it("lets go of the thumb when it is disabled under the finger, and can be held again afterwards", async () => {
+  withLayout();
+  const { container, rerender } = render(<Slider aria-label="음량" defaultValue={50} />);
+  const thumb = container.querySelector<HTMLElement>("[data-drop]")!;
+  const press = () => fireEvent.pointerDown(thumb, { button: 0, buttons: 1, pointerId: 1, clientX: 100 });
+  press();
+  await waitFor(() => expect(thumb).toHaveAttribute("data-lifted", "up"));
+  rerender(<Slider aria-label="음량" defaultValue={50} disabled />);
+  await waitFor(() => expect(thumb).not.toHaveAttribute("data-lifted"));
+  rerender(<Slider aria-label="음량" defaultValue={50} />);
+  press();
+  await waitFor(() => expect(thumb).toHaveAttribute("data-lifted", "up"));
+  fireEvent.pointerUp(document, { pointerId: 1 });
+  await waitFor(() => expect(thumb).not.toHaveAttribute("data-lifted"));
+});
+
+it("can turn from one value into a range and back", () => {
+  const { rerender } = render(<Slider<number | readonly [number, number]> aria-label="가격" value={30} />);
+  rerender(<Slider<number | readonly [number, number]> aria-label="가격" value={[20, 60]} />);
+  expect(screen.getAllByRole("slider").map((each) => each.getAttribute("aria-valuenow"))).toEqual(["20", "60"]);
+  rerender(<Slider<number | readonly [number, number]> aria-label="가격" value={40} />);
+  expect(screen.getByRole("slider")).toHaveAttribute("aria-valuenow", "40");
+});
+
+it("waits at its start while there is nothing to choose from", () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const { rerender } = render(<Slider aria-label="재생 위치" value={0} max={0} />);
+  const thumb = screen.getByRole("slider");
+  expect(thumb).toBeDisabled();
+  expect(thumb).toHaveAttribute("aria-valuenow", "0");
+  expect(warn).not.toHaveBeenCalled();
+  // The song is there.
+  rerender(<Slider aria-label="재생 위치" value={74} max={214} />);
+  expect(thumb).toBeEnabled();
+  expect(thumb).toHaveAttribute("aria-valuenow", "74");
 });

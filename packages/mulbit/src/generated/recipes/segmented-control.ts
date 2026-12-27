@@ -9,11 +9,11 @@ export interface SegmentedControlVariants {
   fullWidth?: boolean | undefined;
 }
 
-export type SegmentedControlSlot = "root" | "pane" | "indicator" | "item" | "icon" | "label" | "lens";
+export type SegmentedControlSlot = "root" | "pane" | "track" | "indicator" | "item" | "content" | "icon" | "label" | "lens";
 
 export const segmentedControl = /* @__PURE__ */ createSlotRecipe<SegmentedControlSlot, SegmentedControlVariants>(
   "mulbit-segmented-control",
-  ["root","pane","indicator","item","icon","label","lens"],
+  ["root","pane","track","indicator","item","content","icon","label","lens"],
   {"variant":["filled","glass"],"size":["small","medium"],"fullWidth":["true"]},
   {"variant":"filled","size":"medium"},
 );

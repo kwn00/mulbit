@@ -77,7 +77,7 @@
       margin-inline-start: auto;
     }
 
-    .mulbit-glass .mulbit-progress-bar__value {
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-progress-bar__value {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 

@@ -32,8 +32,8 @@ export default function Position() {
       <FloatingActionButton
         icon={icon("M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4")}
         label="물때 알림"
-        // 독의 높이 64px과 아래 여백 16px 위로 12px을 더 띄웁니다.
-        style={{ position: "absolute", insetInlineEnd: 20, bottom: 92 }}
+        // 독의 높이 62px과 아래 여백 16px 위로 12px을 더 띄웁니다.
+        style={{ position: "absolute", insetInlineEnd: 20, bottom: 90 }}
       />
       <BottomNavigation.Root value={screen} onValueChange={setScreen} aria-label="예시 앱" position="static" style={{ position: "absolute", insetInline: 16, bottom: 16 }}>
         <BottomNavigation.Item value="tide" icon={icon("M3 9.5c3-3 6-3 9 0s6 3 9 0M3 15.5c3-3 6-3 9 0s6 3 9 0")}>

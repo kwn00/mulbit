@@ -122,3 +122,20 @@ it("can be opened and closed by a handle", async () => {
   act(() => handle.close());
   await gone();
 });
+
+it("has its content on the glass when it has several heights, where the pane is a layer", async () => {
+  render(<Example defaultOpen snapPoints={[0.4, 1]} />);
+  const button = await screen.findByRole("button", { name: "적용" });
+  expect(button.closest(".mulbit-glass:not(button)")).toBeNull();
+  expect(button.closest(".mulbit-on-glass")).not.toBeNull();
+});
+
+it("answers the finger that is on the grabber, and no other", async () => {
+  render(<Example defaultOpen snapPoints={[0.4, 1]} />);
+  const grabber = await screen.findByRole("slider");
+  fireEvent.pointerDown(grabber, { button: 0, pointerId: 1, clientY: 100 });
+  fireEvent.pointerUp(document.body, { pointerId: 2, clientY: 102 });
+  expect(grabber).toHaveAttribute("aria-valuetext", "1/2");
+  fireEvent.pointerUp(document.body, { pointerId: 1, clientY: 102 });
+  expect(grabber).toHaveAttribute("aria-valuetext", "2/2");
+});

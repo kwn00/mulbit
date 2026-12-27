@@ -98,7 +98,7 @@ it("leaves the page in use when it is not modal", async () => {
 it("keeps what is in it clear of the close button when it has no words of its own", async () => {
   const { rerender } = render(<Dialog.Root defaultOpen><Dialog.Content aria-label="안내">본문</Dialog.Content></Dialog.Root>);
   const dialog = await screen.findByRole("dialog");
-  expect(dialog.firstElementChild).toHaveClass("mulbit-dialog__header");
+  expect(dialog.firstElementChild?.firstElementChild).toHaveClass("mulbit-dialog__header");
   rerender(<Dialog.Root defaultOpen><Dialog.Content aria-label="안내" showCloseButton={false}>본문</Dialog.Content></Dialog.Root>);
   expect(dialog.querySelector(".mulbit-dialog__header")).not.toBeInTheDocument();
 });

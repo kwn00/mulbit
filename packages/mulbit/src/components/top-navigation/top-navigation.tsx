@@ -10,6 +10,7 @@ import { buttonProps } from "../../utils/button-props.ts";
 import { cx } from "../../utils/class-name.ts";
 import type { RenderProps } from "../../utils/types.ts";
 import { warnOnce } from "../../utils/warn.ts";
+import { ScrollEdge } from "../scroll-edge/scroll-edge.tsx";
 
 export interface TopNavigationRootProps
   extends Omit<ComponentPropsWithoutRef<"header">, "title">,
@@ -19,6 +20,12 @@ export interface TopNavigationRootProps
   subtitle?: ReactNode;
   /** @default 1 */
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 | undefined;
+  /**
+   * How what passes beneath gives way to the title: `soft` dissolves it, `hard` puts an even band behind the
+   * bar, with a line where it ends. `true` is `soft`, and `false` leaves it as it is.
+   * @default true
+   */
+  scrollEdge?: boolean | "soft" | "hard" | undefined;
   /** Before the title, mostly a `<TopNavigation.BackButton>`. All of it shares one capsule of glass. */
   leading?: ReactNode;
   /** After the title: one to three `<TopNavigation.IconButton>`. All of it shares one capsule of glass. */
@@ -41,7 +48,7 @@ const filled = (node: ReactNode) => node !== undefined && node !== null && node 
  * title: into `bg.layer-default`, or the colour you set as `--mulbit-scroll-edge` on it or on anything around it.
  */
 export const TopNavigationRoot = forwardRef<HTMLElement, TopNavigationRootProps>(function TopNavigationRoot(
-  { title, subtitle, headingLevel = 1, leading, trailing, className, children, ...props },
+  { title, subtitle, headingLevel = 1, scrollEdge = true, leading, trailing, className, children, ...props },
   ref,
 ) {
   const [variants, rest] = topNavigation.split(props);
@@ -49,6 +56,7 @@ export const TopNavigationRoot = forwardRef<HTMLElement, TopNavigationRootProps>
   const Heading = `h${headingLevel}` as const;
   return (
     <header {...rest} ref={ref} className={cx(classes.root, className)}>
+      {scrollEdge && <ScrollEdge variant={scrollEdge === "hard" ? "hard" : "soft"} />}
       {filled(leading) && <Capsule className={classes.leading}>{leading}</Capsule>}
       {(filled(title) || filled(subtitle) || filled(children)) && (
         <div className={classes.heading}>

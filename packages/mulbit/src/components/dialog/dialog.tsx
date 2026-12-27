@@ -9,6 +9,7 @@ import { useLabels } from "../../labels.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { usePopOut } from "../../utils/use-pop-out.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
 import { useSoftEdges } from "../../utils/use-soft-edges.ts";
 import { warnOnce } from "../../utils/warn.ts";
@@ -63,6 +64,7 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(func
   const modeless = useContext(ModelessContext);
   const classes = dialog({ size, closable: showCloseButton, modeless });
   const pane = useGlass({ material, elevation: "floating" });
+  const popOut = usePopOut({ far: true });
   const returnFocus = useReturnFocus(props.finalFocus !== undefined);
   if (!title && !props["aria-label"] && !props["aria-labelledby"]) {
     warnOnce("Dialog: give `Dialog.Content` a `title` or an `aria-label`.");
@@ -74,25 +76,27 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(func
       <BaseDialog.Viewport className={classes.viewport}>
         <BaseDialog.Popup
           {...props}
-          ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, returnFocus)}
+          ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, popOut, returnFocus)}
           className={withClass(cx(pane.className, classes.popup), className)}
         >
-          {/* Without words it still keeps what follows clear of the button. */}
-          {(title || description || showCloseButton) && (
-            <div className={classes.header}>
-              {title && <BaseDialog.Title className={classes.title}>{title}</BaseDialog.Title>}
-              {description && (
-                <BaseDialog.Description className={classes.description}>{description}</BaseDialog.Description>
-              )}
-            </div>
-          )}
-          {children}
-          {/* Last in the order of focus, first in the corner. */}
-          {showCloseButton && (
-            <BaseDialog.Close className={classes.close} aria-label={labels.close}>
-              <CloseIcon width="18" height="18" />
-            </BaseDialog.Close>
-          )}
+          <div className={classes.content}>
+            {/* Without words it still keeps what follows clear of the button. */}
+            {(title || description || showCloseButton) && (
+              <div className={classes.header}>
+                {title && <BaseDialog.Title className={classes.title}>{title}</BaseDialog.Title>}
+                {description && (
+                  <BaseDialog.Description className={classes.description}>{description}</BaseDialog.Description>
+                )}
+              </div>
+            )}
+            {children}
+            {/* Last in the order of focus, first in the corner. */}
+            {showCloseButton && (
+              <BaseDialog.Close className={classes.close} aria-label={labels.close}>
+                <CloseIcon width="18" height="18" />
+              </BaseDialog.Close>
+            )}
+          </div>
         </BaseDialog.Popup>
       </BaseDialog.Viewport>
     </BaseDialog.Portal>

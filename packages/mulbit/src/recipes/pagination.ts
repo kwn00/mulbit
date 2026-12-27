@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { FOCUS_RING_TRANSITION, focusRing, iconSlot, lineBox, resetButton, text } from "./utils/index.ts";
+import { disabledText, FOCUS_RING_TRANSITION, focusRing, iconSlot, lineBox, resetButton, text } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, radius } = vars;
 
@@ -47,7 +47,7 @@ export default defineSlotRecipe({
       ...text("t4", "semibold"),
       fontVariantNumeric: "tabular-nums",
       color: color.fg.neutralMuted,
-      ".mulbit-glass &": { color: color.fg.onGlassMuted },
+      _onGlass: { color: color.fg.onGlassMuted },
       userSelect: "none",
       transition: `color ${duration.color} ${easing.standard}, background-color ${duration.color} ${easing.standard}, ${FOCUS_RING_TRANSITION}`,
       // A little more to hit, up to the next cell and no further.
@@ -62,7 +62,7 @@ export default defineSlotRecipe({
         cursor: "default",
         _forcedColors: { color: "HighlightText", background: "Highlight", forcedColorAdjust: "none" },
       },
-      _disabled: { color: color.fg.disabled, ".mulbit-glass &": { color: color.fg.onGlassDisabled }, cursor: "not-allowed", _forcedColors: { color: "GrayText" } },
+      _disabled: { ...disabledText, cursor: "not-allowed" },
       [NARROW]: {
         flex: "1 1 auto",
         minWidth: "auto",
@@ -79,7 +79,7 @@ export default defineSlotRecipe({
       minWidth: 0,
       height: SIZE,
       color: color.fg.neutralMuted,
-      ".mulbit-glass &": { color: color.fg.onGlassMuted },
+      _onGlass: { color: color.fg.onGlassMuted },
       userSelect: "none",
       [NARROW]: { height: NARROW_SIZE },
     },
