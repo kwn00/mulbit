@@ -1,6 +1,6 @@
 # Mulbit
 
-뒤가 비치고 휘어 보이는 유리로 만든 React 디자인시스템 **Mulbit(물빛)** 의 저장소입니다. 패키지 소개와 사용법은 [`packages/mulbit/README.md`](./packages/mulbit/README.md)에 있습니다.
+뒤가 비치고 휘어 보이는 유리로 만든 React 디자인시스템 **Mulbit(물빛)** 의 저장소입니다. 패키지 소개와 사용법은 [`packages/mulbit/README.md`](./packages/mulbit/README.md)에, 문서는 [mulbit-kohl.vercel.app](https://mulbit-kohl.vercel.app)에 있습니다.
 
 ```
 packages/mulbit   npm에 올리는 패키지 (토큰, 레시피, 유리 엔진, 컴포넌트)
