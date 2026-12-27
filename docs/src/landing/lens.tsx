@@ -1,4 +1,4 @@
-import { type PointerEvent, useEffect, useRef } from "react";
+import { type CSSProperties, type PointerEvent, useEffect, useRef } from "react";
 import { attachLens, useGlass } from "mulbit";
 
 const KEYS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -97,7 +97,9 @@ export function FloatingLens({ size = 220, start = START }: { size?: number; sta
     <div
       ref={node}
       className={`${pane.className} lens`}
-      style={{ width: size, height: size }}
+      // As clear as it is made, however solid the reader wants the glass. That is for what is written on it, and here
+      // is nothing written: the veil would only make a grey disc of the drop.
+      style={{ width: size, height: size, "--mulbit-glass-tinting": 0.5 } as CSSProperties}
       role="img"
       aria-label="끌어서 옮길 수 있는 유리 렌즈. 화살표 키로도 움직입니다."
       tabIndex={0}
