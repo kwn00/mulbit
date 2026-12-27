@@ -1,0 +1,42 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-divider {
+      border: 0 solid;
+      flex-shrink: 0;
+      align-self: stretch;
+      margin: 0;
+    }
+
+    .mulbit-divider--orientation_horizontal {
+      border-block-start-width: 1px;
+      height: 0;
+    }
+
+    .mulbit-divider--orientation_vertical {
+      border-inline-start-width: 1px;
+      width: 0;
+    }
+
+    .mulbit-divider--tone_subtle {
+      border-color: var(--mulbit-color-stroke-neutral-subtle);
+    }
+
+    .mulbit-divider--tone_weak {
+      border-color: var(--mulbit-color-stroke-neutral-weak);
+    }
+
+    .mulbit-divider--orientation_horizontal.mulbit-divider--inset_true {
+      margin-inline: var(--mulbit-dimension-x4);
+    }
+
+    .mulbit-divider--orientation_vertical.mulbit-divider--inset_true {
+      margin-block: var(--mulbit-dimension-x1);
+    }
+  }
+}
+
+@layer utilities;

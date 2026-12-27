@@ -1,0 +1,12 @@
+kind: Tokens
+metadata:
+  id: z-index
+  name: Z-Index
+  description: 떠 있는 층의 순서입니다.
+collection: global
+tokens:
+  z-index.bar: { default: 100, description: "상단과 하단 내비게이션" }
+  z-index.overlay: { default: 1000, description: "Dialog와 BottomSheet" }
+  z-index.popup: { default: 1100, description: "Menu와 Popover와 Select" }
+  z-index.snackbar: { default: 1200, description: "Snackbar. Dialog와 메뉴가 열려 있어도 보인다" }
+  z-index.tooltip: { default: 1300, description: "Tooltip. 모든 것 위에 뜬다" }

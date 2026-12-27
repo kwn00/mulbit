@@ -1,0 +1,13 @@
+{
+  "extends": "../packages/mulbit/tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client", "mdx"],
+    "resolveJsonModule": true,
+    "rewriteRelativeImportExtensions": false,
+    "paths": {
+      "mulbit": ["../packages/mulbit/src/index.ts"],
+      "mulbit/vars": ["../packages/mulbit/src/generated/vars.ts"]
+    }
+  },
+  "include": ["src", "examples", "scripts", "plugins", "*.ts"]
+}

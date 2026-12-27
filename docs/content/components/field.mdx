@@ -1,0 +1,126 @@
+---
+title: Field
+description: 입력 요소에 이름과 설명, 오류를 붙이는 틀입니다.
+keywords: ["필드", "폼", "입력", "라벨", "오류 메시지", "도움말", "필수", "form", "label", "error"]
+---
+
+<Example name="field/preview" height={260} />
+
+<UseWhen
+  use={["두 칸 이상을 하나의 이름과 설명으로 묶을 때", "파일 고르기처럼 이 시스템에 없는 입력에도 같은 이름과 오류를 붙일 때"]}
+  avoid={["Text Field나 Select처럼 이 시스템의 입력을 하나만 놓을 때: `label`이 이미 있습니다", "입력이 아닌 내용에 제목을 붙일 때: Text를 쓰세요"]}
+/>
+
+## Usage
+
+이 시스템의 입력은 대부분 Field를 품고 있습니다. 이름과 설명, 오류를 바로 넘기면 됩니다.
+
+```tsx
+import { SelectField, TextField } from "mulbit";
+
+<TextField label="이름" />
+<SelectField label="시간" options={times} description="강습은 50분이에요" />
+```
+
+여러 칸을 묶거나 직접 만든 입력을 쓸 때만 `Field`를 꺼내 씁니다.
+
+```tsx
+import { Field, TextField } from "mulbit";
+
+<Field group label="하룻밤 가격" description="세금을 더한 금액이에요">
+  <div role="group" aria-label="하룻밤 가격">
+    <TextField aria-label="최저 가격" />
+    <TextField aria-label="최고 가격" />
+  </div>
+</Field>
+```
+
+## Examples
+
+### Shared props
+
+어떤 입력이든 `label`, `description`, `errorMessage`, `required`, `disabled`를 같은 이름으로 받습니다. 하나를 익히면 나머지도 같은 방법으로 씁니다. 비운 채로 예약해 보세요.
+
+<Example name="field/inputs" bg="mist" height={480} />
+
+| 같은 prop을 받는 입력 | |
+| --- | --- |
+| 글자 | [Text Field](#text-field), [Text Area](#text-area), [Search Field](#search-field) |
+| 고르기 | [Select](#select)의 `SelectField`, [Radio Group](#radio-group), [Checkbox](#checkbox)의 `CheckboxGroup` |
+| 수 | [Slider](#slider), [Quantity Picker](#quantity-picker) |
+
+혼자 놓인 Checkbox와 Switch는 이름이 옆에 붙고, `indicator`와 `errorMessage`는 받지 않습니다. [Segmented Control](#segmented-control)은 이름을 스스로 그리지 않으므로 `<Field group label="…">`로 감쌉니다.
+
+### Several inputs
+
+`group`은 이름을 `<label>`이 아닌 글자로 그립니다. `<label>`은 입력 하나에만 이어지기 때문입니다. 안쪽 칸마다 `aria-label`로 이름을 주고, 감싸는 요소에는 `role="group"`과 전체의 이름을 주세요. 바깥의 설명과 오류는 안쪽 칸에도 저절로 이어지지만, `invalid`, `required`, `disabled`는 칸마다 직접 넘겨야 합니다. 위의 가격 예제가 이 방법으로 만들어졌습니다.
+
+체크박스가 여럿이면 Field 대신 [Checkbox](#checkbox)의 `CheckboxGroup`으로 묶으세요. 고른 값을 배열 하나로 모아주기 때문입니다.
+
+### Your own input
+
+`FieldControl`은 Field에 이어진 `<input>`입니다. 이름, 설명, 오류가 저절로 이어지고 Field의 `name`, `required`, `disabled`, `invalid`도 그대로 따릅니다. 생김새는 정해져 있지 않으므로 직접 꾸미세요.
+
+<Example name="field/native" bg="mist" height={240} />
+
+`render`로 `<textarea>`나 `<select>`도 그릴 수 있습니다. 글자 수를 보여주려면 Field에 `maxCount`와 함께 `count`를 넘기세요. `countCharacters`는 이모지도 눈에 보이는 대로 한 글자로 셉니다.
+
+```tsx
+import { countCharacters, Field, FieldControl } from "mulbit";
+
+<Field label="방명록" name="note" maxCount={100} count={countCharacters(note)}>
+  <FieldControl render={<textarea rows={3} />} value={note} onValueChange={setNote} />
+</Field>
+```
+
+요소 하나로 그릴 수 없는 입력이라면 `group`을 켜고 이름을 두 번 적습니다. Field의 `label`은 눈에 보이고, 입력의 `aria-label`은 스크린 리더에 들립니다. 설명은 `aria-describedby`로 이어주세요.
+
+<Example name="field/own-input" height={240} />
+
+`@base-ui/react`의 입력을 직접 넣어도 이름, 설명, 오류가 이어집니다. 두 벌이 설치되면 서로를 알아보지 못하므로 `mulbit`이 쓰는 버전과 맞춰주세요. `required`는 입력에도 함께 주어야 합니다.
+
+### Required and optional
+
+대부분 꼭 채워야 하는 폼이라면 비워도 되는 칸에만 `indicator="선택"`을 붙입니다. 반대로 대부분 비워도 된다면 꼭 필요한 칸에만 `required`를 줍니다. 적은 쪽만 표시해야 눈에 띕니다.
+
+<Example name="field/marks" bg="reef" height={400} />
+
+### Form
+
+`name`을 준 입력은 폼에 값을 담고, 폼을 되돌리면(`reset`) `defaultValue`로 함께 돌아갑니다. React의 form action이 끝난 뒤에도 그때의 `defaultValue`에서 다시 시작합니다. `value`로 직접 관리하는 값과 부품으로 조립한 [Select](#select)는 그대로 남으므로, 폼의 `onReset`에서 직접 되돌리세요.
+
+## Guidelines
+
+### 설명은 적기 전에 필요한 것만 쓰기
+
+`description`은 늘 보이는 자리입니다. "이름을 적어주세요"처럼 `label`을 되풀이하지 말고, 왜 묻는지나 적은 뒤에 무슨 일이 생기는지를 쓰세요. 할 말이 없으면 비워두는 것이 좋습니다.
+
+### 오류는 고칠 때 거두기
+
+오류가 나타나면 설명이 있던 자리를 대신합니다. 사용자가 고치기 시작했는데도 남아 있으면 아직 틀렸다고 읽힙니다. 값이 바뀌면 지우고, 다음에 제출하거나 칸을 떠날 때 다시 확인하세요. 문장을 고르는 기준은 [Writing](#writing--errors)에 있습니다.
+
+## Props
+
+### FieldRootProps
+
+<Props of="FieldRootProps" />
+
+`label`부터 `name`까지의 아홉 가지는 [Shared props](#field--shared-props)의 표에 있는 입력이 함께 받는 `FieldProps`입니다. 직접 만든 입력 컴포넌트의 타입에 더해 쓸 수 있습니다.
+
+### FieldControlProps
+
+<Props of="FieldControlProps" />
+
+그 밖의 속성은 그려진 요소에 그대로 전달됩니다.
+
+## Accessibility
+
+- 이름, 설명, 오류는 이 시스템의 입력과 `FieldControl`에 저절로 이어집니다. 그 밖의 요소에는 `aria-label`과 `aria-describedby`를 직접 주어야 합니다.
+- 오류가 화면에서 설명을 대신해도 스크린 리더는 둘 다 읽습니다.
+- 오류는 나타날 때 저절로 읽힙니다. 지금 읽던 말을 끊지는 않습니다.
+- `maxCount`는 "최대 100자"라는 설명으로 읽힙니다. 넘치면 몇 자를 줄여야 하는지 바로 읽어주고, 그 뒤로는 적기를 1초 멈출 때마다 다시 알려줍니다.
+- 별표는 스크린 리더가 읽지 않습니다. 대신 입력의 `required`가 "필수"로 읽히고, `group`에서는 이름 뒤에 숨긴 글로 "필수"가 붙습니다.
+
+## Specification
+
+<Spec recipe="field" />

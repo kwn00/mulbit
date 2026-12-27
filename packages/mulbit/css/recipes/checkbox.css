@@ -1,0 +1,254 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-checkbox__root {
+      max-width: 100%;
+      color: var(--mulbit-color-fg-neutral);
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+      align-items: flex-start;
+      display: inline-flex;
+      position: relative;
+    }
+
+    .mulbit-checkbox__root:has([data-readonly]) {
+      cursor: default;
+    }
+
+    .mulbit-checkbox__root:has([data-disabled]) {
+      color: var(--mulbit-color-fg-disabled);
+      cursor: not-allowed;
+    }
+
+    .mulbit-checkbox__control {
+      outline-offset: 2px;
+      --mulbit-checkbox-rest: var(--mulbit-color-bg-on-glass-weak);
+      --mulbit-checkbox-edge: var(--mulbit-color-fg-neutral-subtle);
+      width: var(--mulbit-checkbox-size);
+      height: var(--mulbit-checkbox-size);
+      background: var(--mulbit-checkbox-rest);
+      box-shadow: inset 0 0 0 1.25px var(--mulbit-checkbox-edge);
+      color: var(--mulbit-checkbox-ink);
+      cursor: inherit;
+      transition: scale var(--mulbit-duration-press) var(--mulbit-easing-standard), background-color var(--mulbit-duration-color) var(--mulbit-easing-standard), box-shadow var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      outline: 2px solid #0000;
+      flex-shrink: 0;
+      display: inline-grid;
+      position: relative;
+    }
+
+    .mulbit-checkbox__control:focus-visible {
+      outline-color: var(--mulbit-color-stroke-focus-ring);
+      outline-width: 2px;
+      outline-style: solid;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-checkbox__control {
+        outline-width: 0;
+      }
+
+      .mulbit-checkbox__control:focus-visible {
+        outline-width: 2px;
+        outline-color: highlight;
+      }
+    }
+
+    .mulbit-checkbox__control:after {
+      content: "";
+      width: max(100%, var(--mulbit-dimension-touch-target));
+      height: max(100%, var(--mulbit-dimension-touch-target));
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    label > .mulbit-checkbox__control {
+      margin-block: calc((1lh - var(--mulbit-checkbox-size)) / 2);
+    }
+
+    .mulbit-checkbox__control:is([data-invalid], [aria-invalid="true"]) {
+      --mulbit-checkbox-edge: var(--mulbit-color-stroke-critical-solid);
+    }
+
+    .mulbit-checkbox__control:is([data-checked], [aria-checked="true"]), .mulbit-checkbox__control[data-indeterminate] {
+      background: var(--mulbit-checkbox-fill);
+      --mulbit-checkbox-edge: transparent;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      label:hover:not(:has([data-disabled], [data-readonly])) .mulbit-checkbox__control, .mulbit-checkbox__control:hover:not([data-disabled], [data-readonly]) {
+        --mulbit-checkbox-rest: var(--mulbit-color-bg-on-glass-weak-pressed);
+        --mulbit-checkbox-fill: var(--mulbit-checkbox-fill-pressed);
+      }
+    }
+
+    label:active:not(:has([data-disabled], [data-readonly], a:active, button:active)) .mulbit-checkbox__control, .mulbit-checkbox__control:active:not([data-disabled], [data-readonly]) {
+      --mulbit-checkbox-rest: var(--mulbit-color-bg-on-glass-weak-pressed);
+      --mulbit-checkbox-fill: var(--mulbit-checkbox-fill-pressed);
+      scale: .9;
+    }
+
+    .mulbit-checkbox__control[data-disabled] {
+      opacity: .45;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      label:active:not(:has([data-disabled], [data-readonly], a:active, button:active)) .mulbit-checkbox__control, .mulbit-checkbox__control:active:not([data-disabled], [data-readonly]) {
+        scale: 1;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-checkbox__control {
+        border: 1px solid buttontext;
+        outline-width: 0;
+      }
+
+      .mulbit-checkbox__control:focus-visible {
+        outline-width: 2px;
+        outline-color: highlight;
+      }
+
+      .mulbit-checkbox__control:is([data-invalid], [aria-invalid="true"]) {
+        border: 2px dashed buttontext;
+      }
+
+      .mulbit-checkbox__control:is([data-checked], [data-indeterminate]) {
+        color: highlighttext;
+        background: highlight;
+        border-color: highlight;
+      }
+    }
+
+    .mulbit-checkbox__mark {
+      grid-area: 1 / 1;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .mulbit-checkbox__check {
+      stroke-dasharray: 1 2;
+      stroke-dashoffset: 1.2px;
+      transition: stroke-dashoffset var(--mulbit-duration-d3) var(--mulbit-easing-standard);
+    }
+
+    [data-checked] > .mulbit-checkbox__check {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset var(--mulbit-duration-d6) var(--mulbit-easing-enter) var(--mulbit-duration-d1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mulbit-checkbox__check, [data-checked] > .mulbit-checkbox__check {
+        transition: none;
+      }
+    }
+
+    .mulbit-checkbox__dash {
+      stroke-dasharray: 1 2;
+      stroke-dashoffset: 1.2px;
+      transition: stroke-dashoffset var(--mulbit-duration-d3) var(--mulbit-easing-standard);
+    }
+
+    [data-indeterminate] > .mulbit-checkbox__dash {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset var(--mulbit-duration-d6) var(--mulbit-easing-enter) var(--mulbit-duration-d1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mulbit-checkbox__dash, [data-indeterminate] > .mulbit-checkbox__dash {
+        transition: none;
+      }
+    }
+
+    .mulbit-checkbox__text {
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      display: flex;
+    }
+
+    .mulbit-checkbox__description {
+      font-size: var(--mulbit-font-size-t3);
+      line-height: var(--mulbit-line-height-t3);
+      font-weight: var(--mulbit-font-weight-regular);
+      color: var(--mulbit-color-fg-neutral-muted);
+      text-wrap: pretty;
+    }
+
+    .mulbit-glass .mulbit-checkbox__description {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    label:has([data-disabled]) .mulbit-checkbox__description {
+      color: inherit;
+    }
+
+    .mulbit-checkbox__group {
+      min-width: 0;
+      margin-block: var(--mulbit-dimension-x1);
+      flex-direction: column;
+      align-items: flex-start;
+      display: flex;
+    }
+
+    .mulbit-checkbox__root--size_medium {
+      gap: var(--mulbit-dimension-x3);
+      font-size: var(--mulbit-font-size-t5);
+      line-height: var(--mulbit-line-height-t5);
+      font-weight: var(--mulbit-font-weight-regular);
+    }
+
+    .mulbit-checkbox__control--size_medium {
+      --mulbit-checkbox-size: 22px;
+      border-radius: var(--mulbit-radius-r1_5);
+    }
+
+    .mulbit-checkbox__group--size_medium {
+      row-gap: var(--mulbit-dimension-x5);
+    }
+
+    .mulbit-checkbox__root--size_large {
+      gap: var(--mulbit-dimension-x2);
+      font-size: var(--mulbit-font-size-t6);
+      line-height: var(--mulbit-line-height-t6);
+      font-weight: var(--mulbit-font-weight-regular);
+    }
+
+    .mulbit-checkbox__control--size_large {
+      --mulbit-checkbox-size: 26px;
+      border-radius: var(--mulbit-radius-r2);
+    }
+
+    .mulbit-checkbox__group--size_large {
+      row-gap: var(--mulbit-dimension-x4_5);
+    }
+
+    .mulbit-checkbox__control--tone_brand {
+      --mulbit-checkbox-fill: var(--mulbit-color-bg-brand-solid);
+      --mulbit-checkbox-fill-pressed: var(--mulbit-color-bg-brand-solid-pressed);
+      --mulbit-checkbox-ink: var(--mulbit-color-fg-on-brand-solid);
+    }
+
+    .mulbit-checkbox__control--tone_neutral {
+      --mulbit-checkbox-fill: var(--mulbit-color-bg-neutral-solid);
+      --mulbit-checkbox-fill-pressed: var(--mulbit-color-bg-neutral-solid-pressed);
+      --mulbit-checkbox-ink: var(--mulbit-color-fg-on-neutral-solid);
+    }
+
+    .mulbit-checkbox__group--orientation_horizontal {
+      column-gap: var(--mulbit-dimension-x6);
+      flex-flow: wrap;
+    }
+  }
+}
+
+@layer utilities;

@@ -1,0 +1,20 @@
+QuantityPickerProps:
+  value: 현재 수. 직접 관리할 때 씁니다.
+  defaultValue: 처음 수. 이후는 컴포넌트가 관리합니다.
+  onValueChange: '수가 바뀔 때 불립니다. 언제나 `min`과 `max` 사이의 수이고 빈 값은 오지 않습니다.'
+  min: 고를 수 있는 가장 작은 수
+  max: 고를 수 있는 가장 큰 수. 지정하지 않으면 끝이 없습니다.
+  variant: 옅은 면(`filled`)인지 유리(`glass`)인지
+  fullWidth: 부모의 너비를 채웁니다. 가운데 숫자 칸이 넓어집니다.
+  step: 버튼과 화살표 키로 한 번에 바뀌는 크기
+  smallStep: Alt를 누르고 있을 때 한 번에 바뀌는 크기. `step`보다 잘게 움직이게 할 때 씁니다.
+  largeStep: Shift를 누르고 있을 때 한 번에 바뀌는 크기
+  snapOnStep: 늘리고 줄일 때 `step`의 배수로 맞춥니다.
+  readOnly: 볼 수 있고 폼에도 담기지만 바꿀 수 없습니다.
+  form: 폼 밖에 있을 때 연결할 `<form>`의 `id`
+  id: '`<input>`의 `id`'
+  inputRef: 폼에 값을 담는 숨은 `<input>`의 ref
+  format: '숫자를 보여주는 방식. `Intl.NumberFormat`의 옵션입니다. 소수 자릿수를 정하면 정수 단위에서도 소수를 받습니다.'
+  locale: 숫자를 쓰는 언어. 지정하지 않으면 사용자의 설정을 따릅니다.
+  allowWheelScrub: 초점이 있을 때 마우스 휠로도 바꿉니다.
+  onValueCommitted: 바꾸기를 마쳤을 때 불립니다. 버튼에서 손을 떼거나, 방향키를 누르거나, 고친 뒤 필드를 떠날 때입니다.

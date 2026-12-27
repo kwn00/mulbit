@@ -1,0 +1,12 @@
+ProgressBarProps:
+  value: 지금까지 된 양. `min`과 `max` 사이의 값입니다. `null`이거나 비우면 끝을 모르는 일로 봅니다.
+  label: 무엇을 하고 있는지. 막대의 이름으로도 읽힙니다.
+  showValue: 막대 위 오른쪽 끝에 값을 씁니다. 값을 모르는 동안에는 보이지 않습니다.
+  format: 값을 쓰는 방법. `Intl.NumberFormat`의 옵션과 같습니다.
+  size: 막대의 두께. 4px 또는 8px입니다.
+  tone: 막대의 색
+  min: 시작할 때의 값
+  max: 다 끝났을 때의 값
+  locale: 숫자를 쓰는 언어. 지정하지 않으면 사용자의 언어를 따릅니다.
+  getAriaValueText: 스크린 리더가 읽을 값을 만듭니다. `format`으로 쓴 값이 첫 번째, 원래 값이 두 번째 인자입니다. 값을 모를 때는 빈 문자열과 `null`이 옵니다.
+  aria-valuetext: 스크린 리더가 읽을 값. 값이 바뀐다면 `getAriaValueText`가 편합니다.

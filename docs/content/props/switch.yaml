@@ -1,0 +1,15 @@
+SwitchProps:
+  label: 무엇을 켜는지. 없으면 `aria-label`이 꼭 필요합니다.
+  description: 이름 아래의 설명. 이름과 따로 읽힙니다.
+  tone: 켜졌을 때의 색
+  labelPosition: '이름이 놓이는 쪽. `start`는 스위치를 줄 끝으로 보내고 너비를 가득 채웁니다.'
+  checked: 켜져 있는지. 직접 관리할 때 씁니다.
+  defaultChecked: 처음에 켜져 있는지. 이후는 컴포넌트가 관리합니다.
+  onCheckedChange: 켜거나 끌 때 불립니다. 새 상태가 첫 번째 인자입니다.
+  readOnly: 모습은 그대로 두고 켜고 끌 수 없게 합니다.
+  value: 켜져 있을 때 폼으로 보낼 값
+  uncheckedValue: 꺼져 있을 때 폼으로 보낼 값. 지정하지 않으면 아무것도 보내지 않습니다.
+  required: 폼에서 꼭 켜야 하는 항목
+  form: 폼 밖에 있을 때 속할 폼의 `id`
+  id: 입력 요소의 `id`. 다른 `<label>`과 이을 때 씁니다.
+  inputRef: 숨겨진 `<input>`의 ref

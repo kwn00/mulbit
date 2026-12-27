@@ -1,0 +1,16 @@
+export {
+  createDialogHandle as createHandle,
+  DialogBody as Body,
+  type DialogBodyProps as BodyProps,
+  DialogClose as Close,
+  type DialogCloseProps as CloseProps,
+  DialogContent as Content,
+  type DialogContentProps as ContentProps,
+  DialogFooter as Footer,
+  type DialogFooterProps as FooterProps,
+  type DialogHandle as Handle,
+  DialogRoot as Root,
+  type DialogRootProps as RootProps,
+  DialogTrigger as Trigger,
+  type DialogTriggerProps as TriggerProps,
+} from "./dialog.tsx";

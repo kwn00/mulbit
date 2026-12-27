@@ -1,0 +1,6 @@
+ProgressCircleProps:
+  value: 지금까지 된 양. `min`과 `max` 사이의 값입니다. `null`이거나 비우면 끝을 모르는 일로 보고 계속 돕니다.
+  min: 시작할 때의 값
+  max: 다 끝났을 때의 값
+  size: 24px, 40px, 또는 주변 글자의 1.25배
+  tone: 색. `inherit`는 주변 글자의 색을 따릅니다.

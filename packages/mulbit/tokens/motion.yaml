@@ -1,0 +1,28 @@
+kind: Tokens
+metadata:
+  id: motion
+  name: Motion
+  description: 시간과 가속도입니다. 유리는 물처럼 빠르게 반응하고 부드럽게 멎습니다.
+collection: motion
+tokens:
+  duration.d1: { default: 50ms }
+  duration.d2: { default: 100ms }
+  duration.d3: { default: 150ms }
+  duration.d4: { default: 200ms }
+  duration.d5: { default: 250ms }
+  duration.d6: { default: 300ms }
+  duration.d8: { default: 400ms }
+  duration.d10: { default: 500ms }
+  duration.color: { default: $duration.d3, description: "색이 바뀔 때" }
+  duration.press: { default: $duration.d3, description: "누를 때" }
+  duration.enter: { default: $duration.d6, reduced: $duration.d2, description: "나타날 때" }
+  duration.exit: { default: $duration.d4, reduced: $duration.d2, description: "사라질 때" }
+  duration.morph: { default: $duration.d8, reduced: 0ms, description: "유리가 자리를 옮기거나 모양이 바뀔 때" }
+  easing.linear: { default: "linear" }
+  easing.standard: { default: "cubic-bezier(0.3, 0, 0.2, 1)" }
+  easing.enter: { default: "cubic-bezier(0, 0, 0.15, 1)" }
+  easing.exit: { default: "cubic-bezier(0.4, 0, 1, 1)" }
+  easing.liquid: { default: "cubic-bezier(0.34, 1.36, 0.5, 1)", spring: "linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.1, 1.078 30.1%, 1.049 32.5%, 0.994 37.3%, 0.981 40.2%, 0.974 43.4%, 0.975 46.6%, 0.997 58.1%, 1.003 65.4%, 1)", reduced: "ease-out", description: "물방울처럼 살짝 넘쳤다 돌아오는 스프링" }
+  scale.press-lift: { default: 1.04, reduced: 1, description: "작은 유리를 눌렀을 때 부푸는 정도" }
+  scale.press-sink: { default: 0.97, reduced: 1, description: "불투명한 요소를 눌렀을 때 줄어드는 정도" }
+  scale.enter: { default: 0.94, reduced: 1, description: "떠 있는 유리가 나타나기 시작하는 크기" }

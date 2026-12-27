@@ -1,0 +1,148 @@
+---
+title: Color
+description: 역할로 이름 붙인 색과, 어디서나 읽히도록 지키는 대비입니다.
+keywords: ["색", "컬러", "색상", "팔레트", "대비", "명도 대비", "다크 모드", "color", "contrast", "palette"]
+---
+
+<Example name="color/roles" bg="page" height={380} />
+
+색은 이름이 아니라 역할로 고릅니다. "청록색 버튼"이 아니라 "가장 중요한 행동의 면"입니다. 역할로 고르면 테마가 바뀌어도 뜻이 그대로이고, 읽히는지도 미리 확인되어 있습니다.
+
+## Property
+
+이름의 첫 부분은 색을 칠하는 자리입니다. 글자용 색을 면에 쓰거나 면용 색을 글자에 쓰지 마세요. 대비는 정해진 짝에서만 보장됩니다.
+
+| 자리 | 쓰는 곳 |
+| --- | --- |
+| `color.fg.*` | 글자와 아이콘 |
+| `color.bg.*` | 화면의 층, 컨트롤의 면 |
+| `color.stroke.*` | 테두리, 구분선, 초점 표시 |
+
+## Role
+
+두 번째 부분은 뜻입니다. 대부분의 화면은 `neutral`로 이루어지고, 나머지는 그 뜻이 있을 때만 씁니다.
+
+<Example name="color/tones" bg="page" height={460} />
+
+| 역할 | 쓰는 때 |
+| --- | --- |
+| `neutral` | 글자, 면, 선의 기본 |
+| `brand` | 화면에서 가장 중요한 행동, 켜진 상태, 진행된 만큼 |
+| `informative` | 알아 두면 좋은 정보 |
+| `positive` | 끝났거나 문제가 없음 |
+| `warning` | 계속하기 전에 확인할 것 |
+| `critical` | 오류, 되돌릴 수 없는 행동 |
+
+같은 역할도 세기가 나뉩니다. `solid`는 한눈에 들어와야 하는 면이고 그 위의 글자는 `color.fg.on-…-solid`입니다. `weak`는 배지나 안내처럼 본문 옆에 놓는 옅은 면이고 그 위의 글자는 `color.fg.…-contrast`입니다. `color.fg.brand`처럼 뒤에 아무것도 붙지 않은 글자색은 화면의 바탕 위에 바로 씁니다.
+
+### Pressed
+
+누르면 면만 한 단계 달라지고 글자색은 그대로입니다. `solid`와 `weak`에는 `-pressed`가 붙은 짝이 있고, 배경이 없는 요소에는 `color.bg.transparent-pressed`를 씁니다. 글자까지 바꾸면 누르는 동안 라벨이 깜박이는 것처럼 보입니다.
+
+## Layer
+
+불투명한 면은 세 층입니다. 밝은 테마에서는 그림자가 높이를 알려 주고, 그림자가 보이지 않는 어두운 테마에서는 위로 올라갈수록 면이 밝아집니다.
+
+<Example name="color/layers" bg="page" height={340} />
+
+- `color.bg.layer-basement`: 카드가 여러 장 놓이는 화면의 바닥입니다.
+- `color.bg.layer-default`: 본문, 카드, 목록이 놓이는 면입니다.
+- `color.bg.layer-floating`: 떠 있는 면입니다. 유리를 그릴 수 없을 때 유리 대신 쓰이는 색이기도 합니다.
+
+## On glass
+
+유리 뒤에는 어떤 색이든 올 수 있습니다. 그래서 유리 위에는 더 진한 글자와 반투명한 면을 따로 두었습니다.
+
+<Example name="color/on-glass" bg="reef" height={400} />
+
+| 토큰 | 쓰는 자리 |
+| --- | --- |
+| `color.fg.on-glass` | `thin` `regular` `thick` 유리 위의 글자 |
+| `color.fg.on-glass-muted` | `regular`와 `thick` 유리 위의 보조 글자 |
+| `color.fg.on-glass-disabled` | 유리 위에 바로 놓인, 사용할 수 없는 라벨 |
+| `color.fg.…-contrast` | `regular`와 `thick` 유리 위의 색 있는 글자 |
+| `color.fg.on-media` | `clear` 유리 위의 흰 글자. 뒤를 어둡게 해야 합니다 |
+| `color.bg.on-glass-weak` | 유리 안에 놓인 컨트롤의 면 |
+| `color.bg.on-glass-raised` | 유리 안에서 선택된 칸 |
+
+<DoDont
+  do="유리 위에서는 보조 글자도 진한 단계를 씁니다. `Text`와 `Card`는 유리 안에서 스스로 바꿉니다."
+  dont="불투명한 면에 맞춘 옅은 회색이라 배경이 진한 곳에서 글자가 사라집니다."
+  doExample="color/do-glass-text"
+  dontExample="color/dont-glass-text"
+  bg="reef"
+/>
+
+## Contrast
+
+아래 짝은 패키지의 테스트가 확인합니다. 토큰의 값을 바꿔 기준에 못 미치면 테스트가 실패합니다. 비율은 WCAG의 명도 대비입니다.
+
+| 글자 | 바탕 | 기준 |
+| --- | --- | --- |
+| `neutral` `neutral-muted` `neutral-subtle`과 다섯 가지 뜻의 글자색 | `layer-*` 세 층 모두 | 4.5:1 |
+| `placeholder` | `layer-*` 세 층과 그 위에 놓인 빈 입력창 | 4.5:1 |
+| 다섯 가지 뜻의 `on-…-solid` | 같은 뜻의 `solid`와 `solid-pressed` | 4.5:1 |
+| `…-contrast` | 같은 뜻의 `weak`와 `weak-pressed` | 4.5:1 |
+| `on-glass` | `thin` `regular` 유리 | 4.5:1 |
+| `on-glass` | `thick` 유리 | 7:1 |
+| `on-glass-muted` `…-contrast` | `regular` `thick` 유리 | 4.5:1 |
+| `on-glass` | `regular` `thick` 유리 안의 `bg.on-glass-weak` `bg.on-glass-raised` | 4.5:1 |
+| 흰 글자 | `brand` `critical` 색유리 | 4.5:1 |
+| `on-neutral-solid` | `neutral` 색유리 | 4.5:1 |
+| `on-media` | 뒤를 `material.dim`으로 어둡게 한 `clear` 유리 | 3:1 |
+| `stroke.focus-ring` | `layer-*` 세 층 모두 | 3:1 |
+
+유리는 뒤가 무엇이든 읽혀야 하므로 가장 나쁜 배경으로 계산합니다. 흐림과 굴절은 뒤에 있는 색을 섞을 뿐이라서, 빨강, 초록, 파랑을 각각 0, 128, 255로 바꾼 27가지 색 위에서 모두 읽히면 어떤 사진 위에서도 읽힙니다.
+
+`color.fg.disabled`와 `color.fg.on-glass-disabled`는 이 기준을 따르지 않습니다. 쓸 수 없는 요소임을 옅은 색으로 나타내기 때문이며, 밝은 테마의 `color.bg.disabled` 위에서는 2:1에도 못 미칩니다. 꼭 읽어야 하는 내용에는 쓰지 마세요.
+
+## Guidelines
+
+### 색만으로 뜻을 전하지 않기
+
+빨강과 초록을 구분하지 못하는 사람이 있고, 햇빛 아래에서는 누구나 색을 놓칩니다. 상태는 말로도 적으세요.
+
+<DoDont
+  do="무엇을 할 수 있는지 글자로 읽을 수 있습니다."
+  dont="점의 색을 구분해야만 어느 쪽을 빌릴 수 있는지 알 수 있습니다."
+  doExample="color/do-status-words"
+  dontExample="color/dont-status-dots"
+  bg="page"
+/>
+
+### 뜻이 있는 색을 장식으로 쓰지 않기
+
+예쁘다는 이유로 제목에 `critical`을 쓰면 사용자는 문제가 생겼다고 읽습니다. 장식이나 분류에 색이 필요하면 뜻이 없는 원재료 색에서 고르고, 상태를 나타내는 색과 겹치지 않게 하세요.
+
+### 브랜드 색을 아껴 쓰기
+
+브랜드 색은 다음에 무엇을 누를지 알려 줍니다. 제목, 아이콘, 테두리까지 같은 색이면 버튼이 눈에 띄지 않습니다.
+
+## Palette
+
+역할이 가리키는 원재료입니다. 색마다 100부터 1000까지 열 단계이고, 어두운 테마에서는 같은 번호가 어두운 바탕에 맞는 값을 갖습니다. 번호가 클수록 바탕과 멀어지므로 두 테마에서 같은 번호가 비슷한 일을 합니다.
+
+<Palette />
+
+| 단계 | 주로 하는 일 |
+| --- | --- |
+| 100~300 | 옅은 면과 그 누름 |
+| 400~600 | 선, 장식, 어두운 테마의 진한 면 |
+| 700~800 | 진한 면과 그 누름, 색 있는 글자 |
+| 900~1000 | 옅은 면 위의 글자, 본문 |
+
+`purple`은 아무 역할에도 이어져 있지 않아 분류나 그래프에 쓸 수 있습니다. `static-white`와 `static-black`은 테마가 바뀌어도 그대로입니다.
+
+## Tokens
+
+### Foreground
+
+<Tokens prefix="color.fg." />
+
+### Background
+
+<Tokens prefix="color.bg." />
+
+### Stroke
+
+<Tokens prefix="color.stroke." />

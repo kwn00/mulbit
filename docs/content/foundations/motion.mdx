@@ -1,0 +1,118 @@
+---
+title: Motion
+description: 유리가 움직이는 시간과 가속도, 그리고 움직임을 줄이는 방법입니다.
+keywords: ["모션", "애니메이션", "트랜지션", "가속도", "이징", "스프링", "easing", "duration", "transition", "모션 줄이기", "reduced motion"]
+---
+
+<Example name="motion/easings" bg="page" height={560} />
+
+움직임은 물처럼 빠르게 반응하고 부드럽게 멎습니다. 누른 순간 바로 답하고, 자리를 옮길 때는 살짝 넘쳤다가 돌아옵니다. 장식으로 움직이지 않고, 무엇이 어디에서 와서 어디로 갔는지 알려 줄 때만 움직입니다.
+
+## Duration
+
+작은 변화는 짧게, 넓은 면의 이동은 조금 길게 합니다. 기다린다고 느끼지 않도록 0.5초를 넘기지 않는 것을 권장합니다.
+
+| 토큰 | 시간 | 쓰는 때 |
+| --- | --- | --- |
+| `duration.color` | 150ms | 색이 바뀔 때 |
+| `duration.press` | 150ms | 누를 때 |
+| `duration.enter` | 300ms | 나타날 때 |
+| `duration.exit` | 200ms | 사라질 때 |
+| `duration.morph` | 400ms | 유리가 자리를 옮기거나 모양이 바뀔 때 |
+
+맞는 이름이 없을 때는 `duration.d1`(50ms)부터 `duration.d10`(500ms)까지의 단계에서 고릅니다. 숫자에 50을 곱하면 밀리초입니다. `d7`과 `d9`는 없습니다.
+
+## Easing
+
+| 토큰 | 움직임 | 쓰는 때 |
+| --- | --- | --- |
+| `easing.standard` | 부드럽게 출발해 부드럽게 멎습니다 | 색, 크기, 펼침처럼 제자리에서 바뀔 때 |
+| `easing.enter` | 빠르게 들어와 천천히 멎습니다 | 화면에 나타날 때 |
+| `easing.exit` | 천천히 출발해 빠르게 나갑니다 | 화면에서 사라질 때 |
+| `easing.liquid` | 목적지를 10%쯤 넘쳤다 돌아옵니다 | 작은 유리를 누르거나 선택 표시가 옮겨 갈 때 |
+| `easing.linear` | 처음부터 끝까지 고릅니다 | 스피너처럼 끝없이 돌 때 |
+
+```css
+.tile {
+  transition: background-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+}
+```
+
+## Liquid
+
+`easing.liquid`는 스프링의 움직임을 CSS의 `linear()`로 옮긴 것입니다. 물방울이 자리를 잡을 때처럼 한 번 넘쳤다가 돌아옵니다. `linear()`를 모르는 브라우저에서는 비슷하게 넘치는 `cubic-bezier`가 대신합니다. 칸을 옮기거나 손잡이를 끌어 보세요.
+
+<Example name="motion/liquid" bg="dawn" height={300} />
+
+넘치는 움직임은 작은 것에만 어울립니다. 화면만큼 큰 판이 넘쳤다 돌아오면 어지럽고, 투명도나 색은 넘칠 곳이 없습니다. 이런 때에는 `standard`나 `enter`를 쓰세요.
+
+## Press
+
+누르면 재질에 따라 다르게 답합니다. 떠 있는 유리는 손끝으로 당겨지듯 조금 부풀며 밝아지고, 면에 놓인 불투명한 요소는 조금 가라앉습니다.
+
+<Example name="motion/press" bg="reef" height={320} />
+
+| 토큰 | 크기 | 쓰는 때 |
+| --- | --- | --- |
+| `scale.press-lift` | 1.04 | 작은 유리 |
+| `scale.press-sink` | 0.97 | 불투명한 요소와 유리 안의 평평한 컨트롤 |
+
+같은 비율이라도 넓은 요소는 더 많이 움직입니다. 그래서 너비를 가득 채운 버튼과 카드는 이 비율을 절반 안팎으로 줄여 씁니다. 직접 만든 유리에는 `GlassSurface`의 `interactive`를 켜면 부푸는 움직임과 빛, 키보드 초점의 링이 함께 붙습니다.
+
+## Enter and exit
+
+나타날 때는 `scale.enter`(0.94)에서 시작해 제 크기로 자라고, 사라질 때는 더 짧게 끝냅니다. 사용자는 이미 다음 일로 넘어갔기 때문입니다. Dialog, Popover, Select의 목록이 이렇게 움직입니다. 버튼 옆에서 솟아나는 Menu와 Tooltip은 더 작은 크기에서 시작해 `easing.liquid`로 커지고, Bottom Sheet는 화면 아래에서 올라옵니다.
+
+<Example name="motion/enter-exit" bg="mist" height={300} />
+
+유리를 서서히 나타나게 할 때는 유리 요소 자체의 `opacity`를 움직이세요. 감싼 요소의 `opacity`를 움직이면 다 나타날 때까지 뒤가 비치지 않습니다. 감싼 요소에 써도 되는 속성은 [Using Glass](#glass-layout--animation)에 있습니다.
+
+## Reduced motion
+
+움직임을 보면 어지럽거나 속이 불편한 사람이 있습니다. 시스템에서 모션 줄이기를 켜면 토큰의 값이 바뀌어, 자리를 옮기고 부푸는 움직임이 사라지고 짧은 페이드만 남습니다. 아래 토큰으로 만든 움직임은 따로 할 일이 없습니다.
+
+| 토큰 | 기본 | 모션 줄이기 |
+| --- | --- | --- |
+| `duration.enter` | 300ms | 100ms |
+| `duration.exit` | 200ms | 100ms |
+| `duration.morph` | 400ms | 0ms |
+| `easing.liquid` | 스프링 | `ease-out` |
+| `scale.press-lift` `scale.press-sink` `scale.enter` | 1.04 / 0.97 / 0.94 | 1 |
+
+`duration.d1`부터 `duration.d10`까지는 바뀌지 않습니다. 이 단계로 먼 거리를 옮긴다면 직접 멈춰야 합니다. 화면 밖에서 미끄러져 들어오는 판이 그렇습니다.
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  .panel[data-closed] {
+    transform: none; /* 거리를 없애면 페이드만 남습니다. */
+  }
+}
+```
+
+## Guidelines
+
+### 이동과 투명도만 움직이기
+
+`transform`, `translate`, `scale`, `opacity`는 배치를 다시 계산하지 않아 매끄럽습니다. `width`나 `height`를 움직이면 매 순간 배치가 바뀌고, 유리라면 렌즈도 새로 만들어야 합니다. 색의 변화는 넓은 면이 아니라면 괜찮습니다.
+
+### 여러 가지를 한꺼번에 움직이지 않기
+
+동시에 여러 곳이 움직이면 어디를 봐야 할지 알 수 없습니다. 사용자가 방금 누른 것과 그 결과만 움직이세요.
+
+### 되풀이되는 움직임에는 이유를 두기
+
+끝나지 않는 애니메이션은 읽기를 방해합니다. 불러오는 중처럼 정말 진행되고 있는 일에만 쓰고, 끝나면 바로 멈추세요.
+
+## Tokens
+
+### Duration tokens
+
+<Tokens prefix="duration." />
+
+### Easing tokens
+
+<Tokens prefix="easing." />
+
+### Scale tokens
+
+<Tokens prefix="scale." />

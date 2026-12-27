@@ -1,0 +1,33 @@
+kind: Tokens
+metadata:
+  id: dimension
+  name: Dimension
+  description: 여백과 크기의 단계입니다. 4px을 기본 단위로 합니다.
+collection: global
+tokens:
+  dimension.x0_5: { default: 2px }
+  dimension.x1: { default: 4px }
+  dimension.x1_5: { default: 6px }
+  dimension.x2: { default: 8px }
+  dimension.x2_5: { default: 10px }
+  dimension.x3: { default: 12px }
+  dimension.x3_5: { default: 14px }
+  dimension.x4: { default: 16px }
+  dimension.x4_5: { default: 18px }
+  dimension.x5: { default: 20px }
+  dimension.x6: { default: 24px }
+  dimension.x7: { default: 28px }
+  dimension.x8: { default: 32px }
+  dimension.x9: { default: 36px }
+  dimension.x10: { default: 40px }
+  dimension.x11: { default: 44px }
+  dimension.x12: { default: 48px }
+  dimension.x13: { default: 52px }
+  dimension.x14: { default: 56px }
+  dimension.x16: { default: 64px }
+  dimension.spacing-x.global-gutter: { default: $dimension.x4, description: "화면 좌우의 기본 여백" }
+  dimension.spacing-x.between-chips: { default: $dimension.x2, description: "나란히 놓인 칩 사이" }
+  dimension.spacing-y.component-default: { default: $dimension.x3, description: "컴포넌트 사이의 기본 간격" }
+  dimension.spacing-y.between-text: { default: $dimension.x1_5, description: "제목과 설명 사이" }
+  dimension.touch-target: { default: $dimension.x11, description: "손가락으로 누를 수 있는 최소 크기" }
+  dimension.dock-gap: { default: $dimension.x3, description: "떠 있는 유리와 화면 가장자리 사이" }

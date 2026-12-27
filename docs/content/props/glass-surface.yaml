@@ -1,0 +1,11 @@
+GlassSurfaceProps:
+  material: 유리의 재질. 올려놓을 내용이 많을수록 두꺼운 것을 고릅니다.
+  elevation: 떠 있는 높이. 높을수록 그림자가 멀리 퍼집니다.
+  shape: 모서리의 모양. `none`이면 `border-radius`를 직접 줍니다.
+  interactive: 누르면 부풀고 빛이 퍼집니다. 초점 테두리도 함께 생깁니다. `render`로 버튼이나 링크를 그릴 때 씁니다.
+UseGlassOptions:
+  material: 유리의 재질
+  elevation: 떠 있는 높이
+  shape: 모서리의 모양. `none`이면 요소의 `border-radius`를 따릅니다.
+  interactive: 누르면 부풀고 빛이 퍼집니다. 초점 테두리도 함께 생깁니다.
+  disabled: 유리를 입히지 않습니다. 유리가 아닌 variant가 함께 있는 컴포넌트에서 씁니다.

@@ -1,0 +1,268 @@
+"use client";
+
+import { Drawer } from "@base-ui/react/drawer";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  type CSSProperties,
+  forwardRef,
+  type KeyboardEvent,
+  type ReactNode,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { bottomSheet } from "../../generated/recipes/bottom-sheet.ts";
+import { type GlassMaterial, useGlass } from "../../glass/use-glass.ts";
+import { CloseIcon } from "../../icons.tsx";
+import { useLabels } from "../../labels.tsx";
+import { useScopedTheme } from "../../theme/theme-scope.tsx";
+import { cx, withClass } from "../../utils/class-name.ts";
+import { useMergedRefs } from "../../utils/refs.ts";
+import { useReturnFocus } from "../../utils/use-return-focus.ts";
+import { useSoftEdges } from "../../utils/use-soft-edges.ts";
+import { warnOnce } from "../../utils/warn.ts";
+
+type SnapPoint = Drawer.Root.SnapPoint;
+type SnapDetails = Drawer.Root.SnapPointChangeEventDetails;
+
+interface Snapping {
+  points: readonly SnapPoint[];
+  active: SnapPoint | null;
+  change: (point: SnapPoint | null, details: SnapDetails) => void;
+}
+const SnappingContext = createContext<Snapping | null>(null);
+/** Whether the page behind can still be used, so that nothing may lie over it. */
+const ModelessContext = createContext(false);
+
+export interface BottomSheetRootProps<Payload = unknown> extends Omit<Drawer.Root.Props<Payload>, "swipeDirection" | "snapToSequentialPoints"> {
+  /**
+   * The heights it can rest at, from low to high: parts of the screen (`0.5`), or a length in px or rem
+   * (`"320px"`). It opens at the first. Left out, it is as high as what is in it.
+   */
+  snapPoints?: SnapPoint[] | undefined;
+}
+
+/**
+ * Holds the state. The sheet closes by swiping it down, pressing beside it, Escape and its close button.
+ * To turn one of them down, call `details.cancel()` in `onOpenChange`, depending on `details.reason`.
+ */
+export function BottomSheetRoot<Payload = unknown>({
+  snapPoints,
+  snapPoint,
+  defaultSnapPoint,
+  onSnapPointChange,
+  onOpenChange,
+  onOpenChangeComplete,
+  ...props
+}: BottomSheetRootProps<Payload>) {
+  const first = defaultSnapPoint ?? snapPoints?.[0] ?? null;
+  const [own, setOwn] = useState<SnapPoint | null>(first);
+  const closing = useRef(false);
+  const active = snapPoint !== undefined ? snapPoint : own !== null && snapPoints?.includes(own) ? own : first;
+  const change = (next: SnapPoint | null, details: SnapDetails) => {
+    onSnapPointChange?.(next, details);
+    // Closing sets it back to the first at once. It keeps the height it has on its way out, or its content would jump.
+    if (!details.isCanceled && next !== null && !closing.current) setOwn(next);
+    closing.current = false;
+  };
+  const latest = useRef(change);
+  latest.current = change;
+  const snapping = useMemo<Snapping | null>(
+    () => (snapPoints?.length ? { points: snapPoints, active, change: (...given) => latest.current(...given) } : null),
+    [snapPoints, active],
+  );
+  return (
+    <SnappingContext.Provider value={snapping}>
+      <ModelessContext.Provider value={props.modal !== undefined && props.modal !== true}>
+        <Drawer.Root<Payload>
+          {...props}
+          {...(snapping ? { snapPoints, snapPoint: active, onSnapPointChange: change } : {})}
+          onOpenChange={(open, details) => {
+            onOpenChange?.(open, details);
+            closing.current = !open && !details.isCanceled;
+          }}
+          onOpenChangeComplete={(open) => {
+            if (!open) setOwn(first);
+            onOpenChangeComplete?.(open);
+          }}
+        />
+      </ModelessContext.Provider>
+    </SnappingContext.Provider>
+  );
+}
+
+export type BottomSheetHandle<Payload = unknown> = Drawer.Handle<Payload>;
+/**
+ * Joins a `BottomSheet.Root` with triggers that are somewhere else: give both the same `handle`. It also opens
+ * and closes the sheet from code. Make it once, outside of the component.
+ */
+export const createBottomSheetHandle = Drawer.createHandle;
+
+export type BottomSheetTriggerProps<Payload = unknown> = Drawer.Trigger.Props<Payload>;
+/** What opens the sheet: `<BottomSheet.Trigger render={<ActionButton />}>`. */
+export const BottomSheetTrigger = Drawer.Trigger;
+
+export type BottomSheetCloseProps = Drawer.Close.Props;
+/** Closes the sheet when pressed: `<BottomSheet.Close render={<ActionButton size="large" />}>`. */
+export const BottomSheetClose = Drawer.Close;
+
+/** The least a pointer has to move for a press on the grabber to have been a drag. */
+const DRAG = 6;
+/** How long after a release its click can come, in ms. */
+const CLICK = 500;
+
+/** The same shape as what Base UI gives with a change of its own. */
+function detailsOf(event: Event): SnapDetails {
+  const details = {
+    reason: "none",
+    event,
+    trigger: undefined,
+    isCanceled: false,
+    isPropagationAllowed: false,
+    cancel: () => void (details.isCanceled = true),
+    allowPropagation: () => void (details.isPropagationAllowed = true),
+  };
+  return details as SnapDetails;
+}
+
+/**
+ * The bar at the top. Dragging works on the whole sheet, so without snap points it only shows that it can
+ * be done. With them it also does the same for the keyboard and for those who cannot drag.
+ */
+function Grabber({ className }: { className: string }) {
+  const labels = useLabels();
+  const snapping = useContext(SnappingContext);
+  const pressed = useRef(Number.NEGATIVE_INFINITY);
+  if (!snapping || snapping.points.length < 2) return <div className={className} aria-hidden />;
+  const { points, active, change } = snapping;
+  const last = points.length - 1;
+  const at = Math.max(0, active === null ? 0 : points.indexOf(active));
+  const go = (index: number, event: Event) => {
+    const next = points[Math.min(last, Math.max(0, index))]!;
+    if (next !== active) change(next, detailsOf(event));
+  };
+  const press = (event: Event) => go(at === last ? 0 : at + 1, event);
+  return (
+    <div
+      className={className}
+      role="slider"
+      tabIndex={0}
+      aria-label={labels.resize}
+      aria-orientation="vertical"
+      aria-valuemin={1}
+      aria-valuemax={points.length}
+      aria-valuenow={at + 1}
+      aria-valuetext={`${at + 1}/${points.length}`}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return;
+        const from = event.clientY;
+        const page = event.currentTarget.ownerDocument;
+        // The swipe takes hold of a mouse, so its release, and the click after it, arrive at the sheet and not here.
+        const release = (end: PointerEvent) => {
+          page.removeEventListener("pointerup", release);
+          page.removeEventListener("pointercancel", release);
+          if (end.type !== "pointerup" || Math.abs(end.clientY - from) >= DRAG) return;
+          pressed.current = end.timeStamp;
+          press(end);
+        };
+        page.addEventListener("pointerup", release);
+        page.addEventListener("pointercancel", release);
+      }}
+      onClick={(event) => {
+        // What is left are the clicks without a pointer, from a screen reader or voice control.
+        if (event.timeStamp - pressed.current > CLICK) press(event.nativeEvent);
+      }}
+      onKeyDown={(event: KeyboardEvent) => {
+        const to = { ArrowUp: at + 1, ArrowRight: at + 1, ArrowDown: at - 1, ArrowLeft: at - 1, Home: 0, End: last }[event.key];
+        if (to === undefined) return;
+        event.preventDefault();
+        go(to, event.nativeEvent);
+      }}
+    />
+  );
+}
+
+/** A snap point as a CSS length. */
+const length = (point: SnapPoint) => (typeof point === "string" ? point : point <= 1 ? `${point * 100}dvh` : `${point}px`);
+
+export interface BottomSheetContentProps extends Omit<Drawer.Popup.Props, "title"> {
+  /** What it is about. Without one the sheet needs an `aria-label`. */
+  title?: ReactNode;
+  description?: ReactNode;
+  /** A round button in the corner that closes the sheet. Screen readers cannot swipe it away. @default true */
+  showCloseButton?: boolean | undefined;
+  /** @default "thick" */
+  material?: GlassMaterial | undefined;
+  /** Where the sheet is put. @default document.body */
+  container?: Drawer.Portal.Props["container"];
+}
+
+export const BottomSheetContent = forwardRef<HTMLDivElement, BottomSheetContentProps>(function BottomSheetContent(
+  { title, description, showCloseButton = true, material = "thick", container, className, children, ...props },
+  ref,
+) {
+  const labels = useLabels();
+  const snapping = useContext(SnappingContext);
+  const modeless = useContext(ModelessContext);
+  const classes = bottomSheet({ closable: showCloseButton, snapping: !!snapping, modeless });
+  const pane = useGlass({ material, elevation: "floating" });
+  const returnFocus = useReturnFocus(props.finalFocus !== undefined);
+  if (!title && !props["aria-label"] && !props["aria-labelledby"]) {
+    warnOnce("BottomSheet: give `BottomSheet.Content` a `title` or an `aria-label`.");
+  }
+  return (
+    // It lifts the sheet over the software keyboard and keeps the field one types in in sight.
+    <Drawer.VirtualKeyboardProvider>
+      <Drawer.Portal container={container} {...useScopedTheme()}>
+        {!modeless && <Drawer.Backdrop className={classes.backdrop} forceRender />}
+        <Drawer.Viewport
+          className={classes.viewport}
+          style={snapping ? ({ "--mulbit-sheet-lowest": `min(${snapping.points.map(length).join(", ")})` } as CSSProperties) : undefined}
+        >
+          <Drawer.Popup
+            {...props}
+            ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, returnFocus)}
+            className={withClass(cx(pane.className, classes.popup), className)}
+          >
+            <Grabber className={classes.grabber} />
+            {/* Without words it still keeps what follows clear of the button. */}
+            {(title || description || showCloseButton) && (
+              <div className={classes.header}>
+                {title && <Drawer.Title className={classes.title}>{title}</Drawer.Title>}
+                {description && <Drawer.Description className={classes.description}>{description}</Drawer.Description>}
+              </div>
+            )}
+            {children}
+            {/* Last in the order of focus, first in the corner. */}
+            {showCloseButton && (
+              <Drawer.Close className={classes.close} aria-label={labels.close}>
+                <CloseIcon width="18" height="18" />
+              </Drawer.Close>
+            )}
+          </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    </Drawer.VirtualKeyboardProvider>
+  );
+});
+
+export interface BottomSheetBodyProps extends ComponentPropsWithoutRef<"div"> {}
+/** What the sheet is about. It scrolls when it is too long; the sheet follows the finger once it is at its top. */
+export const BottomSheetBody = forwardRef<HTMLDivElement, BottomSheetBodyProps>(function BottomSheetBody(
+  { className, ...props },
+  ref,
+) {
+  const classes = bottomSheet({ snapping: !!useContext(SnappingContext) });
+  return <Drawer.Content {...props} ref={useMergedRefs<HTMLDivElement>(ref, useSoftEdges())} className={cx(classes.body, className)} />;
+});
+
+export interface BottomSheetFooterProps extends ComponentPropsWithoutRef<"div"> {}
+/** The answers, at most two, in the size `large`. The one that goes on comes last. It stays in sight while the body scrolls. */
+export const BottomSheetFooter = forwardRef<HTMLDivElement, BottomSheetFooterProps>(function BottomSheetFooter(
+  { className, ...props },
+  ref,
+) {
+  return <div {...props} ref={ref} className={cx(bottomSheet().footer, className)} />;
+});

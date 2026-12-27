@@ -1,0 +1,3 @@
+IconProps:
+  size: '크기. `small` 16px, `medium` 20px, `large` 24px이고 `inherit`은 글자의 1.2배입니다.'
+  label: 아이콘이 전하는 뜻. 옆의 글자가 이미 말하고 있다면 비워 둡니다. 비우면 스크린 리더가 지나칩니다.

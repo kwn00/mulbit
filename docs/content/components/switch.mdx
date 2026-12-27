@@ -1,0 +1,117 @@
+---
+title: Switch
+description: 누르는 즉시 설정 하나를 켜고 끕니다.
+keywords: ["스위치", "토글", "켜기", "끄기", "설정", "switch", "toggle"]
+---
+
+<Example name="switch/preview" bg="dawn" height={320} />
+
+<UseWhen
+  use={["설정 하나를 켜고 끌 때", "누르는 순간 바로 적용될 때", "서로 영향을 주지 않는 설정을 나란히 둘 때"]}
+  avoid={["저장 버튼을 눌러야 적용될 때: Checkbox를 쓰세요", "여러 보기 중에서 고를 때: Checkbox나 Radio Group을 쓰세요", "글자 굵게처럼 도구를 눌러 두는 버튼일 때: Toggle Button을 쓰세요"]}
+/>
+
+## Usage
+
+```tsx
+import { Switch } from "mulbit";
+
+<Switch label="알림 받기" defaultChecked onCheckedChange={save} />
+```
+
+손잡이는 평소에는 불투명한 물방울이고, 누르고 있는 동안만 뒤를 비추는 유리가 됩니다. 이름과 설명을 눌러도 켜고 끌 수 있습니다.
+
+## Examples
+
+### Controlled
+
+`checked`와 `onCheckedChange`로 상태를 직접 관리합니다. 큰 설정을 껐을 때 거기에 딸린 설정은 지우지 말고 `disabled`로 두세요. 다시 켰을 때 무엇이 돌아오는지 미리 알 수 있습니다.
+
+<Example name="switch/controlled" bg="mist" height={400} />
+
+### Label position
+
+설정이 여러 줄 이어지면 `start`로 두어 스위치를 줄 끝에 맞춥니다. 기본인 `end`는 다른 내용 곁에 하나만 둘 때 씁니다.
+
+<Example name="switch/label-position" bg="leaf" height={300} />
+
+### In a list
+
+아이콘이나 다른 행과 섞인 설정 화면에서는 [List](#list)의 `suffix`에 넣습니다. 행을 `label`로 그려 스위치와 이으면 행 어디를 눌러도 켜지고 꺼집니다. 이때 스위치에는 `aria-label`을 주세요.
+
+<Example name="switch/list" bg="reef" height={320} />
+
+### Size
+
+`medium`이 기본입니다. `small`은 딸린 설정이나 좁은 패널에 씁니다. 보이는 크기는 작아도 누를 수 있는 영역은 44px입니다.
+
+<Example name="switch/sizes" bg="mist" height={220} />
+
+### Tone
+
+`brand`가 기본입니다. 켜진 스위치가 많아 화면이 색으로 가득하다면 `neutral`을 쓰세요.
+
+<Example name="switch/tones" bg="leaf" height={220} />
+
+### States
+
+왜 바꿀 수 없는지 `description`에 적으세요. `disabled`는 흐려지고 초점도 받지 않습니다. `readOnly`는 모습을 그대로 두고 누름만 무시하므로, 상태를 꼭 알아야 하는 설정에 어울립니다.
+
+<Example name="switch/states" bg="dawn" height={320} />
+
+## Guidelines
+
+### 이름은 켜졌을 때의 뜻으로 쓰기
+
+켜짐과 꺼짐은 스위치가 보여줍니다. 이름에 상태나 "끄기"를 적으면 스위치와 글자가 서로 다른 말을 합니다. 상태가 바뀌어도 이름은 바꾸지 마세요.
+
+<DoDont
+  do="이름은 그대로이고 스위치만 상태를 보여줍니다."
+  dont="끄기가 켜져 있으면 기록이 되는지 안 되는지 알 수 없습니다."
+  doExample="switch/do-steady-label"
+  dontExample="switch/dont-state-in-label"
+  bg="mist"
+/>
+
+### 누르는 즉시 적용하기
+
+벽에 달린 스위치처럼 누르면 바로 바뀐다고 기대합니다. 서버에 저장하는 동안에도 먼저 바꿔 보여주고, 실패하면 되돌린 뒤 이유를 알리세요.
+
+<DoDont
+  do="바꾸는 순간 저장되어 더 할 일이 없습니다."
+  dont="저장을 잊고 나가면 바꾼 것이 사라집니다."
+  doExample="switch/do-at-once"
+  dontExample="switch/dont-save-button"
+  bg="mist"
+/>
+
+## Switch vs. Checkbox
+
+둘 다 켜고 끄지만 적용되는 때가 다릅니다. 누르는 즉시 적용되면 Switch, 저장하거나 보낼 때 적용되면 [Checkbox](#checkbox)를 쓰세요.
+
+<Example name="switch/vs-checkbox" bg="dawn" height={320} />
+
+| 기준 | Switch | Checkbox |
+| --- | --- | --- |
+| 적용되는 때 | 누르는 즉시 | 저장하거나 제출할 때 |
+| 어울리는 자리 | 설정 화면, 제어 패널 | 폼, 약관, 여러 개를 고르는 목록 |
+| 항목 사이의 관계 | 하나하나 따로입니다 | 묶음이 하나의 값을 가집니다 |
+| 일부만 켜진 상태 | 없습니다 | `indeterminate`로 나타냅니다 |
+| 모두 고르기 | 두지 않습니다 | `parent`로 둡니다 |
+| 오류 메시지 | 없습니다 | `CheckboxGroup`에 있습니다 |
+
+## Props
+
+<Props of="SwitchProps" />
+
+## Accessibility
+
+- <kbd>Space</kbd>와 <kbd>Enter</kbd>로 켜고 끕니다.
+- `switch` 역할을 가지고, 켜짐과 꺼짐이 상태로 읽힙니다. 이름에 상태를 적지 않아도 됩니다.
+- 라벨은 이름으로, `description`은 설명으로 따로 읽힙니다. 라벨이 없다면 `aria-label`이 꼭 필요합니다.
+- 켜짐은 색과 손잡이의 자리로 함께 나타내므로 색을 구분하기 어려워도 알 수 있습니다.
+- 기기에서 움직임 줄이기를 켜면 손잡이가 커지지 않고, 투명도 줄이기를 켜면 유리로 바뀌지 않습니다.
+
+## Specification
+
+<Spec recipe="switch" />

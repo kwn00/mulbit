@@ -1,0 +1,100 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-notification-badge__root {
+      vertical-align: middle;
+      flex-shrink: 0;
+      max-width: 100%;
+      max-height: 100%;
+      display: inline-flex;
+      position: relative;
+    }
+
+    .mulbit-notification-badge__target {
+      max-width: 100%;
+      max-height: 100%;
+      display: inline-flex;
+    }
+
+    .mulbit-notification-badge__target > svg:not([width]) {
+      width: var(--mulbit-dimension-x6);
+      height: var(--mulbit-dimension-x6);
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+    }
+
+    [data-shown] > .mulbit-notification-badge__target:not(:has(a, button, input, [tabindex], .mulbit-glass)) {
+      -webkit-mask: radial-gradient(circle calc(var(--mulbit-notification-badge-size) / 2 + 2px) at calc(100% - (min(12.5%, var(--mulbit-dimension-x3)) - var(--mulbit-notification-badge-out))) min(12.5%, var(--mulbit-dimension-x3)), #0000 calc(100% - .5px), #000);
+      mask: radial-gradient(circle calc(var(--mulbit-notification-badge-size) / 2 + 2px) at calc(100% - (min(12.5%, var(--mulbit-dimension-x3)) - var(--mulbit-notification-badge-out))) min(12.5%, var(--mulbit-dimension-x3)), #0000 calc(100% - .5px), #000);
+    }
+
+    [dir="rtl"] [data-shown] > .mulbit-notification-badge__target:not(:has(a, button, input, [tabindex], .mulbit-glass)) {
+      -webkit-mask: radial-gradient(circle calc(var(--mulbit-notification-badge-size) / 2 + 2px) at calc(min(12.5%, var(--mulbit-dimension-x3)) - var(--mulbit-notification-badge-out)) min(12.5%, var(--mulbit-dimension-x3)), #0000 calc(100% - .5px), #000);
+      mask: radial-gradient(circle calc(var(--mulbit-notification-badge-size) / 2 + 2px) at calc(min(12.5%, var(--mulbit-dimension-x3)) - var(--mulbit-notification-badge-out)) min(12.5%, var(--mulbit-dimension-x3)), #0000 calc(100% - .5px), #000);
+    }
+
+    .mulbit-notification-badge__badge {
+      box-sizing: border-box;
+      min-width: var(--mulbit-notification-badge-size);
+      height: var(--mulbit-notification-badge-size);
+      border-radius: var(--mulbit-radius-full);
+      color: var(--mulbit-color-fg-on-critical-solid);
+      background: var(--mulbit-color-bg-critical-solid);
+      font-size: var(--mulbit-font-size-t1);
+      line-height: 1;
+      font-weight: var(--mulbit-font-weight-bold);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      pointer-events: none;
+      -webkit-user-select: none;
+      user-select: none;
+      opacity: 0;
+      transition: scale var(--mulbit-duration-exit) var(--mulbit-easing-exit), opacity var(--mulbit-duration-exit) var(--mulbit-easing-exit);
+      flex-shrink: 0;
+      place-items: center;
+      display: inline-grid;
+      scale: 0;
+    }
+
+    [data-shown] > .mulbit-notification-badge__badge {
+      opacity: 1;
+      transition: scale var(--mulbit-duration-morph) var(--mulbit-easing-liquid), opacity var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      scale: 1;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-notification-badge__badge {
+        color: highlighttext;
+        forced-color-adjust: none;
+        background: highlight;
+      }
+    }
+
+    .mulbit-notification-badge__root--kind_dot {
+      --mulbit-notification-badge-size: var(--mulbit-dimension-x2);
+      --mulbit-notification-badge-out: 0px;
+    }
+
+    .mulbit-notification-badge__root--kind_count {
+      --mulbit-notification-badge-size: 1.125rem;
+      --mulbit-notification-badge-out: var(--mulbit-dimension-x1);
+    }
+
+    .mulbit-notification-badge__badge--kind_count {
+      padding-inline: 5px;
+    }
+
+    .mulbit-notification-badge__badge--attached_true {
+      top: min(12.5%, var(--mulbit-dimension-x3));
+      position: absolute;
+      inset-inline-start: calc(100% - (min(12.5%, var(--mulbit-dimension-x3)) - var(--mulbit-notification-badge-out)) - var(--mulbit-notification-badge-size) / 2);
+      translate: 0 -50%;
+    }
+  }
+}
+
+@layer utilities;

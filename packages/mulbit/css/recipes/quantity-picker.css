@@ -1,0 +1,290 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-quantity-picker__field.mulbit-quantity-picker__field {
+      width: auto;
+      max-width: 100%;
+    }
+
+    .mulbit-quantity-picker__root {
+      min-width: 0;
+      color: var(--mulbit-color-fg-neutral);
+      transition: background-color var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      max-width: 100%;
+      padding: var(--mulbit-dimension-x1);
+      border-radius: var(--mulbit-radius-full);
+      align-self: flex-start;
+      align-items: center;
+      display: inline-flex;
+      position: relative;
+    }
+
+    .mulbit-quantity-picker__root:after {
+      content: "";
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 1px var(--mulbit-color-stroke-neutral-weak);
+      transition: box-shadow var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      position: absolute;
+      inset: 0;
+    }
+
+    .mulbit-quantity-picker__root:is([data-invalid], :has([data-invalid])):after {
+      box-shadow: inset 0 0 0 1.5px var(--mulbit-color-stroke-critical-solid);
+    }
+
+    .mulbit-quantity-picker__root:has(input:focus):after {
+      box-shadow: inset 0 0 0 2px var(--mulbit-color-stroke-neutral-contrast);
+    }
+
+    .mulbit-quantity-picker__root:has(input:focus):is([data-invalid], :has([data-invalid])):after {
+      box-shadow: inset 0 0 0 2px var(--mulbit-color-stroke-critical-solid);
+    }
+
+    .mulbit-quantity-picker__root:is([data-readonly], :has(:is(input, textarea):read-only:not(:disabled))) {
+      background: var(--mulbit-color-bg-transparent);
+    }
+
+    .mulbit-quantity-picker__root:is(:disabled, [data-disabled], :has(:is(input, textarea):disabled)) {
+      color: var(--mulbit-color-fg-disabled);
+      background: var(--mulbit-color-bg-on-glass-weak);
+      cursor: not-allowed;
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .mulbit-quantity-picker__root:is(:disabled, [data-disabled], :has(:is(input, textarea):disabled)):before {
+      display: none;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-quantity-picker__root {
+        outline-offset: -1px;
+        outline: 1px solid buttonborder;
+      }
+
+      .mulbit-quantity-picker__root:is([data-invalid], :has([data-invalid])) {
+        outline: 2px dashed buttonborder;
+      }
+
+      .mulbit-quantity-picker__root:has(input:focus) {
+        outline: 2px solid highlight;
+      }
+
+      .mulbit-quantity-picker__root:has(input:focus):is([data-invalid], :has([data-invalid])) {
+        outline-style: dashed;
+      }
+
+      .mulbit-quantity-picker__root:is(:disabled, [data-disabled], :has(:is(input, textarea):disabled)) {
+        color: graytext;
+        outline-color: graytext;
+      }
+    }
+
+    .mulbit-quantity-picker__button {
+      appearance: none;
+      background: var(--mulbit-color-bg-on-glass-raised);
+      font: inherit;
+      font-family: var(--mulbit-font-family-sans);
+      color: inherit;
+      text-align: inherit;
+      cursor: pointer;
+      aspect-ratio: 1;
+      border-radius: var(--mulbit-radius-full);
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+      height: 100%;
+      box-shadow: 0 0 0 .5px var(--mulbit-material-rim-line), var(--mulbit-shadow-s1);
+      transition: background-color var(--mulbit-duration-press) var(--mulbit-easing-standard), color var(--mulbit-duration-press) var(--mulbit-easing-standard), box-shadow var(--mulbit-duration-press) var(--mulbit-easing-standard), scale var(--mulbit-duration-press) var(--mulbit-easing-standard);
+      border: 0;
+      flex-shrink: 0;
+      place-items: center;
+      margin: 0;
+      padding: 0;
+      text-decoration: none;
+      display: grid;
+      position: relative;
+    }
+
+    .mulbit-quantity-picker__button:after {
+      content: "";
+      width: max(100%, var(--mulbit-dimension-touch-target));
+      height: max(100%, var(--mulbit-dimension-touch-target));
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .mulbit-quantity-picker__button:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+        box-shadow: 0 0 0 .5px var(--mulbit-material-rim-line), var(--mulbit-shadow-s2);
+      }
+    }
+
+    .mulbit-quantity-picker__button:active:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+      background: var(--mulbit-color-bg-on-glass-weak-pressed);
+      box-shadow: var(--mulbit-shadow-none);
+      scale: var(--mulbit-scale-press-sink);
+    }
+
+    .mulbit-quantity-picker__button:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      color: var(--mulbit-color-fg-disabled);
+      background: var(--mulbit-color-bg-transparent);
+      box-shadow: var(--mulbit-shadow-none);
+      cursor: not-allowed;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-quantity-picker__button {
+        border: 1px solid buttonborder;
+      }
+    }
+
+    .mulbit-quantity-picker__input {
+      appearance: none;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      cursor: text;
+      width: calc(var(--mulbit-quantity-picker-digits) * 1ch + 2 * var(--mulbit-dimension-x2));
+      min-width: 0;
+      padding: 0;
+      padding-inline: var(--mulbit-dimension-x2);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      background: none;
+      border: 0;
+      outline: none;
+      flex: auto;
+      align-self: stretch;
+      margin: 0;
+    }
+
+    .mulbit-quantity-picker__input::placeholder {
+      color: var(--mulbit-color-fg-placeholder);
+      opacity: 1;
+    }
+
+    .mulbit-glass .mulbit-quantity-picker__input::placeholder {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    .mulbit-quantity-picker__input:disabled::placeholder {
+      color: inherit;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-quantity-picker__input:disabled {
+        color: graytext;
+      }
+    }
+
+    .mulbit-quantity-picker__input:-webkit-autofill {
+      transition: background-color 0s 2147480s, color 0s 2147480s;
+    }
+
+    .mulbit-quantity-picker__input:autofill {
+      transition: background-color 0s 2147480s, color 0s 2147480s;
+    }
+
+    .mulbit-quantity-picker__input:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      cursor: not-allowed;
+    }
+
+    .mulbit-quantity-picker__root--variant_filled {
+      background: var(--mulbit-color-bg-on-glass-weak);
+    }
+
+    .mulbit-quantity-picker__root--variant_glass:after {
+      box-shadow: none;
+      z-index: 1;
+    }
+
+    .mulbit-quantity-picker__root--variant_glass:is(:disabled, [data-disabled], :has(:is(input, textarea):disabled)) {
+      background: var(--mulbit-color-bg-disabled);
+    }
+
+    .mulbit-quantity-picker__root--size_small {
+      height: max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5));
+      font-size: var(--mulbit-font-size-t4);
+      line-height: var(--mulbit-line-height-t4);
+      font-weight: var(--mulbit-font-weight-semibold);
+    }
+
+    .mulbit-quantity-picker__icon--size_small {
+      width: var(--mulbit-dimension-x4);
+      height: var(--mulbit-dimension-x4);
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+    }
+
+    .mulbit-quantity-picker__icon--size_small > svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mulbit-quantity-picker__root--size_medium {
+      height: max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5));
+      font-size: var(--mulbit-font-size-t5);
+      line-height: var(--mulbit-line-height-t5);
+      font-weight: var(--mulbit-font-weight-semibold);
+    }
+
+    .mulbit-quantity-picker__icon--size_medium {
+      width: var(--mulbit-dimension-x4_5);
+      height: var(--mulbit-dimension-x4_5);
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+    }
+
+    .mulbit-quantity-picker__icon--size_medium > svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mulbit-quantity-picker__root--size_large {
+      height: max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5));
+      font-size: var(--mulbit-font-size-t6);
+      line-height: var(--mulbit-line-height-t6);
+      font-weight: var(--mulbit-font-weight-semibold);
+    }
+
+    .mulbit-quantity-picker__icon--size_large {
+      width: var(--mulbit-dimension-x5);
+      height: var(--mulbit-dimension-x5);
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+    }
+
+    .mulbit-quantity-picker__icon--size_large > svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mulbit-quantity-picker__field--fullWidth_true.mulbit-quantity-picker__field--fullWidth_true {
+      width: 100%;
+    }
+
+    .mulbit-quantity-picker__root--fullWidth_true {
+      width: 100%;
+      display: flex;
+    }
+  }
+}
+
+@layer utilities;

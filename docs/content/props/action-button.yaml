@@ -1,0 +1,5 @@
+ActionButtonProps:
+  prefixIcon: 라벨 앞의 아이콘. Avatar나 사진, 이모지는 제 너비로 놓입니다.
+  suffixIcon: 라벨 뒤의 아이콘. 화살표처럼 이어질 동작을 나타냅니다.
+  icon: 라벨 대신 놓이는 아이콘. `aria-label`이 꼭 필요합니다.
+  loading: 라벨 자리에 스피너를 보여주고 누름을 무시합니다. 너비와 초점은 그대로입니다.

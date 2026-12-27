@@ -1,0 +1,14 @@
+# @default로 적힌 영어 문장을 한국어로 바꾼다. 코드로 된 기본값은 그대로 보인다.
+whether there is an `errorMessage`: '`errorMessage`가 있으면 `true`'
+4000, or 8000 with an action: '4000, 버튼이 있으면 8000'
+a share in percent: 백분율
+all of them: 전부
+ten steps, or the whole range if it is shorter: 열 단계, 범위가 그보다 짧으면 전체
+an arrow to the start of the line: 줄이 시작하는 쪽을 가리키는 화살표
+an icon of a person: 사람 모양 아이콘
+its label: 고른 항목의 `label`
+one that goes with the tone: '`tone`에 어울리는 아이콘'
+that of the `TooltipProvider`, or 600: '`TooltipProvider`의 값, 없으면 600'
+the count, or `unread` of the labels for a dot: '`count`, 점일 때는 "새 소식 있음"'
+the number of children: 자식의 수
+the weight that belongs to `textStyle`: '`textStyle`에 정해진 굵기'

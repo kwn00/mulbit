@@ -1,0 +1,124 @@
+---
+title: Typography
+description: 글자의 크기, 줄 높이, 굵기를 정해 둔 단계입니다.
+keywords: ["타이포그래피", "글자", "폰트", "글꼴", "서체", "크기", "줄 높이", "굵기", "font", "rem", "Pretendard"]
+---
+
+<Example name="typography/specimen" bg="page" height={400} />
+
+글자는 크기와 줄 높이가 짝을 이룬 열세 단계에서 고릅니다. 화면마다 크기를 새로 정하지 않아야 어디가 제목이고 어디가 설명인지 자리만 보고도 알 수 있습니다. 글자를 쓸 때는 [Text](#text) 컴포넌트가 가장 간단합니다.
+
+```tsx
+import { Text } from "mulbit";
+
+<Text as="h2" textStyle="t7" weight="bold">가까운 바다</Text>
+```
+
+## Scale
+
+<Example name="typography/scale" bg="page" height={600} />
+
+| 단계 | 크기 / 줄 높이 | 쓰이는 곳 |
+| --- | --- | --- |
+| `t1` | 11 / 15 | 작은 Badge, 하단 내비게이션의 라벨 |
+| `t2` | 12 / 16 | Badge, 상단 바의 부제 |
+| `t3` | 13 / 18 | 입력창 아래의 설명, Tooltip |
+| `t4` | 14 / 20 | 카드의 설명, 입력창의 라벨, Snackbar |
+| `t5` | 16 / 24 | 본문, 입력한 글, 목록의 제목, 버튼 |
+| `t6` | 18 / 26 | 카드의 제목, 큰 버튼, 상단 바의 제목 |
+| `t7` | 20 / 28 | Dialog와 Bottom Sheet의 제목, 구역의 제목 |
+| `t8` | 22 / 30 | 짧은 안내 문장 |
+| `t9` | 24 / 32 | 화면의 제목 |
+| `t10` | 28 / 38 | 크게 보여 줄 숫자나 문장 |
+| `t11`~`t13` | 32 / 42, 40 / 50, 48 / 58 | 소개 화면의 제목 |
+
+크기는 px로 적었지만 실제 값은 rem입니다. `16px`은 브라우저의 글자 크기를 바꾸지 않은 사용자에게 보이는 `1rem`입니다.
+
+`t7`부터는 자간을 2% 좁힙니다. 한글은 커질수록 글자 사이가 벌어져 보이기 때문입니다. `Text`와 컴포넌트는 스스로 좁히고, 토큰으로 제목을 직접 만들 때는 `letter-spacing: -0.02em`을 함께 적으세요.
+
+한 단계 차이는 눈에 잘 띄지 않습니다. 제목과 본문은 두 단계 이상 벌리거나 굵기를 함께 바꾸세요. 반대로 한 화면에서 네 가지가 넘는 크기를 쓰면 순서가 흐려집니다.
+
+## Text style
+
+자주 쓰는 조합에는 이름이 있습니다. `articleBody`와 `articleNote`는 길게 읽는 글을 위해 줄 사이를 더 띄웁니다.
+
+<Example name="typography/styles" bg="page" height={370} />
+
+| `textStyle` | 크기 | 굵기 | 줄 높이 |
+| --- | --- | --- | --- |
+| `screenTitle` | `t9` | bold | 단계 그대로 |
+| `sectionTitle` | `t7` | bold | 단계 그대로 |
+| `articleBody` | `t5` | regular | 1.75배 |
+| `articleNote` | `t4` | regular | 1.6배 |
+
+## Weight
+
+<Example name="typography/weights" bg="page" height={240} />
+
+굵기는 네 가지입니다. 14px보다 작은 글자를 강조할 때는 `bold`보다 `semibold`가 낫습니다. 작은 한글은 획이 많아서 너무 굵으면 속이 메워집니다.
+
+## Font family
+
+기본 글꼴은 Pretendard입니다. 글꼴 파일은 패키지에 들어 있고 `mulbit/styles.css`가 함께 불러오므로 따로 준비할 것이 없습니다. 글자별로 92개 파일로 나뉘어 있어 브라우저는 화면에 나온 글자가 든 파일만 내려받습니다. 내려받는 동안과 Pretendard에 없는 글자에는 기기의 한글 글꼴을 씁니다.
+
+스타일시트는 `font-family.sans`를 `<html>`과 모든 컴포넌트에 지정합니다. 그래서 `body`의 `font-family`만 바꾸면 컴포넌트의 글꼴은 그대로입니다. 다른 글꼴을 쓰려면 `:root`에서 토큰을 바꾸세요. `body` 바로 아래에 그려지는 메뉴와 Dialog까지 한꺼번에 바뀌고, Pretendard 파일은 내려받지 않습니다.
+
+```css
+:root {
+  --mulbit-font-family-sans: "Noto Sans KR", sans-serif;
+}
+```
+
+`font-family.mono`는 코드와 식별자에 씁니다. 자리가 바뀌는 숫자는 고정폭 글꼴 대신 `font-variant-numeric: tabular-nums`를 쓰세요. 글꼴은 그대로이고 숫자의 폭만 같아집니다.
+
+## User font size
+
+글자 크기와 줄 높이는 rem이라서 브라우저 설정에서 글자를 키운 사용자에게 그만큼 크게 보입니다. 여백과 둥글기는 px이라 그대로입니다. 글자가 커져도 여백이 함께 커지지 않아야 한 줄에 담기는 글이 크게 줄지 않기 때문입니다. 버튼, 칩, 탭처럼 높이가 정해진 컨트롤은 글자가 가장자리에 닿기 전에 함께 높아집니다.
+
+글자가 커질 수 있으니 글자를 담는 상자의 높이는 고정하지 마세요. `height` 대신 `min-height`와 `padding`을 씁니다.
+
+<DoDont
+  do="글자가 두 배가 되어도 상자가 함께 자랍니다."
+  dont="높이를 고정해서 두 번째 줄이 잘립니다."
+  doExample="typography/do-grow"
+  dontExample="typography/dont-fixed-height"
+/>
+
+## Guidelines
+
+### 단어 중간에서 줄을 바꾸지 않기
+
+한글은 브라우저의 기본 설정에서 글자마다 줄이 바뀔 수 있습니다. 제목이 단어 중간에서 끊기면 한 번 더 읽어야 합니다. `Text`는 단어 사이에서만 줄을 바꾸고, 다른 요소에는 `word-break: keep-all`을 지정하세요.
+
+<DoDont
+  do="단어가 통째로 다음 줄로 넘어갑니다."
+  dont="조사와 어미가 떨어져 나가 뜻이 한눈에 들어오지 않습니다."
+  doExample="typography/do-keep-words"
+  dontExample="typography/dont-break-words"
+/>
+
+### 보이는 크기와 제목의 단계를 따로 정하기
+
+`h2`여서 큰 것이 아니라, 화면에서 중요해서 큰 것입니다. 스크린 리더는 태그로 구조를 읽으므로 `as`로 구조를, `textStyle`로 크기를 정하세요. 크기를 맞추려고 `h2`를 건너뛰고 `h4`를 쓰면 안 됩니다.
+
+### 줄을 너무 길게 늘이지 않기
+
+한 줄이 40자를 넘으면 다음 줄의 처음을 찾기 어렵습니다. 넓은 화면에서도 본문의 너비는 640px 안팎으로 제한하는 것을 권장합니다.
+
+## Tokens
+
+### Font size
+
+<Tokens prefix="font-size." />
+
+### Line height
+
+<Tokens prefix="line-height." />
+
+### Font weight
+
+<Tokens prefix="font-weight." />
+
+### Font stack
+
+<Tokens prefix="font-family." />

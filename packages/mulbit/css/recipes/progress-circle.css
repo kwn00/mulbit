@@ -1,0 +1,105 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    @keyframes mulbit-progress-circle-spin {
+      to {
+        transform: rotate(270deg);
+      }
+    }
+
+    @keyframes mulbit-progress-circle-dash {
+      0% {
+        stroke-dasharray: 3 100;
+        stroke-dashoffset: 0;
+      }
+
+      50% {
+        stroke-dasharray: 65 100;
+        stroke-dashoffset: -12px;
+      }
+
+      100% {
+        stroke-dasharray: 65 100;
+        stroke-dashoffset: -97px;
+      }
+    }
+
+    @keyframes mulbit-progress-circle-pulse {
+      50% {
+        opacity: .35;
+      }
+    }
+
+    .mulbit-progress-circle__root {
+      width: var(--mulbit-progress-circle-size);
+      height: var(--mulbit-progress-circle-size);
+      flex-shrink: 0;
+      display: block;
+      transform: rotate(-90deg);
+    }
+
+    .mulbit-progress-circle__track {
+      fill: none;
+      stroke: currentColor;
+      opacity: .2;
+    }
+
+    .mulbit-progress-circle__range {
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      transition: stroke-dasharray var(--mulbit-duration-d10) var(--mulbit-easing-enter), stroke-dashoffset var(--mulbit-duration-d10) var(--mulbit-easing-enter);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mulbit-progress-circle__range {
+        transition: none;
+      }
+    }
+
+    .mulbit-progress-circle__root--size_small {
+      --mulbit-progress-circle-size: var(--mulbit-dimension-x6);
+    }
+
+    .mulbit-progress-circle__root--size_medium {
+      --mulbit-progress-circle-size: var(--mulbit-dimension-x10);
+    }
+
+    .mulbit-progress-circle__root--size_inherit {
+      --mulbit-progress-circle-size: 1.25em;
+    }
+
+    .mulbit-progress-circle__root--tone_neutral {
+      color: var(--mulbit-color-fg-neutral);
+    }
+
+    .mulbit-progress-circle__root--tone_brand {
+      color: var(--mulbit-color-fg-brand);
+    }
+
+    .mulbit-progress-circle__root--indeterminate_true {
+      animation: 1.8s linear infinite mulbit-progress-circle-spin;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mulbit-progress-circle__root--indeterminate_true {
+        animation: 1.6s ease-in-out infinite mulbit-progress-circle-pulse;
+      }
+    }
+
+    .mulbit-progress-circle__range--indeterminate_true {
+      animation: 1.6s ease-in-out infinite mulbit-progress-circle-dash;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mulbit-progress-circle__range--indeterminate_true {
+        animation: none;
+      }
+    }
+  }
+}
+
+@layer utilities;

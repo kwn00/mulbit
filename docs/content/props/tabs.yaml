@@ -1,0 +1,18 @@
+TabsRootProps:
+  value: 열린 탭. 직접 관리할 때 씁니다.
+  defaultValue: 처음에 열려 있는 탭. `value`를 쓰지 않는다면 지정하세요.
+  onValueChange: 다른 탭이 열릴 때 불립니다. 열린 탭의 값이 첫 번째 인자입니다.
+TabsListProps:
+  variant: '`line`은 불투명한 면에, `pill`은 배경 위에 띄울 때 씁니다.'
+  size: "탭의 높이. `medium`은 44px, `small`은 40px입니다."
+  fullWidth: 모든 탭의 너비를 같게 맞추어 줄을 채웁니다.
+  activateOnFocus: 화살표 키로 옮긴 탭을 바로 엽니다. 내용을 불러오는 데 시간이 걸리면 `false`로 두고 Enter로 열게 하세요.
+  loopFocus: 마지막 탭에서 화살표 키를 누르면 첫 탭으로 이어집니다.
+TabsTriggerProps:
+  value: 이 탭의 값. 같은 값의 `Tabs.Content`와 짝이 됩니다.
+  icon: 이름 앞의 아이콘
+  badge: '이름 뒤의 새 소식. `NotificationBadge`를 넣습니다.'
+  disabled: 지금은 열 수 없는 탭
+TabsContentProps:
+  value: 짝이 되는 탭의 값
+  keepMounted: 열려 있지 않을 때도 페이지에 남겨 두어 상태를 잃지 않습니다.

@@ -1,0 +1,6 @@
+TextAreaProps:
+  minRows: 처음 높이를 정하는 줄 수. `autoResize`를 끄면 언제나 이 높이입니다.
+  maxRows: 늘어날 수 있는 최대 줄 수. 넘으면 안에서 스크롤됩니다. 지정하지 않으면 끝없이 늘어납니다.
+  autoResize: 적은 만큼 높이가 늘어납니다.
+  maxCount: 적은 글자 수와 함께 보여주는 최대 글자 수. 더 적을 수는 있지만 오류로 표시됩니다.
+  variant: 옅은 면(`filled`)인지 유리(`glass`)인지

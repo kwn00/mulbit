@@ -1,0 +1,108 @@
+---
+title: Text
+description: 글자의 크기와 굵기, 색을 정해진 단계에서 골라 쓰는 요소입니다.
+keywords: ["텍스트", "글자", "타이포그래피", "글꼴", "말줄임", "typography", "heading", "제목", "본문"]
+---
+
+<Example name="text/preview" bg="mist" height={340} />
+
+<UseWhen
+  use={["화면에 직접 놓는 제목, 본문, 보조 설명을 쓸 때", "같은 글이 불투명한 면과 유리 위에 모두 놓일 때", "길이를 알 수 없는 글을 정해진 줄 수에서 줄일 때"]}
+  avoid={["제목이나 설명을 받는 자리가 이미 있을 때: Card Header나 List Item의 `title`에 글자만 넘기세요", "입력 요소의 이름을 쓸 때: Text Field의 `label`을 쓰세요"]}
+/>
+
+## Usage
+
+```tsx
+import { Text } from "mulbit";
+
+<Text as="h2" textStyle="sectionTitle">오늘의 물때</Text>
+<Text textStyle="t4" tone="neutralMuted">오후 2시에 물이 가장 많이 빠져요</Text>
+```
+
+## Examples
+
+### Text style
+
+`t1`부터 `t13`까지 13단계이고 단계마다 크기와 줄 높이가 짝을 이룹니다. 큰 한글은 사이가 벌어져 보이므로 `t7`부터는 글자 사이를 크기의 2%만큼 좁힙니다. 값은 `rem`이라서 브라우저에서 글자를 키운 사용자에게도 함께 커집니다. 모든 단계의 값은 [Typography](#typography)에 있습니다.
+
+<Example name="text/scale" bg="mist" height={600} />
+
+자주 쓰는 조합에는 쓰임새로 이름을 붙였습니다. 해당하는 자리라면 숫자보다 이 이름을 먼저 고르세요.
+
+| 이름 | 크기와 굵기 | 쓰는 자리 |
+| --- | --- | --- |
+| `screenTitle` | `t9`, `bold` | 화면의 제목. 한 화면에 하나 |
+| `sectionTitle` | `t7`, `bold` | 화면 안 구역의 제목 |
+| `articleBody` | `t5`, 줄 높이 1.75 | 길게 읽는 글 |
+| `articleNote` | `t4`, 줄 높이 1.6 | 출처, 날짜, 사진 설명 |
+
+### Weight
+
+지정하지 않으면 `textStyle`에 딸린 굵기를 씁니다. 같은 크기에서 먼저 읽힐 것을 정할 때만 바꾸세요.
+
+<Example name="text/weights" bg="mist" />
+
+### Tone
+
+`neutral`에서 `neutralSubtle`로 갈수록 흐려집니다. 나머지는 뜻이 있는 색이므로 꾸미는 데 쓰지 않고 상태를 말할 때 씁니다.
+
+<Example name="text/tones" bg="mist" height={380} />
+
+### On glass
+
+같은 `tone`이라도 유리 안에서는 더 진한 단계로 바뀝니다. 유리는 뒤가 비쳐서 흐린 글자와 색 있는 글자가 약해지기 때문입니다. 카드에 쓰던 코드를 `regular`나 `thick` 유리로 옮겨도 고칠 것이 없습니다. `thin` 유리에는 `neutral`만 쓰세요. 뒤가 더 비쳐서 보조 글자와 색 있는 글자가 읽히지 않을 수 있습니다. 색유리와 `clear` 유리 위에서는 `inherit`을 쓰면 그 유리에 맞는 색이 됩니다.
+
+<Example name="text/on-glass" bg="dawn" height={320} />
+
+### Max lines
+
+`maxLines`를 넘으면 말줄임표로 끝납니다. 잘린 글이 꼭 필요한 내용이라면 모두 볼 수 있는 방법을 함께 두세요.
+
+<Example name="text/max-lines" bg="mist" height={300} />
+
+### Tag
+
+기본은 `span`이고 `as`로 태그를 고릅니다. `as`에 없는 태그는 `render`로 그립니다.
+
+```tsx
+<Text as="p">문단이에요</Text>
+<Text render={<time dateTime="2026-12-27" />} tone="neutralMuted">오늘</Text>
+```
+
+## Guidelines
+
+### 강조는 한 줄에만 하기
+
+두 글의 차이는 크기나 색 한두 가지만 달라도 충분히 보입니다. 줄마다 크기, 굵기, 색을 바꾸면 모두 앞으로 나오려 해서 무엇부터 읽을지 알 수 없습니다.
+
+<DoDont
+  do="제목은 크기로, 나머지는 색으로 물러나 있어 순서대로 읽힙니다."
+  dont="줄마다 크기와 색이 달라 세 줄이 모두 제목처럼 보입니다."
+  doExample="text/do-hierarchy"
+  dontExample="text/dont-hierarchy"
+  bg="mist"
+/>
+
+### 태그와 크기를 따로 고르기
+
+`h2`라고 꼭 커야 하는 것은 아닙니다. 작은 카드의 제목은 `as="h3"`과 `t5`를 함께 쓸 수 있습니다. 태그는 문서의 구조를, `textStyle`은 눈에 보이는 크기를 정하므로 서로 묶지 마세요.
+
+### 가장 흐린 색은 놓쳐도 되는 글에만 쓰기
+
+`neutralSubtle`은 카드와 회색 바탕을 비롯한 모든 층에서 대비 4.5:1을 넘지만, 세 단계 중 가장 늦게 눈에 들어옵니다. 날짜나 출처에는 어울리고, 가격이나 마감처럼 결정에 필요한 글에는 어울리지 않습니다. `neutral-weak`처럼 층 위에 한 번 더 놓인 회색 면에서는 기준에 조금 못 미치므로 `neutralMuted`로 쓰세요.
+
+## Props
+
+<Props of="TextProps" />
+
+## Accessibility
+
+- 제목처럼 보이는 글에는 `as="h2"`처럼 제목 태그를 지정하세요. 스크린 리더 사용자는 제목을 따라 화면을 훑습니다.
+- `maxLines`로 잘린 글도 스크린 리더는 끝까지 읽습니다. 화면을 보는 사람만 뒷부분을 놓치게 됩니다.
+- 색만으로 상태를 알리지 마세요. "결제가 거절됐어요"처럼 말로도 드러나야 합니다.
+- 한국어는 낱말 중간에서 줄이 바뀌지 않습니다. 한 줄보다 긴 낱말만 안에서 끊깁니다.
+
+## Specification
+
+<Spec recipe="text" />

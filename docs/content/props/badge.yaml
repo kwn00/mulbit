@@ -1,0 +1,5 @@
+BadgeProps:
+  tone: 상태의 뜻에 따른 색. 같은 뜻을 말로도 써야 합니다.
+  variant: '생김새. 목록에는 `weak`, 꼭 보여야 하는 하나에는 `solid`, 다른 배지 옆에는 `outline`, 사진 위에는 `glass`를 씁니다.'
+  size: '크기. `small`은 20px, `medium`은 24px입니다.'
+  prefixIcon: 글자 앞의 아이콘. 스크린 리더는 읽지 않습니다.

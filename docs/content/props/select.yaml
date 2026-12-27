@@ -1,0 +1,50 @@
+SelectFieldProps:
+  options: 고를 수 있는 보기. 모양은 아래 SelectOption에 있습니다. 비어 있으면 목록에 "결과가 없어요"가 보입니다.
+  value: 고른 보기의 값. `""`는 고르지 않은 상태입니다.
+  defaultValue: 처음에 골라둘 보기의 값
+  onValueChange: 보기를 고를 때 불립니다. 고른 값이 첫 번째 인자입니다.
+  placeholder: 아직 고르지 않았을 때 보이는 말. `label`을 대신하지 못합니다.
+  prefixIcon: 고른 값 앞의 아이콘
+  readOnly: 펼쳐볼 수 있고 폼에도 담기지만 바꿀 수 없습니다.
+  variant: 트리거가 옅은 면(`filled`)인지 유리(`glass`)인지
+SelectRootProps:
+  children: '`Select.Trigger`와 `Select.Content`'
+  items: '목록을 열기 전에도 트리거에 이름을 보여주기 위한 보기. `[{ value, label }]` 모양입니다.'
+  value: 현재 값. `multiple`이면 배열이고, `null`은 고르지 않은 상태입니다.
+  multiple: 여러 개를 고릅니다. 값이 배열이 되고 하나를 골라도 닫히지 않습니다.
+  open: 목록이 열려 있는지. 직접 관리할 때 씁니다.
+  defaultOpen: 처음부터 열어둘지
+  onOpenChange: 목록이 열리거나 닫힐 때 불립니다.
+  onOpenChangeComplete: 열리거나 닫히는 애니메이션이 끝난 뒤 불립니다.
+  modal: 열려 있는 동안 화면이 스크롤되지 않고 바깥을 누를 수 없습니다.
+  readOnly: 펼쳐볼 수는 있지만 바꿀 수 없습니다.
+  name: 폼에서 값을 구분하는 이름
+  form: 폼 밖에 있을 때 연결할 `<form>`의 `id`
+  autoComplete: 브라우저가 저장된 값을 채울 때 쓰는 단서
+  id: 트리거의 `id`
+  inputRef: 폼에 값을 담는 숨은 `<input>`의 ref
+  itemToStringLabel: 값이 객체일 때 트리거에 보일 이름을 정하는 함수
+  itemToStringValue: 값이 객체일 때 폼에 담을 글자를 정하는 함수
+  isItemEqualToValue: 값이 객체일 때 고른 보기와 같은지 견주는 함수
+  highlightItemOnHover: 포인터를 올린 보기를 강조할지
+  onItemHighlighted: 강조된 보기가 바뀔 때 불립니다.
+  actionsRef: '목록을 밖에서 닫는 `close`와, 닫힌 뒤 직접 없애는 `unmount`를 담을 ref'
+SelectTriggerProps:
+  placeholder: 아직 고르지 않았을 때 보이는 말. 이름을 대신하지 못합니다.
+  prefixIcon: 고른 값 앞의 아이콘
+  children: '고른 보기의 이름 대신 보여줄 내용. `(value) => …`처럼 함수로 넘길 수도 있습니다. 비어 있으면 `placeholder`가 보입니다.'
+  variant: 옅은 면(`filled`)인지 유리(`glass`)인지
+SelectContentProps:
+  children: '`Select.Item`과 `Select.Group`'
+  side: 트리거의 어느 쪽에 펼칠지. 자리가 모자라면 반대쪽에 펼쳐집니다.
+  align: 트리거의 어느 끝에 맞출지
+  sideOffset: 트리거와의 간격(px)
+  finalFocus: 닫힌 뒤 초점을 받을 요소. 지정하지 않으면 트리거입니다.
+SelectGroupProps:
+  label: 묶음의 제목
+SelectItemProps:
+  children: 보기의 이름. 고른 뒤 트리거에도 보입니다.
+  value: 보기의 값
+  description: 이름 아래의 한 줄 설명. 트리거에는 보이지 않습니다.
+  prefixIcon: 이름 앞의 아이콘
+  disabled: 보이지만 고를 수 없습니다.

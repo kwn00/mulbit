@@ -1,0 +1,66 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-stack {
+      --mulbit-stack-gap: 0px;
+      gap: var(--mulbit-stack-gap);
+      min-width: 0;
+      display: flex;
+    }
+
+    .mulbit-stack--direction_horizontal {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .mulbit-stack--direction_vertical {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .mulbit-stack--align_start {
+      align-items: flex-start;
+    }
+
+    .mulbit-stack--align_center {
+      align-items: center;
+    }
+
+    .mulbit-stack--align_end {
+      align-items: flex-end;
+    }
+
+    .mulbit-stack--align_stretch {
+      align-items: stretch;
+    }
+
+    .mulbit-stack--align_baseline {
+      align-items: baseline;
+    }
+
+    .mulbit-stack--justify_start {
+      justify-content: flex-start;
+    }
+
+    .mulbit-stack--justify_center {
+      justify-content: center;
+    }
+
+    .mulbit-stack--justify_end {
+      justify-content: flex-end;
+    }
+
+    .mulbit-stack--justify_between {
+      justify-content: space-between;
+    }
+
+    .mulbit-stack--wrap_true {
+      flex-wrap: wrap;
+    }
+  }
+}
+
+@layer utilities;

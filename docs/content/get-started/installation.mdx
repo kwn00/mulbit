@@ -1,0 +1,115 @@
+---
+title: Installation
+description: 설치하고, 스타일시트를 불러오고, 첫 컴포넌트를 띄우는 방법입니다.
+keywords: ["설치", "install", "npm", "Vite", "Next.js", "시작하기"]
+---
+
+React 18.2 이상이 필요합니다. 번들러나 Tailwind 설정은 필요하지 않습니다.
+
+<Steps>
+
+### 패키지 설치하기
+
+<Install />
+
+### 스타일시트 불러오기
+
+앱의 시작 파일에서 한 번만 불러옵니다.
+
+```tsx title="src/main.tsx"
+import "mulbit/styles.css";
+```
+
+Next.js App Router에서는 루트 레이아웃에 넣습니다.
+
+```tsx title="app/layout.tsx"
+import "mulbit/styles.css";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ko">
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+### 바탕색 정하기
+
+글꼴은 Pretendard가 함께 들어 있어 따로 준비할 것이 없습니다. 바탕색과 여백처럼 페이지 자체의 스타일은 건드리지 않으므로 토큰으로 직접 지정하세요.
+
+```css title="global.css"
+body {
+  margin: 0;
+  color: var(--mulbit-color-fg-neutral);
+  background: var(--mulbit-color-bg-layer-default);
+}
+
+/* 메뉴와 Dialog가 언제나 앱보다 위에 놓이게 합니다. */
+#root {
+  isolation: isolate;
+}
+```
+
+### 컴포넌트 쓰기
+
+```tsx
+import { ActionButton } from "mulbit";
+
+export function App() {
+  return <ActionButton onClick={() => alert("안녕하세요")}>눌러보세요</ActionButton>;
+}
+```
+
+</Steps>
+
+## 다른 글꼴 쓰기
+
+토큰 하나를 바꾸면 페이지와 모든 컴포넌트에 반영됩니다. 이때 Pretendard 파일은 내려받지 않습니다.
+
+```css
+:root {
+  --mulbit-font-family-sans: "Noto Sans KR", sans-serif;
+}
+```
+
+Pretendard를 그대로 쓸 때도 전체를 한 번에 받지 않습니다. 글자별로 92개 파일로 나누어 두어서, 브라우저는 화면에 나온 글자가 든 파일만 내려받습니다.
+
+## 유리가 보이지 않나요?
+
+유리는 뒤에 비칠 것이 있어야 보입니다. 흰 바탕 위에서는 옅은 그림자만 남습니다. 그런데도 뒤가 비치지 않는다면 감싸고 있는 요소를 확인하세요.
+
+<Note tone="warning" title="유리를 감싼 요소에 쓰면 안 되는 속성">
+  `opacity`(1 미만), `filter`, `mask`, `clip-path`, `mix-blend-mode`, `backdrop-filter`, `will-change: opacity`가 부모에 있으면 브라우저가 그 부모까지만 뒤로 칩니다. 유리를 감싼 요소를 서서히 나타나게 하는 애니메이션이 가장 흔한 원인입니다. 이동과 크기 변화(`transform`)는 괜찮습니다.
+</Note>
+
+## 이미 쓰던 CSS와 함께 쓰기
+
+Mulbit의 스타일은 CSS 레이어 안에 들어 있습니다. 레이어 밖의 CSS가 언제나 이기므로 `className`으로 여백을 바꾸기는 쉽습니다. 대신 `button { padding: 0 }` 같은 초기화 스타일도 컴포넌트의 모습을 지웁니다. 초기화 스타일은 `base` 레이어에 넣으세요.
+
+```css title="global.css"
+@import "./reset.css" layer(base);
+```
+
+고칠 수 없는 CSS라면 `mulbit/styles.css` 대신 레이어가 없는 `mulbit/styles.unlayered.css`를 불러옵니다. 이때는 순서가 결과를 정하므로 앱의 CSS보다 먼저 불러와야 합니다.
+
+## 필요한 것만 불러오기
+
+`styles.css`에는 모든 컴포넌트의 스타일이 들어 있습니다. 몇 개만 쓴다면 나누어 불러올 수 있습니다. `base.css`(토큰)와 `recipes/glass.css`(유리)는 늘 필요하고, 순서는 상관없습니다.
+
+```ts
+import "mulbit/base.css";
+import "mulbit/recipes/glass.css";
+import "mulbit/recipes/action-button.css";
+```
+
+컴포넌트가 안에서 쓰는 것도 함께 불러오세요. 빠뜨리면 그 부분만 스타일 없이 나옵니다.
+
+| 컴포넌트 | 함께 필요한 `recipes/*.css` |
+| --- | --- |
+| `TextField`처럼 이름과 오류를 함께 그리는 입력 | `field` `visually-hidden` |
+| `SearchField` | `text-field` `field` `visually-hidden` `progress-circle` |
+| `loading`을 쓰는 `ActionButton` | `progress-circle` |
+| `AlertDialog` | `action-button` `progress-circle` |
+| `SnackbarRegion` | `progress-circle` `visually-hidden` |
+| `Pagination`, `NotificationBadge` | `visually-hidden` |

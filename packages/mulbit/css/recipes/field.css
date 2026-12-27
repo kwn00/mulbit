@@ -1,0 +1,125 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-field__root {
+      gap: var(--mulbit-dimension-x2);
+      flex-direction: column;
+      width: 100%;
+      min-width: 0;
+      display: flex;
+    }
+
+    .mulbit-field__header {
+      align-items: baseline;
+      gap: var(--mulbit-dimension-x1_5);
+      display: flex;
+    }
+
+    .mulbit-field__label {
+      font-size: var(--mulbit-font-size-t4);
+      line-height: var(--mulbit-line-height-t4);
+      font-weight: var(--mulbit-font-weight-semibold);
+      min-width: 0;
+      color: var(--mulbit-color-fg-neutral);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .mulbit-field__label:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      color: var(--mulbit-color-fg-disabled);
+    }
+
+    .mulbit-field__required {
+      color: var(--mulbit-color-fg-critical);
+      margin-inline-start: 2px;
+    }
+
+    .mulbit-glass .mulbit-field__required {
+      color: var(--mulbit-color-fg-critical-contrast);
+    }
+
+    .mulbit-field__indicator {
+      font-size: var(--mulbit-font-size-t3);
+      line-height: var(--mulbit-line-height-t3);
+      font-weight: var(--mulbit-font-weight-regular);
+      color: var(--mulbit-color-fg-neutral-muted);
+      flex-shrink: 0;
+    }
+
+    .mulbit-glass .mulbit-field__indicator {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    .mulbit-field__footer {
+      align-items: baseline;
+      display: flex;
+    }
+
+    .mulbit-field__footer[data-empty] {
+      position: absolute;
+    }
+
+    .mulbit-field__description {
+      font-size: var(--mulbit-font-size-t3);
+      line-height: var(--mulbit-line-height-t3);
+      font-weight: var(--mulbit-font-weight-regular);
+      color: var(--mulbit-color-fg-neutral-muted);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      margin: 0;
+    }
+
+    .mulbit-glass .mulbit-field__description {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    .mulbit-field__error {
+      font-size: var(--mulbit-font-size-t3);
+      line-height: var(--mulbit-line-height-t3);
+      font-weight: var(--mulbit-font-weight-regular);
+      color: var(--mulbit-color-fg-critical);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      transition: opacity var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      margin: 0;
+    }
+
+    @starting-style {
+      .mulbit-field__error {
+        opacity: 0;
+      }
+    }
+
+    .mulbit-glass .mulbit-field__error {
+      color: var(--mulbit-color-fg-critical-contrast);
+    }
+
+    .mulbit-field__count {
+      font-size: var(--mulbit-font-size-t3);
+      line-height: var(--mulbit-line-height-t3);
+      font-weight: var(--mulbit-font-weight-regular);
+      color: var(--mulbit-color-fg-neutral-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      margin-inline-start: auto;
+      padding-inline-start: var(--mulbit-dimension-x3);
+    }
+
+    .mulbit-glass .mulbit-field__count {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    .mulbit-field__count:is([data-invalid], [aria-invalid="true"]) {
+      color: var(--mulbit-color-fg-critical);
+    }
+
+    .mulbit-glass .mulbit-field__count:is([data-invalid], [aria-invalid="true"]) {
+      color: var(--mulbit-color-fg-critical-contrast);
+    }
+  }
+}
+
+@layer utilities;

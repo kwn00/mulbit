@@ -1,0 +1,368 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-text-field__root {
+      min-width: 0;
+      color: var(--mulbit-color-fg-neutral);
+      transition: background-color var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      cursor: text;
+      align-items: center;
+      width: 100%;
+      display: flex;
+      position: relative;
+    }
+
+    .mulbit-text-field__root:after {
+      content: "";
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 1px var(--mulbit-color-stroke-neutral-weak);
+      transition: box-shadow var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      position: absolute;
+      inset: 0;
+    }
+
+    .mulbit-text-field__root:is([data-invalid], :has([data-invalid])):after {
+      box-shadow: inset 0 0 0 1.5px var(--mulbit-color-stroke-critical-solid);
+    }
+
+    .mulbit-text-field__root:has(input:focus):after {
+      box-shadow: inset 0 0 0 2px var(--mulbit-color-stroke-neutral-contrast);
+    }
+
+    .mulbit-text-field__root:has(input:focus):is([data-invalid], :has([data-invalid])):after {
+      box-shadow: inset 0 0 0 2px var(--mulbit-color-stroke-critical-solid);
+    }
+
+    .mulbit-text-field__root:is([data-readonly], :has(:is(input, textarea):read-only:not(:disabled))) {
+      background: var(--mulbit-color-bg-transparent);
+    }
+
+    .mulbit-text-field__root:is(:disabled, [data-disabled], :has(:is(input, textarea):disabled)) {
+      color: var(--mulbit-color-fg-disabled);
+      background: var(--mulbit-color-bg-on-glass-weak);
+      cursor: not-allowed;
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .mulbit-text-field__root:is(:disabled, [data-disabled], :has(:is(input, textarea):disabled)):before {
+      display: none;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-text-field__root {
+        outline-offset: -1px;
+        outline: 1px solid buttonborder;
+      }
+
+      .mulbit-text-field__root:is([data-invalid], :has([data-invalid])) {
+        outline: 2px dashed buttonborder;
+      }
+
+      .mulbit-text-field__root:has(input:focus) {
+        outline: 2px solid highlight;
+      }
+
+      .mulbit-text-field__root:has(input:focus):is([data-invalid], :has([data-invalid])) {
+        outline-style: dashed;
+      }
+
+      .mulbit-text-field__root:is(:disabled, [data-disabled], :has(:is(input, textarea):disabled)) {
+        color: graytext;
+        outline-color: graytext;
+      }
+    }
+
+    .mulbit-text-field__input {
+      appearance: none;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      cursor: inherit;
+      text-overflow: ellipsis;
+      background: none;
+      border: 0;
+      outline: none;
+      flex: 1 1 0;
+      align-self: stretch;
+      width: 0;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    .mulbit-text-field__input::placeholder {
+      color: var(--mulbit-color-fg-placeholder);
+      opacity: 1;
+    }
+
+    .mulbit-glass .mulbit-text-field__input::placeholder {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    .mulbit-text-field__input:disabled::placeholder {
+      color: inherit;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-text-field__input:disabled {
+        color: graytext;
+      }
+    }
+
+    .mulbit-text-field__input:-webkit-autofill {
+      transition: background-color 0s 2147480s, color 0s 2147480s;
+    }
+
+    .mulbit-text-field__input:autofill {
+      transition: background-color 0s 2147480s, color 0s 2147480s;
+    }
+
+    .mulbit-text-field__input::-webkit-search-cancel-button {
+      display: none;
+    }
+
+    .mulbit-text-field__prefixIcon {
+      color: var(--mulbit-color-fg-neutral-muted);
+      -webkit-user-select: none;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .mulbit-glass .mulbit-text-field__prefixIcon {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    :has( > :disabled) > .mulbit-text-field__prefixIcon {
+      color: inherit;
+    }
+
+    .mulbit-text-field__prefix {
+      color: var(--mulbit-color-fg-neutral-muted);
+      -webkit-user-select: none;
+      user-select: none;
+      white-space: nowrap;
+      unicode-bidi: plaintext;
+      flex-shrink: 0;
+    }
+
+    .mulbit-glass .mulbit-text-field__prefix {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    :has( > :disabled) > .mulbit-text-field__prefix {
+      color: inherit;
+    }
+
+    .mulbit-text-field__suffix {
+      color: var(--mulbit-color-fg-neutral-muted);
+      -webkit-user-select: none;
+      user-select: none;
+      white-space: nowrap;
+      unicode-bidi: plaintext;
+      flex-shrink: 0;
+    }
+
+    .mulbit-glass .mulbit-text-field__suffix {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    :has( > :disabled) > .mulbit-text-field__suffix {
+      color: inherit;
+    }
+
+    .mulbit-text-field__suffixIcon {
+      color: var(--mulbit-color-fg-neutral-muted);
+      -webkit-user-select: none;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .mulbit-glass .mulbit-text-field__suffixIcon {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    :has( > :disabled) > .mulbit-text-field__suffixIcon {
+      color: inherit;
+    }
+
+    .mulbit-text-field__clear {
+      appearance: none;
+      font: inherit;
+      font-family: var(--mulbit-font-family-sans);
+      color: var(--mulbit-color-fg-neutral-subtle);
+      text-align: inherit;
+      cursor: pointer;
+      outline-offset: 0;
+      width: var(--mulbit-dimension-x6);
+      height: var(--mulbit-dimension-x6);
+      margin: 0;
+      border-radius: var(--mulbit-radius-full);
+      -webkit-user-select: none;
+      user-select: none;
+      transition: color var(--mulbit-duration-color) var(--mulbit-easing-standard), opacity var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      background: none;
+      border: 0;
+      outline: 2px solid #0000;
+      flex-shrink: 0;
+      place-items: center;
+      margin-inline-end: -4px;
+      padding: 0;
+      text-decoration: none;
+      display: grid;
+      position: relative;
+    }
+
+    .mulbit-text-field__clear:focus-visible {
+      outline-color: var(--mulbit-color-stroke-focus-ring);
+      outline-width: 2px;
+      outline-style: solid;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-text-field__clear {
+        outline-width: 0;
+      }
+
+      .mulbit-text-field__clear:focus-visible {
+        outline-width: 2px;
+        outline-color: highlight;
+      }
+    }
+
+    @starting-style {
+      .mulbit-text-field__clear {
+        opacity: 0;
+      }
+    }
+
+    .mulbit-glass .mulbit-text-field__clear {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    .mulbit-glass .mulbit-text-field__clear > svg {
+      opacity: .75;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .mulbit-text-field__clear:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+        color: var(--mulbit-color-fg-neutral);
+      }
+    }
+
+    .mulbit-text-field__clear:active:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+      color: var(--mulbit-color-fg-neutral);
+    }
+
+    .mulbit-text-field__clear:after {
+      content: "";
+      position: absolute;
+      inset-block: -10px;
+      inset-inline: -8px -12px;
+    }
+
+    .mulbit-text-field__root--variant_filled {
+      background: var(--mulbit-color-bg-on-glass-weak);
+    }
+
+    .mulbit-text-field__root--variant_glass:after {
+      box-shadow: none;
+      z-index: 1;
+    }
+
+    .mulbit-text-field__root--variant_glass:is(:disabled, [data-disabled], :has(:is(input, textarea):disabled)) {
+      background: var(--mulbit-color-bg-disabled);
+    }
+
+    .mulbit-text-field__root--size_medium {
+      height: max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5));
+      padding-inline: var(--mulbit-dimension-x3_5);
+      gap: var(--mulbit-dimension-x2);
+      border-radius: var(--mulbit-radius-r3);
+      font-size: var(--mulbit-font-size-t5);
+      line-height: var(--mulbit-line-height-t5);
+      font-weight: var(--mulbit-font-weight-regular);
+    }
+
+    .mulbit-text-field__prefixIcon--size_medium {
+      width: var(--mulbit-dimension-x4_5);
+      height: var(--mulbit-dimension-x4_5);
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+    }
+
+    .mulbit-text-field__prefixIcon--size_medium > svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mulbit-text-field__suffixIcon--size_medium {
+      width: var(--mulbit-dimension-x4_5);
+      height: var(--mulbit-dimension-x4_5);
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+    }
+
+    .mulbit-text-field__suffixIcon--size_medium > svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mulbit-text-field__root--size_large {
+      height: max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t5) * 1.5));
+      padding-inline: var(--mulbit-dimension-x4_5);
+      gap: var(--mulbit-dimension-x2_5);
+      border-radius: var(--mulbit-radius-r4);
+      font-size: var(--mulbit-font-size-t5);
+      line-height: var(--mulbit-line-height-t5);
+      font-weight: var(--mulbit-font-weight-regular);
+    }
+
+    .mulbit-text-field__prefixIcon--size_large {
+      width: var(--mulbit-dimension-x5);
+      height: var(--mulbit-dimension-x5);
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+    }
+
+    .mulbit-text-field__prefixIcon--size_large > svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mulbit-text-field__suffixIcon--size_large {
+      width: var(--mulbit-dimension-x5);
+      height: var(--mulbit-dimension-x5);
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+    }
+
+    .mulbit-text-field__suffixIcon--size_large > svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mulbit-text-field__root--shape_pill {
+      border-radius: var(--mulbit-radius-full);
+    }
+  }
+}
+
+@layer utilities;

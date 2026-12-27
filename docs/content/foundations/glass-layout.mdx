@@ -1,0 +1,50 @@
+---
+title: Using Glass
+description: 유리를 놓을 자리와 놓지 않을 자리를 정하는 원칙입니다.
+keywords: ["배치", "겹치기", "레이어", "원칙", "가이드"]
+---
+
+유리는 화면 위에 떠 있는 것을 위한 재질입니다. 읽을 내용은 종이처럼 불투명하게 두고, 그 위를 오가는 컨트롤만 유리로 만듭니다.
+
+<Example name="glass-layout/layers" bg="mist" height={560} />
+
+## Principles
+
+### 떠 있는 것만 유리로 만들기
+
+내비게이션, 떠 있는 버튼, 메뉴, Dialog가 유리입니다. 본문, 목록, 표, 긴 폼은 유리가 아닙니다. 모든 것이 비치면 무엇이 앞에 있는지 알 수 없습니다.
+
+<DoDont
+  do="내용은 불투명한 면에 두고 그 위의 바만 유리로 띄웁니다."
+  dont="내용까지 유리라서 층이 구분되지 않고 글도 읽기 어렵습니다."
+  doExample="glass-layout/do-float"
+  dontExample="glass-layout/dont-everything"
+  bg="dawn"
+/>
+
+### 유리 안에는 평평한 면 놓기
+
+유리 안의 유리는 뒤를 볼 수 없습니다. 브라우저가 바깥 유리까지만 뒤로 치기 때문입니다. 유리 안에 놓을 컨트롤은 [Action Button](#action-button)의 `neutralWeak`나 [Chip](#chip)의 `filled`처럼 평평한 variant를 쓰세요. 실수로 유리를 넣더라도 스스로 평평해집니다.
+
+### 뒤에 비칠 것을 두기
+
+유리는 뒤에 있는 것으로 모습이 정해집니다. 바는 내용과 따로 줄을 나누지 말고, 내용이 바 아래로 지나가게 하세요. 대신 스크롤 영역의 끝에 [바의 높이만큼 여백](#spacing--screen)을 둡니다.
+
+### 가까운 버튼은 한 몸으로 묶기
+
+함께 쓰는 버튼은 작은 유리 여러 개보다 [Button Group](#button-group) 하나가 낫습니다. 따로 둔다면 8px 이상 띄웁니다.
+
+### 모서리의 중심을 맞추기
+
+유리 안쪽 요소의 둥글기는 바깥 둥글기에서 여백을 뺀 값입니다. 바깥이 32px이고 여백이 8px이면 안쪽은 24px입니다. 두 모서리의 중심이 같아져 간격이 고르게 보입니다.
+
+## Animation
+
+유리를 서서히 나타나게 할 때는 유리 요소 자체의 `opacity`를 움직이세요. 유리를 감싼 요소를 움직이면 애니메이션이 끝날 때까지 뒤가 비치지 않습니다.
+
+| 감싼 요소에 써도 되는 것 | 쓰면 안 되는 것 |
+| --- | --- |
+| `transform` `translate` `scale` | `opacity`(1 미만) |
+| `overflow: hidden` `border-radius` | `filter` `mask` `clip-path` |
+| `position: fixed` `isolation` | `mix-blend-mode` `backdrop-filter` |
+| `will-change: transform` | `will-change: opacity` |

@@ -1,0 +1,180 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-text-area__root {
+      min-width: 0;
+      color: var(--mulbit-color-fg-neutral);
+      transition: background-color var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      width: 100%;
+      display: flex;
+      position: relative;
+    }
+
+    .mulbit-text-area__root:after {
+      content: "";
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 1px var(--mulbit-color-stroke-neutral-weak);
+      transition: box-shadow var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      position: absolute;
+      inset: 0;
+    }
+
+    .mulbit-text-area__root:is([data-invalid], :has([data-invalid])):after {
+      box-shadow: inset 0 0 0 1.5px var(--mulbit-color-stroke-critical-solid);
+    }
+
+    .mulbit-text-area__root:has(textarea:focus):after {
+      box-shadow: inset 0 0 0 2px var(--mulbit-color-stroke-neutral-contrast);
+    }
+
+    .mulbit-text-area__root:has(textarea:focus):is([data-invalid], :has([data-invalid])):after {
+      box-shadow: inset 0 0 0 2px var(--mulbit-color-stroke-critical-solid);
+    }
+
+    .mulbit-text-area__root:is([data-readonly], :has(:is(input, textarea):read-only:not(:disabled))) {
+      background: var(--mulbit-color-bg-transparent);
+    }
+
+    .mulbit-text-area__root:is(:disabled, [data-disabled], :has(:is(input, textarea):disabled)) {
+      color: var(--mulbit-color-fg-disabled);
+      background: var(--mulbit-color-bg-on-glass-weak);
+      cursor: not-allowed;
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .mulbit-text-area__root:is(:disabled, [data-disabled], :has(:is(input, textarea):disabled)):before {
+      display: none;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-text-area__root {
+        outline-offset: -1px;
+        outline: 1px solid buttonborder;
+      }
+
+      .mulbit-text-area__root:is([data-invalid], :has([data-invalid])) {
+        outline: 2px dashed buttonborder;
+      }
+
+      .mulbit-text-area__root:has(textarea:focus) {
+        outline: 2px solid highlight;
+      }
+
+      .mulbit-text-area__root:has(textarea:focus):is([data-invalid], :has([data-invalid])) {
+        outline-style: dashed;
+      }
+
+      .mulbit-text-area__root:is(:disabled, [data-disabled], :has(:is(input, textarea):disabled)) {
+        color: graytext;
+        outline-color: graytext;
+      }
+    }
+
+    .mulbit-text-area__input {
+      appearance: none;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      cursor: text;
+      width: 100%;
+      height: calc(var(--mulbit-text-area-min-rows) * var(--mulbit-line-height-t5) + 2 * var(--mulbit-text-area-padding));
+      padding: 0;
+      padding-block: var(--mulbit-text-area-padding);
+      border-radius: inherit;
+      resize: none;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--mulbit-color-bg-on-glass-weak-pressed) transparent;
+      background: none;
+      border: 0;
+      outline: none;
+      margin: 0;
+      display: block;
+    }
+
+    .mulbit-text-area__input::placeholder {
+      color: var(--mulbit-color-fg-placeholder);
+      opacity: 1;
+    }
+
+    .mulbit-glass .mulbit-text-area__input::placeholder {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    .mulbit-text-area__input:disabled::placeholder {
+      color: inherit;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-text-area__input:disabled {
+        color: graytext;
+      }
+    }
+
+    .mulbit-text-area__input:-webkit-autofill {
+      transition: background-color 0s 2147480s, color 0s 2147480s;
+    }
+
+    .mulbit-text-area__input:autofill {
+      transition: background-color 0s 2147480s, color 0s 2147480s;
+    }
+
+    .mulbit-text-area__input:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      cursor: not-allowed;
+    }
+
+    .mulbit-text-area__root--variant_filled {
+      background: var(--mulbit-color-bg-on-glass-weak);
+    }
+
+    .mulbit-text-area__root--variant_glass:after {
+      box-shadow: none;
+      z-index: 1;
+    }
+
+    .mulbit-text-area__root--variant_glass:is(:disabled, [data-disabled], :has(:is(input, textarea):disabled)) {
+      background: var(--mulbit-color-bg-disabled);
+    }
+
+    .mulbit-text-area__root--size_medium {
+      border-radius: var(--mulbit-radius-r3);
+      font-size: var(--mulbit-font-size-t5);
+      line-height: var(--mulbit-line-height-t5);
+      font-weight: var(--mulbit-font-weight-regular);
+    }
+
+    .mulbit-text-area__input--size_medium {
+      padding-inline: var(--mulbit-dimension-x3_5);
+      --mulbit-text-area-padding: var(--mulbit-dimension-x2_5);
+    }
+
+    .mulbit-text-area__root--size_large {
+      border-radius: var(--mulbit-radius-r4);
+      font-size: var(--mulbit-font-size-t5);
+      line-height: var(--mulbit-line-height-t5);
+      font-weight: var(--mulbit-font-weight-regular);
+    }
+
+    .mulbit-text-area__input--size_large {
+      padding-inline: var(--mulbit-dimension-x4_5);
+      --mulbit-text-area-padding: var(--mulbit-dimension-x3_5);
+    }
+
+    .mulbit-text-area__input--autoResize_true {
+      height: auto;
+      min-height: calc(var(--mulbit-text-area-min-rows) * var(--mulbit-line-height-t5) + 2 * var(--mulbit-text-area-padding));
+      max-height: calc(var(--mulbit-text-area-max-rows, 9999) * var(--mulbit-line-height-t5) + 2 * var(--mulbit-text-area-padding));
+      field-sizing: content;
+    }
+  }
+}
+
+@layer utilities;

@@ -1,0 +1,52 @@
+---
+title: Foundations
+description: 컴포넌트 아래에 놓인 값과 재질, 그리고 그것을 쓰는 원칙입니다.
+keywords: ["파운데이션", "기초", "바탕", "개요", "토큰", "유리", "원칙", "overview"]
+---
+
+<Example name="foundations/layers" bg="reef" height={440} />
+
+Mulbit의 화면은 네 층으로 쌓입니다. **토큰**이 값을 정하고, **유리**가 그 값으로 재질을 만들고, **원칙**이 쓰는 방법을 정합니다. **컴포넌트**는 이 셋을 모아 만든 결과입니다. 컴포넌트에 없는 화면을 직접 만들 때도 아래 세 층을 따르면 나머지와 어울립니다.
+
+## Glass
+
+떠 있는 것에만 쓰는 재질입니다. 어떤 두께를 고르고, 어디에 놓고, 어디에는 놓지 않을지 다룹니다.
+
+<Cards>
+  <Card href="#material" title="Material">유리의 종류와 각각을 쓰는 자리입니다.</Card>
+  <Card href="#refraction" title="Refraction">테두리에서 빛이 꺾이는 원리와 조절하는 방법입니다.</Card>
+  <Card href="#glass-layout" title="Using Glass">유리를 놓을 자리와 놓지 않을 자리입니다.</Card>
+</Cards>
+
+## Tokens
+
+색부터 모션까지 모든 값에 붙인 이름입니다. 값이 바뀌어도 이름은 그대로라서 테마와 브랜드를 바꾸기 쉽습니다.
+
+<Cards>
+  <Card href="#design-token" title="Design Token">이름을 읽는 방법과 가져오는 방법입니다.</Card>
+  <Card href="#color" title="Color">역할로 이름 붙인 색과 지켜야 하는 대비입니다.</Card>
+  <Card href="#typography" title="Typography">글자의 크기, 줄 높이, 굵기입니다.</Card>
+  <Card href="#spacing" title="Spacing">여백의 단계와 누를 수 있는 크기입니다.</Card>
+  <Card href="#radius" title="Radius">둥글기의 단계와 겹친 모서리를 맞추는 방법입니다.</Card>
+  <Card href="#elevation" title="Elevation">떠 있는 높이를 나타내는 그림자와 순서입니다.</Card>
+  <Card href="#motion" title="Motion">움직이는 시간과 가속도입니다.</Card>
+</Cards>
+
+## Principles
+
+값만으로는 정할 수 없는 것을 다룹니다. 누르는 동안 어떻게 보일지, 누구나 쓸 수 있는지, 어떤 말로 안내할지입니다.
+
+<Cards>
+  <Card href="#state" title="State">누름, 선택, 초점, 사용 불가를 나타내는 방법입니다.</Card>
+  <Card href="#inclusive-design" title="Inclusive Design">누구나 읽고 누를 수 있게 하는 기준입니다.</Card>
+  <Card href="#writing" title="Writing">버튼과 안내 문구를 쓰는 방법입니다.</Card>
+</Cards>
+
+## Where to start
+
+| 하려는 일 | 먼저 읽을 곳 |
+| --- | --- |
+| 유리를 어디에 쓸지 정하기 | [Using Glass](#glass-layout), [Material](#material) |
+| 화면을 직접 그리기 | [Color](#color), [Typography](#typography), [Spacing](#spacing) |
+| 브랜드 색으로 바꾸기 | [Design Token](#design-token), [Theming](#theming) |
+| 컴포넌트에 없는 유리판 만들기 | [Radius](#radius), [Elevation](#elevation), [Glass Surface](#glass-surface) |

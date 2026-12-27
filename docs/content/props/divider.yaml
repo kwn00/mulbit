@@ -1,0 +1,4 @@
+DividerProps:
+  orientation: 선의 방향. 세로선은 놓인 줄의 높이를 따릅니다.
+  tone: 선의 진하기. `weak`는 구역 사이에, `subtle`은 되풀이되는 줄 사이에 씁니다.
+  inset: 양 끝을 띄웁니다. 가로선은 16px, 세로선은 4px입니다.

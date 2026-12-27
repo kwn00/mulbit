@@ -1,0 +1,8 @@
+TextProps:
+  textStyle: '크기의 단계(`t1` 11px부터 `t13` 48px)나 쓰임새로 붙인 이름(`screenTitle`, `sectionTitle`, `articleBody`, `articleNote`)'
+  weight: 굵기. 지정하지 않으면 `textStyle`에 딸린 굵기입니다.
+  tone: 글자의 역할에 따른 색. 유리 안에서는 읽을 수 있는 진한 단계로 바뀝니다. `inherit`은 색유리와 `clear` 유리, 버튼 안에서 둘레의 색을 그대로 씁니다.
+  align: 정렬할 자리가 생기도록 블록으로 바꾸고 글을 맞춥니다.
+  maxLines: 이 줄 수를 넘으면 말줄임표로 끝냅니다.
+  as: 태그. 글의 뜻만 정하고 모양은 바꾸지 않습니다.
+  htmlFor: '`as="label"`일 때 이름을 붙일 입력 요소의 `id`'

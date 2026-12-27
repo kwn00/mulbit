@@ -1,0 +1,33 @@
+kind: Tokens
+metadata:
+  id: material
+  name: Material
+  description: 유리의 흐림과 굴절입니다.
+collection: global
+tokens:
+  # 흐림. 렌즈가 있으면(blur-lens) 굴절이 보이도록 덜 흐린다. 2px에서 4px 사이는 그리는 비용이 가장 커서 피한다.
+  material.blur.clear: { default: 5px }
+  material.blur-lens.clear: { default: 1px }
+  material.saturate.clear: { default: "1.25" }
+  material.blur.thin: { default: 10px }
+  material.blur-lens.thin: { default: 5px }
+  material.saturate.thin: { default: "1.7" }
+  material.blur.regular: { default: 16px }
+  material.blur-lens.regular: { default: 7px }
+  material.saturate.regular: { default: "1.8" }
+  material.blur.thick: { default: 24px }
+  material.saturate.thick: { default: "1.6" }
+  material.blur.tinted: { default: 10px }
+  material.saturate.tinted: { default: "1.4" }
+
+  # 렌즈. bezel은 둥글게 깎인 테두리의 너비, depth는 뒤까지의 거리, dispersion은 색이 갈라지는 정도.
+  # thick과 색유리는 굴절이 비쳐 보이지 않아 렌즈가 없다.
+  material.lens.clear.bezel: { default: 22px }
+  material.lens.clear.depth: { default: 30px }
+  material.lens.clear.dispersion: { default: "0.06" }
+  material.lens.thin.bezel: { default: 18px }
+  material.lens.thin.depth: { default: 26px }
+  material.lens.thin.dispersion: { default: "0" }
+  material.lens.regular.bezel: { default: 22px }
+  material.lens.regular.depth: { default: 34px }
+  material.lens.regular.dispersion: { default: "0" }

@@ -1,0 +1,18 @@
+kind: Tokens
+metadata:
+  id: radius
+  name: Radius
+  description: 모서리의 둥글기입니다. 유리는 안쪽 요소와 중심이 같은 둥글기를 씁니다.
+collection: global
+tokens:
+  radius.r1: { default: 4px }
+  radius.r1_5: { default: 6px }
+  radius.r2: { default: 8px }
+  radius.r2_5: { default: 10px }
+  radius.r3: { default: 12px }
+  radius.r4: { default: 16px }
+  radius.r5: { default: 20px }
+  radius.r6: { default: 24px }
+  radius.r7: { default: 28px }
+  radius.r8: { default: 32px }
+  radius.full: { default: 9999px }

@@ -1,0 +1,83 @@
+---
+title: Without React
+description: 클래스 이름과 유리 엔진만 가져와 React 없이 쓰는 방법입니다.
+keywords: ["CSS", "바닐라", "Vue", "Svelte", "HTML", "recipe", "레시피"]
+---
+
+레시피는 클래스 이름을 돌려주는 작은 함수이고, 유리 엔진은 평범한 JavaScript입니다. 다른 프레임워크나 순수한 HTML에서도 같은 모습을 만들 수 있습니다.
+
+## Class names
+
+```html
+<link rel="stylesheet" href="node_modules/mulbit/css/styles.min.css" />
+
+<div class="mulbit-glass mulbit-glass--material_regular mulbit-glass--shape_rounded">
+  흐린 유리
+</div>
+```
+
+이름을 외울 필요 없이 함수로 만들 수도 있습니다. 넘기지 않은 값은 기본값이 됩니다.
+
+```ts
+import { actionButton, glass } from "mulbit/recipes";
+
+glass({ material: "thin", shape: "pill" });
+// "mulbit-glass mulbit-glass--material_thin mulbit-glass--elevation_control mulbit-glass--shape_pill"
+
+const weak = actionButton({ variant: "neutralWeak", size: "small" });
+weak.root; // "mulbit-action-button__root mulbit-action-button__root--variant_neutralWeak …"
+```
+
+유리로 된 컴포넌트는 `glass`의 클래스를 같은 요소에 함께 붙입니다. 색이 진한 버튼도 유리입니다.
+
+```ts
+const pane = glass({ material: "brand", interactive: true });
+const save = actionButton({ variant: "brandSolid" });
+button.className = `${pane} ${save.root}`;
+```
+
+| 버튼의 `variant` | 유리의 `material` |
+| --- | --- |
+| `brandSolid` | `brand` |
+| `neutralSolid` | `neutral` |
+| `criticalSolid` | `critical` |
+| `glass` | `thin` |
+| `clear` | `clear` |
+| `neutralWeak`, `ghost` | 유리가 아닙니다 |
+
+사용할 수 없는 버튼은 유리를 떼고 `actionButton({ disabled: true })`로 만듭니다.
+
+## State
+
+켜짐과 선택 같은 상태는 클래스가 아니라 속성으로 나타냅니다. 여러 부분이 함께 바뀌는 컴포넌트에서는 부분마다 같은 속성을 붙이세요.
+
+| 상태 | 속성 |
+| --- | --- |
+| 켜진 체크박스와 스위치 | `data-checked` |
+| 켜진 토글 버튼 | `data-pressed` |
+| 고른 탭과 지금 있는 페이지 | `aria-selected="true"`, `aria-current="page"` |
+
+`data-` 속성은 모습만 바꿉니다. 스크린 리더에는 `aria-checked`나 `aria-pressed`로 따로 알려야 합니다. 부분마다 어떤 속성을 쓰는지는 `node_modules/mulbit/css/recipes`의 파일에서 찾을 수 있습니다.
+
+## Refraction
+
+클래스만으로는 흐린 유리까지 그려집니다. 굴절은 `attachLens`가 더합니다. 크기나 둥글기가 바뀌면 렌즈를 다시 맞추고, 지원하지 않는 브라우저에서는 아무 일도 하지 않습니다.
+
+```ts
+import { attachLens } from "mulbit/glass";
+
+const pane = document.querySelector<HTMLElement>(".mulbit-glass")!;
+const detach = attachLens(pane, {
+  bezel: 22, // 둥글게 깎인 테두리의 너비(px)
+  depth: 34, // 뒤까지의 거리(px). 클수록 많이 휩니다
+});
+
+// 요소를 없앨 때
+detach();
+```
+
+`mulbit/glass`에는 React용 `useGlass`도 들어 있어 번들러와 함께 써야 합니다. 쓰지 않는 코드는 번들러가 걷어 내므로 React가 결과물에 남지는 않습니다.
+
+<Note title="동작은 직접 만들어야 합니다">
+  초점 이동이나 키보드 조작 같은 동작은 React 컴포넌트에 들어 있습니다. 클래스만 쓴다면 접근성도 직접 챙겨야 합니다.
+</Note>

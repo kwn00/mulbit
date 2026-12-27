@@ -1,0 +1,26 @@
+CheckboxProps:
+  label: 상자 옆에 놓이는 이름. 없으면 `aria-label`이 꼭 필요합니다.
+  description: 이름 아래의 설명. 이름과 따로 읽힙니다.
+  indeterminate: 일부만 고른 상태. 체크 대신 가로줄을 보여줍니다.
+  parent: '`allValues`가 있는 묶음에서 모두 고르거나 모두 풉니다. 일부만 골랐는지도 보여줍니다.'
+  size: 상자와 글자의 크기. 지정하지 않으면 묶음을 따릅니다.
+  tone: 골랐을 때의 색. 지정하지 않으면 묶음을 따릅니다.
+  value: 묶음의 값과 폼에서 이 항목을 나타내는 값
+  checked: 골랐는지. 직접 관리할 때 씁니다.
+  defaultChecked: 처음에 골라져 있는지. 이후는 컴포넌트가 관리합니다.
+  onCheckedChange: 고르거나 풀 때 불립니다. 새 상태가 첫 번째 인자입니다.
+  readOnly: 바꿀 수 없지만 값은 그대로 폼으로 보냅니다.
+  uncheckedValue: 고르지 않았을 때 폼으로 보낼 값. 지정하지 않으면 아무것도 보내지 않습니다.
+  form: 폼 밖에 있을 때 속할 폼의 `id`
+  id: 입력 요소의 `id`
+  inputRef: 숨겨진 `<input>`의 ref
+CheckboxGroupProps:
+  label: 묶음의 이름
+  required: 필수라는 표시를 붙입니다. 골랐는지 확인하지는 않습니다.
+  size: 안에 있는 모든 항목의 크기
+  tone: 안에 있는 모든 항목의 색
+  orientation: 늘어놓는 방향. `horizontal`은 자리가 모자라면 줄을 바꿉니다.
+  value: 고른 항목의 `value` 배열. 직접 관리할 때 씁니다.
+  defaultValue: 처음에 골라둘 `value` 배열
+  onValueChange: 고른 것이 바뀔 때 불립니다. 고른 `value`의 배열이 첫 번째 인자입니다.
+  allValues: 모든 항목의 `value`. `parent`를 쓸 때 필요합니다.

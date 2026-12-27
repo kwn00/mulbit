@@ -1,0 +1,277 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-avatar__root {
+      width: var(--mulbit-avatar-size);
+      height: var(--mulbit-avatar-size);
+      border-radius: var(--mulbit-avatar-radius);
+      color: inherit;
+      vertical-align: middle;
+      -webkit-user-select: none;
+      user-select: none;
+      background: none;
+      border: 0;
+      flex-shrink: 0;
+      padding: 0;
+      display: inline-flex;
+      position: relative;
+    }
+
+    .mulbit-avatar__root:is(a, button) {
+      outline-offset: 2px;
+      cursor: pointer;
+      transition: scale var(--mulbit-duration-press) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      outline: 2px solid #0000;
+      text-decoration: none;
+    }
+
+    .mulbit-avatar__root:is(a, button):focus-visible {
+      outline-color: var(--mulbit-color-stroke-focus-ring);
+      outline-width: 2px;
+      outline-style: solid;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-avatar__root:is(a, button) {
+        outline-width: 0;
+      }
+
+      .mulbit-avatar__root:is(a, button):focus-visible {
+        outline-width: 2px;
+        outline-color: highlight;
+      }
+    }
+
+    .mulbit-avatar__root:is(a, button):after {
+      content: "";
+      width: max(100%, var(--mulbit-dimension-touch-target));
+      height: max(100%, var(--mulbit-dimension-touch-target));
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .mulbit-avatar__root:is(a, button):active:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+      scale: var(--mulbit-scale-press-sink);
+    }
+
+    .mulbit-avatar__group > .mulbit-avatar__root:not(:last-child) {
+      -webkit-mask: radial-gradient(circle calc(var(--mulbit-avatar-size) / 2 + 2px) at calc(var(--mulbit-avatar-size) * 1.25) 50%, #0000 calc(100% - .5px), #000);
+      mask: radial-gradient(circle calc(var(--mulbit-avatar-size) / 2 + 2px) at calc(var(--mulbit-avatar-size) * 1.25) 50%, #0000 calc(100% - .5px), #000);
+    }
+
+    [dir="rtl"] .mulbit-avatar__group > .mulbit-avatar__root:not(:last-child) {
+      -webkit-mask: radial-gradient(circle calc(var(--mulbit-avatar-size) / 2 + 2px) at calc(var(--mulbit-avatar-size) * -.25) 50%, #0000 calc(100% - .5px), #000);
+      mask: radial-gradient(circle calc(var(--mulbit-avatar-size) / 2 + 2px) at calc(var(--mulbit-avatar-size) * -.25) 50%, #0000 calc(100% - .5px), #000);
+    }
+
+    .mulbit-avatar__group > .mulbit-avatar__root:not(:last-child):focus-visible {
+      z-index: 1;
+      -webkit-mask: none;
+      mask: none;
+    }
+
+    .mulbit-avatar__group > * + .mulbit-avatar__root {
+      margin-inline-start: calc(var(--mulbit-avatar-size) * -.25);
+    }
+
+    .mulbit-avatar__frame {
+      border-radius: inherit;
+      width: 100%;
+      height: 100%;
+      color: var(--mulbit-color-fg-neutral-muted);
+      background: var(--mulbit-color-bg-neutral-weak);
+      place-items: center;
+      display: grid;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mulbit-avatar__frame:after {
+      content: "";
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px var(--mulbit-color-stroke-neutral-subtle);
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-avatar__frame:after {
+        border: 1px solid canvastext;
+      }
+    }
+
+    .mulbit-avatar__image {
+      object-fit: cover;
+      width: 100%;
+      height: 100%;
+      transition: opacity var(--mulbit-duration-d4) var(--mulbit-easing-standard);
+      position: absolute;
+      inset: 0;
+    }
+
+    .mulbit-avatar__image:is([data-loading], [data-error]) {
+      opacity: 0;
+    }
+
+    .mulbit-avatar__fallback {
+      white-space: nowrap;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      display: grid;
+    }
+
+    .mulbit-avatar__fallback > svg {
+      width: 58%;
+      height: 58%;
+    }
+
+    .mulbit-avatar__group > :not(:last-child) .mulbit-avatar__fallback {
+      translate: -11%;
+    }
+
+    [dir="rtl"] .mulbit-avatar__group > :not(:last-child) .mulbit-avatar__fallback {
+      translate: 11%;
+    }
+
+    .mulbit-avatar__badge {
+      width: var(--mulbit-avatar-badge);
+      height: var(--mulbit-avatar-badge);
+      border-radius: var(--mulbit-radius-full);
+      display: grid;
+      position: absolute;
+      inset-block-end: calc(var(--mulbit-avatar-badge-shift) * -1);
+      inset-inline-end: calc(var(--mulbit-avatar-badge-shift) * -1);
+    }
+
+    .mulbit-avatar__badge > * {
+      border-radius: inherit;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mulbit-avatar__badge > svg {
+      scale: 1.2;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-avatar__badge {
+        forced-color-adjust: none;
+      }
+    }
+
+    .mulbit-avatar__group {
+      vertical-align: middle;
+      isolation: isolate;
+      align-items: center;
+      display: inline-flex;
+    }
+
+    .mulbit-avatar__rest {
+      min-width: var(--mulbit-avatar-size);
+      height: var(--mulbit-avatar-size);
+      border-radius: var(--mulbit-radius-full);
+      color: var(--mulbit-color-fg-neutral-muted);
+      background: var(--mulbit-color-bg-neutral-weak);
+      box-shadow: inset 0 0 0 1px var(--mulbit-color-stroke-neutral-subtle);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      place-items: center;
+      margin-inline-start: calc(var(--mulbit-avatar-size) * -.25);
+      padding-inline: .4em;
+      display: grid;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-avatar__rest {
+        border: 1px solid canvastext;
+      }
+    }
+
+    .mulbit-avatar__root--size_xsmall, .mulbit-avatar__group--size_xsmall {
+      --mulbit-avatar-size: var(--mulbit-dimension-x6);
+      --mulbit-avatar-corner: var(--mulbit-radius-r2);
+      --mulbit-avatar-badge: var(--mulbit-dimension-x2);
+      font-size: var(--mulbit-font-size-t1);
+      line-height: var(--mulbit-line-height-t1);
+      font-weight: var(--mulbit-font-weight-semibold);
+    }
+
+    .mulbit-avatar__root--size_small, .mulbit-avatar__group--size_small {
+      --mulbit-avatar-size: var(--mulbit-dimension-x8);
+      --mulbit-avatar-corner: var(--mulbit-radius-r2_5);
+      --mulbit-avatar-badge: var(--mulbit-dimension-x2_5);
+      font-size: var(--mulbit-font-size-t2);
+      line-height: var(--mulbit-line-height-t2);
+      font-weight: var(--mulbit-font-weight-semibold);
+    }
+
+    .mulbit-avatar__root--size_medium, .mulbit-avatar__group--size_medium {
+      --mulbit-avatar-size: var(--mulbit-dimension-x10);
+      --mulbit-avatar-corner: var(--mulbit-radius-r3);
+      --mulbit-avatar-badge: var(--mulbit-dimension-x3_5);
+      font-size: var(--mulbit-font-size-t4);
+      line-height: var(--mulbit-line-height-t4);
+      font-weight: var(--mulbit-font-weight-semibold);
+    }
+
+    .mulbit-avatar__root--size_large, .mulbit-avatar__group--size_large {
+      --mulbit-avatar-size: var(--mulbit-dimension-x14);
+      --mulbit-avatar-corner: var(--mulbit-radius-r4);
+      --mulbit-avatar-badge: var(--mulbit-dimension-x4_5);
+      font-size: var(--mulbit-font-size-t6);
+      line-height: var(--mulbit-line-height-t6);
+      font-weight: var(--mulbit-font-weight-semibold);
+    }
+
+    .mulbit-avatar__root--size_xlarge, .mulbit-avatar__group--size_xlarge {
+      --mulbit-avatar-size: 80px;
+      --mulbit-avatar-corner: var(--mulbit-radius-r6);
+      --mulbit-avatar-badge: var(--mulbit-dimension-x6);
+      font-size: var(--mulbit-font-size-t9);
+      line-height: var(--mulbit-line-height-t9);
+      font-weight: var(--mulbit-font-weight-semibold);
+      letter-spacing: -.02em;
+    }
+
+    .mulbit-avatar__root--shape_circle {
+      --mulbit-avatar-radius: var(--mulbit-radius-full);
+      --mulbit-avatar-badge-shift: 0px;
+    }
+
+    .mulbit-avatar__root--shape_squircle {
+      --mulbit-avatar-radius: var(--mulbit-avatar-corner);
+      --mulbit-avatar-badge-shift: var(--mulbit-dimension-x0_5);
+    }
+
+    @supports (corner-shape: squircle) {
+      .mulbit-avatar__root--shape_squircle {
+        --mulbit-avatar-radius: calc(var(--mulbit-avatar-corner) * 1.25);
+        corner-shape: squircle;
+      }
+    }
+
+    .mulbit-avatar__frame--shape_squircle, .mulbit-avatar__frame--shape_squircle:after {
+      corner-shape: inherit;
+    }
+
+    .mulbit-avatar__frame--badged_true {
+      -webkit-mask: radial-gradient(circle calc(var(--mulbit-avatar-badge) / 2 + 2px) at calc(100% - var(--mulbit-avatar-badge) / 2 + var(--mulbit-avatar-badge-shift)) calc(100% - var(--mulbit-avatar-badge) / 2 + var(--mulbit-avatar-badge-shift)), #0000 calc(100% - .5px), #000);
+      mask: radial-gradient(circle calc(var(--mulbit-avatar-badge) / 2 + 2px) at calc(100% - var(--mulbit-avatar-badge) / 2 + var(--mulbit-avatar-badge-shift)) calc(100% - var(--mulbit-avatar-badge) / 2 + var(--mulbit-avatar-badge-shift)), #0000 calc(100% - .5px), #000);
+    }
+
+    [dir="rtl"] .mulbit-avatar__frame--badged_true {
+      -webkit-mask: radial-gradient(circle calc(var(--mulbit-avatar-badge) / 2 + 2px) at calc(var(--mulbit-avatar-badge) / 2 - var(--mulbit-avatar-badge-shift)) calc(100% - var(--mulbit-avatar-badge) / 2 + var(--mulbit-avatar-badge-shift)), #0000 calc(100% - .5px), #000);
+      mask: radial-gradient(circle calc(var(--mulbit-avatar-badge) / 2 + 2px) at calc(var(--mulbit-avatar-badge) / 2 - var(--mulbit-avatar-badge-shift)) calc(100% - var(--mulbit-avatar-badge) / 2 + var(--mulbit-avatar-badge-shift)), #0000 calc(100% - .5px), #000);
+    }
+  }
+}
+
+@layer utilities;

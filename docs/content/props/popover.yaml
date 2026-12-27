@@ -1,0 +1,27 @@
+PopoverRootProps:
+  open: 열려 있는지. 직접 관리할 때 씁니다.
+  defaultOpen: 처음부터 열어 둡니다. 이후는 컴포넌트가 관리합니다.
+  onOpenChange: '열리거나 닫히려 할 때 불립니다. 두 번째 인자의 `reason`에 이유가 있고, `cancel()`을 부르면 바뀌지 않습니다.'
+  onOpenChangeComplete: 열리거나 닫히는 움직임이 끝난 뒤 불립니다.
+  modal: '`true`면 열려 있는 동안 뒤 화면의 스크롤과 조작을 막습니다. `"trap-focus"`는 초점만 가둡니다. 안에 닫는 버튼을 함께 두세요.'
+  actionsRef: 코드로 닫을 때 쓰는 `close()`와 `unmount()`를 받는 ref
+  handle: '`Popover.Root` 밖에 있는 트리거와 이어주는 손잡이. `Popover.createHandle`로 만듭니다.'
+  triggerId: 트리거가 여럿일 때 `open`으로 연 판이 붙을 트리거의 `id`
+  defaultTriggerId: 트리거가 여럿일 때 `defaultOpen`으로 연 판이 붙을 트리거의 `id`
+  children: 트리거와 내용. 함수로 넘기면 트리거의 `payload`를 받습니다.
+PopoverTriggerProps:
+  handle: '떨어져 있는 `Popover.Root`와 이어주는 손잡이. 그쪽과 같은 것을 넘깁니다.'
+  payload: 열 때 함께 넘기는 값
+  openOnHover: 마우스를 올려도 열립니다.
+  delay: 마우스를 올리고 열릴 때까지의 시간(ms). `openOnHover`와 함께 씁니다.
+  closeDelay: 마우스가 떠나고 닫힐 때까지의 시간(ms). `openOnHover`와 함께 씁니다.
+PopoverContentProps:
+  title: 무엇에 관한 것인지. 스크린 리더에는 이름이 됩니다. 두지 않는다면 `aria-label`이 꼭 필요합니다.
+  description: 제목 아래의 설명. 스크린 리더는 이름에 이어 읽습니다.
+  side: 트리거의 어느 쪽으로 열지. 자리가 모자라면 다른 쪽으로 열립니다.
+  align: 트리거의 어느 끝에 맞출지
+  sideOffset: 트리거와의 간격(px)
+  showCloseButton: 모서리에 닫기 버튼을 보여줍니다.
+  material: 유리의 재질. 입력 요소나 긴 글이 있으면 `thick`이 읽기 좋습니다.
+  initialFocus: 열릴 때 초점이 갈 곳. 지정하지 않으면 안의 첫 요소이고, 손가락으로 열었을 때는 판 자체입니다.
+  finalFocus: 닫힌 뒤 초점이 갈 곳. 지정하지 않으면 트리거로, 트리거가 사라졌다면 그것을 둘러싼 가장 가까운 요소나 `<main>`으로 갑니다.

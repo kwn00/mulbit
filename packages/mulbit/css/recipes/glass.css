@@ -1,0 +1,398 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base;
+
+  @layer mulbit-glass {
+    .mulbit-glass {
+      --mulbit-glass-lens: ;
+      --mulbit-glass-solid: var(--mulbit-color-bg-layer-floating);
+      --mulbit-glass-edge: var(--mulbit-color-stroke-neutral-weak);
+      --mulbit-glass-rim-opacity: 1;
+      --mulbit-glass-inner: var(--mulbit-material-glow-inner);
+      --mulbit-glass-shadow: var(--mulbit-shadow-glass-control);
+      isolation: isolate;
+      color: var(--mulbit-color-fg-on-glass);
+      background: var(--mulbit-glass-tint);
+      -webkit-backdrop-filter: blur(var(--mulbit-glass-blur)) var(--mulbit-glass-lens) brightness(var(--mulbit-glass-brightness)) saturate(var(--mulbit-glass-saturate));
+      backdrop-filter: blur(var(--mulbit-glass-blur)) var(--mulbit-glass-lens) brightness(var(--mulbit-glass-brightness)) saturate(var(--mulbit-glass-saturate));
+      box-shadow: var(--mulbit-glass-shadow), 0 0 0 .5px var(--mulbit-material-rim-line), inset 0 0 10px var(--mulbit-glass-inner);
+      border: 0;
+      position: relative;
+    }
+
+    .mulbit-glass:before {
+      content: "";
+      z-index: 1;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: var(--mulbit-glass-rim-opacity);
+      background: conic-gradient(from 315deg, var(--mulbit-material-rim-bright), var(--mulbit-material-rim-bright) 30deg, var(--mulbit-material-rim-dim) 95deg, var(--mulbit-material-rim-dim) 130deg, var(--mulbit-material-rim-bright) 185deg, var(--mulbit-material-rim-dim) 245deg, var(--mulbit-material-rim-dim) 300deg, var(--mulbit-material-rim-bright));
+      padding: 1.25px;
+      position: absolute;
+      inset: 0;
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor, source-over;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    }
+
+    @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+      .mulbit-glass {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--mulbit-glass-solid);
+        box-shadow: var(--mulbit-glass-shadow), inset 0 0 0 1px var(--mulbit-glass-edge);
+      }
+    }
+
+    @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+      .mulbit-glass:before {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+      .mulbit-glass {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--mulbit-glass-solid);
+        box-shadow: var(--mulbit-glass-shadow), inset 0 0 0 1px var(--mulbit-glass-edge);
+      }
+
+      .mulbit-glass:before {
+        display: none;
+      }
+    }
+
+    :where([data-mulbit-transparency="reduced"]) .mulbit-glass, .mulbit-glass:where([data-mulbit-transparency="reduced"]) {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: var(--mulbit-glass-solid);
+      box-shadow: var(--mulbit-glass-shadow), inset 0 0 0 1px var(--mulbit-glass-edge);
+    }
+
+    :where([data-mulbit-transparency="reduced"]) .mulbit-glass:before, .mulbit-glass:where([data-mulbit-transparency="reduced"]):before {
+      display: none;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-glass {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: var(--mulbit-glass-shadow), inset 0 0 0 1px var(--mulbit-glass-edge);
+        background: canvas;
+      }
+
+      .mulbit-glass:before {
+        opacity: 1;
+        forced-color-adjust: none;
+        background: canvastext;
+        display: block;
+      }
+    }
+
+    .mulbit-glass--material_clear {
+      --mulbit-glass-tint: var(--mulbit-material-tint-clear);
+      --mulbit-glass-blur: var(--mulbit-material-blur-clear);
+      --mulbit-glass-brightness: var(--mulbit-material-brightness-clear);
+      --mulbit-glass-saturate: var(--mulbit-material-saturate-clear);
+      --mulbit-glass-solid: #1c2127;
+      --mulbit-glass-inner: #ffffff1f;
+      color: var(--mulbit-color-fg-on-media);
+    }
+
+    .mulbit-glass--material_clear[data-lens] {
+      --mulbit-glass-blur: var(--mulbit-material-blur-lens-clear);
+    }
+
+    @supports ((-webkit-backdrop-filter: blur(1px))) and (not (view-transition-name: none)) {
+      @media not (prefers-contrast: more) {
+        .mulbit-glass--material_clear {
+          -webkit-backdrop-filter: blur(5px) brightness() saturate(1.25);
+        }
+
+        :where([data-mulbit-theme="dark"]) .mulbit-glass--material_clear {
+          -webkit-backdrop-filter: blur(5px) brightness(.9) saturate(1.25);
+        }
+
+        @media (prefers-color-scheme: dark) {
+          :where(:root:not([data-mulbit-theme="light"])) .mulbit-glass--material_clear {
+            -webkit-backdrop-filter: blur(5px) brightness(.9) saturate(1.25);
+          }
+        }
+      }
+    }
+
+    .mulbit-glass--material_thin {
+      --mulbit-glass-tint: var(--mulbit-material-tint-thin);
+      --mulbit-glass-blur: var(--mulbit-material-blur-thin);
+      --mulbit-glass-brightness: var(--mulbit-material-brightness-thin);
+      --mulbit-glass-saturate: var(--mulbit-material-saturate-thin);
+    }
+
+    .mulbit-glass--material_thin[data-lens] {
+      --mulbit-glass-blur: var(--mulbit-material-blur-lens-thin);
+    }
+
+    @supports ((-webkit-backdrop-filter: blur(1px))) and (not (view-transition-name: none)) {
+      @media not (prefers-contrast: more) {
+        .mulbit-glass--material_thin {
+          -webkit-backdrop-filter: blur(10px) brightness() saturate(1.7);
+        }
+
+        :where([data-mulbit-theme="dark"]) .mulbit-glass--material_thin {
+          -webkit-backdrop-filter: blur(10px) brightness(.6) saturate(1.7);
+        }
+
+        @media (prefers-color-scheme: dark) {
+          :where(:root:not([data-mulbit-theme="light"])) .mulbit-glass--material_thin {
+            -webkit-backdrop-filter: blur(10px) brightness(.6) saturate(1.7);
+          }
+        }
+      }
+    }
+
+    .mulbit-glass--material_regular {
+      --mulbit-glass-tint: var(--mulbit-material-tint-regular);
+      --mulbit-glass-blur: var(--mulbit-material-blur-regular);
+      --mulbit-glass-brightness: var(--mulbit-material-brightness-regular);
+      --mulbit-glass-saturate: var(--mulbit-material-saturate-regular);
+    }
+
+    .mulbit-glass--material_regular[data-lens] {
+      --mulbit-glass-blur: var(--mulbit-material-blur-lens-regular);
+    }
+
+    @supports ((-webkit-backdrop-filter: blur(1px))) and (not (view-transition-name: none)) {
+      @media not (prefers-contrast: more) {
+        .mulbit-glass--material_regular {
+          -webkit-backdrop-filter: blur(16px) brightness() saturate(1.8);
+        }
+
+        :where([data-mulbit-theme="dark"]) .mulbit-glass--material_regular {
+          -webkit-backdrop-filter: blur(16px) brightness(.6) saturate(1.8);
+        }
+
+        @media (prefers-color-scheme: dark) {
+          :where(:root:not([data-mulbit-theme="light"])) .mulbit-glass--material_regular {
+            -webkit-backdrop-filter: blur(16px) brightness(.6) saturate(1.8);
+          }
+        }
+      }
+    }
+
+    .mulbit-glass--material_thick {
+      --mulbit-glass-tint: var(--mulbit-material-tint-thick);
+      --mulbit-glass-blur: var(--mulbit-material-blur-thick);
+      --mulbit-glass-brightness: var(--mulbit-material-brightness-thick);
+      --mulbit-glass-saturate: var(--mulbit-material-saturate-thick);
+    }
+
+    @supports ((-webkit-backdrop-filter: blur(1px))) and (not (view-transition-name: none)) {
+      @media not (prefers-contrast: more) {
+        .mulbit-glass--material_thick {
+          -webkit-backdrop-filter: blur(24px) brightness() saturate(1.6);
+        }
+
+        :where([data-mulbit-theme="dark"]) .mulbit-glass--material_thick {
+          -webkit-backdrop-filter: blur(24px) brightness(.6) saturate(1.6);
+        }
+
+        @media (prefers-color-scheme: dark) {
+          :where(:root:not([data-mulbit-theme="light"])) .mulbit-glass--material_thick {
+            -webkit-backdrop-filter: blur(24px) brightness(.6) saturate(1.6);
+          }
+        }
+      }
+    }
+
+    .mulbit-glass--material_brand {
+      --mulbit-glass-tint: var(--mulbit-material-tint-brand);
+      --mulbit-glass-blur: var(--mulbit-material-blur-tinted);
+      --mulbit-glass-brightness: var(--mulbit-material-brightness-tinted);
+      --mulbit-glass-saturate: var(--mulbit-material-saturate-tinted);
+      --mulbit-glass-solid: var(--mulbit-color-bg-brand-solid);
+      --mulbit-glass-edge: transparent;
+      --mulbit-glass-rim-opacity: .55;
+      --mulbit-glass-inner: #ffffff2e;
+      color: var(--mulbit-color-fg-on-brand-solid);
+    }
+
+    @supports ((-webkit-backdrop-filter: blur(1px))) and (not (view-transition-name: none)) {
+      @media not (prefers-contrast: more) {
+        .mulbit-glass--material_brand, :where([data-mulbit-theme="dark"]) .mulbit-glass--material_brand {
+          -webkit-backdrop-filter: blur(10px) brightness(.7) saturate(1.4);
+        }
+
+        @media (prefers-color-scheme: dark) {
+          :where(:root:not([data-mulbit-theme="light"])) .mulbit-glass--material_brand {
+            -webkit-backdrop-filter: blur(10px) brightness(.7) saturate(1.4);
+          }
+        }
+      }
+    }
+
+    .mulbit-glass--material_critical {
+      --mulbit-glass-tint: var(--mulbit-material-tint-critical);
+      --mulbit-glass-blur: var(--mulbit-material-blur-tinted);
+      --mulbit-glass-brightness: var(--mulbit-material-brightness-tinted);
+      --mulbit-glass-saturate: var(--mulbit-material-saturate-tinted);
+      --mulbit-glass-solid: var(--mulbit-color-bg-critical-solid);
+      --mulbit-glass-edge: transparent;
+      --mulbit-glass-rim-opacity: .55;
+      --mulbit-glass-inner: #ffffff2e;
+      color: var(--mulbit-color-fg-on-critical-solid);
+    }
+
+    @supports ((-webkit-backdrop-filter: blur(1px))) and (not (view-transition-name: none)) {
+      @media not (prefers-contrast: more) {
+        .mulbit-glass--material_critical, :where([data-mulbit-theme="dark"]) .mulbit-glass--material_critical {
+          -webkit-backdrop-filter: blur(10px) brightness(.7) saturate(1.4);
+        }
+
+        @media (prefers-color-scheme: dark) {
+          :where(:root:not([data-mulbit-theme="light"])) .mulbit-glass--material_critical {
+            -webkit-backdrop-filter: blur(10px) brightness(.7) saturate(1.4);
+          }
+        }
+      }
+    }
+
+    .mulbit-glass--material_neutral {
+      --mulbit-glass-tint: var(--mulbit-material-tint-neutral);
+      --mulbit-glass-blur: var(--mulbit-material-blur-tinted);
+      --mulbit-glass-brightness: var(--mulbit-material-brightness-neutral);
+      --mulbit-glass-saturate: var(--mulbit-material-saturate-tinted);
+      --mulbit-glass-solid: var(--mulbit-color-bg-neutral-solid);
+      --mulbit-glass-edge: transparent;
+      --mulbit-glass-rim-opacity: .55;
+      --mulbit-glass-inner: #ffffff2e;
+      color: var(--mulbit-color-fg-on-neutral-solid);
+    }
+
+    @supports ((-webkit-backdrop-filter: blur(1px))) and (not (view-transition-name: none)) {
+      @media not (prefers-contrast: more) {
+        .mulbit-glass--material_neutral {
+          -webkit-backdrop-filter: blur(10px) brightness(.7) saturate(1.4);
+        }
+
+        :where([data-mulbit-theme="dark"]) .mulbit-glass--material_neutral {
+          -webkit-backdrop-filter: blur(10px) brightness() saturate(1.4);
+        }
+
+        @media (prefers-color-scheme: dark) {
+          :where(:root:not([data-mulbit-theme="light"])) .mulbit-glass--material_neutral {
+            -webkit-backdrop-filter: blur(10px) brightness() saturate(1.4);
+          }
+        }
+      }
+    }
+
+    .mulbit-glass--elevation_flat {
+      --mulbit-glass-shadow: var(--mulbit-shadow-none);
+    }
+
+    .mulbit-glass--elevation_control {
+      --mulbit-glass-shadow: var(--mulbit-shadow-glass-control);
+    }
+
+    .mulbit-glass--elevation_bar {
+      --mulbit-glass-shadow: var(--mulbit-shadow-glass-bar);
+    }
+
+    .mulbit-glass--elevation_floating {
+      --mulbit-glass-shadow: var(--mulbit-shadow-glass-floating);
+    }
+
+    .mulbit-glass--shape_rounded {
+      border-radius: var(--mulbit-radius-r6);
+    }
+
+    .mulbit-glass--shape_pill {
+      border-radius: var(--mulbit-radius-full);
+    }
+
+    .mulbit-glass--interactive_true {
+      outline-offset: 2px;
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+      background-image: radial-gradient(circle at var(--mulbit-glass-x, 50%) var(--mulbit-glass-y, 50%), var(--mulbit-material-glow-press), transparent calc(var(--mulbit-glass-glow) * 75%));
+      transition: scale var(--mulbit-duration-morph) var(--mulbit-easing-liquid), --mulbit-glass-glow var(--mulbit-duration-press) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      outline: 2px solid #0000;
+    }
+
+    .mulbit-glass--interactive_true:focus-visible {
+      outline-color: var(--mulbit-color-stroke-focus-ring);
+      outline-width: 2px;
+      outline-style: solid;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-glass--interactive_true {
+        outline-width: 0;
+      }
+
+      .mulbit-glass--interactive_true:focus-visible {
+        outline-width: 2px;
+        outline-color: highlight;
+      }
+    }
+
+    .mulbit-glass--interactive_true:active:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+      scale: var(--mulbit-scale-press-lift);
+      --mulbit-glass-glow: 1;
+    }
+
+    :where(.mulbit-glass) .mulbit-glass--material_clear {
+      --mulbit-glass-tint: var(--mulbit-color-bg-on-glass-weak);
+      --mulbit-glass-shadow: var(--mulbit-shadow-none);
+      --mulbit-glass-inner: transparent;
+      --mulbit-glass-rim-opacity: .35;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      --mulbit-glass-solid: var(--mulbit-color-bg-neutral-weak);
+      color: var(--mulbit-color-fg-on-glass);
+    }
+
+    :where(.mulbit-glass) .mulbit-glass--material_thin, :where(.mulbit-glass) .mulbit-glass--material_regular, :where(.mulbit-glass) .mulbit-glass--material_thick {
+      --mulbit-glass-tint: var(--mulbit-color-bg-on-glass-raised);
+      --mulbit-glass-shadow: var(--mulbit-shadow-none);
+      --mulbit-glass-inner: transparent;
+      --mulbit-glass-rim-opacity: .35;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    :where(.mulbit-glass) .mulbit-glass--material_brand {
+      --mulbit-glass-tint: var(--mulbit-color-bg-brand-solid);
+      --mulbit-glass-shadow: var(--mulbit-shadow-none);
+      --mulbit-glass-inner: transparent;
+      --mulbit-glass-rim-opacity: .35;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    :where(.mulbit-glass) .mulbit-glass--material_critical {
+      --mulbit-glass-tint: var(--mulbit-color-bg-critical-solid);
+      --mulbit-glass-shadow: var(--mulbit-shadow-none);
+      --mulbit-glass-inner: transparent;
+      --mulbit-glass-rim-opacity: .35;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    :where(.mulbit-glass) .mulbit-glass--material_neutral {
+      --mulbit-glass-tint: var(--mulbit-color-bg-neutral-solid);
+      --mulbit-glass-shadow: var(--mulbit-shadow-none);
+      --mulbit-glass-inner: transparent;
+      --mulbit-glass-rim-opacity: .35;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  @layer mulbit;
+}
+
+@layer utilities;

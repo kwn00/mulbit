@@ -1,0 +1,16 @@
+BottomNavigationRootProps:
+  value: '지금 보고 있는 화면의 항목. 어느 항목에도 속하지 않는 화면이면 `null`입니다.'
+  defaultValue: 처음에 고른 항목. 이후는 컴포넌트가 관리합니다.
+  onValueChange: 다른 항목을 누를 때 불립니다. 이미 고른 항목을 누르면 불리지 않습니다.
+  trailing: '독 옆에 따로 놓는 것. `BottomNavigation.IconButton`을 넣습니다.'
+  position: '`fixed`는 화면 아래에 고정하고, `static`은 놓인 자리에 그대로 둡니다.'
+  tone: 고른 항목의 색
+BottomNavigationItemProps:
+  value: 이 항목의 값
+  icon: 이름 위에 놓이는 24px 아이콘
+  activeIcon: '고른 동안 `icon`을 대신하는 아이콘. 속을 채운 모양이 어울립니다.'
+  badge: '아이콘 모서리에 놓는 새 소식. `NotificationBadge`를 넣습니다.'
+  children: 항목의 이름. 짧은 한 단어로 씁니다.
+BottomNavigationIconButtonProps:
+  icon: 24px 아이콘
+  aria-label: 버튼의 이름. 아이콘만으로는 알 수 없으므로 꼭 필요합니다.

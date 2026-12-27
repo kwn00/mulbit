@@ -1,0 +1,146 @@
+---
+title: Floating Action Button
+description: 화면에서 가장 중요한 행동 하나를 내용 위에 띄워 둡니다.
+keywords: ["플로팅 버튼", "플로팅 액션 버튼", "떠 있는 버튼", "글쓰기 버튼", "FAB", "floating action button"]
+---
+
+<Example name="floating-action-button/preview" bg="leaf" height={540} />
+
+<UseWhen
+  use={["스크롤하는 내내 같은 행동을 할 수 있어야 할 때", "기록하기, 추가하기처럼 새로 만드는 일이 화면의 중심일 때"]}
+  avoid={["폼을 저장하거나 다음 단계로 갈 때: 내용 끝에 Action Button을 두세요", "특정 항목 하나에 대한 행동일 때: 그 항목 곁에 두세요", "화면 사이를 오갈 때: Bottom Navigation을 쓰세요"]}
+/>
+
+## Usage
+
+```tsx
+import { FloatingActionButton } from "mulbit";
+
+<FloatingActionButton
+  icon={<PenIcon />}
+  label="기록하기"
+  onClick={write}
+  style={{
+    position: "fixed",
+    insetInlineEnd: 20,
+    bottom: "calc(20px + env(safe-area-inset-bottom))",
+  }}
+/>
+```
+
+버튼에는 정해진 자리가 없습니다. 화면마다 아래에 놓이는 것이 다르기 때문입니다. 보통은 오른쪽 아래, 화면 끝에서 20px 떨어진 곳에 띄웁니다.
+
+## Examples
+
+### Tone
+
+`brand`가 기본입니다. 화면에 색이 많거나 다른 색유리 버튼이 있다면 `neutral`을 쓰세요. `glass`는 지도를 움직였을 때 나타나는 "다시 찾기"처럼, 필요할 때만 잠깐 보이는 보조 행동에 어울립니다.
+
+<Example name="floating-action-button/tones" bg="dawn" height={240} />
+
+### Extended
+
+`extended={false}`로 두면 라벨을 접고 동그란 아이콘만 남깁니다. 내용을 읽으며 내려갈 때 접었다가 다시 올라올 때 펴면 글을 덜 가립니다. 접혀 있어도 `label`은 스크린 리더가 읽는 이름으로 남습니다.
+
+<Example name="floating-action-button/extended" bg="mist" height={540} />
+
+처음부터 끝까지 아이콘만 보여줄 때도 `label`을 주고 `extended={false}`로 두는 편이 좋습니다. `label`을 아예 빼면 `aria-label`이 꼭 필요합니다.
+
+### Position
+
+아래에 Bottom Navigation이 있으면 그 위로 띄웁니다. 예제는 상자 안이라 자리를 숫자로 적었습니다.
+
+<Example name="floating-action-button/position" bg="reef" height={560} />
+
+실제 화면에서는 `fixed`로 두고 `--mulbit-dock-space`를 더하세요. 고정된 독이 있을 때 그 높이에 8px을 더한 값이고, 독이 없는 화면에서는 함께 적은 `0px`이 쓰입니다. 글자를 키워 쓰는 사용자의 독은 더 높은데, 이 값도 함께 커집니다.
+
+```tsx
+<FloatingActionButton
+  icon={<BellIcon />}
+  label="물때 알림"
+  style={{
+    position: "fixed",
+    insetInlineEnd: 20,
+    bottom: "calc(max(12px, env(safe-area-inset-bottom)) + var(--mulbit-dock-space, 0px))",
+  }}
+/>
+```
+
+### Menu
+
+새로 만들 수 있는 것이 여러 가지라면 버튼을 늘리지 말고 [Menu](#menu)를 여세요. 버튼이 화면 아래에 있으니 메뉴는 `side="top"`, `align="end"`로 엽니다.
+
+<Example name="floating-action-button/menu" bg="dawn" height={420} />
+
+### Link
+
+누르면 새 화면으로 간다면 `render`에 링크를 넘깁니다.
+
+```tsx
+<FloatingActionButton
+  render={<a href="/walks/new" />}
+  icon={<PenIcon />}
+  label="기록하기"
+/>
+```
+
+## Guidelines
+
+### 한 화면에 하나만 띄우기
+
+떠 있는 버튼은 언제나 내용의 일부를 가립니다. 가릴 만큼 중요한 행동은 하나뿐입니다. 나머지는 위쪽 바나 메뉴에 두세요.
+
+<DoDont
+  do="이 화면에서 무엇을 할 수 있는지 한눈에 들어옵니다."
+  dont="두 버튼이 서로 다투고 목록이 반쯤 가려집니다."
+  doExample="floating-action-button/do-one"
+  dontExample="floating-action-button/dont-two"
+  bg="leaf"
+/>
+
+### 내용 끝에 여백 두기
+
+끝까지 내렸을 때 마지막 항목이 버튼 아래에 갇히지 않아야 합니다. 스크롤 영역의 끝에 버튼의 높이 56px과 아래 간격보다 큰 여백을 두세요.
+
+<DoDont
+  do="끝까지 내리면 마지막 항목이 버튼 위로 올라옵니다."
+  dont="마지막 항목의 거리는 어떻게 해도 볼 수 없습니다."
+  doExample="floating-action-button/do-room"
+  dontExample="floating-action-button/dont-covered"
+  bg="leaf"
+/>
+
+### 할 수 없을 때는 숨기기
+
+누를 수 없는 버튼이 내용을 가리고 있을 이유가 없습니다. 로그인하지 않았거나 권한이 없다면 `disabled`로 두지 말고 그리지 마세요. 저장 중이라 잠깐 막아야 할 때만 `disabled`를 씁니다. 이때 버튼은 불투명한 회색이 됩니다.
+
+### 라벨은 두 단어 안으로 쓰기
+
+"기록하기", "길 안내"처럼 짧은 동사면 충분합니다. 라벨이 길면 버튼이 화면의 폭을 거의 다 차지하고, 화면보다 길면 말줄임표 없이 끝이 잘립니다.
+
+## Floating Action Button vs. Action Button
+
+| 기준 | Floating Action Button | [Action Button](#action-button) |
+| --- | --- | --- |
+| 대상 | 화면 전체 | 카드, 폼, 항목 하나 |
+| 자리 | 내용 위에 떠서 따라다닙니다 | 내용의 흐름 안에 있습니다 |
+| 개수 | 화면에 하나 | 필요한 만큼. 강조는 하나 |
+| 아이콘 | 꼭 있어야 합니다 | 있어도 되고 없어도 됩니다 |
+| 진행 중 표시 | 없습니다 | `loading`으로 보여줍니다 |
+
+## Props
+
+<Props of="FloatingActionButtonProps" />
+
+## Accessibility
+
+- <kbd>Enter</kbd>와 <kbd>Space</kbd>로 누를 수 있습니다. `render`로 그린 링크는 <kbd>Enter</kbd>로 엽니다.
+- `label`은 접혀 있을 때도 버튼의 이름으로 읽힙니다. 아이콘은 스크린 리더가 지나칩니다.
+- 색유리와 `glass` 위의 글자는 뒤로 어떤 내용이 지나가도 대비 4.5:1을 넘습니다.
+- 움직임 줄이기를 켠 사용자에게는 버튼의 너비가 늘고 주는 과정 없이 바로 바뀝니다.
+
+## Specification
+
+높이는 56px, 아이콘은 24px입니다. 접으면 지름 56px의 원이 됩니다. 글자를 키워 쓰는 사용자에게는 높이도 글자에 맞춰 커집니다.
+
+<Spec recipe="floating-action-button" />

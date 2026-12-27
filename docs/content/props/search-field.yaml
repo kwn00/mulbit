@@ -1,0 +1,8 @@
+SearchFieldProps:
+  onSubmit: Enter를 눌렀을 때 적은 글과 함께 불립니다. 한글을 조합하는 중에는 불리지 않습니다.
+  loading: 결과를 불러오는 중. 돋보기 자리에 스피너가 돕니다.
+  label: 필드의 이름. 지정하지 않으면 스크린 리더에 "검색"으로 전달됩니다.
+  prefixIcon: 돋보기 대신 놓을 아이콘
+  suffix: 지우기 버튼 뒤에 놓일 글자나 요소
+  variant: 옅은 면(`filled`)인지 유리(`glass`)인지
+  required: 꼭 채워야 하는 항목

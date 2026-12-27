@@ -1,0 +1,95 @@
+kind: Tokens
+metadata:
+  id: color
+  name: Color
+  description: 역할로 이름 붙인 색입니다. 화면에는 palette가 아니라 이 토큰을 씁니다.
+collection: color
+tokens:
+  # Foreground: 글자와 아이콘
+  color.fg.neutral: { light: $color.palette.gray-1000, dark: $color.palette.gray-1000, description: "제목과 본문처럼 가장 중요한 글자" }
+  color.fg.neutral-muted: { light: $color.palette.gray-800, dark: $color.palette.gray-800, description: "설명과 보조 정보" }
+  color.fg.neutral-subtle: { light: $color.palette.gray-700, dark: $color.palette.gray-700, description: "메타데이터처럼 덜 중요한 글자. 불투명한 층(layer) 위에서만 사용" }
+  color.fg.neutral-inverted: { light: $color.palette.gray-00, dark: $color.palette.gray-100, description: "neutral-inverted 배경 위의 글자" }
+  color.fg.on-glass: { light: $color.palette.gray-1000, dark: $color.palette.gray-1000, description: "thin, regular, thick 유리 위의 글자. 뒤에 무엇이 있어도 읽힌다" }
+  color.fg.on-glass-muted: { light: $color.palette.gray-900, dark: $color.palette.gray-900, description: "regular와 thick 유리 위의 보조 글자" }
+  color.fg.on-glass-disabled: { light: "#0d1c336b", dark: "#ffffff6b", description: "유리 위에 바로 놓인, 사용할 수 없는 글자. 반투명해서 어떤 유리에서도 유리와 구별된다" }
+  color.fg.on-media: { light: $color.palette.static-white, dark: $color.palette.static-white, description: "clear 유리 위의 글자. 뒤를 어둡게 해야 읽힌다" }
+  # gray-700보다 조금 진하다. 바닥(layer-basement)에 놓인 옅은 입력란에서도 읽혀야 한다.
+  color.fg.placeholder: { light: "#62666c", dark: $color.palette.gray-700, description: "입력 전 안내 문구" }
+  color.fg.disabled: { light: $color.palette.gray-600, dark: $color.palette.gray-600, description: "사용할 수 없는 요소" }
+  color.fg.brand: { light: $color.palette.aqua-800, dark: $color.palette.aqua-700, description: "브랜드 색 글자와 아이콘" }
+  color.fg.brand-contrast: { light: $color.palette.aqua-900, dark: $color.palette.aqua-900, description: "brand-weak 배경 위의 글자" }
+  color.fg.informative: { light: $color.palette.blue-700, dark: $color.palette.blue-800, description: "정보" }
+  color.fg.informative-contrast: { light: $color.palette.blue-900, dark: $color.palette.blue-900, description: "informative-weak 배경 위의 글자" }
+  color.fg.positive: { light: $color.palette.green-800, dark: $color.palette.green-700, description: "성공" }
+  color.fg.positive-contrast: { light: $color.palette.green-900, dark: $color.palette.green-900, description: "positive-weak 배경 위의 글자" }
+  color.fg.warning: { light: $color.palette.yellow-800, dark: $color.palette.yellow-700, description: "주의" }
+  color.fg.warning-contrast: { light: $color.palette.yellow-900, dark: $color.palette.yellow-900, description: "warning-weak 배경 위의 글자" }
+  color.fg.critical: { light: $color.palette.red-700, dark: $color.palette.red-800, description: "오류와 되돌릴 수 없는 작업" }
+  color.fg.critical-contrast: { light: $color.palette.red-900, dark: $color.palette.red-900, description: "critical-weak 배경 위의 글자" }
+  color.fg.on-brand-solid: { light: $color.palette.static-white, dark: $color.palette.static-white, description: "brand-solid 배경 위의 글자" }
+  color.fg.on-informative-solid: { light: $color.palette.static-white, dark: $color.palette.static-white, description: "informative-solid 배경 위의 글자" }
+  color.fg.on-positive-solid: { light: $color.palette.static-white, dark: $color.palette.static-white, description: "positive-solid 배경 위의 글자" }
+  color.fg.on-critical-solid: { light: $color.palette.static-white, dark: $color.palette.static-white, description: "critical-solid 배경 위의 글자" }
+  color.fg.on-neutral-solid: { light: $color.palette.static-white, dark: $color.palette.gray-00, description: "neutral-solid 배경 위의 글자" }
+  color.fg.on-warning-solid: { light: $color.palette.yellow-1000, dark: $color.palette.yellow-100, description: "warning-solid 배경 위의 글자" }
+
+  # Background: 화면의 층
+  color.bg.layer-basement: { light: $color.palette.gray-200, dark: $color.palette.gray-00, description: "가장 아래에 깔리는 바닥" }
+  color.bg.layer-default: { light: $color.palette.gray-00, dark: $color.palette.gray-100, description: "내용이 놓이는 기본 면" }
+  color.bg.layer-floating: { light: $color.palette.gray-00, dark: $color.palette.gray-200, description: "떠 있는 면. 유리를 쓸 수 없을 때의 대체 색" }
+  color.bg.overlay: { light: "#0a0e1466", dark: "#00000099", description: "뒤쪽 화면을 어둡게 가리는 막" }
+
+  # Background: 중립
+  color.bg.neutral-solid: { light: $color.palette.gray-1000, dark: $color.palette.gray-1000, description: "가장 눈에 띄는 중립 면" }
+  color.bg.neutral-solid-pressed: { light: $color.palette.gray-900, dark: $color.palette.gray-900 }
+  color.bg.neutral-inverted: { light: $color.palette.gray-900, dark: $color.palette.gray-1000, description: "화면과 반대되는 밝기의 면" }
+  color.bg.neutral-weak: { light: $color.palette.gray-300, dark: $color.palette.gray-300, description: "옅은 중립 면. 불투명" }
+  color.bg.neutral-weak-pressed: { light: $color.palette.gray-400, dark: $color.palette.gray-400 }
+  color.bg.neutral-alpha: { light: "#1a2b4212", dark: "#d8e6ff1c", description: "옅은 중립 면. 유리 위에 겹쳐 쓰는 반투명" }
+  color.bg.neutral-alpha-pressed: { light: "#1a2b4221", dark: "#d8e6ff2e" }
+  color.bg.on-glass-weak: { light: "#0d1c3312", dark: "#ffffff1a", description: "유리 위에 놓인 컨트롤의 면. 유리 위에 유리를 겹치지 않기 위해 쓴다" }
+  color.bg.on-glass-weak-pressed: { light: "#0d1c3321", dark: "#ffffff29" }
+  color.bg.on-glass-raised: { light: "#ffffffd9", dark: "#ffffff2b", description: "유리 위에서 떠오른 면. 선택된 칸" }
+  color.bg.transparent: { light: "#1a2b4200", dark: "#d8e6ff00" }
+  color.bg.transparent-pressed: { light: "#1a2b4212", dark: "#d8e6ff1c", description: "배경 없는 요소를 눌렀을 때" }
+  color.bg.disabled: { light: $color.palette.gray-300, dark: $color.palette.gray-300 }
+
+  # Background: 의미
+  color.bg.brand-solid: { light: $color.palette.aqua-700, dark: $color.palette.aqua-600, description: "화면에서 가장 중요한 한 가지 행동" }
+  color.bg.brand-solid-pressed: { light: $color.palette.aqua-800, dark: $color.palette.aqua-500 }
+  color.bg.brand-weak: { light: $color.palette.aqua-200, dark: $color.palette.aqua-200 }
+  color.bg.brand-weak-pressed: { light: $color.palette.aqua-300, dark: $color.palette.aqua-300 }
+  color.bg.informative-solid: { light: $color.palette.blue-700, dark: $color.palette.blue-600 }
+  color.bg.informative-solid-pressed: { light: $color.palette.blue-800, dark: $color.palette.blue-500 }
+  color.bg.informative-weak: { light: $color.palette.blue-200, dark: $color.palette.blue-200 }
+  color.bg.informative-weak-pressed: { light: $color.palette.blue-300, dark: $color.palette.blue-300 }
+  color.bg.positive-solid: { light: $color.palette.green-700, dark: $color.palette.green-600 }
+  color.bg.positive-solid-pressed: { light: $color.palette.green-800, dark: $color.palette.green-500 }
+  color.bg.positive-weak: { light: $color.palette.green-200, dark: $color.palette.green-200 }
+  color.bg.positive-weak-pressed: { light: $color.palette.green-300, dark: $color.palette.green-300 }
+  color.bg.warning-solid: { light: $color.palette.yellow-500, dark: $color.palette.yellow-800 }
+  color.bg.warning-solid-pressed: { light: $color.palette.yellow-600, dark: $color.palette.yellow-700 }
+  color.bg.warning-weak: { light: $color.palette.yellow-200, dark: $color.palette.yellow-200 }
+  color.bg.warning-weak-pressed: { light: $color.palette.yellow-300, dark: $color.palette.yellow-300 }
+  color.bg.critical-solid: { light: $color.palette.red-700, dark: $color.palette.red-600 }
+  color.bg.critical-solid-pressed: { light: $color.palette.red-800, dark: $color.palette.red-500 }
+  color.bg.critical-weak: { light: $color.palette.red-200, dark: $color.palette.red-200 }
+  color.bg.critical-weak-pressed: { light: $color.palette.red-300, dark: $color.palette.red-300 }
+
+  # Stroke: 선
+  color.stroke.neutral-subtle: { light: "#1a2b4214", dark: "#d8e6ff17", description: "가장 옅은 구분선" }
+  color.stroke.neutral-weak: { light: "#1a2b4224", dark: "#d8e6ff29", description: "기본 테두리" }
+  color.stroke.neutral-muted: { light: $color.palette.gray-500, dark: $color.palette.gray-500, description: "입력 요소의 테두리" }
+  color.stroke.neutral-contrast: { light: $color.palette.gray-1000, dark: $color.palette.gray-1000, description: "선택되었거나 입력 중인 테두리" }
+  color.stroke.brand-solid: { light: $color.palette.aqua-700, dark: $color.palette.aqua-700 }
+  color.stroke.brand-weak: { light: $color.palette.aqua-400, dark: $color.palette.aqua-400 }
+  color.stroke.informative-solid: { light: $color.palette.blue-700, dark: $color.palette.blue-700 }
+  color.stroke.informative-weak: { light: $color.palette.blue-400, dark: $color.palette.blue-400 }
+  color.stroke.positive-solid: { light: $color.palette.green-700, dark: $color.palette.green-700 }
+  color.stroke.positive-weak: { light: $color.palette.green-400, dark: $color.palette.green-400 }
+  color.stroke.warning-solid: { light: $color.palette.yellow-700, dark: $color.palette.yellow-700 }
+  color.stroke.warning-weak: { light: $color.palette.yellow-400, dark: $color.palette.yellow-400 }
+  color.stroke.critical-solid: { light: $color.palette.red-700, dark: $color.palette.red-700 }
+  color.stroke.critical-weak: { light: $color.palette.red-400, dark: $color.palette.red-400 }
+  color.stroke.focus-ring: { light: $color.palette.blue-700, dark: $color.palette.blue-700, description: "키보드 초점" }

@@ -1,0 +1,52 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-tooltip__positioner {
+      z-index: var(--mulbit-z-index-tooltip);
+    }
+
+    .mulbit-tooltip__popup {
+      opacity: 1;
+      transition: opacity var(--mulbit-duration-color) var(--mulbit-easing-enter), scale var(--mulbit-duration-morph) var(--mulbit-easing-liquid);
+      transform-origin: var(--transform-origin);
+      max-width: min(260px, var(--available-width));
+      padding: 7px var(--mulbit-dimension-x3);
+      border-radius: var(--mulbit-radius-r4);
+      font-size: var(--mulbit-font-size-t3);
+      line-height: var(--mulbit-line-height-t3);
+      font-weight: var(--mulbit-font-weight-medium);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+      -webkit-user-select: none;
+      user-select: none;
+      color: var(--mulbit-color-fg-on-neutral-solid);
+    }
+
+    .mulbit-tooltip__popup[data-starting-style] {
+      opacity: 0;
+      scale: .8;
+    }
+
+    .mulbit-tooltip__popup[data-ending-style] {
+      opacity: 0;
+      transition: opacity var(--mulbit-duration-exit) var(--mulbit-easing-exit), scale var(--mulbit-duration-exit) var(--mulbit-easing-exit);
+      scale: .8;
+    }
+
+    .mulbit-tooltip__popup[data-instant] {
+      transition-duration: 0s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mulbit-tooltip__popup[data-starting-style], .mulbit-tooltip__popup[data-ending-style] {
+        scale: none;
+      }
+    }
+  }
+}
+
+@layer utilities;

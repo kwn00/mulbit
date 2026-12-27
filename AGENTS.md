@@ -1,0 +1,88 @@
+# Mulbit: working on this repo
+
+Mulbit (물빛) is a liquid glass design system for React. One published package, `packages/mulbit`, and its Korean docs site, `docs`.
+
+## How it fits together
+
+```
+tokens/*.yaml ─► src/generated/vars.ts ─► src/recipes/*.ts ─► css/** + src/generated/recipes/*.ts ─► src/components/**
+                 (typed var() strings)     (styles, build-time)   (stylesheet)   (class-name functions)     (React, on Base UI)
+```
+
+`node scripts/build.ts` (in `packages/mulbit`; `pnpm generate`) runs the whole line. Never edit `src/generated`, `src/index.ts` or `css`. Add `--lenient` while somebody else is working on recipes too: a recipe that cannot be read just now keeps its last styles.
+
+| Path (in `packages/mulbit`) | What |
+| --- | --- |
+| `tokens/` | Every value. Colours have `light` and `dark`; motion has `reduced`. |
+| `src/recipe/` | `defineRecipe`, `defineSlotRecipe`, the state names (`conditions.ts`), and the small runtime. |
+| `src/recipes/utils/` | `focusRing`, `presence`, `backdrop`, `text`, `lineBox`, `truncate`, `resetButton`, `iconSlot`, `buttonIcon`, `touchTarget`, `merge`, `liquidThumb`, `litGlass` and `lit` (how a glass button answers a pointer), `softScroll`, `centred` and `answers` (panes over the page), `travellingDrop`, `raisedDrop` and `heldLens` (the mark that travels in a row). Use them before writing your own. |
+| `src/recipes/glass.ts` | The pane every glass component wears. |
+| `src/glass/` | The lens: optics, displacement maps, `useGlass`. |
+| `src/theme/` | `ThemeScope` with `useScopedTheme`, `useColorMode`, the script for the `<head>`. |
+| `src/utils/` | What components share: `buttonProps`, `useReturnFocus`, `useKoreanTypeahead`, `tenSteps`, `useMergedRefs`, `cx` and `withClass`, `warnOnce`. See Components for when to use them. |
+| `src/components/<name>/` | `<name>.tsx`, `index.ts`, and `namespace.ts` for compound components. |
+| `test/unit/` | Vitest, jsdom and axe. |
+| `test/browser/` | Scenes for a real browser. `node test/browser/shot.mjs <scene> --port <free port>` takes pictures, `run.mjs` checks them. |
+
+Models to copy from: `action-button` (leaf), `text-field` (input with a field), `switch` (label row, liquid thumb), `segmented-control` (family with a travelling mark), `dialog` (compound, overlay).
+
+## Glass
+
+1. **Glass is for what floats**: bars, buttons over content, menus, dialogs. Content (cards of text, lists, tables) is opaque by default.
+2. **The filter is on the element that fades.** Put `useGlass` on Base UI's Popup, never on a wrapper or a layer inside it. An ancestor with `opacity`, `filter`, `mask`, `clip-path`, `mix-blend-mode`, `will-change: opacity` or its own `backdrop-filter` cuts glass off from the page. Ancestors may move and scale. `SegmentedControl` and `BottomNavigation` have the pane on a layer inside their root on purpose: a lens lies over it and has to see the page. They never fade.
+3. **No glass in glass.** Controls inside a pane are flat: `color.bg.onGlassWeak`, `onGlassWeakPressed`, `onGlassRaised`. (Glass put into glass flattens itself, see `nested` in the recipe, but don't build on it.)
+4. **Text on glass** is `fg.onGlass` on `thin`, `regular` and `thick`, and `fg.onGlassMuted` on `regular` and `thick`. Coloured text on glass uses the `-contrast` step. `fg.neutralMuted` and `neutralSubtle` are for opaque surfaces. On `clear` glass text is `fg.onMedia` and needs something dark behind it.
+5. `::before` of a pane is its lit rim. `::after` is yours.
+6. Disabled glass is flat and grey, not see-through: no `opacity` on a pane. A disabled label that lies directly on glass, in a bar or a menu, is `fg.onGlassDisabled`.
+7. Materials: `thin` small controls, `regular` bars and menus, `thick` dialogs and sheets, `clear` over photos, `brand` / `neutral` / `critical` for the one action that matters.
+
+## Recipes
+
+- One file, one recipe, default export, file name = `name`. More than one element → `defineSlotRecipe`.
+- Only tokens: no colour, duration or radius written out. Sizes that belong to one component only may be literal.
+- States through conditions (`_hover`, `_checked`, `_disabled`, …), never by adding classes. `_active` is "being pressed"; Base UI's `data-active` means "selected" and is in `_selected`.
+- Variant values are words, not numbers. Boolean variants have only a `true` key.
+- Every pressable: `focusRing()`, a pressed state, `userSelect: "none"`, at least 44px to touch (`touchTarget`) unless it is packed in a row.
+- The height of a control with one line in it is `lineBox(height, step)`, never the bare height: it grows with the reader's letters. The icon beside its label is `buttonIcon(size)`, in which an avatar or an emoji keeps its own width.
+- Anything positioned with `display` set also needs `"&[hidden]": { display: "none" }` if Base UI may hide it.
+- Transitions, not keyframes, for what opens and closes. Never write a logical shorthand (`inset-inline`) in `transition`.
+- Logical properties for left and right (`paddingInline`, `insetInlineEnd`). Korean text: `wordBreak: "keep-all"` on headings and descriptions.
+- Forced colours: a state that is only a background needs `_forcedColors`.
+- `focusRing()`, `liquidThumb()` and other utilities bring keys like `_forcedColors` and `_reducedMotion` along. Setting such a key again after spreading them drops theirs without a word. Use `merge(focusRing(), { … })`, which keeps both. Spread and set it only to replace all of it.
+- In `glass.ts`, what is around a pane stands in `:where(…)` and adds no weight. Otherwise a component could not change its pane in `styles.unlayered.css`, where no layer helps it. `run.mjs` compares the two sheets.
+- `resetButton` has `background: none`. Don't spread it on a pane, it would take the tint away.
+- Right to left is `_rtl` or `[dir="rtl"] &`, never `:dir()`: Lightning CSS turns that into a list of languages.
+
+## Components
+
+- `"use client"` in each `.tsx`; `index.ts` and `namespace.ts` have none.
+- `forwardRef` with a named function (React 18 is supported). Imports with the file ending (`./x.tsx`).
+- Variants come from the recipe: `const [variants, rest] = recipe.split(props)`. Defaults live in the recipe only.
+- `className`, `style` and the rest go on the outermost visible element; `ref` on the element one interacts with. Inner parts through `classNames?: Partial<Record<Slot, string>>` where useful.
+- `render`, as in Base UI, to draw another element. No `asChild`, no `as` (except where a heading level or list tag has to be chosen).
+- A button that `render` may draw as something else takes its props from `buttonProps(props, { render, busy })`. A link knows neither `disabled` nor `type`, so it has to say that it is disabled and turn presses away itself.
+- Names: `variant` (emphasis), `tone` (meaning), `size` (`small` `medium` `large`), `prefixIcon` / `suffixIcon` (icons), `prefix` / `suffix` (anything), `title`, `description`, `errorMessage`, `label`. Callbacks get the value first and Base UI's details second: `onValueChange(value, details)`, `onOpenChange(open, details)`.
+- Three shapes: a **leaf** (`<Badge>`), a **family** (`<RadioGroup>` + `<RadioGroupItem>`), a **compound** namespace (`Dialog.Root`, `Dialog.Content`), whose parts are also exported flat (`DialogContent`). `Content` already has portal, positioner, backdrop and popup in it.
+- Inputs take the `FieldProps` (`label`, `description`, `errorMessage`, …) through `splitFieldProps` and `<Field>`.
+- An input goes back to its default when its form is reset: `useFieldValue` and `useChecked` in `field/use-field-value.ts` do that. `largeStep` starts as `tenSteps(step, max - min)`.
+- What is drawn at the end of the document has `{...useScopedTheme()}` on its `Portal`, or a `ThemeScope` around it would not reach it. The ref of its popup includes `useReturnFocus(props.finalFocus !== undefined)`, for when what opened it is gone. A popup with rows to choose from has `useKoreanTypeahead()` as `onKeyDownCapture`.
+- Built-in words come from `useLabels()`. Built-in icons from `src/icons.tsx`, replaceable by a prop.
+- Behaviour comes from Base UI (`@base-ui/react/<part>`). Don't rebuild what it has.
+- Props have a JSDoc line where the name does not say it all, with `@default`. They end up in the docs. Plain English, short sentences, no history.
+- Optional props are typed `?: X | undefined`.
+
+## Checks
+
+`pnpm typecheck`, `pnpm test`, and look at your scene in light and dark, with `--refraction off` and `--transparency reduced`. Unit tests are about behaviour: roles and names, keyboard, controlled and uncontrolled use, form values, refs. Every component has an axe check.
+
+## Docs
+
+`docs` is a Vite app on the source of the package. `pnpm dev` starts it; `node scripts/generate.ts` (in `docs`) reads the pages, the props and the tokens, and writes the Markdown that also ships in the package.
+
+- A page is `content/<section>/<slug>.mdx` with `title` (English), `description` (one Korean sentence) and `keywords` (what people would type, Korean first). Its place is in `src/nav.ts`.
+- A component page has these sections, in this order: `Usage`, `Examples`, `Guidelines` (optional), `Props`, `Accessibility`, `Specification`. Before them: `<Example name="<slug>/preview" />` and `<UseWhen use={[…]} avoid={[…]} />`. `X vs. Y` may stand before `Props`. `action-button.mdx` is the model.
+- An example is `examples/<slug>/<name>.tsx`: one default export, imports only from `mulbit` and `react`, code one would copy as it is, believable Korean content. Every component has `preview` and `thumbnail` (what the overview shows; about 260 × 160 px, not interactive).
+- What a prop is for is in Korean in `content/props/<slug>.yaml`, by type and prop; `_common.yaml` has the ones that mean the same everywhere, `_defaults.yaml` the defaults that are a sentence.
+- H2 and H3 of the structure are English, H3 of guidelines are Korean phrases ending in `-기`. Text is 합니다체, words in examples 해요체. Say why in the same paragraph. No emoji, no exclamation marks, no long dashes, no praise of ourselves.
+- Links to pages are `#slug`, to headings `#slug--id`. Only ASCII is safe in them.
+- `node scripts/check.ts` finds missing pages, dead links, unused examples and wrong sections.

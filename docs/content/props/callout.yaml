@@ -1,0 +1,10 @@
+CalloutProps:
+  tone: 소식의 종류. 색은 읽히지 않으므로 글에도 같은 뜻을 담아야 합니다.
+  title: 무엇에 대한 안내인지 몇 단어로
+  description: 한두 문장의 설명. 안에 넣는 링크는 더 읽을거리에만 씁니다.
+  icon: 맨 앞의 아이콘. `null`이면 비웁니다.
+  action: '할 수 있는 일. `<ActionButton size="xsmall">`을 넣습니다. 좁은 곳에서는 글 아래로 내려갑니다.'
+  onDismiss: 닫기 버튼을 더합니다. 누르면 불리고, 실제로 없애는 일은 직접 해야 합니다.
+  onClick: 상자 전체를 화살표가 있는 버튼 하나로 만듭니다. `action`, `onDismiss`와 함께 쓸 수 없습니다.
+  render: '상자 전체를 링크 같은 다른 요소로 그립니다. `render={<a href="/notice" />}`'
+  live: 화면을 쓰는 도중에 나타날 때 스크린 리더가 읽는 방식. `polite`는 하던 말을 마친 뒤, `assertive`는 바로 읽습니다.

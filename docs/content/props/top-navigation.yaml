@@ -1,0 +1,15 @@
+TopNavigationRootProps:
+  title: 화면의 이름. 한 줄을 넘으면 끝이 잘립니다.
+  subtitle: 제목 아래의 작은 한 줄
+  headingLevel: 제목이 페이지에서 몇 단계 제목인지. 생김새는 바뀌지 않습니다.
+  leading: '제목 앞에 놓는 것. 대개 `TopNavigation.BackButton`입니다. 안에 든 것이 유리 하나를 함께 씁니다.'
+  trailing: '제목 뒤에 놓는 것. `TopNavigation.IconButton` 하나에서 셋. 안에 든 것이 유리 하나를 함께 씁니다.'
+  align: '제목의 자리. `center`는 안쪽 화면에, `start`는 첫 화면에 어울립니다.'
+  position: '`sticky`는 스크롤해도 위에 붙어 있고, `static`은 내용과 함께 올라갑니다.'
+  scrollEdge: '아래로 지나가는 내용이 페이지의 색으로 서서히 묻히게 합니다. 색은 `--mulbit-scroll-edge`로 바꿉니다. 사진 위에 놓을 때는 `false`로 끕니다.'
+TopNavigationIconButtonProps:
+  icon: 22px 아이콘
+  aria-label: 버튼의 이름. 아이콘만으로는 알 수 없으므로 꼭 필요합니다.
+TopNavigationBackButtonProps:
+  icon: 화살표를 대신할 아이콘
+  aria-label: 버튼의 이름. 지정하지 않으면 "뒤로"입니다.

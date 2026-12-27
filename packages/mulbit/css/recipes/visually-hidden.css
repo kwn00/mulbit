@@ -1,0 +1,21 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-visually-hidden {
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      position: absolute;
+      overflow: hidden;
+    }
+  }
+}
+
+@layer utilities;

@@ -1,0 +1,118 @@
+---
+title: Accordion
+description: 제목만 먼저 보여주고, 누르면 그 아래로 내용을 펼칩니다.
+keywords: ["아코디언", "접기", "펼치기", "더보기", "자주 묻는 질문", "FAQ", "collapse", "disclosure", "details"]
+---
+
+<Example name="accordion/preview" bg="mist" height={360} align="start" />
+
+<UseWhen
+  use={["내용은 많지만 사람마다 필요한 부분이 다를 때", "자주 묻는 질문처럼 제목을 훑어 하나를 찾아 읽을 때"]}
+  avoid={["모두가 읽어야 하는 내용일 때: 펼친 채로 두세요", "같은 자리에서 화면을 바꿔 볼 때: Tabs를 쓰세요", "항목마다 읽을 것이 많을 때: List에서 새 화면으로 옮겨 가세요"]}
+/>
+
+## Usage
+
+```tsx
+import { Accordion } from "mulbit";
+
+<Accordion.Root>
+  <Accordion.Item value="refund">
+    <Accordion.Trigger>취소하면 언제 돌려받나요?</Accordion.Trigger>
+    <Accordion.Content>카드로 냈다면 사흘에서 닷새가 걸려요.</Accordion.Content>
+  </Accordion.Item>
+</Accordion.Root>
+```
+
+`value`는 항목의 이름입니다. 처음부터 펼쳐 둘 항목을 `defaultValue`에 배열로 넘깁니다.
+
+## Examples
+
+### Variant
+
+기본값 `plain`은 항목 사이에 선만 긋습니다. 이미 카드나 본문 안에 있을 때 씁니다. `separated`는 항목마다 불투명한 카드를 만들어, 바탕 위에 바로 놓을 때 알맞습니다.
+
+<Example name="accordion/separated" bg="mist" height={340} align="start" />
+
+### On a photo
+
+`glass`는 항목마다 유리판이 됩니다. 사진 위에 정보를 겹쳐 보여줄 때만 쓰고, 읽을 글이 있는 화면에서는 `plain`이나 `separated`를 쓰세요. 읽을거리가 비치는 판 위에 있으면 눈이 쉽게 지칩니다.
+
+<Example name="accordion/glass" bg="dusk" height={340} align="start" />
+
+### Description and icon
+
+`description`은 접혀 있어도 보입니다. 지금의 상태를 적어 두면 펼치지 않고도 알 수 있습니다. 쓸 수 없는 항목은 `disabled`로 막고, 왜 안 되는지 설명에 적어 주세요.
+
+<Example name="accordion/description" bg="mist" height={460} align="start" />
+
+### Several at once
+
+한 번에 하나만 펼쳐지는 것이 기본입니다. 항목을 서로 견주어 봐야 한다면 `multiple`을 켜세요. `value`와 `onValueChange`로 직접 관리하면 한꺼번에 펼치고 접을 수 있습니다.
+
+<Example name="accordion/controlled" bg="mist" height={500} align="start" />
+
+### Find in page
+
+접힌 내용은 문서에 없어서 브라우저의 페이지에서 찾기로 찾을 수 없습니다. `hiddenUntilFound`를 켜면 접힌 채로 문서에 남아 있다가 찾는 말이 나오면 저절로 펼쳐집니다. 도움말처럼 긴 글에 권장합니다. 지원하지 않는 브라우저에서는 그냥 접혀 있습니다. 앱의 CSS가 `[hidden]`을 모두 `display: none`으로 바꾸고 있다면 `hidden="until-found"`는 빼야 동작합니다.
+
+```tsx
+<Accordion.Root hiddenUntilFound>…</Accordion.Root>
+```
+
+## Guidelines
+
+### 꼭 알아야 하는 것은 숨기지 않기
+
+접힌 내용은 못 보고 지나치기 쉽습니다. 가격, 수수료, 되돌릴 수 없는 일은 Accordion 밖에 쓰세요. 급한 안내라면 [Callout](#callout)이 맞습니다.
+
+### 제목만 읽고 고를 수 있게 쓰기
+
+제목은 안에 무엇이 있는지 알려주는 유일한 단서입니다. 비슷한 말로 시작하면 하나씩 펼쳐 봐야 합니다.
+
+<DoDont
+  do="묻고 싶은 것이 제목이라 바로 찾아 펼칩니다."
+  dont="무엇이 다른지 알 수 없어 둘 다 펼쳐 봐야 합니다."
+  doExample="accordion/do-clear-title"
+  dontExample="accordion/dont-vague-title"
+  bg="mist"
+/>
+
+### 안에 또 접지 않기
+
+접힌 것 안에 접힌 것이 있으면 어디에 있었는지 기억하기 어렵습니다. 항목을 나누거나 새 화면으로 옮기세요. 내용이 길어도 안쪽만 따로 스크롤되게 만들지 말고 페이지가 길어지게 두세요.
+
+## Props
+
+### Accordion.Root
+
+<Props of="AccordionRootProps" />
+
+### Accordion.Item
+
+<Props of="AccordionItemProps" />
+
+### Accordion.Trigger
+
+<Props of="AccordionTriggerProps" />
+
+### Accordion.Content
+
+<Props of="AccordionContentProps" />
+
+## Accessibility
+
+| 키 | 하는 일 |
+| --- | --- |
+| <kbd>Tab</kbd> | 다음 제목으로 옮깁니다. 펼쳐진 내용 안의 링크와 버튼도 차례로 지나갑니다 |
+| <kbd>Shift</kbd> + <kbd>Tab</kbd> | 이전 제목으로 옮깁니다 |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | 초점이 있는 항목을 펼치거나 접습니다 |
+
+- 제목은 실제 제목 태그 안의 버튼입니다. 기본값은 `h3`이고, 바깥 제목보다 한 단계 아래가 되도록 `headingLevel`을 맞추세요. 스크린 리더는 제목만 골라 옮겨 다닐 수 있습니다.
+- 펼쳐졌는지는 `aria-expanded`로 읽힙니다. 화살표 아이콘은 읽지 않습니다.
+- 펼친 내용은 제목으로 이름이 붙은 영역(`role="region"`)입니다.
+- 펼쳐도 초점과 스크롤 위치는 그대로입니다.
+
+## Specification
+
+<Spec recipe="accordion" />

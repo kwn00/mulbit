@@ -1,0 +1,15 @@
+SegmentedControlProps:
+  onValueChange: 다른 항목을 골랐을 때 불립니다. 고른 항목의 `value`가 첫 번째 인자입니다.
+  variant: '바탕. `filled`는 카드와 Dialog 안에, `glass`는 내용 위에 떠 있을 때 씁니다.'
+  value: 고른 항목의 `value`. 직접 관리할 때 씁니다.
+  defaultValue: 처음에 골라둘 항목의 `value`
+  readOnly: 바꿀 수 없지만 값은 그대로 폼으로 보냅니다.
+  form: 폼 밖에 있을 때 속할 폼의 `id`
+  inputRef: 숨겨진 `<input>`의 ref
+SegmentedControlItemProps:
+  value: 고른 값과 폼에서 이 항목을 나타내는 값
+  icon: 이름 앞의 아이콘. 이름 없이 쓰면 `aria-label`이 꼭 필요합니다.
+  disabled: 지금은 고를 수 없는 항목
+  readOnly: 이 항목은 고를 수 없게 합니다. 모습은 그대로입니다.
+  required: 꼭 골라야 하는 물음. 보통은 묶음에 지정합니다.
+  inputRef: 숨겨진 `<input>`의 ref

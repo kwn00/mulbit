@@ -1,0 +1,80 @@
+kind: Tokens
+metadata:
+  id: palette
+  name: Palette
+  description: 화면에 직접 쓰지 않는 원재료 색입니다. 역할 토큰이 이 값을 가리킵니다.
+collection: color
+tokens:
+  color.palette.gray-00: { light: "#ffffff", dark: "#000000" }
+  color.palette.gray-100: { light: "#f6faff", dark: "#0c1015" }
+  color.palette.gray-200: { light: "#f0f4f9", dark: "#14191e" }
+  color.palette.gray-300: { light: "#e8ebf1", dark: "#20252b" }
+  color.palette.gray-400: { light: "#d9dde2", dark: "#30353b" }
+  color.palette.gray-500: { light: "#c5c9ce", dark: "#484e54" }
+  color.palette.gray-600: { light: "#a6aaae", dark: "#6c6f73" }
+  color.palette.gray-700: { light: "#676b71", dark: "#94989d" }
+  color.palette.gray-800: { light: "#52575f", dark: "#babec3" }
+  color.palette.gray-900: { light: "#32373e", dark: "#dadee3" }
+  color.palette.gray-1000: { light: "#151a20", dark: "#f0f4f9" }
+  color.palette.aqua-100: { light: "#e9fbff", dark: "#081a1e" }
+  color.palette.aqua-200: { light: "#d2f6ff", dark: "#0a262c" }
+  color.palette.aqua-300: { light: "#aceefd", dark: "#00363f" }
+  color.palette.aqua-400: { light: "#7be1f7", dark: "#024854" }
+  color.palette.aqua-500: { light: "#3bc9e5", dark: "#056171" }
+  color.palette.aqua-600: { light: "#0faac4", dark: "#097f93" }
+  color.palette.aqua-700: { light: "#0b8094", dark: "#08a2bb" }
+  color.palette.aqua-800: { light: "#06697a", dark: "#4ec5dd" }
+  color.palette.aqua-900: { light: "#024d59", dark: "#9ae2f2" }
+  color.palette.aqua-1000: { light: "#002f38", dark: "#d2f4fc" }
+  color.palette.blue-100: { light: "#f2f7ff", dark: "#0d1729" }
+  color.palette.blue-200: { light: "#e6efff", dark: "#12213c" }
+  color.palette.blue-300: { light: "#d2e2ff", dark: "#152d5b" }
+  color.palette.blue-400: { light: "#b7d0fe", dark: "#0f388a" }
+  color.palette.blue-500: { light: "#8eb6fe", dark: "#184db6" }
+  color.palette.blue-600: { light: "#5d95fe", dark: "#2867e4" }
+  color.palette.blue-700: { light: "#2968e5", dark: "#4f8bfe" }
+  color.palette.blue-800: { light: "#1d54c1", dark: "#89b2fe" }
+  color.palette.blue-900: { light: "#103c92", dark: "#bed5ff" }
+  color.palette.blue-1000: { light: "#06235e", dark: "#e4edff" }
+  color.palette.green-100: { light: "#e9fdef", dark: "#0b1b11" }
+  color.palette.green-200: { light: "#d5f9e0", dark: "#0e2818" }
+  color.palette.green-300: { light: "#b4f3c9", dark: "#08391f" }
+  color.palette.green-400: { light: "#89e8ac", dark: "#024d2a" }
+  color.palette.green-500: { light: "#56d28a", dark: "#06683a" }
+  color.palette.green-600: { light: "#2ab36c", dark: "#0b874d" }
+  color.palette.green-700: { light: "#0e884e", dark: "#1cab65" }
+  color.palette.green-800: { light: "#07703f", dark: "#61cc8c" }
+  color.palette.green-900: { light: "#02522c", dark: "#a3e7ba" }
+  color.palette.green-1000: { light: "#003219", dark: "#d5f7df" }
+  color.palette.yellow-100: { light: "#fff6e6", dark: "#1f1506" }
+  color.palette.yellow-200: { light: "#ffeccd", dark: "#2c1f06" }
+  color.palette.yellow-300: { light: "#ffdca3", dark: "#3f2b01" }
+  color.palette.yellow-400: { light: "#fac66b", dark: "#543a02" }
+  color.palette.yellow-500: { light: "#e8a924", dark: "#715006" }
+  color.palette.yellow-600: { light: "#c48d11", dark: "#93690a" }
+  color.palette.yellow-700: { light: "#956901", dark: "#bb860c" }
+  color.palette.yellow-800: { light: "#7a5607", dark: "#e0a83d" }
+  color.palette.yellow-900: { light: "#593e03", dark: "#f5ce8d" }
+  color.palette.yellow-1000: { light: "#372501", dark: "#feeacb" }
+  color.palette.red-100: { light: "#fff4f3", dark: "#270f0e" }
+  color.palette.red-200: { light: "#ffe9e6", dark: "#391514" }
+  color.palette.red-300: { light: "#fed6d3", dark: "#541717" }
+  color.palette.red-400: { light: "#febcb7", dark: "#7b0313" }
+  color.palette.red-500: { light: "#ff938c", dark: "#a4071e" }
+  color.palette.red-600: { light: "#fe5556", dark: "#ce212f" }
+  color.palette.red-700: { light: "#cf2230", dark: "#f44c4f" }
+  color.palette.red-800: { light: "#ae1323", dark: "#fe8d87" }
+  color.palette.red-900: { light: "#830315", dark: "#ffc3be" }
+  color.palette.red-1000: { light: "#530009", dark: "#ffe6e4" }
+  color.palette.purple-100: { light: "#f8f5ff", dark: "#1a1326" }
+  color.palette.purple-200: { light: "#f2eaff", dark: "#261b37" }
+  color.palette.purple-300: { light: "#e7daff", dark: "#372351" }
+  color.palette.purple-400: { light: "#d9c3ff", dark: "#4e267a" }
+  color.palette.purple-500: { light: "#c6a0ff", dark: "#6936a2" }
+  color.palette.purple-600: { light: "#af76f8", dark: "#884ccb" }
+  color.palette.purple-700: { light: "#894dcc", dark: "#a76eef" }
+  color.palette.purple-800: { light: "#713dac", dark: "#c49bfe" }
+  color.palette.purple-900: { light: "#532981", dark: "#ddc9fe" }
+  color.palette.purple-1000: { light: "#331752", dark: "#f0e8ff" }
+  color.palette.static-white: { light: "#ffffff", dark: "#ffffff" }
+  color.palette.static-black: { light: "#000000", dark: "#000000" }

@@ -1,0 +1,11 @@
+CardProps:
+  variant: 면의 재질. 대부분은 `solid`이고 `glass`는 사진 위에 놓는 카드에 씁니다.
+  padding: '둘레의 여백. `none`은 0, `medium`은 20px, `large`는 24px입니다.'
+CardHeaderProps:
+  title: 제목. `headingLevel`에 맞는 제목 태그로 그려집니다.
+  description: 제목 아래의 짧은 설명
+  trailing: 제목 줄의 끝. 배지나 시간, 작은 버튼을 놓습니다.
+  headingLevel: 화면의 제목 가운데 몇 번째 단계인지
+CardMediaProps:
+  ratio: '가로를 세로로 나눈 비율. `16 / 9`처럼 씁니다. 사진이 오기 전에도 자리를 지킵니다.'
+  inset: 사진 둘레에 8px을 남깁니다. 모서리는 카드와 나란히 둥글어집니다.

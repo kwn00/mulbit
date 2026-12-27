@@ -1,0 +1,25 @@
+ChipProps:
+  prefixIcon: 라벨 앞의 아이콘. Avatar나 사진, 이모지는 제 너비로 놓입니다.
+  suffixIcon: 라벨 뒤의 아이콘. 메뉴를 여는 칩에 아래쪽 화살표를 둘 때 씁니다.
+  onRemove: 지우기 버튼을 더하고, 그 버튼이나 Delete, Backspace 키를 누르면 불립니다. `onClick`이 없으면 칩 몸통은 누를 수 없습니다.
+  variant: '`filled`는 카드와 유리 안에, `glass`는 사진이나 지도 위에 씁니다.'
+ToggleChipProps:
+  prefixIcon: 라벨 앞의 아이콘. Avatar나 사진, 이모지는 제 너비로 놓입니다.
+  suffixIcon: 라벨 뒤의 아이콘
+  variant: '`filled`는 카드와 유리 안에, `glass`는 사진이나 지도 위에 씁니다.'
+  pressed: 켜져 있는지. 직접 관리할 때 씁니다.
+  defaultPressed: 처음에 켜져 있는지. 이후는 컴포넌트가 관리합니다.
+  onPressedChange: 켜거나 끌 때 불립니다. 새 상태가 첫 번째 인자입니다.
+ChipGroupProps:
+  multiple: 여러 개를 고를 수 있게 합니다. 값은 배열이 됩니다.
+  value: 고른 칩의 `value`. 아직 고르지 않았다면 `null`, `multiple`이면 배열입니다.
+  defaultValue: 처음에 골라둘 칩의 `value`. `multiple`이면 배열입니다.
+  onValueChange: 고른 칩이 바뀔 때 불립니다. 새 값이 첫 번째 인자입니다.
+  name: 폼에서 값을 구분하는 이름. `multiple`에는 쓸 수 없습니다.
+  overflow: 칩이 많을 때 다음 줄로 넘길지(`wrap`), 한 줄에서 옆으로 밀게 할지(`scroll`)
+  disabled: 모든 칩을 사용할 수 없게 합니다.
+  variant: 안에 있는 모든 칩의 생김새
+  size: 안에 있는 모든 칩의 크기
+ChipGroupItemProps:
+  value: 묶음의 값과 폼에서 이 칩을 나타내는 값
+  prefixIcon: 라벨 앞의 아이콘. Avatar나 사진, 이모지는 제 너비로 놓입니다.

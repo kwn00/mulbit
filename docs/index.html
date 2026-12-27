@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mulbit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="뒤 배경을 실제로 굴절시키는 유리로 만든 React 디자인시스템" />
+    <meta property="og:title" content="Mulbit" />
+    <meta property="og:description" content="뒤가 비치고 휘어 보이는 유리로 만든 React 디자인시스템" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="text/markdown" href="./llms.txt" title="Markdown" />
+    <script>
+      // Applies the reader's choice before the first paint. The viewer of an artifact sets data-theme itself.
+      (function () {
+        var root = document.documentElement, mode;
+        try { mode = localStorage.getItem("mulbit-color-mode"); } catch (e) {}
+        if (mode !== "light" && mode !== "dark") mode = root.getAttribute("data-theme");
+        if (mode === "light" || mode === "dark") root.setAttribute("data-mulbit-theme", mode);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>이 사이트는 JavaScript가 필요합니다. 글로 된 문서는 <a href="./llms.txt">llms.txt</a>에 있습니다.</noscript>
+    <script type="module" src="./src/main.tsx"></script>
+  </body>
+</html>

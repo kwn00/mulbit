@@ -1,0 +1,36 @@
+---
+title: Tailwind CSS
+description: Tailwind CSS 4에서 Mulbit의 토큰을 유틸리티로 쓰는 방법입니다.
+keywords: ["테일윈드", "tailwind", "유틸리티"]
+---
+
+Tailwind 없이도 모든 컴포넌트가 동작합니다. 이미 Tailwind CSS 4를 쓰고 있다면 토큰을 유틸리티 이름으로 꺼내 쓸 수 있습니다.
+
+```css title="global.css"
+@import "tailwindcss";
+@import "mulbit/styles.css";
+@import "mulbit/tailwind.css";
+```
+
+Mulbit의 스타일은 Tailwind의 `components` 레이어 안에 들어 있습니다. 그래서 불러오는 순서와 상관없이 유틸리티가 컴포넌트의 스타일을 이깁니다.
+
+```tsx
+<ActionButton className="mt-x4 rounded-r4">저장하기</ActionButton>
+
+<section className="bg-bg-layer-default text-fg-neutral p-x6 rounded-r6 shadow-s1">
+  <h2 className="text-t7 font-bold">이번 주 소식</h2>
+</section>
+```
+
+## Utilities
+
+| 토큰 | 유틸리티의 예 |
+| --- | --- |
+| `color.*` | `bg-bg-neutral-weak` `text-fg-brand` `border-stroke-neutral-weak` |
+| `dimension.*` | `p-x4` `gap-x2` `h-x11` |
+| `radius.*` | `rounded-r3` `rounded-full` |
+| `font-size.*` | `text-t5` (줄 높이 포함) |
+| `shadow.*` | `shadow-s2` `shadow-glass-floating` |
+| `easing.*` | `ease-liquid` `ease-enter` |
+
+테마를 바꾸면 유틸리티의 색도 함께 바뀝니다. `dark:`를 붙일 필요가 없습니다.

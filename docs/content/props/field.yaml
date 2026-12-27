@@ -1,0 +1,5 @@
+FieldRootProps:
+  group: 안에 입력이 여럿이거나 `<label>`을 이을 수 없는 입력일 때 켭니다.
+  count: 적은 글자 수. `maxCount`와 함께 보입니다. `countCharacters`로 셉니다.
+  maxCount: 적을 수 있는 글자 수. 넘으면 오류로 표시합니다.
+  children: 이름과 설명 사이에 놓일 입력

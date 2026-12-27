@@ -1,0 +1,100 @@
+---
+title: Avatar
+description: 사람이나 모임을 나타내는 작은 사진입니다.
+keywords: ["아바타", "프로필 사진", "프로필", "사람", "얼굴", "avatar group", "profile"]
+---
+
+<Example name="avatar/preview" bg="dusk" height={440} />
+
+<UseWhen
+  use={["글이나 대화가 누구의 것인지 보여줄 때", "함께하는 사람이 몇 명인지 짧게 알릴 때"]}
+  avoid={["상품이나 장소의 사진을 크게 보여줄 때: `CardMedia`를 쓰세요", "기능이나 분류를 나타낼 때: Icon을 쓰세요"]}
+/>
+
+## Usage
+
+```tsx
+import { Avatar } from "mulbit";
+
+<Avatar src={user.picture} alt={user.name} fallback={user.name.slice(-2)} />
+```
+
+## Examples
+
+### Size
+
+`xsmall`은 댓글처럼 글자 옆에, `medium`은 목록에, `xlarge`는 프로필 화면에 어울립니다.
+
+<Example name="avatar/sizes" bg="dawn" />
+
+### Shape
+
+사람은 `circle`로, 모임이나 장소, 브랜드는 `squircle`로 그립니다. 이름을 읽기 전에도 둘을 가릴 수 있습니다.
+
+<Example name="avatar/shapes" bg="dawn" height={320} />
+
+### Fallback
+
+사진이 없거나 불러오지 못하면 대신 보여줄 것을 정합니다. 지정하지 않으면 사람 아이콘이 나옵니다. 사진이 0.4초 안에 오면 대신할 것을 띄우지 않아 화면이 깜빡이지 않습니다. 글자는 원 안에 들어가도록 두 글자까지만 쓰세요.
+
+<Example name="avatar/fallback" bg="dawn" />
+
+### Badge
+
+오른쪽 아래에 작은 표시를 답니다. 배지 둘레는 사진에서 도려낸 자리라서 뒤에 어떤 색이나 유리가 있어도 테두리가 어긋나 보이지 않습니다. 색만 있는 점에도 `role="img"`와 이름을 붙여 뜻을 알리세요.
+
+<Example name="avatar/badge" bg="dawn" />
+
+### Group
+
+`max`명까지만 보여주고 나머지는 숫자로 줄입니다. 모든 사람을 넘기지 않는다면 `total`에 전체 인원을 알려주세요. 크기는 `AvatarGroup`이 정하고, 그룹 안에서는 모두 원이 되며 배지가 보이지 않습니다.
+
+<Example name="avatar/group" bg="dawn" />
+
+### Pressable
+
+`render`로 버튼이나 링크를 그립니다. 작은 크기에서도 누를 수 있는 영역은 44px입니다.
+
+<Example name="avatar/button" bg="dawn" />
+
+## Guidelines
+
+### 모양으로 사람과 모임을 나누기
+
+한 화면에서 모양의 뜻이 바뀌면 사용자는 매번 이름을 읽어야 합니다. 정한 규칙을 모든 화면에서 지키세요.
+
+<DoDont
+  do="동그라미는 사람, 둥근 네모는 가게라서 바로 가려집니다."
+  dont="사람이 네모이고 가게가 동그라미라 누구와 이야기하는지 헷갈립니다."
+  doExample="avatar/do-shapes"
+  dontExample="avatar/dont-shapes"
+  bg="dawn"
+/>
+
+### 이름이 옆에 있으면 alt 비우기
+
+사진 옆에 이름이 적혀 있는데 `alt`에도 이름을 넣으면 스크린 리더가 같은 이름을 두 번 읽습니다. 사진 혼자 누구인지 알려야 할 때만 이름을 넣으세요.
+
+```tsx
+<ListItem prefix={<Avatar src="…" />} title="이서연" />
+```
+
+## Props
+
+### Avatar
+
+<Props of="AvatarProps" />
+
+### AvatarGroup
+
+<Props of="AvatarGroupProps" />
+
+## Accessibility
+
+- `alt`가 있으면 `role="img"`와 그 이름을 가진 그림이 됩니다. 사진이 오지 않아도 이름은 같습니다.
+- `alt`가 없으면 스크린 리더가 지나칩니다. 버튼이나 링크로 그렸다면 이름이 꼭 있어야 하므로 `alt`나 `aria-label`을 주세요.
+- `AvatarGroup`은 `role="group"`입니다. `aria-label`에 "참여자 12명"처럼 전체를 요약해 주세요.
+
+## Specification
+
+<Spec recipe="avatar" />

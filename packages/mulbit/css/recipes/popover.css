@@ -1,0 +1,199 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-popover__positioner, [role="presentation"]:has( + .mulbit-popover__positioner) {
+      z-index: var(--mulbit-z-index-popup);
+    }
+
+    .mulbit-popover__popup {
+      opacity: 1;
+      transition: opacity var(--mulbit-duration-enter) var(--mulbit-easing-enter), scale var(--mulbit-duration-enter) var(--mulbit-easing-enter);
+      transform-origin: var(--transform-origin);
+      gap: var(--mulbit-dimension-x3);
+      width: 320px;
+      max-width: var(--available-width);
+      max-height: min(var(--available-height), 600px);
+      padding-block: var(--mulbit-dimension-x5);
+      border-radius: var(--mulbit-radius-r6);
+      font-size: var(--mulbit-font-size-t4);
+      line-height: var(--mulbit-line-height-t4);
+      font-weight: var(--mulbit-font-weight-regular);
+      outline: none;
+      flex-direction: column;
+      display: flex;
+    }
+
+    .mulbit-popover__popup[data-starting-style] {
+      opacity: 0;
+      scale: var(--mulbit-scale-enter);
+    }
+
+    .mulbit-popover__popup[data-ending-style] {
+      opacity: 0;
+      scale: var(--mulbit-scale-enter);
+      transition: opacity var(--mulbit-duration-exit) var(--mulbit-easing-exit), scale var(--mulbit-duration-exit) var(--mulbit-easing-exit);
+    }
+
+    .mulbit-popover__popup[data-instant] {
+      transition-duration: 0s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mulbit-popover__popup[data-starting-style], .mulbit-popover__popup[data-ending-style] {
+        scale: none;
+      }
+    }
+
+    .mulbit-popover__popup[hidden] {
+      display: none;
+    }
+
+    .mulbit-popover__header {
+      gap: var(--mulbit-dimension-x1);
+      padding-inline: var(--mulbit-dimension-x5);
+      flex-direction: column;
+      flex-shrink: 0;
+      display: flex;
+    }
+
+    .mulbit-popover__title {
+      font-size: var(--mulbit-font-size-t5);
+      line-height: var(--mulbit-line-height-t5);
+      font-weight: var(--mulbit-font-weight-bold);
+      color: var(--mulbit-color-fg-on-glass);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+      margin: 0;
+    }
+
+    .mulbit-popover__description {
+      font-size: var(--mulbit-font-size-t4);
+      line-height: var(--mulbit-line-height-t4);
+      font-weight: var(--mulbit-font-weight-regular);
+      color: var(--mulbit-color-fg-on-glass-muted);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+      margin: 0;
+    }
+
+    .mulbit-popover__body {
+      outline-offset: -2px;
+      overscroll-behavior: contain;
+      min-height: 0;
+      scroll-padding-block: var(--mulbit-dimension-x8);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      scrollbar-width: thin;
+      scrollbar-color: var(--mulbit-color-fg-disabled) transparent;
+      padding-block: var(--mulbit-dimension-x1);
+      margin-block: calc(var(--mulbit-dimension-x1) * -1);
+      padding-inline: var(--mulbit-dimension-x3);
+      margin-inline: calc(var(--mulbit-dimension-x5) - var(--mulbit-dimension-x3));
+      border-radius: var(--mulbit-radius-r3);
+      outline: 2px solid #0000;
+      flex: 0 auto;
+      overflow: hidden auto;
+    }
+
+    .mulbit-popover__body:focus-visible {
+      outline-color: var(--mulbit-color-stroke-focus-ring);
+      outline-width: 2px;
+      outline-style: solid;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-popover__body {
+        outline: none;
+      }
+
+      .mulbit-popover__body:focus-visible {
+        outline: 2px solid highlight;
+      }
+    }
+
+    .mulbit-popover__body[data-overflow] {
+      -webkit-mask: linear-gradient(transparent, #000 var(--mulbit-edge-start, 0px), #000 calc(100% - var(--mulbit-edge-end, 0px)), transparent);
+      mask: linear-gradient(transparent, #000 var(--mulbit-edge-start, 0px), #000 calc(100% - var(--mulbit-edge-end, 0px)), transparent);
+    }
+
+    .mulbit-popover__close {
+      appearance: none;
+      background: var(--mulbit-color-bg-on-glass-weak);
+      font: inherit;
+      font-family: var(--mulbit-font-family-sans);
+      color: var(--mulbit-color-fg-on-glass-muted);
+      text-align: inherit;
+      cursor: pointer;
+      outline-offset: 2px;
+      top: var(--mulbit-dimension-x4);
+      z-index: 1;
+      width: var(--mulbit-dimension-x8);
+      height: var(--mulbit-dimension-x8);
+      border-radius: var(--mulbit-radius-full);
+      -webkit-user-select: none;
+      user-select: none;
+      transition: scale var(--mulbit-duration-press) var(--mulbit-easing-standard), background-color var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      border: 0;
+      outline: 2px solid #0000;
+      place-items: center;
+      margin: 0;
+      padding: 0;
+      text-decoration: none;
+      display: grid;
+      position: absolute;
+      inset-inline-end: var(--mulbit-dimension-x4);
+    }
+
+    .mulbit-popover__close:focus-visible {
+      outline-color: var(--mulbit-color-stroke-focus-ring);
+      outline-width: 2px;
+      outline-style: solid;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-popover__close {
+        outline: 1px solid buttontext;
+      }
+
+      .mulbit-popover__close:focus-visible {
+        outline: 2px solid highlight;
+      }
+    }
+
+    .mulbit-popover__close:after {
+      content: "";
+      width: max(100%, var(--mulbit-dimension-touch-target));
+      height: max(100%, var(--mulbit-dimension-touch-target));
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .mulbit-popover__close:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+        background: var(--mulbit-color-bg-on-glass-weak-pressed);
+      }
+    }
+
+    .mulbit-popover__close:active:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+      background: var(--mulbit-color-bg-on-glass-weak-pressed);
+      scale: var(--mulbit-scale-press-sink);
+    }
+
+    .mulbit-popover__header--closable_true {
+      min-height: var(--mulbit-dimension-x6);
+    }
+
+    .mulbit-popover__title--closable_true, .mulbit-popover__description--closable_true:first-child {
+      padding-inline-end: var(--mulbit-dimension-x9);
+    }
+  }
+}
+
+@layer utilities;

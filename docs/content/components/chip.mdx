@@ -1,0 +1,170 @@
+---
+title: Chip
+description: 고른 값이나 추천하는 값을 짧게 보여주고, 누르거나 고르거나 지울 수 있습니다.
+keywords: ["칩", "필터", "태그", "추천 검색어", "칩 그룹", "토글 칩", "선택 칩", "chip", "tag", "filter", "ToggleChip", "ChipGroup"]
+---
+
+<Example name="chip/preview" bg="reef" />
+
+<UseWhen
+  use={["목록을 거르는 조건을 늘어놓을 때", "짧은 보기 여러 개에서 하나 또는 여럿을 고를 때", "추천 검색어처럼 누르면 값이 채워지는 제안일 때", "입력한 값을 하나씩 지울 수 있게 할 때"]}
+  avoid={["저장이나 삭제 같은 행동을 실행할 때: Action Button을 쓰세요", "누를 수 없는 상태 표시일 때: Badge를 쓰세요", "두세 개의 보기로 화면을 바꿀 때: Segmented Control을 쓰세요"]}
+/>
+
+## Usage
+
+```tsx
+import { Chip, ChipGroup, ChipGroupItem, ToggleChip } from "mulbit";
+
+<Chip onClick={() => search("조용한 해변")}>조용한 해변</Chip>
+
+<ToggleChip onPressedChange={setOpen}>지금 열린 곳</ToggleChip>
+
+<ChipGroup aria-label="기간" defaultValue="all" onValueChange={setPeriod}>
+  <ChipGroupItem value="all">전체</ChipGroupItem>
+  <ChipGroupItem value="week">이번 주</ChipGroupItem>
+</ChipGroup>
+```
+
+| 컴포넌트 | 쓰는 자리 |
+| --- | --- |
+| `Chip` | 누르면 값이 채워지거나 메뉴가 열리는 칩, 지울 수 있는 칩 |
+| `ToggleChip` | 다른 칩과 상관없이 혼자 켜지고 꺼지는 칩 |
+| `ChipGroup` | 하나 또는 여럿을 고르는 칩 묶음 |
+
+## Examples
+
+### Suggestion
+
+`Chip`은 작은 버튼입니다. 누르면 무엇이 채워지는지 알 수 있도록 라벨을 채워질 값과 똑같이 쓰세요.
+
+<Example name="chip/suggestions" bg="dawn" />
+
+### Filter
+
+조건 하나하나는 `ToggleChip`으로, 여러 값 중 하나를 고르는 정렬은 [Menu](#menu)를 여는 `Chip`으로 만듭니다. 정렬 칩의 라벨에는 "정렬"이 아니라 지금 고른 값을 쓰세요.
+
+<Example name="chip/filter" bg="reef" height={440} />
+
+### Single choice
+
+`ChipGroup`은 라디오 버튼처럼 하나만 고릅니다. 고른 칩을 다시 눌러도 풀리지 않습니다.
+
+<Example name="chip/single" bg="leaf" height={300} />
+
+### Multiple choice
+
+`multiple`을 지정하면 여러 개를 고를 수 있고, 다시 누르면 풀립니다. 이때 `value`와 `onValueChange`의 값은 배열입니다.
+
+<Example name="chip/multiple" bg="mist" height={380} />
+
+### Removable
+
+`onRemove`를 주면 끝에 지우기 버튼이 생깁니다. 칩에 초점이 있을 때 <kbd>Delete</kbd>나 <kbd>Backspace</kbd>를 눌러도 불립니다. 칩이 사라지면 초점은 다음 칩으로, 맨 끝이었다면 앞의 칩으로 넘어가서 이어서 지울 수 있습니다. 서버의 답을 기다렸다가 조금 뒤에 지워도 같습니다.
+
+<Example name="chip/removable" bg="leaf" />
+
+`onClick`도 함께 주면 칩 몸통과 지우기 버튼을 따로 누를 수 있습니다. 걸어 둔 조건을 눌러 고치고, 지우기로 풀게 할 때 씁니다.
+
+### Variant
+
+`glass`는 지도나 사진 위에 떠 있을 때, 기본인 `filled`는 카드와 유리 안에 씁니다. 켜진 칩은 색이 아니라 밝기가 뒤집혀서 색을 구분하기 어려워도 알 수 있습니다.
+
+<Example name="chip/variants" bg="reef" />
+
+### Size
+
+`medium`은 36px, `small`은 32px입니다. 어느 쪽이든 누를 수 있는 높이는 44px이고, `small`의 지우기 버튼만 40px입니다. `small`을 여러 줄로 두면 그 영역이 위아래로 조금 겹치므로 손가락으로 쓰는 화면에는 `medium`을 권장합니다. 글자를 키워 쓰는 사용자에게는 칩도 글자에 맞춰 높아집니다.
+
+<Example name="chip/sizes" bg="reef" height={240} />
+
+### Overflow
+
+칩이 많으면 기본으로 다음 줄로 넘어갑니다. 좁은 화면에서 한 줄을 지켜야 한다면 `overflow="scroll"`로 옆으로 밀게 하세요. 부모의 여백 대신 `paddingInline`으로 여백을 주면 칩이 화면 가장자리까지 이어져 더 있다는 것을 알 수 있습니다.
+
+<Example name="chip/overflow" bg="mist" height={360} />
+
+### Form
+
+`name`을 주면 고른 값이 폼과 함께 보내지고, 폼을 초기화하면 `defaultValue`로 돌아갑니다. 고를 수 없는 칩은 지우지 말고 `disabled`로 남겨 두면 원래 있던 보기라는 것을 알 수 있습니다.
+
+<Example name="chip/form" bg="dawn" height={360} />
+
+`multiple`에는 `name`이 없습니다. 고른 값을 숨은 입력 요소로 함께 넣으세요. 폼을 초기화할 때도 값을 직접 되돌려야 합니다.
+
+```tsx
+{tags.map((tag) => (
+  <input key={tag} type="hidden" name="tag" value={tag} />
+))}
+```
+
+## Guidelines
+
+### 라벨에는 값 쓰기
+
+칩은 무엇이 골라졌는지를, 버튼은 무엇이 일어날지를 말합니다. 행동을 칩으로 만들면 켜진 채로 남을지, 바로 실행될지 알 수 없습니다.
+
+<DoDont
+  do="칩은 값이라서 켜지고 꺼질 것을 짐작할 수 있습니다."
+  dont="삭제를 고르는 것인지 지금 지우는 것인지 알 수 없습니다."
+  doExample="chip/do-value"
+  dontExample="chip/dont-action"
+  bg="leaf"
+/>
+
+### 전체로 돌아가는 칩 두기
+
+하나만 고르는 묶음은 한 번 고르면 풀 수 없습니다. 조건을 걸지 않는 것도 하나의 선택이므로 "전체"를 맨 앞에 두고 처음부터 골라 두세요.
+
+<DoDont
+  do="언제든 전체를 눌러 처음으로 돌아갑니다."
+  dont="거리를 따지지 않고 보고 싶어도 방법이 없습니다."
+  doExample="chip/do-all"
+  dontExample="chip/dont-no-way-back"
+  bg="reef"
+/>
+
+### 라벨은 짧게 쓰기
+
+칩은 한 줄입니다. 자리가 모자라면 라벨의 끝이 잘립니다. "반려동물과 함께 들어갈 수 있는 곳"보다 "반려동물 동반"이 낫습니다. 설명이 필요한 보기라면 [Checkbox](#checkbox)나 [Radio Group](#radio-group)을 쓰세요.
+
+## Chip vs. Segmented Control
+
+하나를 고르는 칩 묶음과 Segmented Control은 닮았습니다. 목록을 거르는지, 보는 방식을 바꾸는지로 정합니다.
+
+| 기준 | Chip Group | [Segmented Control](#segmented-control) |
+| --- | --- | --- |
+| 하는 일 | 목록을 거르거나 값을 고릅니다 | 같은 내용을 다른 모습으로 봅니다 |
+| 어울리는 개수 | 셋 이상. 많아도 됩니다 | 둘에서 다섯 |
+| 여러 개 고르기 | `multiple`로 할 수 있습니다 | 할 수 없습니다 |
+| 자리가 모자랄 때 | 줄을 바꾸거나 옆으로 밉니다 | 한 줄 안에서 좁아집니다 |
+
+## Props
+
+### ChipProps
+
+<Props of="ChipProps" />
+
+### ToggleChipProps
+
+<Props of="ToggleChipProps" />
+
+### ChipGroupProps
+
+<Props of="ChipGroupProps" />
+
+### ChipGroupItemProps
+
+<Props of="ChipGroupItemProps" />
+
+## Accessibility
+
+- `ChipGroup`에는 `aria-label`이나 `aria-labelledby`로 무엇을 고르는지 알려주세요.
+- 하나를 고르는 묶음은 `radiogroup`입니다. <kbd>Tab</kbd>으로 고른 칩에 들어가고, 방향키로 옮기면 바로 골라집니다.
+- `multiple`에서는 방향키로 옮기고 <kbd>Space</kbd>나 <kbd>Enter</kbd>로 켜고 끕니다. 켜져 있는지는 `aria-pressed`로 읽힙니다.
+- 지우기 버튼은 "서촌 지우기"처럼 칩의 이름과 함께 읽힙니다. "지우기"라는 말은 `LabelsProvider`로 바꿀 수 있습니다.
+- 지울 수 있는 칩을 모두 지우면 초점을 둘 칩이 없습니다. 그때 초점을 옮길 자리를 정해 주세요.
+
+## Specification
+
+<Spec recipe="chip" />

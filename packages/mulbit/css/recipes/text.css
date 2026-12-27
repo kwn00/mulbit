@@ -1,0 +1,236 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-text {
+      font-weight: var(--mulbit-font-weight-regular);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      text-wrap: pretty;
+      margin: 0;
+    }
+
+    .mulbit-text--textStyle_t1 {
+      font-size: var(--mulbit-font-size-t1);
+      line-height: var(--mulbit-line-height-t1);
+    }
+
+    .mulbit-text--textStyle_t2 {
+      font-size: var(--mulbit-font-size-t2);
+      line-height: var(--mulbit-line-height-t2);
+    }
+
+    .mulbit-text--textStyle_t3 {
+      font-size: var(--mulbit-font-size-t3);
+      line-height: var(--mulbit-line-height-t3);
+    }
+
+    .mulbit-text--textStyle_t4 {
+      font-size: var(--mulbit-font-size-t4);
+      line-height: var(--mulbit-line-height-t4);
+    }
+
+    .mulbit-text--textStyle_t5 {
+      font-size: var(--mulbit-font-size-t5);
+      line-height: var(--mulbit-line-height-t5);
+    }
+
+    .mulbit-text--textStyle_t6 {
+      font-size: var(--mulbit-font-size-t6);
+      line-height: var(--mulbit-line-height-t6);
+    }
+
+    .mulbit-text--textStyle_t7 {
+      font-size: var(--mulbit-font-size-t7);
+      line-height: var(--mulbit-line-height-t7);
+      letter-spacing: -.02em;
+    }
+
+    .mulbit-text--textStyle_t8 {
+      font-size: var(--mulbit-font-size-t8);
+      line-height: var(--mulbit-line-height-t8);
+      letter-spacing: -.02em;
+    }
+
+    .mulbit-text--textStyle_t9 {
+      font-size: var(--mulbit-font-size-t9);
+      line-height: var(--mulbit-line-height-t9);
+      letter-spacing: -.02em;
+    }
+
+    .mulbit-text--textStyle_t10 {
+      font-size: var(--mulbit-font-size-t10);
+      line-height: var(--mulbit-line-height-t10);
+      letter-spacing: -.02em;
+    }
+
+    .mulbit-text--textStyle_t11 {
+      font-size: var(--mulbit-font-size-t11);
+      line-height: var(--mulbit-line-height-t11);
+      letter-spacing: -.02em;
+    }
+
+    .mulbit-text--textStyle_t12 {
+      font-size: var(--mulbit-font-size-t12);
+      line-height: var(--mulbit-line-height-t12);
+      letter-spacing: -.02em;
+    }
+
+    .mulbit-text--textStyle_t13 {
+      font-size: var(--mulbit-font-size-t13);
+      line-height: var(--mulbit-line-height-t13);
+      letter-spacing: -.02em;
+    }
+
+    .mulbit-text--textStyle_screenTitle {
+      font-size: var(--mulbit-font-size-t9);
+      line-height: var(--mulbit-line-height-t9);
+      font-weight: var(--mulbit-font-weight-bold);
+      letter-spacing: -.02em;
+      text-wrap: balance;
+    }
+
+    .mulbit-text--textStyle_sectionTitle {
+      font-size: var(--mulbit-font-size-t7);
+      line-height: var(--mulbit-line-height-t7);
+      font-weight: var(--mulbit-font-weight-bold);
+      letter-spacing: -.02em;
+      text-wrap: balance;
+    }
+
+    .mulbit-text--textStyle_articleBody {
+      font-size: var(--mulbit-font-size-t5);
+      line-height: 1.75;
+    }
+
+    .mulbit-text--textStyle_articleNote {
+      font-size: var(--mulbit-font-size-t4);
+      line-height: 1.6;
+    }
+
+    .mulbit-text--weight_regular {
+      font-weight: var(--mulbit-font-weight-regular);
+    }
+
+    .mulbit-text--weight_medium {
+      font-weight: var(--mulbit-font-weight-medium);
+    }
+
+    .mulbit-text--weight_semibold {
+      font-weight: var(--mulbit-font-weight-semibold);
+    }
+
+    .mulbit-text--weight_bold {
+      font-weight: var(--mulbit-font-weight-bold);
+    }
+
+    .mulbit-text--tone_neutral {
+      color: var(--mulbit-color-fg-neutral);
+    }
+
+    .mulbit-text--tone_neutralMuted {
+      color: var(--mulbit-color-fg-neutral-muted);
+    }
+
+    .mulbit-glass .mulbit-text--tone_neutralMuted {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    .mulbit-text--tone_neutralSubtle {
+      color: var(--mulbit-color-fg-neutral-subtle);
+    }
+
+    .mulbit-glass .mulbit-text--tone_neutralSubtle {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    .mulbit-text--tone_brand {
+      color: var(--mulbit-color-fg-brand);
+    }
+
+    .mulbit-glass .mulbit-text--tone_brand {
+      color: var(--mulbit-color-fg-brand-contrast);
+    }
+
+    .mulbit-text--tone_informative {
+      color: var(--mulbit-color-fg-informative);
+    }
+
+    .mulbit-glass .mulbit-text--tone_informative {
+      color: var(--mulbit-color-fg-informative-contrast);
+    }
+
+    .mulbit-text--tone_positive {
+      color: var(--mulbit-color-fg-positive);
+    }
+
+    .mulbit-glass .mulbit-text--tone_positive {
+      color: var(--mulbit-color-fg-positive-contrast);
+    }
+
+    .mulbit-text--tone_warning {
+      color: var(--mulbit-color-fg-warning);
+    }
+
+    .mulbit-glass .mulbit-text--tone_warning {
+      color: var(--mulbit-color-fg-warning-contrast);
+    }
+
+    .mulbit-text--tone_critical {
+      color: var(--mulbit-color-fg-critical);
+    }
+
+    .mulbit-glass .mulbit-text--tone_critical {
+      color: var(--mulbit-color-fg-critical-contrast);
+    }
+
+    .mulbit-text--tone_onGlass {
+      color: var(--mulbit-color-fg-on-glass);
+    }
+
+    .mulbit-text--tone_onGlassMuted {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    .mulbit-text--tone_onMedia {
+      color: var(--mulbit-color-fg-on-media);
+    }
+
+    .mulbit-text--tone_inherit {
+      color: inherit;
+    }
+
+    .mulbit-text--align_start {
+      text-align: start;
+      display: block;
+    }
+
+    .mulbit-text--align_center {
+      text-align: center;
+      display: block;
+    }
+
+    .mulbit-text--align_end {
+      text-align: end;
+      display: block;
+    }
+
+    .mulbit-text--clamp_single {
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: block;
+      overflow: hidden;
+    }
+
+    .mulbit-text--clamp_multi {
+      -webkit-line-clamp: var(--mulbit-text-lines);
+      -webkit-box-orient: vertical;
+      display: -webkit-box;
+      overflow: hidden;
+    }
+  }
+}
+
+@layer utilities;

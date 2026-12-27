@@ -1,0 +1,4 @@
+.generated
+public/llms*
+dist
+dist-slim

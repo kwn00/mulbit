@@ -1,0 +1,17 @@
+ListProps:
+  variant: '`plain`은 놓인 면 위에 그대로 있고, `inset`은 둥근 면을 만들고 항목 사이에 선을 긋습니다.'
+  bleed: 여백이 있는 카드나 시트에 넣은 `plain` 목록에 켭니다. 글이 위의 제목과 나란히 시작하고, 눌린 줄의 빛은 여백으로 12px 나갑니다.
+ListHeaderProps:
+  headingLevel: 글을 이 단계의 제목 태그로 그립니다. 지정하지 않으면 제목이 아닙니다.
+  suffix: 줄의 끝. "모두 보기" 링크나 개수를 놓습니다. `id`로 이름을 붙일 때 이름에 들어가지 않습니다.
+  bleed: 목록의 `bleed`와 함께 켭니다.
+ListItemProps:
+  title: 항목의 이름
+  description: 이름 아래의 짧은 설명
+  prefix: 글 앞에 놓는 아이콘이나 Avatar. 아이콘은 24px이 되고 `ProgressCircle`은 제 크기를 지킵니다.
+  suffix: 줄의 끝에 놓는 값, 아이콘, 버튼이나 스위치. 아이콘은 18px이 됩니다. 버튼과 스위치는 줄과 따로 눌립니다.
+  onClick: 줄을 버튼으로 만듭니다.
+  href: 줄을 링크로 만듭니다.
+  disabled: 지금은 누를 수 없는 상태. 줄에 넣은 버튼이나 스위치는 따로 정해야 합니다.
+  selected: 지금 내용이 열려 있는 항목
+  render: '줄에서 눌리는 부분을 다른 요소로 그립니다. 라우터의 `<Link to="/" />`나, `suffix`의 스위치를 움직이는 `<label htmlFor="wifi" />`를 넘깁니다.'

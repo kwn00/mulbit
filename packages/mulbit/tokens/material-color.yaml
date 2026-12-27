@@ -1,0 +1,31 @@
+kind: Tokens
+metadata:
+  id: material-color
+  name: Material Color
+  description: 유리의 색과 빛입니다.
+collection: color
+tokens:
+  # 유리의 색. 투명도는 뒤가 순검정이거나 순백이어도 글자가 읽히는 값이다 (test/unit/contrast.test.ts).
+  material.tint.clear: { light: "#ffffff14", dark: "#24262d1a", description: "거의 투명. 직접 고른 사진이나 영상 위에서만" }
+  material.tint.thin: { light: "#ffffff8c", dark: "#14191e6b", description: "작은 컨트롤. fg.on-glass 글자만" }
+  material.tint.regular: { light: "#ffffffb8", dark: "#14191e94", description: "내비게이션과 메뉴. 기본값" }
+  material.tint.thick: { light: "#ffffffdb", dark: "#14191ed1", description: "본문이나 입력이 놓이는 Dialog와 BottomSheet" }
+  material.tint.brand: { light: "#06697ac2", dark: "#056171c2", description: "brand 색유리. 흰 글자" }
+  material.tint.critical: { light: "#ae1323c2", dark: "#a4071ec2", description: "critical 색유리. 흰 글자" }
+  material.tint.neutral: { light: "#151a20c2", dark: "#f0f4f9c7", description: "검은 유리, 어두운 테마에서는 흰 유리" }
+
+  # 뒤의 밝기. 어두운 테마에서는 뒤를 먼저 어둡게 해서, 유리를 덜 칠하고도 흰 글자가 읽힌다.
+  material.brightness.clear: { light: "1", dark: ".9" }
+  material.brightness.thin: { light: "1", dark: ".6" }
+  material.brightness.regular: { light: "1", dark: ".6" }
+  material.brightness.thick: { light: "1", dark: ".6" }
+  material.brightness.tinted: { light: ".7", dark: ".7" }
+  material.brightness.neutral: { light: ".7", dark: "1" }
+
+  # 빛. 왼쪽 위에서 들어와 반대편 모서리로 나간다.
+  material.rim.bright: { light: "#ffffffe6", dark: "#ffffff80", description: "빛을 바로 받는 모서리" }
+  material.rim.dim: { light: "#ffffff59", dark: "#ffffff1f", description: "빛에서 먼 모서리" }
+  material.rim.line: { light: "#0d1c3314", dark: "#00000052", description: "밝은 배경에서도 가장자리가 보이게 하는 바깥 선" }
+  material.glow.inner: { light: "#ffffff66", dark: "#ffffff14", description: "안쪽으로 번지는 빛" }
+  material.glow.press: { light: "#ffffff99", dark: "#ffffff3d", description: "누른 자리에서 퍼지는 빛" }
+  material.dim: { light: "#0000007a", dark: "#0000007a", description: "clear 유리 뒤를 어둡게 하는 막" }

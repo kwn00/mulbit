@@ -1,0 +1,36 @@
+import { GlassSurface } from "../../../src/components/glass-surface/index.ts";
+import { QuantityPicker } from "../../../src/components/quantity-picker/index.ts";
+import { TextField } from "../../../src/components/text-field/index.ts";
+
+const row = { display: "flex", gap: 16, alignItems: "flex-end", flexWrap: "wrap" } as const;
+const card = { display: "grid", gap: 20, padding: 24, borderRadius: 32, background: "var(--mulbit-color-bg-layer-default)" } as const;
+const sizes = ["small", "medium", "large"] as const;
+
+export default function Scene() {
+  return (
+    <div style={{ padding: 24, display: "grid", gap: 24, maxWidth: 480 }}>
+      <div style={row}>
+        {sizes.map((size) => (
+          <QuantityPicker key={size} aria-label="수량" variant="glass" size={size} defaultValue={2} max={99} />
+        ))}
+      </div>
+      <div style={card}>
+        <div style={row}>
+          {sizes.map((size) => (
+            <QuantityPicker key={size} aria-label="수량" size={size} defaultValue={1} min={1} max={10} data-testid={size} />
+          ))}
+        </div>
+        <div style={row}>
+          <QuantityPicker label="수량" description="한 번에 열 개까지" defaultValue={10} min={1} max={10} />
+          <QuantityPicker label="사용할 수 없음" disabled defaultValue={3} />
+        </div>
+        <QuantityPicker label="인원" errorMessage="한 명보다 많아야 해요" fullWidth size="large" defaultValue={1} max={9999} />
+        <TextField label="이름" defaultValue="물빛" />
+        <QuantityPicker label="읽기만" readOnly defaultValue={1200} fullWidth />
+      </div>
+      <GlassSurface material="thick" elevation="floating" style={{ padding: 20, borderRadius: 32 }}>
+        <QuantityPicker label="수량" defaultValue={3} max={10} fullWidth />
+      </GlassSurface>
+    </div>
+  );
+}

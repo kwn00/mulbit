@@ -1,0 +1,98 @@
+---
+title: Skeleton
+description: 내용이 오기 전에 그 자리와 크기를 미리 보여줍니다.
+keywords: ["스켈레톤", "로딩", "불러오는 중", "자리 표시", "플레이스홀더", "loading", "placeholder", "shimmer"]
+---
+
+<Example name="skeleton/preview" bg="mist" height={420} />
+
+<UseWhen
+  use={["1초에서 4초쯤 걸리고 어떤 모양의 내용이 올지 알 때", "목록이나 카드처럼 화면의 큰 부분을 처음 불러올 때"]}
+  avoid={["무엇이 올지, 몇 개나 올지 모를 때: Progress Circle을 쓰세요", "얼마나 되었는지 알 수 있을 때: Progress Bar를 쓰세요", "버튼을 누르고 기다릴 때: Action Button의 `loading`을 쓰세요"]}
+/>
+
+## Usage
+
+```tsx
+import { Skeleton } from "mulbit";
+
+<Skeleton width={40} height={40} radius="full" />
+<Skeleton width="60%" />
+```
+
+## Examples
+
+### Text
+
+`height`를 비우면 글 한 줄의 자리를 차지합니다. 막대는 글자만큼, 상자는 줄 높이만큼이어서 주변 글자 크기에 저절로 맞습니다. 여러 줄이면 줄 수만큼 놓고 마지막 줄을 짧게 하세요. `width`를 비우면 부모의 너비를 모두 차지하고, 옆에 다른 것이 있는 줄에서는 남은 너비만 차지합니다.
+
+<Example name="skeleton/lines" bg="mist" height={300} />
+
+### Shape
+
+그림이나 버튼 자리에는 `width`, `height`, `radius`로 실제와 같은 크기와 모서리를 줍니다.
+
+<Example name="skeleton/shapes" bg="page" height={260} />
+
+### Loading a list
+
+실제로 쓸 컴포넌트에 글 대신 Skeleton을 넣으면 여백과 줄 높이까지 같아집니다. 내용이 와도 아무것도 움직이지 않습니다.
+
+<Example name="skeleton/loading" bg="mist" height={400} />
+
+### On glass
+
+색이 반투명해서 어떤 유리에 놓아도 유리의 색과 어울립니다. 유리판은 내용이 다 찼을 때의 크기로 먼저 그려 두세요.
+
+<Example name="skeleton/glass" bg="dusk" height={240} />
+
+## Guidelines
+
+### 올 내용과 같은 자리를 차지하기
+
+Skeleton의 역할은 기다림을 꾸미는 것이 아니라 화면이 밀리지 않게 하는 것입니다. 크기가 다르면 내용이 올 때 읽던 곳이 움직입니다.
+
+<DoDont
+  do="한 줄의 높이와 모양이 실제 항목과 같습니다."
+  dont="내용이 오면 목록이 길어지면서 아래가 밀려납니다."
+  doExample="skeleton/do-same-shape"
+  dontExample="skeleton/dont-any-shape"
+  bg="mist"
+/>
+
+### 금방 끝나면 보여주지 않기
+
+1초가 안 되는 기다림에 Skeleton을 보여주면 화면이 두 번 바뀌어 오히려 느리게 느껴집니다. 대개 금방 오는 내용이라면 1초가 지난 뒤에 나타나게 하세요.
+
+```tsx
+const [late, setLate] = useState(false);
+
+useEffect(() => {
+  const timer = setTimeout(() => setLate(true), 1000);
+  return () => clearTimeout(timer);
+}, []);
+
+if (!photos) return late ? <PhotosSkeleton /> : null;
+```
+
+### 바뀌지 않는 것은 그대로 두기
+
+제목, 탭, 버튼처럼 이미 아는 것까지 Skeleton으로 만들지 마세요. 아는 것은 바로 보여줘야 기다리는 동안 어디에 있는지 알고, 다른 곳으로 갈 수도 있습니다.
+
+### 다른 표시와 섞지 않기
+
+한 영역에서 Progress Circle과 함께 쓰면 서로 다른 일이 진행되는 것처럼 보입니다. 기다리는 시간에 따라 무엇을 쓸지는 [Progress Circle](#progress-circle--progress-circle-vs-skeleton-vs-progress-bar)에 정리했습니다.
+
+## Props
+
+<Props of="SkeletonProps" />
+
+## Accessibility
+
+- Skeleton은 `aria-hidden`이라 스크린 리더가 읽지 않습니다. 대신 채워질 영역에 `aria-busy`를 붙이고, 내용이 오면 떼세요.
+- 영역에는 `aria-label`이나 제목으로 이름을 주어 무엇을 기다리는지 알 수 있게 합니다.
+- 운영체제에서 움직임을 줄였다면 지나가는 빛이 나타나지 않습니다.
+
+## Specification
+
+<Spec recipe="skeleton" />

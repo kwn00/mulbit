@@ -1,0 +1,382 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-snackbar__region {
+      z-index: var(--mulbit-z-index-snackbar);
+      width: calc(100% - var(--mulbit-dimension-dock-gap) * 2);
+      pointer-events: none;
+      max-width: 440px;
+      height: 0;
+      transition: top var(--mulbit-duration-morph) var(--mulbit-easing-standard), bottom var(--mulbit-duration-morph) var(--mulbit-easing-standard);
+      outline: none;
+      margin-inline: auto;
+      position: fixed;
+      inset-inline: 0;
+      container-type: inline-size;
+    }
+
+    .mulbit-snackbar__root {
+      outline-offset: 2px;
+      z-index: calc(9 - var(--toast-index));
+      width: var(--mulbit-snackbar-front-width, fit-content);
+      height: var(--mulbit-snackbar-front-height, auto);
+      border-radius: var(--mulbit-radius-r6);
+      pointer-events: auto;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: none;
+      cursor: default;
+      transform: translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) + var(--mulbit-snackbar-away) * var(--toast-index) * 7px)) scale(calc(1 - min(var(--toast-index), 4) * .07));
+      transition: transform var(--mulbit-duration-morph) var(--mulbit-easing-liquid), opacity var(--mulbit-duration-enter) var(--mulbit-easing-enter), width var(--mulbit-duration-morph) var(--mulbit-easing-standard), height var(--mulbit-duration-morph) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      --mulbit-glass-tint: linear-gradient(var(--mulbit-snackbar-under), var(--mulbit-material-tint-regular) 30%, transparent 70%);
+      background-size: 100% 400%;
+      outline: 2px solid #0000;
+      margin-inline: auto;
+      position: absolute;
+      inset-inline: -50vw;
+    }
+
+    .mulbit-snackbar__root:focus-visible {
+      outline-color: var(--mulbit-color-stroke-focus-ring);
+      outline-width: 2px;
+      outline-style: solid;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-snackbar__root {
+        outline-width: 0;
+      }
+
+      .mulbit-snackbar__root:focus-visible {
+        outline-width: 2px;
+        outline-color: highlight;
+      }
+    }
+
+    .mulbit-snackbar__root[data-expanded] {
+      width: var(--mulbit-snackbar-width, fit-content);
+      height: var(--toast-height, auto);
+      transform: translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) + var(--mulbit-snackbar-away) * (var(--toast-offset-y) + var(--toast-index) * var(--mulbit-dimension-x2)))) scale(1);
+    }
+
+    .mulbit-snackbar__root:not([data-front], [data-expanded], [data-ending-style]) {
+      transition: transform var(--mulbit-duration-morph) var(--mulbit-easing-liquid), opacity var(--mulbit-duration-enter) var(--mulbit-easing-enter), width var(--mulbit-duration-morph) var(--mulbit-easing-standard), height var(--mulbit-duration-morph) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard), background-size var(--mulbit-duration-morph) var(--mulbit-easing-standard);
+      background-size: 100% 100%;
+    }
+
+    .mulbit-snackbar__root[data-limited] {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    :focus-visible > .mulbit-snackbar__root[data-front] {
+      outline-color: var(--mulbit-color-stroke-focus-ring);
+    }
+
+    .mulbit-snackbar__root[data-expanded]:after {
+      content: "";
+      height: calc(var(--mulbit-dimension-x2) + 1px);
+      position: absolute;
+      inset-inline: 0;
+    }
+
+    .mulbit-snackbar__root[data-starting-style] {
+      opacity: 0;
+      transform: translateX(0px) translateY(calc(var(--mulbit-snackbar-away) * -70%)) scale(.8);
+    }
+
+    .mulbit-snackbar__root[data-ending-style] {
+      opacity: 0;
+      transform: translateX(0px) translateY(calc(var(--mulbit-snackbar-away) * -70%)) scale(.8);
+      pointer-events: none;
+      transition: transform var(--mulbit-duration-exit) var(--mulbit-easing-exit), opacity var(--mulbit-duration-exit) var(--mulbit-easing-exit);
+    }
+
+    .mulbit-snackbar__root[data-ending-style][data-swipe-direction="left"] {
+      transform: translateX(calc(var(--toast-swipe-movement-x) - 60%)) translateY(0px) scale(1);
+    }
+
+    .mulbit-snackbar__root[data-ending-style][data-swipe-direction="right"] {
+      transform: translateX(calc(var(--toast-swipe-movement-x) + 60%)) translateY(0px) scale(1);
+    }
+
+    .mulbit-snackbar__root[data-ending-style][data-swipe-direction="down"] {
+      transform: translateX(0px) translateY(calc(var(--toast-swipe-movement-y) + 100%)) scale(1);
+    }
+
+    .mulbit-snackbar__root[data-ending-style][data-swipe-direction="up"] {
+      transform: translateX(0px) translateY(calc(var(--toast-swipe-movement-y) - 100%)) scale(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mulbit-snackbar__root[data-starting-style] {
+        transform: translateX(0) translateY(0) scale(1);
+      }
+
+      .mulbit-snackbar__root[data-ending-style] {
+        transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--toast-swipe-movement-y)) scale(1);
+      }
+    }
+
+    .mulbit-snackbar__clip {
+      border-radius: inherit;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .mulbit-snackbar__content {
+      width: max-content;
+      max-width: 100cqi;
+      min-height: var(--mulbit-dimension-x12);
+      padding: var(--mulbit-dimension-x1_5);
+      transition: opacity var(--mulbit-duration-d4) var(--mulbit-easing-standard);
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      justify-content: flex-end;
+      align-items: center;
+      display: flex;
+    }
+
+    .mulbit-snackbar__content[data-behind] {
+      opacity: 0;
+    }
+
+    .mulbit-snackbar__content[data-expanded] {
+      opacity: 1;
+    }
+
+    .mulbit-snackbar__message {
+      flex: auto;
+      max-width: 100%;
+      display: flex;
+    }
+
+    .mulbit-snackbar__icon {
+      width: var(--mulbit-dimension-x9);
+      height: var(--mulbit-dimension-x9);
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+    }
+
+    .mulbit-snackbar__icon > svg {
+      width: var(--mulbit-dimension-x5);
+      height: var(--mulbit-dimension-x5);
+      display: block;
+    }
+
+    .mulbit-snackbar__text {
+      min-width: 0;
+      padding-block: var(--mulbit-dimension-x2);
+      padding-inline: var(--mulbit-dimension-x3_5);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+      flex: auto;
+    }
+
+    [data-icon] .mulbit-snackbar__text {
+      padding-inline-start: 0;
+    }
+
+    .mulbit-snackbar__title {
+      font-size: var(--mulbit-font-size-t4);
+      line-height: var(--mulbit-line-height-t4);
+      font-weight: var(--mulbit-font-weight-medium);
+      color: var(--mulbit-color-fg-on-glass);
+      margin: 0;
+    }
+
+    .mulbit-snackbar__description {
+      margin: 0;
+      font-size: var(--mulbit-font-size-t3);
+      line-height: var(--mulbit-line-height-t3);
+      font-weight: var(--mulbit-font-weight-regular);
+      color: var(--mulbit-color-fg-on-glass-muted);
+      margin-top: 1px;
+    }
+
+    .mulbit-snackbar__action {
+      appearance: none;
+      background: var(--mulbit-color-bg-on-glass-weak);
+      font: inherit;
+      font-family: var(--mulbit-font-family-sans);
+      color: var(--mulbit-color-fg-on-glass);
+      text-align: inherit;
+      cursor: pointer;
+      outline-offset: 2px;
+      height: var(--mulbit-dimension-x9);
+      padding: 0;
+      padding-inline: var(--mulbit-dimension-x3_5);
+      border-radius: var(--mulbit-radius-full);
+      font-size: var(--mulbit-font-size-t4);
+      line-height: var(--mulbit-line-height-t4);
+      font-weight: var(--mulbit-font-weight-semibold);
+      white-space: nowrap;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: scale var(--mulbit-duration-morph) var(--mulbit-easing-liquid), background-color var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      border: 0;
+      outline: 2px solid #0000;
+      flex-shrink: 0;
+      margin: 0;
+      text-decoration: none;
+      position: relative;
+    }
+
+    .mulbit-snackbar__action:focus-visible {
+      outline-color: var(--mulbit-color-stroke-focus-ring);
+      outline-width: 2px;
+      outline-style: solid;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-snackbar__action {
+        outline: 1px solid buttontext;
+      }
+
+      .mulbit-snackbar__action:focus-visible {
+        outline: 2px solid highlight;
+      }
+    }
+
+    .mulbit-snackbar__action:after {
+      content: "";
+      width: max(100%, var(--mulbit-dimension-touch-target));
+      height: max(100%, var(--mulbit-dimension-touch-target));
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .mulbit-snackbar__action:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+        background: var(--mulbit-color-bg-on-glass-weak-pressed);
+      }
+    }
+
+    .mulbit-snackbar__action:active:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+      background: var(--mulbit-color-bg-on-glass-weak-pressed);
+      scale: var(--mulbit-scale-press-sink);
+    }
+
+    .mulbit-snackbar__close {
+      appearance: none;
+      font: inherit;
+      font-family: var(--mulbit-font-family-sans);
+      color: var(--mulbit-color-fg-on-glass-muted);
+      text-align: inherit;
+      cursor: pointer;
+      outline-offset: 2px;
+      width: var(--mulbit-dimension-x9);
+      height: var(--mulbit-dimension-x9);
+      margin: 0;
+      border-radius: var(--mulbit-radius-full);
+      background: none;
+      border: 0;
+      outline: 2px solid #0000;
+      flex-shrink: 0;
+      place-items: center;
+      margin-inline-start: -6px;
+      padding: 0;
+      text-decoration: none;
+      display: grid;
+      position: relative;
+    }
+
+    .mulbit-snackbar__close:focus-visible {
+      outline-color: var(--mulbit-color-stroke-focus-ring);
+      outline-width: 2px;
+      outline-style: solid;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-snackbar__close {
+        outline-width: 0;
+      }
+
+      .mulbit-snackbar__close:focus-visible {
+        outline-width: 2px;
+        outline-color: highlight;
+      }
+    }
+
+    .mulbit-snackbar__close:after {
+      content: "";
+      width: max(100%, var(--mulbit-dimension-touch-target));
+      height: max(100%, var(--mulbit-dimension-touch-target));
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .mulbit-snackbar__close:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+        background: var(--mulbit-color-bg-on-glass-weak);
+      }
+    }
+
+    .mulbit-snackbar__close:active:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+      background: var(--mulbit-color-bg-on-glass-weak-pressed);
+      scale: var(--mulbit-scale-press-sink);
+    }
+
+    .mulbit-snackbar__region--placement_bottom {
+      bottom: calc(max(var(--mulbit-dimension-dock-gap), env(safe-area-inset-bottom)) + var(--mulbit-snackbar-offset, 0px) + var(--mulbit-dock-space, 0px));
+    }
+
+    .mulbit-snackbar__root--placement_bottom {
+      --mulbit-snackbar-away: -1;
+      --mulbit-snackbar-under: to bottom;
+      transform-origin: 50% 0;
+      bottom: 0;
+    }
+
+    .mulbit-snackbar__root--placement_bottom:after {
+      top: 100%;
+    }
+
+    .mulbit-snackbar__region--placement_top {
+      top: calc(max(var(--mulbit-dimension-dock-gap), env(safe-area-inset-top)) + var(--mulbit-snackbar-offset, 0px));
+    }
+
+    .mulbit-snackbar__root--placement_top {
+      --mulbit-snackbar-away: 1;
+      --mulbit-snackbar-under: to top;
+      transform-origin: 50% 100%;
+      background-position: 0 100%;
+      top: 0;
+    }
+
+    .mulbit-snackbar__root--placement_top:after {
+      bottom: 100%;
+    }
+
+    .mulbit-snackbar__icon--tone_success {
+      color: var(--mulbit-color-fg-positive-contrast);
+    }
+
+    .mulbit-snackbar__icon--tone_error {
+      color: var(--mulbit-color-fg-critical-contrast);
+    }
+
+    .mulbit-snackbar__icon--tone_info {
+      color: var(--mulbit-color-fg-informative-contrast);
+    }
+
+    .mulbit-snackbar__icon--tone_loading {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+  }
+}
+
+@layer utilities;

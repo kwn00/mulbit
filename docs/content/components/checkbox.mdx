@@ -1,0 +1,132 @@
+---
+title: Checkbox
+description: 여러 개를 고르거나, 저장할 때 적용되는 한 가지에 동의하는 입력 요소입니다.
+keywords: ["체크박스", "체크", "다중 선택", "동의", "약관", "모두 선택", "checkbox", "checkbox group"]
+---
+
+<Example name="checkbox/preview" bg="mist" height={340} />
+
+<UseWhen
+  use={["보기에서 여러 개를 고를 수 있을 때", "약관처럼 한 가지에 동의하는지 물을 때", "고른 값을 폼과 함께 보낼 때"]}
+  avoid={["누르는 즉시 켜지고 꺼질 때: Switch를 쓰세요", "하나만 고를 수 있을 때: Radio Group을 쓰세요", "한두 단어로 된 보기로 목록을 거를 때: Chip이 자리를 덜 차지합니다"]}
+/>
+
+## Usage
+
+```tsx
+import { Checkbox, CheckboxGroup } from "mulbit";
+
+<Checkbox label="로그인 상태 유지" name="remember" />
+
+<CheckboxGroup label="받을 소식" name="news" defaultValue={["notice"]}>
+  <Checkbox value="notice" label="공지" />
+  <Checkbox value="event" label="이벤트" />
+</CheckboxGroup>
+```
+
+`Checkbox`는 혼자서도 쓰고, 여러 개라면 `CheckboxGroup`으로 묶어 씁니다. 묶음은 이름과 오류를 함께 보여주고, 고른 `value`의 배열을 값으로 가집니다. `name`을 주면 고른 것이 폼과 함께 보내지고, 폼을 되돌리면(`reset`) 처음 고른 상태로 돌아갑니다.
+
+## Examples
+
+### Group
+
+`value`와 `onValueChange`로 고른 것을 직접 관리합니다. 고를 때마다 달라지는 결과를 버튼에 적어두면 눌러 보기 전에 짐작할 수 있습니다.
+
+<Example name="checkbox/group" bg="leaf" height={400} />
+
+### Parent
+
+묶음에 `allValues`를 주고 `Checkbox` 하나에 `parent`를 지정하면 모두 고르기가 됩니다. 일부만 골랐을 때는 체크 대신 가로줄이 보입니다. `parent`는 폼으로 보내는 값에 들어가지 않습니다.
+
+<Example name="checkbox/parent" bg="mist" height={400} />
+
+### Controlled
+
+하나만 쓸 때는 `checked`와 `onCheckedChange`를 씁니다. 고른 값에 따라 필요한 입력만 보여주면 폼이 짧아집니다.
+
+<Example name="checkbox/controlled" bg="dawn" height={360} />
+
+### Size
+
+`medium`이 기본입니다. `large`는 모두 동의처럼 여러 항목을 대표하는 하나에 씁니다. 두 크기는 상자와 글자 사이 간격이 달라서, 섞어 놓아도 글자의 시작 위치가 같습니다.
+
+<Example name="checkbox/sizes" bg="reef" />
+
+### Tone
+
+`brand`가 기본입니다. 화면에 이미 색이 많거나 바로 옆에 색유리 버튼이 있다면 `neutral`을 써서 시선을 나누지 마세요. 묶음에 지정하면 안에 있는 모든 항목에 적용됩니다.
+
+<Example name="checkbox/tones" bg="leaf" />
+
+### Orientation
+
+기본은 세로입니다. 요일처럼 아주 짧은 보기만 `horizontal`로 늘어놓으세요. 자리가 모자라면 다음 줄로 넘어갑니다.
+
+<Example name="checkbox/horizontal" bg="mist" />
+
+### States
+
+일부만 골랐다는 것은 `indeterminate`로 나타냅니다. `disabled`인 항목은 고를 수 없고 폼으로도 보내지 않습니다. 값은 보내되 바꾸지 못하게 하려면 `readOnly`를 쓰세요. 바꿀 수 없는 이유는 `description`에 적습니다.
+
+<Example name="checkbox/states" bg="dawn" height={320} />
+
+### Validation
+
+`errorMessage`를 주면 상자가 빨간 테두리로 바뀌고 메시지가 나타납니다. 묶음의 `required`는 필수라는 표시만 합니다. 하나도 고르지 않은 채 제출하는 것은 막지 않으므로 예제처럼 직접 확인하세요.
+
+<Example name="checkbox/validation" bg="reef" height={400} />
+
+## Guidelines
+
+### 고르면 일어날 일을 긍정문으로 쓰기
+
+체크는 "그렇다"는 뜻입니다. 부정문에 체크하면 이중 부정이 되어 결과를 한 번 더 생각해야 합니다.
+
+<DoDont
+  do="체크하면 알림을 받는다는 뜻이 바로 읽힙니다."
+  dont="체크를 풀어야 알림이 오는지 헷갈립니다."
+  doExample="checkbox/do-positive"
+  dontExample="checkbox/dont-negative"
+  bg="mist"
+/>
+
+### 선택 동의는 비워두기
+
+미리 골라둔 동의는 사용자가 알고 고른 것인지 알 수 없습니다. 특히 광고와 개인정보에 대한 동의는 빈 상태로 시작하세요.
+
+<DoDont
+  do="필요한 사람만 직접 고릅니다."
+  dont="읽지 않고 지나치면 원하지 않는 소식을 받게 됩니다."
+  doExample="checkbox/do-opt-in"
+  dontExample="checkbox/dont-opt-out"
+  bg="mist"
+/>
+
+### 바로 적용되는 설정에는 Switch 쓰기
+
+Checkbox는 저장하거나 제출해야 적용된다고 기대하게 합니다. 누르는 순간 바뀌는 설정이라면 Switch가 맞습니다. 둘의 차이는 [Switch vs. Checkbox](#switch--switch-vs-checkbox)에서 견주어 볼 수 있습니다.
+
+## Props
+
+### CheckboxProps
+
+`tone`과 `size`를 지정하지 않으면 묶음의 것을 따릅니다.
+
+<Props of="CheckboxProps" />
+
+### CheckboxGroupProps
+
+<Props of="CheckboxGroupProps" />
+
+## Accessibility
+
+- <kbd>Space</kbd>로 고르고 풉니다. 폼 안에서 <kbd>Enter</kbd>는 선택을 바꾸지 않고 폼을 제출합니다.
+- 상자뿐 아니라 라벨과 설명까지 누를 수 있고, 라벨 없이 상자만 있어도 누를 수 있는 영역은 44px입니다.
+- 라벨은 이름으로, `description`은 설명으로 따로 읽힙니다. 라벨이 없다면 `aria-label`이 꼭 필요합니다.
+- 일부만 고른 상태는 `aria-checked="mixed"`로 전달됩니다.
+- `CheckboxGroup`은 이름이 있는 그룹으로 읽히고, 오류가 생기면 메시지를 바로 읽어줍니다.
+- 라벨 안에 링크를 넣을 수 있습니다. 링크를 눌러도 선택은 바뀌지 않습니다.
+
+## Specification
+
+<Spec recipe="checkbox" />

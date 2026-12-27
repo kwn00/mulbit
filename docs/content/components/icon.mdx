@@ -1,0 +1,93 @@
+---
+title: Icon
+description: 가지고 있는 svg 아이콘의 크기를 맞추고 이름을 붙입니다.
+keywords: ["아이콘", "그림", "svg", "lucide", "기호", "icon"]
+---
+
+<Example name="icon/preview" bg="reef" />
+
+<UseWhen
+  use={["글자 옆에서 뜻을 빨리 알아보게 할 때", "아이콘만으로 상태를 보여주고 스크린 리더에도 알려야 할 때"]}
+  avoid={["아이콘을 눌러야 할 때: Action Button의 `icon`을 쓰세요", "`prefixIcon`처럼 아이콘을 받는 prop이 있을 때: svg를 그대로 넘기세요"]}
+/>
+
+## Usage
+
+Mulbit에는 아이콘 모음이 들어 있지 않습니다. 쓰고 있는 라이브러리의 아이콘이나 직접 그린 `<svg>`를 안에 넣으세요. 아래는 [Lucide](https://lucide.dev)를 쓰는 예입니다.
+
+```tsx
+import { Icon } from "mulbit";
+import { Waves } from "lucide-react";
+
+<Icon size="large">
+  <Waves />
+</Icon>
+```
+
+`<svg>`에 `width`와 `height`가 있어도 `Icon`의 크기를 따릅니다. 비율이 맞으려면 `viewBox`가 있어야 합니다.
+
+## Examples
+
+### Size
+
+`small`은 16px, `medium`은 20px, `large`는 24px입니다. 옆에 있는 글자보다 조금 커야 무게가 비슷해 보입니다. `t4`에는 `small`, `t5`에는 `medium`이 어울립니다.
+
+<Example name="icon/sizes" bg="reef" />
+
+### In text
+
+문장 안에서는 `inherit`을 쓰세요. 크기가 글자의 1.2배로 정해지고 글줄에 맞춰 놓입니다. 글자 크기가 달라지면 아이콘도 함께 달라집니다.
+
+<Example name="icon/inherit" bg="reef" />
+
+### Color
+
+색을 정하는 prop은 없습니다. `currentColor`로 그린 아이콘은 둘레 글자의 색을 따르므로 글자의 `tone`만 정하면 함께 바뀝니다.
+
+<Example name="icon/color" bg="reef" />
+
+### Label
+
+옆에 같은 뜻의 글자가 있으면 이름을 붙이지 않습니다. 아이콘 혼자 뜻을 전할 때만 `label`을 쓰세요.
+
+<Example name="icon/label" bg="reef" height={300} />
+
+## Guidelines
+
+### 한 가지 모양으로 맞추기
+
+나란히 놓는 아이콘은 선의 굵기와 채움, 크기가 같아야 합니다. 하나만 다르면 그것이 선택된 것처럼 보입니다.
+
+<DoDont
+  do="굵기와 크기가 같아 세 아이콘이 같은 무게로 보입니다."
+  dont="채운 아이콘이 먼저 보여 지금 선택된 자리로 오해합니다."
+  doExample="icon/do-one-style"
+  dontExample="icon/dont-mixed-style"
+  bg="reef"
+/>
+
+### 아이콘을 받는 자리에는 그대로 넘기기
+
+`prefixIcon`이나 `icon`처럼 아이콘을 받는 자리는 버튼의 크기에 맞춰 svg의 크기를 정합니다. `Icon`으로 한 번 감싸면 그 크기가 먼저 적용되어 버튼이 커져도 아이콘은 그대로입니다.
+
+```tsx
+<ActionButton prefixIcon={<Waves />}>물때 보기</ActionButton>
+```
+
+### 낯선 아이콘에는 글자 붙이기
+
+돋보기나 닫기처럼 누구나 아는 아이콘은 많지 않습니다. 처음 보는 사람이 뜻을 말할 수 없다면 글자를 함께 쓰세요.
+
+## Props
+
+<Props of="IconProps" />
+
+## Accessibility
+
+- 이름이 없으면 `aria-hidden`이 붙어 스크린 리더가 지나칩니다.
+- `label`이 있으면 `role="img"`인 그림이 되고 그 이름으로 읽힙니다. `aria-label`이나 `aria-labelledby`로 이름을 주어도 같습니다. "체크 아이콘"이 아니라 "있음"처럼 뜻을 쓰세요.
+- 아이콘은 누를 수 있는 영역이 아닙니다. 눌러야 한다면 44px을 보장하는 [Action Button](#action-button)을 쓰세요.
+
+## Specification
+
+<Spec recipe="icon" />

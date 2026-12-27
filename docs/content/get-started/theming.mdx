@@ -1,0 +1,134 @@
+---
+title: Theming
+description: 라이트와 다크 테마를 바꾸고, 브랜드에 맞게 토큰을 덮어쓰는 방법입니다.
+keywords: ["테마", "다크 모드", "다크모드", "dark mode", "색 바꾸기", "커스터마이징"]
+---
+
+## Light and dark
+
+아무것도 하지 않으면 사용자의 시스템 설정을 따릅니다. 하나로 고정하려면 `<html>`에 속성을 붙입니다.
+
+```html
+<html data-mulbit-theme="dark">
+```
+
+## Part of a page
+
+화면의 한 부분만 다른 테마로 그리려면 `ThemeScope`로 감쌉니다. 밝은 페이지에서 어두운 사진 위에 놓인 버튼을 어두운 유리로 바꿀 때 유용합니다.
+
+<Example name="theming/nested" bg="dusk" />
+
+버튼을 눌러 메뉴를 열어보세요. 메뉴와 Dialog, Tooltip은 화면 맨 위에 놓이도록 `<body>` 끝에 그려지지만, `ThemeScope` 안에서 열면 그 테마를 따릅니다. 여러 겹으로 감싸면 가장 가까운 것을 따릅니다.
+
+`ThemeScope`는 토큰의 값만 바꾸고 배경과 글자색은 칠하지 않습니다. 글을 담는 영역이라면 두 가지를 토큰으로 지정하세요. `render`로 `<div>` 대신 다른 요소를 그릴 수 있습니다.
+
+```tsx
+import { ThemeScope } from "mulbit";
+
+<ThemeScope
+  theme="dark"
+  render={<section />}
+  style={{
+    color: "var(--mulbit-color-fg-neutral)",
+    background: "var(--mulbit-color-bg-layer-default)",
+  }}
+>
+  <h2>밤의 수족관</h2>
+</ThemeScope>
+```
+
+<Note title="속성만 붙이면 메뉴와 Dialog는 따라오지 않습니다">
+  React를 쓰지 않는 곳에서는 `data-mulbit-theme`을 요소에 직접 붙여도 그 안의 색이 바뀝니다. 다만 `<body>` 끝에 그려지는 것에는 이 속성이 닿지 않습니다.
+</Note>
+
+## Color mode switch
+
+사용자가 직접 고르게 하려면 `useColorMode`를 씁니다. 고른 값은 브라우저에 저장되고, 같은 사이트를 띄운 다른 탭에도 바로 적용됩니다.
+
+<Example name="theming/switch" bg="mist" />
+
+`mode`는 사용자가 고른 값이고, `theme`은 그 결과로 화면에 보이는 `light`나 `dark`입니다. 테마에 따라 로고를 바꿀 때처럼 실제 색이 필요하면 `theme`을 쓰세요.
+
+저장된 값을 페이지에 적용하는 것은 `<head>`의 스크립트입니다. 화면이 그려지기 전에 실행되므로 새로고침할 때 다른 테마가 비치지 않습니다. 이 스크립트가 없으면 다시 열었을 때 시스템 설정으로 보입니다.
+
+```tsx title="app/layout.tsx"
+import { getThemeScript } from "mulbit/theme";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ko" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: getThemeScript() }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+Vite에서는 설정 파일에 작은 플러그인을 두어 `index.html`에 넣습니다.
+
+```ts title="vite.config.ts"
+import { getThemeScript } from "mulbit/theme";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [
+    {
+      name: "theme-script",
+      transformIndexHtml: () => [
+        { tag: "script", children: getThemeScript(), injectTo: "head-prepend" },
+      ],
+    },
+  ],
+});
+```
+
+저장하는 이름(`storageKey`)이나 처음 값(`defaultMode`)을 바꾸려면 `useColorMode`와 `getThemeScript`에 같은 값을 넘기세요.
+
+## Overriding tokens
+
+토큰은 CSS 변수입니다. 스타일시트를 불러온 뒤에 원하는 값만 덮어쓰면 모든 컴포넌트에 반영됩니다. 버튼, 스위치, 슬라이더의 브랜드 색은 아래 네 가지로 바뀝니다. 글자에 쓰는 `fg-brand`는 어두운 테마에서 더 밝아야 읽히므로 테마마다 따로 정합니다.
+
+```css
+:root,
+[data-mulbit-theme] {
+  --mulbit-color-bg-brand-solid: #5b3fd6;
+  --mulbit-color-bg-brand-solid-pressed: #4a31b8;
+  --mulbit-color-fg-brand: #5b3fd6;
+  /* 색유리. 마지막 두 자리가 투명도입니다. */
+  --mulbit-material-tint-brand: #4a31b8c2;
+}
+
+/* 어두운 테마를 직접 고른 경우와 시스템을 따르는 경우 */
+[data-mulbit-theme="dark"] {
+  --mulbit-color-fg-brand: #b3a1ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mulbit-theme="light"]) {
+    --mulbit-color-fg-brand: #b3a1ff;
+  }
+}
+```
+
+선택자에 `[data-mulbit-theme]`을 함께 적어야 합니다. 테마가 붙은 요소는 색 토큰을 처음 값으로 다시 정하므로, `:root`에만 적으면 `ThemeScope` 안의 버튼은 원래 색으로 돌아갑니다.
+
+브랜드 색을 옅게 쓰는 자리는 이름이 다른 토큰을 씁니다. Badge와 Callout의 `tone="brand"`, 고른 List 항목, Bottom Navigation의 `tone="brand"`까지 바꾸려면 `bg-brand-weak`, `bg-brand-weak-pressed`, `stroke-brand-weak`, `fg-brand-contrast`도 테마마다 정하세요. `fg-brand-contrast`는 `bg-brand-weak` 위에서 읽혀야 합니다.
+
+<Note tone="warning" title="투명도를 낮출 때는 대비를 확인하세요">
+  `c2`(76%)는 기본 청록 유리가 흰 배경 위에서도 흰 글자의 대비 4.5:1을 지키는 값입니다. 더 투명하게 하거나 더 밝은 색을 쓰면 밝은 사진 위에서 글자가 읽히지 않을 수 있습니다. 흰 배경과 검은 배경 위에 모두 올려 보세요.
+</Note>
+
+## Built-in words
+
+컴포넌트가 스스로 붙이는 말(닫기, 지우기, 불러오는 중)은 한국어입니다. 영어는 준비되어 있어 앱을 감싸기만 하면 됩니다.
+
+```tsx
+import { enLabels, LabelsProvider } from "mulbit";
+
+<LabelsProvider labels={enLabels}>
+  <App />
+</LabelsProvider>
+```
+
+일부만 바꿀 수도 있습니다. `labels={{ close: "그만 보기" }}`처럼 넘긴 말만 바뀌고, 나머지는 바깥의 `LabelsProvider`나 한국어를 따릅니다.

@@ -1,0 +1,243 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    @keyframes mulbit-progress-bar-light {
+      56% {
+        opacity: 1;
+      }
+
+      70%, 100% {
+        opacity: 0;
+        transform: translateX(min(100vw, 1200px));
+      }
+    }
+
+    @keyframes mulbit-progress-bar-lead {
+      0% {
+        animation-timing-function: cubic-bezier(.4, .15, .5, .95);
+        transform: translateX(-101%);
+      }
+
+      92%, 100% {
+        transform: translateX(295%);
+      }
+    }
+
+    @keyframes mulbit-progress-bar-follow {
+      0% {
+        animation-timing-function: cubic-bezier(.5, .05, .6, .85);
+        transform: translateX(-101%);
+      }
+
+      92%, 100% {
+        transform: translateX(295%);
+      }
+    }
+
+    @keyframes mulbit-progress-bar-pulse {
+      50% {
+        opacity: .4;
+      }
+    }
+
+    .mulbit-progress-bar__root {
+      gap: var(--mulbit-dimension-x2);
+      width: 100%;
+      min-width: 0;
+      color: var(--mulbit-color-fg-neutral);
+      flex-direction: column;
+      display: flex;
+      position: relative;
+    }
+
+    .mulbit-progress-bar__header {
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--mulbit-dimension-x3);
+      font-size: var(--mulbit-font-size-t4);
+      line-height: var(--mulbit-line-height-t4);
+      font-weight: var(--mulbit-font-weight-regular);
+      display: flex;
+    }
+
+    .mulbit-progress-bar__label {
+      min-width: 0;
+      font-weight: var(--mulbit-font-weight-semibold);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .mulbit-progress-bar__value {
+      color: var(--mulbit-color-fg-neutral-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      margin-inline-start: auto;
+    }
+
+    .mulbit-glass .mulbit-progress-bar__value {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    .mulbit-progress-bar__track {
+      height: var(--mulbit-progress-bar-height);
+      border-radius: var(--mulbit-radius-full);
+      background: var(--mulbit-color-bg-neutral-alpha-pressed);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-progress-bar__track {
+        outline: 1px solid canvastext;
+      }
+    }
+
+    .mulbit-progress-bar__indicator {
+      border-radius: inherit;
+      background: linear-gradient(to right, var(--mulbit-material-glow-inner), transparent), var(--mulbit-progress-bar-fill);
+      height: 100%;
+      transition: width var(--mulbit-duration-d10) var(--mulbit-easing-enter), min-width var(--mulbit-duration-d10) var(--mulbit-easing-enter);
+      position: relative;
+      overflow: hidden;
+    }
+
+    [dir="rtl"] .mulbit-progress-bar__indicator {
+      background: linear-gradient(to left, var(--mulbit-material-glow-inner), transparent), var(--mulbit-progress-bar-fill);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mulbit-progress-bar__indicator {
+        transition: none;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-progress-bar__indicator {
+        background: highlight;
+      }
+    }
+
+    .mulbit-progress-bar__indicator:not([data-empty]) {
+      min-width: var(--mulbit-progress-bar-height);
+    }
+
+    .mulbit-progress-bar__indicator[data-progressing]:after {
+      content: "";
+      inset-block: 0;
+      background: linear-gradient(90deg, transparent, var(--mulbit-material-glow-inner), transparent);
+      width: 200px;
+      animation: 2.8s cubic-bezier(.4, .1, .6, .9) infinite mulbit-progress-bar-light;
+      position: absolute;
+      left: 0;
+      transform: translateX(-200px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mulbit-progress-bar__indicator[data-progressing]:after {
+        display: none;
+      }
+    }
+
+    .mulbit-progress-bar__indicator[data-indeterminate] {
+      background: none;
+      width: 100%;
+    }
+
+    .mulbit-progress-bar__indicator[data-indeterminate]:before {
+      content: "";
+      inset-block: 0;
+      border-radius: inherit;
+      background: var(--mulbit-progress-bar-fill);
+      width: 34%;
+      animation: 2s infinite mulbit-progress-bar-lead;
+      position: absolute;
+      left: 0;
+      transform: translateX(-101%);
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-progress-bar__indicator[data-indeterminate]:before {
+        background: highlight;
+      }
+    }
+
+    .mulbit-progress-bar__indicator[data-indeterminate]:after {
+      content: "";
+      inset-block: 0;
+      border-radius: inherit;
+      background: var(--mulbit-progress-bar-fill);
+      width: 34%;
+      animation: 2s infinite mulbit-progress-bar-follow;
+      position: absolute;
+      left: 0;
+      transform: translateX(-101%);
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-progress-bar__indicator[data-indeterminate]:after {
+        background: highlight;
+      }
+    }
+
+    [dir="rtl"] .mulbit-progress-bar__indicator[data-indeterminate]:before, [dir="rtl"] .mulbit-progress-bar__indicator[data-indeterminate]:after {
+      animation-direction: reverse;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mulbit-progress-bar__indicator[data-indeterminate] {
+        animation: 1.8s ease-in-out infinite mulbit-progress-bar-pulse;
+      }
+
+      .mulbit-progress-bar__indicator[data-indeterminate]:before {
+        width: 100%;
+        animation: none;
+        transform: none;
+      }
+
+      .mulbit-progress-bar__indicator[data-indeterminate]:after {
+        display: none;
+      }
+    }
+
+    .mulbit-progress-bar__track--size_small {
+      --mulbit-progress-bar-height: var(--mulbit-dimension-x1);
+    }
+
+    .mulbit-progress-bar__track--size_medium {
+      --mulbit-progress-bar-height: var(--mulbit-dimension-x2);
+    }
+
+    .mulbit-progress-bar__indicator--size_medium:not([data-indeterminate]):before {
+      content: "";
+      top: 1.5px;
+      border-radius: inherit;
+      background: linear-gradient(to right, transparent, var(--mulbit-material-glow-press) calc(100% - 6px), transparent);
+      height: 1.5px;
+      position: absolute;
+      inset-inline: 3px;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-progress-bar__indicator--size_medium:not([data-indeterminate]):before {
+        display: none;
+      }
+    }
+
+    [dir="rtl"] .mulbit-progress-bar__indicator--size_medium:not([data-indeterminate]):before {
+      background: linear-gradient(to left, transparent, var(--mulbit-material-glow-press) calc(100% - 6px), transparent);
+    }
+
+    .mulbit-progress-bar__indicator--tone_brand {
+      --mulbit-progress-bar-fill: var(--mulbit-color-bg-brand-solid);
+    }
+
+    .mulbit-progress-bar__indicator--tone_neutral {
+      --mulbit-progress-bar-fill: var(--mulbit-color-bg-neutral-solid);
+    }
+  }
+}
+
+@layer utilities;

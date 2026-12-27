@@ -1,0 +1,73 @@
+---
+title: Radius
+description: 모서리의 둥글기와, 겹친 모서리의 중심을 맞추는 방법입니다.
+keywords: ["둥글기", "라운드", "모서리", "코너", "border-radius", "radius", "concentric", "동심원"]
+---
+
+<Example name="radius/scale" bg="reef" height={360} />
+
+유리는 물방울처럼 모서리가 둥급니다. 작은 요소는 조금만, 큰 판은 많이 둥글려 크기가 달라도 같은 재질로 보이게 합니다. 버튼과 칩처럼 한 줄짜리 컨트롤은 끝까지 둥근 `full`입니다.
+
+## Usage by size
+
+| 단계 | 쓰이는 곳 |
+| --- | --- |
+| `r1_5` `r2` | Checkbox, Badge |
+| `r3` `r4` | Text Field, Callout, Tooltip |
+| `r5` | Select의 목록, 작은 Menu |
+| `r6` | Card, List, Menu, Popover, Snackbar |
+| `r7` | 여백이 넓은 Card |
+| `r8` | Dialog, Alert Dialog |
+| `full` | Action Button, Chip, Switch, 내비게이션 바 |
+
+직접 만드는 요소의 둥글기는 크기가 비슷한 컴포넌트를 따르세요. 높이의 절반을 넘는 값은 `full`과 같아 보입니다.
+
+## Concentric corners
+
+둥근 상자 안에 둥근 상자를 넣을 때는 두 모서리의 중심이 같아야 합니다. 중심이 같으면 모서리를 따라 여백의 두께가 일정합니다. 값을 바꿔 보면서 두 원의 중심을 확인해 보세요.
+
+<Example name="radius/concentric" bg="page" height={340} />
+
+안쪽 둥글기는 바깥 둥글기에서 여백을 뺀 값입니다. 안팎을 같은 값으로 두면 모서리에서만 여백이 두꺼워집니다. 아래 유리판은 32px이고 여백이 8px이라 사진은 24px입니다.
+
+<Example name="radius/nested" bg="dawn" height={360} />
+
+여백이 둥글기보다 크면 뺀 값이 0이 되어 안쪽이 각져 보입니다. 이때는 중심을 맞추기보다 안쪽에 작은 둥글기(`r3`)를 따로 주는 편이 낫습니다. 모서리가 서로 멀어서 어긋남이 보이지 않습니다.
+
+컴포넌트도 같은 방법을 씁니다. Menu의 항목은 24에서 8을 뺀 16이고, Button Group의 판은 버튼의 둥글기에 여백을 더한 값입니다. Bottom Sheet의 둥글기가 32px에 화면 가장자리와의 간격 12px을 더한 44px인 것도 화면의 둥근 모서리와 중심을 맞추기 위해서입니다.
+
+## Radius and refraction
+
+렌즈는 유리의 `border-radius`를 읽어 테두리의 휘어짐을 계산합니다. 네 모서리가 서로 달라도 됩니다. 가로세로가 다른 판을 `50%`로 둥글린 타원만은 알약 모양으로 보고 계산하므로 굴절이 테두리와 조금 어긋납니다.
+
+유리의 크기가 바뀌거나, 유리에 붙은 클래스 이름과 인라인 스타일 때문에 둥글기가 바뀌면 렌즈가 저절로 다시 맞춰집니다. 둥글기가 서서히 바뀔 때는 움직임이 끝난 뒤에 맞춥니다.
+
+바깥 요소의 클래스나 미디어 쿼리 때문에 둥글기만 바뀌면 알아채지 못합니다. 이때는 `refreshLenses()`를 부르세요.
+
+```tsx
+import { type ReactNode, useEffect } from "react";
+import { GlassSurface, refreshLenses } from "mulbit";
+
+function Shelf({ compact, children }: { compact: boolean; children: ReactNode }) {
+  // 유리의 둥글기를 바깥 요소의 클래스가 정합니다.
+  useEffect(refreshLenses, [compact]);
+  return (
+    <div className={compact ? "shelf shelf-compact" : "shelf"}>
+      <GlassSurface shape="none" className="shelf-pane">
+        {children}
+      </GlassSurface>
+    </div>
+  );
+}
+```
+
+## Tokens
+
+<Tokens prefix="radius." />
+
+## Related
+
+<Cards>
+  <Card href="#spacing" title="Spacing">안쪽 둥글기를 정하는 여백의 단계입니다.</Card>
+  <Card href="#refraction" title="Refraction">둥근 테두리에서 빛이 꺾이는 원리입니다.</Card>
+</Cards>

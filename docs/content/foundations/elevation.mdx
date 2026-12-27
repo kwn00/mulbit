@@ -1,0 +1,80 @@
+---
+title: Elevation
+description: 떠 있는 높이를 나타내는 그림자와, 층이 쌓이는 순서입니다.
+keywords: ["그림자", "높이", "엘리베이션", "층", "순서", "shadow", "z-index", "box-shadow"]
+---
+
+<Example name="elevation/glass" bg="mist" height={260} />
+
+높이는 무엇이 앞에 있는지 알려 줍니다. 유리는 뒤가 비치기 때문에 그림자까지 진하면 지저분해집니다. 그래서 유리의 그림자는 옅고 넓게 퍼지고, 바로 아래에 생기는 좁은 그림자 하나를 더해 면에서 떨어져 있음을 보여 줍니다.
+
+## Glass
+
+`GlassSurface`와 `useGlass`의 `elevation`으로 고릅니다. 판이 클수록 높이 떠 있는 것으로 봅니다.
+
+| `elevation` | 토큰 | 쓰이는 곳 |
+| --- | --- | --- |
+| `flat` | `shadow.none` | 사진 위의 Badge처럼 다른 면에 붙은 유리 |
+| `control` | `shadow.glass-control` | Action Button, Chip, 상단 바의 버튼. 기본값입니다 |
+| `bar` | `shadow.glass-bar` | 하단 내비게이션, Button Group, Floating Action Button, Snackbar, Tooltip |
+| `floating` | `shadow.glass-floating` | Menu, Select의 목록, Popover, Dialog, Bottom Sheet |
+
+```tsx
+import { GlassSurface } from "mulbit";
+
+<GlassSurface material="regular" elevation="floating">…</GlassSurface>
+```
+
+유리 안에 놓인 유리에는 그림자가 없습니다. 판 위에 얹힌 것이지 한 번 더 떠 있는 것이 아니기 때문입니다.
+
+## Opaque
+
+불투명한 면은 세 단계입니다. 내용은 대부분 `s1`이면 충분합니다. 떠 있어야 하는 것은 그림자를 키우기 전에 유리로 만들 수 있는지 먼저 살펴보세요.
+
+<Example name="elevation/opaque" bg="page" height={250} />
+
+어두운 테마에서는 그림자가 바탕에 묻힙니다. 그래서 그림자를 더 진하게 하는 동시에 [위층의 면을 더 밝게](#color--layer) 칠합니다. `color.bg.layer-floating`을 `layer-default` 위에 놓으면 그림자가 보이지 않아도 앞에 있음을 알 수 있습니다.
+
+## Order
+
+겹쳤을 때 무엇이 위에 올지는 `z-index` 토큰이 정합니다. 값이 클수록 잠깐 나타났다 사라지는 것이라서, 오래 머무는 것에 가려지면 안 됩니다.
+
+<Example name="elevation/order" bg="dawn" height={400} />
+
+Dialog 안에서 연 Menu는 Dialog 위에, 그 결과를 알리는 Snackbar는 다시 그 위에 나타납니다. Dialog 안에서 또 여는 Dialog는 `popup`과 같은 층에 놓입니다.
+
+메뉴와 Dialog는 `body` 바로 아래에 그려집니다. 앱의 루트에 `isolation: isolate`를 지정하면 앱 안에서 쓴 `z-index`가 밖으로 나오지 않아, 어떤 값을 쓰더라도 메뉴를 덮지 않습니다.
+
+```css
+#root {
+  isolation: isolate;
+}
+```
+
+## Guidelines
+
+### 높이는 떠 있는 것에만 주기
+
+모든 카드에 큰 그림자를 주면 모두가 앞에 있는 것처럼 보이고, 정작 떠 있는 버튼이 묻힙니다.
+
+<DoDont
+  do="목록은 바닥에 붙어 있고 버튼 하나만 떠 있습니다."
+  dont="카드도 버튼만큼 떠 있어서 무엇이 앞에 있는지 알 수 없습니다."
+  doExample="elevation/do-one-height"
+  dontExample="elevation/dont-all-raised"
+  bg="mist"
+/>
+
+### 큰 수로 이기려 하지 않기
+
+`z-index: 9999`는 다음 사람이 `99999`를 쓰게 만듭니다. 앱 안의 순서는 1, 2, 3으로 충분하고, 화면 전체를 덮어야 한다면 위의 토큰에서 고르세요.
+
+## Tokens
+
+### Shadow
+
+<Tokens prefix="shadow." />
+
+### Z-index
+
+<Tokens prefix="z-index." />

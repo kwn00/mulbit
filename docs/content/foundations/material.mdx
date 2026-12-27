@@ -1,0 +1,58 @@
+---
+title: Material
+description: 유리의 종류와 각각을 쓰는 자리입니다.
+keywords: ["재질", "유리", "glass", "머티리얼", "반투명", "blur"]
+---
+
+<Example name="material/materials" bg="dawn" height={420} />
+
+유리는 두께로 나뉩니다. 얇을수록 뒤가 많이 비치고, 두꺼울수록 글자가 잘 읽힙니다. 올려놓을 내용이 많을수록 두꺼운 유리를 쓰세요.
+
+## Materials
+
+| 재질 | 쓰는 자리 | 위에 놓을 수 있는 글자 |
+| --- | --- | --- |
+| `clear` | 사진과 영상 위의 컨트롤 | 흰 글자와 아이콘. 뒤를 어둡게 해야 합니다 |
+| `thin` | 버튼, 칩, 상단 바의 버튼처럼 작은 요소 | 짧은 라벨 |
+| `regular` | 하단 내비게이션, Button Group, 메뉴, Popover, Snackbar, 유리 입력창 | 라벨과 보조 글자 |
+| `thick` | Dialog, Alert Dialog, Bottom Sheet | 본문과 입력 요소 |
+| `brand` `neutral` `critical` | 화면에서 가장 중요한 행동 하나 | 흰 글자. 어두운 테마의 `neutral`은 흰 유리라서 검은 글자입니다 |
+
+`thin`, `regular`, `thick`의 투명도는 계산으로 정한 값입니다. 뒤에 어떤 색이 오더라도 유리 위의 글자(`color.fg.on-glass`)는 대비 4.5:1을 넘습니다. 보조 글자(`color.fg.on-glass-muted`)는 `regular`와 `thick`에서만 이 기준을 지키므로 `thin`에는 쓰지 않습니다.
+
+테두리의 [굴절](#refraction)은 `clear`, `thin`, `regular`에만 있습니다. `thick`과 색유리는 색이 진해서 굴절이 비쳐 보이지 않습니다.
+
+## Clear glass
+
+`clear`는 거의 투명해서 글자가 읽히는지를 뒤에 있는 것이 결정합니다. 직접 고른 사진이나 영상 위에서만 쓰고, 밝은 부분이 있다면 `material.dim`으로 뒤를 어둡게 하세요.
+
+<DoDont
+  do="사진의 어두운 부분 위에 놓거나 뒤를 어둡게 해서 아이콘이 또렷합니다."
+  dont="밝은 배경 위에서 흰 아이콘이 사라집니다."
+  doExample="material/do-clear"
+  dontExample="material/dont-clear"
+/>
+
+## Light
+
+빛은 언제나 왼쪽 위에서 들어와 오른쪽 아래로 빠져나갑니다. 모든 유리의 테두리가 같은 방향으로 빛나기 때문에 여러 컴포넌트가 한 화면에 있어도 같은 공간에 놓인 것처럼 보입니다. 밝은 배경에서도 가장자리를 알아볼 수 있도록 바깥에는 아주 옅은 어두운 선이 하나 더 있습니다.
+
+## Dark theme
+
+어두운 테마의 유리는 색을 더 칠하는 대신 뒤를 먼저 어둡게 만듭니다. 덕분에 밝은 테마보다 더 많이 비치면서도 흰 글자가 잘 읽힙니다.
+
+<Example name="material/materials" bg="dusk" height={420} />
+
+## Tokens
+
+<Tokens prefix="material.tint." />
+
+<Tokens prefix="material.blur" />
+
+## Related
+
+<Cards>
+  <Card href="#refraction" title="Refraction">테두리에서 빛이 꺾이는 원리와 조절하는 방법입니다.</Card>
+  <Card href="#glass-layout" title="Using Glass">유리를 놓을 자리와 놓지 않을 자리입니다.</Card>
+  <Card href="#glass-surface" title="Glass Surface">유리판을 직접 만드는 컴포넌트입니다.</Card>
+</Cards>

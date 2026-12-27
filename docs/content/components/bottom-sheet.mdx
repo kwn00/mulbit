@@ -1,0 +1,141 @@
+---
+title: Bottom Sheet
+description: 화면 아래에서 올라와 내용이나 고를 것을 보여주는 판입니다.
+keywords: ["바텀시트", "바텀 시트", "시트", "드로어", "하단 시트", "액션 시트", "bottom sheet", "drawer", "snap point"]
+---
+
+<Example name="bottom-sheet/preview" bg="leaf" />
+
+<UseWhen
+  use={["휴대폰에서 화면을 떠나지 않고 고르거나 입력하게 할 때", "지도처럼 뒤 화면과 함께 보는 내용을 끌어 올리게 할 때"]}
+  avoid={["넓은 화면일 때: 손보다 눈이 먼저 닿는 가운데에 Dialog를 띄우세요", "되돌리기 어려운 일을 확인받을 때: Alert Dialog를 쓰세요", "명령만 몇 개 늘어놓을 때: Menu를 쓰세요"]}
+/>
+
+## Usage
+
+```tsx
+import { ActionButton, BottomSheet } from "mulbit";
+
+<BottomSheet.Root>
+  <BottomSheet.Trigger render={<ActionButton>정렬</ActionButton>} />
+  <BottomSheet.Content title="정렬">
+    <BottomSheet.Body>…</BottomSheet.Body>
+    <BottomSheet.Footer>
+      <BottomSheet.Close render={<ActionButton size="large">적용하기</ActionButton>} />
+    </BottomSheet.Footer>
+  </BottomSheet.Content>
+</BottomSheet.Root>;
+```
+
+시트의 높이는 내용이 정합니다. 화면보다 길어지면 `BottomSheet.Body`만 스크롤하고, 맨 위까지 올린 뒤 더 당기면 시트가 손가락을 따라 내려옵니다.
+
+## Examples
+
+### Snap points
+
+`snapPoints`에 멈출 높이를 낮은 것부터 적습니다. `0.5`처럼 1 이하의 수는 화면 높이의 비율이고, 길이는 `"320px"`처럼 문자열로 적습니다. 시트는 첫 번째 높이로 열리고, 버튼은 어느 높이에서나 보입니다.
+
+<Example name="bottom-sheet/snap-points" bg="reef" />
+
+지금 높이를 직접 관리하려면 `snapPoint`와 `onSnapPointChange`를 함께 쓰세요. 멈출 곳이 셋을 넘으면 어디에 멈출지 짐작하기 어려우므로 둘이나 셋을 권장합니다.
+
+### Modeless
+
+지도처럼 뒤 화면을 만지면서 함께 보는 내용이라면 `modal={false}`로 둡니다. 뒤를 덮는 막이 없고 뒤 화면을 스크롤하거나 누를 수 있습니다. 바깥을 눌러도 닫히지 않도록 `disablePointerDismissal`도 지정하세요. 시트를 연 채로 다른 장소를 골라 보세요.
+
+<Example name="bottom-sheet/modeless" bg="reef" height={440} />
+
+### Controlled
+
+고른 값을 적용할 때 닫히도록 `open`을 직접 바꿉니다. 고르는 동안의 값을 따로 두면 그냥 닫았을 때 아무것도 바뀌지 않습니다.
+
+<Example name="bottom-sheet/controlled" bg="mist" height={400} />
+
+### Form
+
+`BottomSheet.Body`와 `BottomSheet.Footer`를 `<form>`으로 감쌀 수 있습니다. 화면 자판이 올라오면 시트도 그 위로 올라가고 입력하는 칸이 보이는 자리로 옵니다. 쓰던 내용이 있을 때 실수로 닫히지 않게 하려면 `onOpenChange`에서 `details.reason`을 보고 `details.cancel()`을 부르세요.
+
+<Example name="bottom-sheet/form" bg="dawn" />
+
+## Guidelines
+
+### 한 번에 하나만 묻기
+
+시트는 잠깐 올라왔다 내려가는 자리입니다. 여러 가지를 모아두면 무엇을 하러 열었는지 잊게 되고 적용 버튼이 어디까지 바꾸는지도 알 수 없습니다. 설정이 여럿이면 화면으로 만드세요.
+
+<DoDont
+  do="제목과 내용, 버튼이 모두 정렬 하나에 관한 것입니다."
+  dont="서로 다른 설정이 섞여 있어 제목조차 붙이기 어렵습니다."
+  doExample="bottom-sheet/do-one-question"
+  dontExample="bottom-sheet/dont-many-questions"
+  bg="leaf"
+/>
+
+### 닫을 수 있는 버튼 남겨 두기
+
+쓸어내리는 동작은 스크린 리더나 스위치 장치로는 하기 어렵습니다. `showCloseButton={false}`로 닫기 버튼을 뺐다면 `BottomSheet.Footer`에 `BottomSheet.Close`를 두세요.
+
+### 버튼은 크게 두기
+
+시트의 버튼은 엄지로 누릅니다. `size="large"`를 쓰고 두 개까지만 놓으세요. 다음으로 나아가는 버튼이 마지막입니다.
+
+## Bottom Sheet vs. Dialog
+
+같은 내용이라도 휴대폰에서는 Bottom Sheet, 넓은 화면에서는 Dialog가 낫습니다. 부분의 이름이 같아서 [화면 너비에 따라 바꿔 그릴 수](#dialog--small-screens) 있습니다. Alert Dialog까지 견준 표는 [Dialog](#dialog--dialog-vs-alert-dialog-vs-bottom-sheet) 페이지에 있습니다.
+
+## Props
+
+### BottomSheet.Root
+
+열린 상태와 높이를 관리합니다. 화면에 그리는 요소는 없습니다.
+
+<Props of="BottomSheetRootProps" />
+
+### BottomSheet.Trigger
+
+<Props of="BottomSheetTriggerProps" />
+
+트리거가 `BottomSheet.Root` 밖에 있다면 `BottomSheet.createHandle`로 만든 값을 둘의 `handle`에 넘겨 이어줍니다. 쓰는 방법은 [Dialog](#dialog--handle)와 같습니다.
+
+### BottomSheet.Content
+
+유리판입니다. 손잡이는 저절로 그려집니다.
+
+<Props of="BottomSheetContentProps" />
+
+### BottomSheet.Body
+
+길어지면 스크롤하는 영역입니다. `<div>`가 받는 속성을 그대로 받습니다.
+
+<Props of="BottomSheetBodyProps" />
+
+### BottomSheet.Footer
+
+스크롤하는 동안에도 보이는 버튼 자리입니다. `<div>`가 받는 속성을 그대로 받습니다.
+
+<Props of="BottomSheetFooterProps" />
+
+### BottomSheet.Close
+
+누르면 시트를 닫습니다. 다른 버튼으로 그리려면 `render`에 넘기세요.
+
+<Props of="BottomSheetCloseProps" />
+
+## Accessibility
+
+| 키 | 하는 일 |
+| --- | --- |
+| <kbd>Tab</kbd> <kbd>Shift</kbd>+<kbd>Tab</kbd> | 시트 안의 요소를 오갑니다. 끝에서 처음으로 이어집니다 |
+| <kbd>↑</kbd> <kbd>→</kbd> | 손잡이에서 한 단계 높입니다 |
+| <kbd>↓</kbd> <kbd>←</kbd> | 손잡이에서 한 단계 낮춥니다 |
+| <kbd>Home</kbd> <kbd>End</kbd> | 가장 낮게, 가장 높게 바꿉니다 |
+| <kbd>Esc</kbd> | 시트를 닫습니다 |
+
+- 멈출 높이가 둘 이상이면 손잡이는 "크기 조절"이라는 이름의 슬라이더로 읽힙니다. 끌기 어려운 사람은 눌러서 다음 높이로 바꿀 수 있습니다. 높이가 하나뿐이면 손잡이는 그림일 뿐이라 읽히지 않습니다.
+- 열리면 초점이 시트 자체로 갑니다. 입력하는 칸이 있어도 자판이 먼저 올라오지 않으므로 무엇이 열렸는지 볼 수 있습니다. 닫히면 열었던 버튼으로 돌아가고, 그 버튼이 사라졌다면 버튼을 둘러싼 가장 가까운 요소나 `<main>`으로 갑니다.
+- `title`은 시트의 이름으로, `description`은 설명으로 읽힙니다. 제목을 두지 않는다면 `aria-label`이 꼭 필요합니다.
+- 움직임을 줄이도록 설정한 사람에게는 미끄러져 올라오지 않고 그 자리에서 나타납니다.
+
+## Specification
+
+<Spec recipe="bottom-sheet" />

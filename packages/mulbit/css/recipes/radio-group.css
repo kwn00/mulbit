@@ -1,0 +1,245 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-radio-group__root {
+      min-width: 0;
+      margin-block: var(--mulbit-dimension-x1);
+      flex-direction: column;
+      align-items: flex-start;
+      display: flex;
+    }
+
+    .mulbit-radio-group__item {
+      max-width: 100%;
+      color: var(--mulbit-color-fg-neutral);
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+      align-items: flex-start;
+      display: inline-flex;
+      position: relative;
+    }
+
+    .mulbit-radio-group__item:has([data-readonly]) {
+      cursor: default;
+    }
+
+    .mulbit-radio-group__item:has([data-disabled]) {
+      color: var(--mulbit-color-fg-disabled);
+      cursor: not-allowed;
+    }
+
+    .mulbit-radio-group__control {
+      outline-offset: 2px;
+      --mulbit-radio-rest: var(--mulbit-color-bg-on-glass-weak);
+      --mulbit-radio-edge: var(--mulbit-color-fg-neutral-subtle);
+      width: var(--mulbit-radio-size);
+      height: var(--mulbit-radio-size);
+      border-radius: var(--mulbit-radius-full);
+      background: var(--mulbit-radio-rest);
+      box-shadow: inset 0 0 0 1.25px var(--mulbit-radio-edge);
+      cursor: inherit;
+      transition: scale var(--mulbit-duration-press) var(--mulbit-easing-standard), background-color var(--mulbit-duration-color) var(--mulbit-easing-standard), box-shadow var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      outline: 2px solid #0000;
+      flex-shrink: 0;
+      place-items: center;
+      display: inline-grid;
+      position: relative;
+    }
+
+    .mulbit-radio-group__control:focus-visible {
+      outline-color: var(--mulbit-color-stroke-focus-ring);
+      outline-width: 2px;
+      outline-style: solid;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-radio-group__control {
+        outline-width: 0;
+      }
+
+      .mulbit-radio-group__control:focus-visible {
+        outline-width: 2px;
+        outline-color: highlight;
+      }
+    }
+
+    .mulbit-radio-group__control:after {
+      content: "";
+      width: max(100%, var(--mulbit-dimension-touch-target));
+      height: max(100%, var(--mulbit-dimension-touch-target));
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    label > .mulbit-radio-group__control {
+      margin-block: calc((1lh - var(--mulbit-radio-size)) / 2);
+    }
+
+    .mulbit-radio-group__control:is([data-invalid], [aria-invalid="true"]) {
+      --mulbit-radio-edge: var(--mulbit-color-stroke-critical-solid);
+    }
+
+    .mulbit-radio-group__control:is([data-checked], [aria-checked="true"]) {
+      background: var(--mulbit-radio-fill);
+      --mulbit-radio-edge: transparent;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      label:hover:not(:has([data-disabled], [data-readonly])) .mulbit-radio-group__control, .mulbit-radio-group__control:hover:not([data-disabled], [data-readonly]) {
+        --mulbit-radio-rest: var(--mulbit-color-bg-on-glass-weak-pressed);
+        --mulbit-radio-fill: var(--mulbit-radio-fill-pressed);
+      }
+    }
+
+    label:active:not(:has([data-disabled], [data-readonly], a:active, button:active)) .mulbit-radio-group__control, .mulbit-radio-group__control:active:not([data-disabled], [data-readonly]) {
+      --mulbit-radio-rest: var(--mulbit-color-bg-on-glass-weak-pressed);
+      --mulbit-radio-fill: var(--mulbit-radio-fill-pressed);
+      scale: .9;
+    }
+
+    .mulbit-radio-group__control[data-disabled] {
+      opacity: .45;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      label:active:not(:has([data-disabled], [data-readonly], a:active, button:active)) .mulbit-radio-group__control, .mulbit-radio-group__control:active:not([data-disabled], [data-readonly]) {
+        scale: 1;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-radio-group__control {
+        border: 1px solid buttontext;
+        outline-width: 0;
+      }
+
+      .mulbit-radio-group__control:focus-visible {
+        outline-width: 2px;
+        outline-color: highlight;
+      }
+
+      .mulbit-radio-group__control:is([data-invalid], [aria-invalid="true"]) {
+        border: 2px dashed buttontext;
+      }
+
+      .mulbit-radio-group__control:is([data-checked], [aria-checked="true"]) {
+        background: highlight;
+        border-color: highlight;
+      }
+    }
+
+    .mulbit-radio-group__dot {
+      border-radius: var(--mulbit-radius-full);
+      background: var(--mulbit-radio-ink);
+      transition: scale var(--mulbit-duration-d3) var(--mulbit-easing-exit);
+      scale: 0;
+    }
+
+    .mulbit-radio-group__dot:is([data-checked], [aria-checked="true"]) {
+      transition: scale var(--mulbit-duration-morph) var(--mulbit-easing-liquid);
+      scale: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mulbit-radio-group__dot {
+        transition: none;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-radio-group__dot {
+        background: highlighttext;
+      }
+    }
+
+    .mulbit-radio-group__text {
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      display: flex;
+    }
+
+    .mulbit-radio-group__description {
+      font-size: var(--mulbit-font-size-t3);
+      line-height: var(--mulbit-line-height-t3);
+      font-weight: var(--mulbit-font-weight-regular);
+      color: var(--mulbit-color-fg-neutral-muted);
+      text-wrap: pretty;
+    }
+
+    .mulbit-glass .mulbit-radio-group__description {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    label:has([data-disabled]) .mulbit-radio-group__description {
+      color: inherit;
+    }
+
+    .mulbit-radio-group__root--size_medium {
+      row-gap: var(--mulbit-dimension-x5);
+    }
+
+    .mulbit-radio-group__item--size_medium {
+      gap: var(--mulbit-dimension-x3);
+      font-size: var(--mulbit-font-size-t5);
+      line-height: var(--mulbit-line-height-t5);
+      font-weight: var(--mulbit-font-weight-regular);
+    }
+
+    .mulbit-radio-group__control--size_medium {
+      --mulbit-radio-size: 22px;
+    }
+
+    .mulbit-radio-group__dot--size_medium {
+      width: 10px;
+      height: 10px;
+    }
+
+    .mulbit-radio-group__root--size_large {
+      row-gap: var(--mulbit-dimension-x4_5);
+    }
+
+    .mulbit-radio-group__item--size_large {
+      gap: var(--mulbit-dimension-x2);
+      font-size: var(--mulbit-font-size-t6);
+      line-height: var(--mulbit-line-height-t6);
+      font-weight: var(--mulbit-font-weight-regular);
+    }
+
+    .mulbit-radio-group__control--size_large {
+      --mulbit-radio-size: 26px;
+    }
+
+    .mulbit-radio-group__dot--size_large {
+      width: 12px;
+      height: 12px;
+    }
+
+    .mulbit-radio-group__control--tone_brand {
+      --mulbit-radio-fill: var(--mulbit-color-bg-brand-solid);
+      --mulbit-radio-fill-pressed: var(--mulbit-color-bg-brand-solid-pressed);
+      --mulbit-radio-ink: var(--mulbit-color-fg-on-brand-solid);
+    }
+
+    .mulbit-radio-group__control--tone_neutral {
+      --mulbit-radio-fill: var(--mulbit-color-bg-neutral-solid);
+      --mulbit-radio-fill-pressed: var(--mulbit-color-bg-neutral-solid-pressed);
+      --mulbit-radio-ink: var(--mulbit-color-fg-on-neutral-solid);
+    }
+
+    .mulbit-radio-group__root--orientation_horizontal {
+      column-gap: var(--mulbit-dimension-x6);
+      flex-flow: wrap;
+    }
+  }
+}
+
+@layer utilities;

@@ -1,0 +1,9 @@
+ToggleButtonProps:
+  prefixIcon: 라벨 앞의 아이콘. Avatar나 사진, 이모지는 제 너비로 놓입니다.
+  icon: 라벨 대신 놓이는 아이콘. `aria-label`이 꼭 필요합니다.
+  pressedIcon: 켜져 있는 동안 원래 아이콘을 대신하는 아이콘. 선으로 된 하트를 채운 하트로 바꿀 때 씁니다.
+  variant: '`filled`는 카드와 유리 안에, `glass`는 사진이나 지도 위에 씁니다.'
+  tone: 켜졌을 때의 색
+  pressed: 켜져 있는지. 직접 관리할 때 씁니다.
+  defaultPressed: 처음에 켜져 있는지. 이후는 컴포넌트가 관리합니다.
+  onPressedChange: 켜거나 끌 때 불립니다. 새 상태가 첫 번째 인자입니다.

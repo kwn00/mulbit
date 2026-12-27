@@ -1,0 +1,18 @@
+SliderProps:
+  value: '현재 값. 숫자 하나 또는 `[시작, 끝]`. 직접 관리할 때 씁니다.'
+  defaultValue: '처음 값. 숫자 하나 또는 `[시작, 끝]`. 이후는 컴포넌트가 관리합니다.'
+  onValueChange: 손잡이가 움직이는 동안 계속 불립니다. 새 값이 첫 번째 인자입니다.
+  onValueCommitted: 손잡이를 놓았을 때 한 번, 키보드로는 누를 때마다 불립니다. 저장할 때 씁니다.
+  min: 가장 작은 값
+  max: 가장 큰 값
+  step: 한 번에 움직이는 만큼
+  format: '값을 적고 읽는 방법. `{ style: "percent" }`처럼 `Intl.NumberFormat`의 옵션을 씁니다.'
+  showValue: 이름 줄 끝에 지금 값을 보여줍니다.
+  marks: '트랙 위에 표시할 자리. `{ value, label }`의 배열이고 `label`은 없어도 됩니다. 글자로 된 `label`은 손잡이가 그 자리에 있을 때 숫자를 대신합니다.'
+  required: 필수라는 표시를 붙입니다.
+  tone: 채워진 부분의 색
+  largeStep: '`Shift`와 방향키, `Page Up`과 `Page Down`으로 움직이는 만큼'
+  minStepsBetweenValues: 구간의 두 값 사이에 둘 가장 적은 단계 수
+  thumbCollisionBehavior: '두 손잡이가 만났을 때. `push`는 밀고, `swap`은 자리를 바꾸고, `none`은 멈춥니다.'
+  locale: '숫자를 적는 언어. 지정하지 않으면 사용자의 환경을 따르고, 서버에서는 `en-US`입니다.'
+  form: 폼 밖에 있을 때 속할 폼의 `id`

@@ -1,0 +1,39 @@
+kind: Tokens
+metadata:
+  id: typography
+  name: Typography
+  description: 글자 크기, 줄 높이, 굵기입니다. rem이라 사용자의 글자 크기 설정을 따릅니다.
+collection: global
+tokens:
+  font-family.sans: { default: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Segoe UI\", Roboto, sans-serif" }
+  font-family.mono: { default: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" }
+  font-size.t1: { default: 0.6875rem }
+  font-size.t2: { default: 0.75rem }
+  font-size.t3: { default: 0.8125rem }
+  font-size.t4: { default: 0.875rem }
+  font-size.t5: { default: 1rem }
+  font-size.t6: { default: 1.125rem }
+  font-size.t7: { default: 1.25rem }
+  font-size.t8: { default: 1.375rem }
+  font-size.t9: { default: 1.5rem }
+  font-size.t10: { default: 1.75rem }
+  font-size.t11: { default: 2rem }
+  font-size.t12: { default: 2.5rem }
+  font-size.t13: { default: 3rem }
+  line-height.t1: { default: 0.9375rem }
+  line-height.t2: { default: 1rem }
+  line-height.t3: { default: 1.125rem }
+  line-height.t4: { default: 1.25rem }
+  line-height.t5: { default: 1.5rem }
+  line-height.t6: { default: 1.625rem }
+  line-height.t7: { default: 1.75rem }
+  line-height.t8: { default: 1.875rem }
+  line-height.t9: { default: 2rem }
+  line-height.t10: { default: 2.375rem }
+  line-height.t11: { default: 2.625rem }
+  line-height.t12: { default: 3.125rem }
+  line-height.t13: { default: 3.625rem }
+  font-weight.regular: { default: 400 }
+  font-weight.medium: { default: 500 }
+  font-weight.semibold: { default: 600 }
+  font-weight.bold: { default: 700 }

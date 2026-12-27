@@ -1,0 +1,5 @@
+FloatingActionButtonProps:
+  icon: 무엇을 하는 버튼인지 나타내는 아이콘
+  label: 한두 단어로 쓴 행동의 이름. 없으면 `aria-label`이 꼭 필요합니다.
+  extended: 라벨을 펴서 보여줍니다. `false`면 동그란 아이콘만 남고, 라벨은 이름으로만 읽힙니다.
+  tone: 유리의 색. `glass`는 투명한 유리입니다.

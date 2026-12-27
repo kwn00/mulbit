@@ -1,0 +1,26 @@
+BottomSheetRootProps:
+  snapPoints: '멈출 수 있는 높이를 낮은 것부터 적습니다. `0.5`는 화면의 절반, `"320px"`은 길이입니다. 첫 번째 높이로 열리고, 지정하지 않으면 내용만큼 높아집니다.'
+  snapPoint: 지금 높이. 직접 관리할 때 씁니다.
+  defaultSnapPoint: 처음 높이. 지정하지 않으면 `snapPoints`의 첫 번째입니다.
+  onSnapPointChange: 높이가 바뀔 때 불립니다. 새 높이가 첫 번째 인자입니다.
+  open: 열려 있는지. 직접 관리할 때 씁니다.
+  defaultOpen: 처음부터 열어 둡니다. 이후는 컴포넌트가 관리합니다.
+  onOpenChange: '열리거나 닫히려 할 때 불립니다. 두 번째 인자의 `reason`에 이유가 있고, `cancel()`을 부르면 바뀌지 않습니다. 쓸어내렸을 때는 `"swipe"`입니다.'
+  onOpenChangeComplete: 열리거나 닫히는 움직임이 끝난 뒤 불립니다.
+  modal: '열려 있는 동안 뒤 화면의 스크롤과 조작을 막습니다. `"trap-focus"`는 초점만 가두고, `false`면 아무것도 막지 않습니다. 두 값에서는 뒤를 덮는 막도 그리지 않습니다.'
+  disablePointerDismissal: '바깥을 눌러도 닫히지 않게 합니다. `modal={false}`일 때는 초점이 밖으로 나가도 닫히지 않습니다. 쓸어내려 닫는 것은 막지 않습니다.'
+  actionsRef: 코드로 닫을 때 쓰는 `close()`와 `unmount()`를 받는 ref
+  handle: '`BottomSheet.Root` 밖에 있는 트리거와 이어주는 값. `BottomSheet.createHandle`로 만듭니다.'
+  triggerId: 트리거가 여럿일 때 `open`으로 연 시트가 이어질 트리거의 `id`
+  defaultTriggerId: 트리거가 여럿일 때 `defaultOpen`으로 연 시트가 이어질 트리거의 `id`
+  children: 트리거와 내용. 함수로 넘기면 트리거의 `payload`를 받습니다.
+BottomSheetTriggerProps:
+  handle: '떨어져 있는 `BottomSheet.Root`와 이어주는 값. 그쪽과 같은 것을 넘깁니다.'
+  payload: 시트를 열 때 함께 넘기는 값
+  id: 트리거의 `id`. 트리거가 여럿일 때 `triggerId`로 가리킵니다.
+BottomSheetContentProps:
+  title: 무엇에 관한 시트인지. 스크린 리더에는 시트의 이름이 됩니다. 두지 않는다면 `aria-label`이 꼭 필요합니다.
+  description: 제목 아래의 설명. 스크린 리더는 이름에 이어 읽습니다.
+  showCloseButton: 모서리에 닫기 버튼을 보여줍니다. 스크린 리더로는 쓸어내려 닫을 수 없으므로 켜 두는 것을 권장합니다.
+  initialFocus: 열릴 때 초점이 갈 곳. 지정하지 않으면 시트 자체입니다.
+  finalFocus: 닫힌 뒤 초점이 갈 곳. 지정하지 않으면 트리거로, 트리거가 사라졌다면 그것을 둘러싼 가장 가까운 요소나 `<main>`으로 갑니다.

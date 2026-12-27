@@ -1,0 +1,172 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-alert-dialog__backdrop {
+      background: var(--mulbit-color-bg-overlay);
+      opacity: 1;
+      min-height: 100dvh;
+      transition: opacity var(--mulbit-duration-enter) var(--mulbit-easing-enter);
+      z-index: var(--mulbit-z-index-overlay);
+      position: fixed;
+      inset: 0;
+    }
+
+    .mulbit-alert-dialog__backdrop[data-starting-style] {
+      opacity: 0;
+    }
+
+    .mulbit-alert-dialog__backdrop[data-ending-style] {
+      opacity: 0;
+      transition: opacity var(--mulbit-duration-exit) var(--mulbit-easing-exit);
+    }
+
+    [data-base-ui-portal] [data-base-ui-portal] > .mulbit-alert-dialog__backdrop {
+      z-index: var(--mulbit-z-index-popup);
+    }
+
+    .mulbit-alert-dialog__viewport {
+      z-index: var(--mulbit-z-index-overlay);
+      padding-block: max(var(--mulbit-dimension-x4), env(safe-area-inset-top)) max(var(--mulbit-dimension-x4), env(safe-area-inset-bottom));
+      padding-inline: max(var(--mulbit-dimension-x4), env(safe-area-inset-left), env(safe-area-inset-right));
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+      place-items: center;
+      display: grid;
+      position: fixed;
+      inset: 0;
+    }
+
+    [data-base-ui-portal] [data-base-ui-portal] > .mulbit-alert-dialog__viewport {
+      z-index: var(--mulbit-z-index-popup);
+    }
+
+    .mulbit-alert-dialog__viewport[hidden] {
+      display: none;
+    }
+
+    .mulbit-alert-dialog__popup {
+      opacity: 1;
+      transition: opacity var(--mulbit-duration-enter) var(--mulbit-easing-enter), scale var(--mulbit-duration-enter) var(--mulbit-easing-enter);
+      gap: var(--mulbit-dimension-x5);
+      width: 100%;
+      max-height: 100%;
+      padding-top: var(--mulbit-dimension-x6);
+      padding-bottom: var(--mulbit-dimension-x3);
+      border-radius: var(--mulbit-radius-r8);
+      outline: none;
+      flex-direction: column;
+      display: flex;
+    }
+
+    .mulbit-alert-dialog__popup[data-starting-style] {
+      opacity: 0;
+      scale: var(--mulbit-scale-enter);
+    }
+
+    .mulbit-alert-dialog__popup[data-ending-style] {
+      opacity: 0;
+      scale: var(--mulbit-scale-enter);
+      transition: opacity var(--mulbit-duration-exit) var(--mulbit-easing-exit), scale var(--mulbit-duration-exit) var(--mulbit-easing-exit);
+    }
+
+    .mulbit-alert-dialog__popup[data-instant] {
+      transition-duration: 0s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mulbit-alert-dialog__popup[data-starting-style], .mulbit-alert-dialog__popup[data-ending-style] {
+        scale: none;
+      }
+    }
+
+    .mulbit-alert-dialog__text {
+      outline-offset: -2px;
+      overscroll-behavior: contain;
+      min-height: 0;
+      scroll-padding-block: var(--mulbit-dimension-x8);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      scrollbar-width: thin;
+      scrollbar-color: var(--mulbit-color-fg-disabled) transparent;
+      padding-block: var(--mulbit-dimension-x1);
+      margin-block: calc(var(--mulbit-dimension-x1) * -1);
+      padding-inline: var(--mulbit-dimension-x3);
+      margin-inline: calc(var(--mulbit-dimension-x6) - var(--mulbit-dimension-x3));
+      border-radius: var(--mulbit-radius-r3);
+      gap: var(--mulbit-dimension-spacing-y-between-text);
+      outline: 2px solid #0000;
+      flex-direction: column;
+      flex: 0 auto;
+      display: flex;
+      overflow: hidden auto;
+    }
+
+    .mulbit-alert-dialog__text:focus-visible {
+      outline-color: var(--mulbit-color-stroke-focus-ring);
+      outline-width: 2px;
+      outline-style: solid;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-alert-dialog__text {
+        outline: none;
+      }
+
+      .mulbit-alert-dialog__text:focus-visible {
+        outline: 2px solid highlight;
+      }
+    }
+
+    .mulbit-alert-dialog__text[data-overflow] {
+      -webkit-mask: linear-gradient(transparent, #000 var(--mulbit-edge-start, 0px), #000 calc(100% - var(--mulbit-edge-end, 0px)), transparent);
+      mask: linear-gradient(transparent, #000 var(--mulbit-edge-start, 0px), #000 calc(100% - var(--mulbit-edge-end, 0px)), transparent);
+    }
+
+    .mulbit-alert-dialog__title {
+      font-size: var(--mulbit-font-size-t6);
+      line-height: var(--mulbit-line-height-t6);
+      font-weight: var(--mulbit-font-weight-bold);
+      color: var(--mulbit-color-fg-on-glass);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+      margin: 0;
+    }
+
+    .mulbit-alert-dialog__description {
+      font-size: var(--mulbit-font-size-t5);
+      line-height: var(--mulbit-line-height-t5);
+      font-weight: var(--mulbit-font-weight-regular);
+      color: var(--mulbit-color-fg-on-glass-muted);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+      margin: 0;
+    }
+
+    .mulbit-alert-dialog__footer {
+      gap: var(--mulbit-dimension-x2);
+      padding-inline: var(--mulbit-dimension-x3);
+      flex-wrap: wrap-reverse;
+      flex-shrink: 0;
+      display: flex;
+    }
+
+    .mulbit-alert-dialog__footer > :nth-child(n) {
+      flex: 1 1 calc(50% - var(--mulbit-dimension-x2) / 2);
+      min-width: fit-content;
+    }
+
+    .mulbit-alert-dialog__popup--size_small {
+      max-width: 320px;
+    }
+
+    .mulbit-alert-dialog__popup--size_medium {
+      max-width: 440px;
+    }
+  }
+}
+
+@layer utilities;

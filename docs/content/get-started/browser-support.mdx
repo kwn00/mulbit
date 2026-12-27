@@ -1,0 +1,52 @@
+---
+title: Browser Support
+description: 브라우저마다 유리가 어떻게 보이는지, 무엇이 대신하는지 설명합니다.
+keywords: ["브라우저", "지원", "Safari", "사파리", "Firefox", "Chrome", "호환성"]
+---
+
+굴절은 Chromium 계열 브라우저만 그릴 수 있습니다. 나머지 브라우저에서도 흐림, 색, 빛은 그대로라서 유리로 보입니다. 레이아웃과 글자의 대비는 어디서나 같습니다.
+
+| 브라우저 | 흐림과 색 | 테두리의 빛 | 굴절 |
+| --- | --- | --- | --- |
+| Chrome, Edge, 삼성 인터넷 등 Chromium 109 이상 | <Yes /> | <Yes /> | <Yes /> |
+| Safari 16.4 이상, iOS의 모든 브라우저 | <Yes /> | <Yes /> | |
+| Firefox 121 이상 | <Yes /> | <Yes /> | |
+
+<Note title="확인한 범위">
+  자동 테스트는 Chromium에서 돌아갑니다. Safari와 Firefox는 같은 스타일을 쓰되 굴절만 빠지도록 만들었지만, 실제 기기에서 확인하지는 못했습니다. 출시 전에 대상 기기에서 확인해 주세요. Safari 17 이하에서는 어두운 페이지 안의 밝은 [`ThemeScope`](#theming--part-of-a-page)에 놓인 유리가 조금 어둡게 보일 수 있습니다.
+</Note>
+
+## Fallbacks
+
+아래 상황에서는 컴포넌트가 스스로 모습을 바꿉니다. 따로 할 일은 없습니다.
+
+| 상황 | 유리가 바뀌는 모습 |
+| --- | --- |
+| 굴절을 못 그리는 브라우저 | 더 흐린 유리 |
+| 배경 필터가 없는 브라우저 | 불투명한 면과 테두리 |
+| 투명도 줄이기를 켠 사용자 | 불투명한 면과 테두리 |
+| 대비 높이기를 켠 사용자 | 불투명한 면과 테두리 |
+| 강제 색상 모드(Windows 고대비) | 시스템 색과 테두리 |
+| 모션 줄이기를 켠 사용자 | 움직임 없이 서서히 나타남 |
+
+## Turning it off
+
+사용자의 설정과 별개로 앱에서 직접 끌 수 있습니다. `<html>`이나 일부 영역에 속성을 붙이세요. 사양이 낮은 기기를 위한 설정을 만들 때 쓰기 좋습니다.
+
+```html
+<!-- 굴절만 끄기: 흐린 유리 -->
+<html data-mulbit-refraction="off">
+
+<!-- 유리를 모두 끄기: 불투명한 면 -->
+<html data-mulbit-transparency="reduced">
+```
+
+<Example name="browser-support/compare" bg="dawn" height={320} />
+
+일부 영역에 붙인 속성은 그 안에서 열린 Dialog와 메뉴에는 닿지 않습니다. `<body>` 끝에 그려지기 때문입니다. 화면이 그려진 뒤에 일부 영역의 속성을 바꿀 때는 [`refreshLenses()`](#inclusive-design--in-app-setting)도 불러야 합니다. `<html>`에 붙이면 둘 다 신경 쓰지 않아도 됩니다.
+
+## Content Security Policy
+
+굴절에 쓰는 이미지는 브라우저 안에서 만들어 `data:` 주소로 넘깁니다. CSP를 쓴다면 `img-src`에 `data:`를 허용하세요. 막혀 있으면 굴절 없이 흐린 유리로 보입니다.
+
+테마를 먼저 적용하는 [`getThemeScript()`](#theming--color-mode-switch)는 인라인 스크립트입니다. `script-src`에 nonce를 쓴다면 같은 값을 `<script nonce={nonce}>`로 넘기세요.

@@ -1,0 +1,11 @@
+import { Card, Text } from "mulbit";
+
+export default function DoKeepWords() {
+  return (
+    <Card style={{ width: 232 }}>
+      <Text as="h3" textStyle="t7" weight="bold">
+        바다거북을 만나면 멀리서 지켜봐 주세요
+      </Text>
+    </Card>
+  );
+}

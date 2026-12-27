@@ -1,0 +1,8 @@
+ResultSectionProps:
+  size: 글자와 여백의 크기. `large`는 화면 전체에, `medium`은 카드나 시트 안에 씁니다.
+  asset: 그림이나 아이콘. 꾸밈이므로 뜻은 제목에도 담아야 합니다.
+  title: 무슨 일이 있었는지, 무엇이 없는지
+  description: 왜 그런지, 무엇을 하면 되는지
+  primaryAction: 다음에 할 일. `<ActionButton>`을 넣습니다.
+  secondaryAction: '다른 길. `<ActionButton variant="ghost">`를 넣습니다.'
+  headingLevel: 제목이 페이지에서 몇 번째 수준인지. 1부터 6까지입니다.

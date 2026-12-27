@@ -1,0 +1,140 @@
+---
+title: Quantity Picker
+description: 작은 수를 버튼으로 하나씩 늘리고 줄입니다.
+keywords: ["수량 선택", "수량", "개수", "인원", "스테퍼", "숫자 입력", "quantity", "stepper", "number input"]
+---
+
+<Example name="quantity-picker/preview" />
+
+<UseWhen
+  use={["수량이나 인원처럼 작은 수를 한둘씩 조절할 때", "정확한 수가 필요하고 대부분 처음 값 가까이에서 정해질 때"]}
+  avoid={["나이, 금액, 연도처럼 큰 수를 받을 때: Text Field에 적게 하세요", "대략의 정도를 고를 때: Slider를 쓰세요", "정해진 몇 가지 수에서 고를 때: Segmented Control이나 Select를 쓰세요"]}
+/>
+
+## Usage
+
+```tsx
+import { QuantityPicker } from "mulbit";
+
+<QuantityPicker label="수량" name="count" min={1} max={10} />
+```
+
+값은 언제나 `min`과 `max` 사이의 수입니다. 처음 값을 주지 않으면 `min`에서 시작하고, `min`을 주지 않으면 0입니다. `step`과 `min`이 정수라면 소수를 적어도 정수로 바뀝니다.
+
+## Examples
+
+### Range
+
+끝에 닿으면 더 갈 수 없는 쪽 버튼이 멈춥니다. 까닭을 알 수 있도록 한계를 `description`에 적어주세요. 가운데 숫자는 직접 고쳐 쓸 수도 있고, 범위를 벗어난 수는 필드를 떠날 때 가까운 끝으로 맞춰집니다.
+
+<Example name="quantity-picker/range" height={240} />
+
+### Step
+
+한 번에 바뀌는 크기를 `step`으로 정합니다. 묶음으로만 팔거나 단위가 정해져 있을 때 씁니다. 직접 적은 수는 단위에 맞춰지지 않으므로 제출할 때 한 번 더 확인하세요. 반 개씩 팔 때는 `step={0.5}`를 주면 소수도 받습니다. <kbd>Shift</kbd>와 방향키로는 열 단계씩 바뀌고, 다른 크기를 원하면 `largeStep`으로 정합니다.
+
+<Example name="quantity-picker/step" height={240} />
+
+### Controlled
+
+수량에 따라 금액이 바뀐다면 `value`와 `onValueChange`로 관리하세요. 적는 동안에도 불리지만 숫자를 모두 지웠을 때는 불리지 않으므로 빈 값을 걱정하지 않아도 됩니다.
+
+<Example name="quantity-picker/controlled" height={280} />
+
+### Removing at zero
+
+0이 "뺀다"는 뜻이라면 0에서 항목을 거두고 되돌릴 방법을 함께 보여주세요. 하나는 있어야 한다면 `min={1}`로 막으세요.
+
+<Example name="quantity-picker/removable" height={220} />
+
+### Variant
+
+`filled`는 카드와 Dialog 안에, `glass`는 사진 위에 떠 있을 때 씁니다.
+
+<Example name="quantity-picker/variants" bg="reef" height={300} />
+
+### Size
+
+`large`는 52px, `medium`은 44px, `small`은 36px입니다. `small`은 목록의 한 줄처럼 좁은 자리에만 쓰세요. 버튼은 작아 보여도 44px 영역으로 눌립니다.
+
+<Example name="quantity-picker/sizes" height={240} />
+
+### Full width
+
+다른 입력 필드와 달리 필요한 만큼만 넓습니다. 다른 필드와 위아래로 쌓을 때만 `fullWidth`로 너비를 맞추세요.
+
+<Example name="quantity-picker/full-width" height={240} />
+
+### Disabled and read-only
+
+`readOnly`는 정해진 수를 보여주고 폼과 함께 보냅니다. `disabled`는 초점이 가지 않고 폼에서도 빠집니다.
+
+<Example name="quantity-picker/states" height={320} />
+
+### Form
+
+`name`을 주면 쉼표나 단위 없이 숫자만 폼에 담기고, 폼을 되돌리면(`reset`) 처음 수로 돌아갑니다. 수량 하나는 스스로 범위를 지키므로, 폼에서는 여러 값이 서로 맞는지를 확인하세요.
+
+<Example name="quantity-picker/form" height={440} />
+
+## Guidelines
+
+### 멀리 가야 하는 수에는 쓰지 않기
+
+버튼을 열 번 넘게 눌러야 한다면 적는 편이 빠릅니다. 나이, 연도, 금액은 `inputMode="numeric"`인 [Text Field](#text-field)로 받으세요.
+
+<DoDont
+  do="네 글자를 적으면 끝납니다."
+  dont="원하는 해까지 버튼을 수십 번 눌러야 합니다."
+  doExample="quantity-picker/do-type-it"
+  dontExample="quantity-picker/dont-step-far"
+/>
+
+### 왜 멈추는지 알려주기
+
+버튼이 갑자기 눌리지 않으면 고장으로 보입니다. 재고나 구매 한도 때문이라면 미리 적어두세요.
+
+<DoDont
+  do="더 늘릴 수 없는 까닭을 바로 알 수 있습니다."
+  dont="왜 두 개에서 멈추는지 알 수 없습니다."
+  doExample="quantity-picker/do-say-limit"
+  dontExample="quantity-picker/dont-silent-limit"
+/>
+
+### 가장 많이 고르는 수에서 시작하기
+
+처음 값은 대부분의 사람이 그대로 두는 수가 좋습니다. 장바구니라면 1, 두 사람이 많이 찾는 숙소라면 2에서 시작하면 누르는 횟수가 줄어듭니다.
+
+## Quantity Picker vs. Slider
+
+| 기준 | Quantity Picker | Slider |
+| --- | --- | --- |
+| 알맞은 값 | 정확해야 하는 작은 수 | 대략이면 되는 정도 |
+| 바꾸는 방법 | 한 번에 한 단계씩 | 끌어서 한 번에 |
+| 범위 | 10 안팎 | 0에서 100처럼 넓은 범위 |
+| 예 | 수량, 인원, 자리 | 소리 크기, 가격 범위, 밝기 |
+
+## Props
+
+<Props of="QuantityPickerProps" />
+
+`className`과 `style`은 이름과 설명까지 감싸는 바깥 요소에, `ref`는 가운데 `<input>`에 붙습니다.
+
+## Accessibility
+
+| 키 | 동작 |
+| --- | --- |
+| <kbd>↑</kbd> <kbd>↓</kbd> | `step`만큼 늘리고 줄입니다 |
+| <kbd>Shift</kbd> + <kbd>↑</kbd> <kbd>↓</kbd> | `largeStep`만큼 늘리고 줄입니다. 기본값은 열 단계이고, 범위가 그보다 짧으면 끝까지 갑니다 |
+| <kbd>Home</kbd> <kbd>End</kbd> | `min`과 `max`로 옮깁니다. `max`가 없으면 <kbd>End</kbd>는 움직이지 않습니다 |
+
+- 키보드 초점은 가운데 숫자에 한 번만 갑니다. 두 버튼은 화살표 키와 하는 일이 같아 <kbd>Tab</kbd>으로는 건너뜁니다.
+- 버튼은 "줄이기", "늘리기"로 읽힙니다. [Theming](#theming)의 `LabelsProvider`로 바꿀 수 있습니다.
+- 목록에 여러 개를 둘 때는 "노지 감귤 3kg 수량"처럼 무엇의 수량인지 `aria-label`에 적어주세요.
+- 버튼을 누르고 있으면 값이 이어서 바뀝니다.
+
+## Specification
+
+<Spec recipe="quantity-picker" />
+
+이름, 설명, 오류의 클래스 이름은 [Field](#field)에 있습니다.

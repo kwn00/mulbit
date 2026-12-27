@@ -1,0 +1,13 @@
+Mulbit
+
+Mulbit is written from scratch. These projects shaped it:
+
+- SEED Design System by Daangn (https://github.com/daangn/seed-design, Apache-2.0): how the system is
+  layered (tokens, recipes, components, documentation), how tokens are named by role, and the manners of
+  its component APIs. No code or brand asset of SEED is included, and Mulbit is not affiliated with or
+  endorsed by Daangn.
+- Pretendard by Kil Hyung-jin (https://github.com/orioncactus/pretendard, SIL Open Font License 1.1) is
+  included unchanged in css/fonts, with its licence.
+- Base UI (https://base-ui.com, MIT) is a dependency and provides the behaviour of the components.
+- Liquid Glass UI by Bilal Abdullah Gürşen (https://github.com/bilalgursen/liquid-glass, MIT): studied for
+  what makes glass look like glass. Mulbit draws it in another way and includes none of its code.

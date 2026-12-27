@@ -1,0 +1,68 @@
+---
+title: Divider
+description: 내용이 바뀌는 자리를 가는 선으로 나눕니다.
+keywords: ["구분선", "디바이더", "선", "나누기", "separator", "hr", "line"]
+---
+
+<Example name="divider/preview" bg="leaf" height={320} />
+
+<UseWhen
+  use={["한 면 안에서 내용의 성격이 바뀔 때", "여백만으로는 어디까지가 한 묶음인지 알기 어려울 때"]}
+  avoid={["목록의 줄 사이를 나눌 때: List의 `inset`이 선을 직접 긋습니다", "메뉴의 항목을 나눌 때: `Menu.Separator`를 쓰세요", "간격을 벌리려고 할 때: Stack의 `gap`을 쓰세요"]}
+/>
+
+## Usage
+
+```tsx
+import { Divider } from "mulbit";
+
+<Divider />
+```
+
+## Examples
+
+### Tone
+
+`weak`는 성격이 다른 구역 사이에, `subtle`은 되풀이되는 줄 사이에 씁니다. 자주 나오는 선이 진하면 글보다 선이 먼저 보입니다.
+
+<Example name="divider/tone" bg="leaf" height={360} />
+
+### Orientation
+
+세로선은 놓인 줄의 높이를 그대로 따릅니다. 높이를 정하지 않아도 옆의 내용만큼 길어집니다. 선은 옅은 반투명이라 유리 위에서도 뒤와 어울립니다.
+
+<Example name="divider/vertical" bg="dusk" />
+
+### Inset
+
+가로선은 양 끝에서 16px, 세로선은 위아래로 4px 떨어집니다. 끝까지 닿는 선은 더 크게 나누는 느낌을 주므로, 이어지는 내용 사이에는 `inset`을 쓰세요.
+
+<Example name="divider/inset" bg="leaf" height={320} />
+
+## Guidelines
+
+### 여백으로 먼저 나누기
+
+간격만 달라도 묶음은 드러납니다. 선은 여백으로 충분하지 않을 때 더하는 것이고, 마지막 내용 뒤에는 나눌 것이 없으므로 긋지 않습니다.
+
+<DoDont
+  do="제목과 시간이 붙어 있고 설명은 떨어져 있어 선이 없어도 나뉩니다."
+  dont="줄마다 선이 있어 무엇이 함께 읽힐 내용인지 드러나지 않습니다."
+  doExample="divider/do-space"
+  dontExample="divider/dont-lines"
+  bg="leaf"
+/>
+
+## Props
+
+<Props of="DividerProps" />
+
+## Accessibility
+
+- `role="separator"`가 있어 스크린 리더가 구분선으로 읽습니다.
+- 꾸미려고 그은 선은 `aria-hidden`을 주어 읽지 않게 하세요. 뜻이 없는 구분선이 되풀이되면 듣는 데 방해가 됩니다.
+- 배경이 아니라 테두리로 그려서 고대비 모드에서도 사라지지 않습니다.
+
+## Specification
+
+<Spec recipe="divider" />
