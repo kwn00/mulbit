@@ -3,7 +3,7 @@
 import { type RefCallback, useCallback, useRef } from "react";
 import { attachDropLens, type Axis, type DropBody, LIFTED, paintDrop } from "./drop-body.ts";
 import { attachGrip, layoutOf, whenAgreed } from "./grip.ts";
-import { createDrop } from "./liquid-drop.ts";
+import { createDrop, type DropFrame } from "./liquid-drop.ts";
 
 const CHOICE = ["data-checked", "data-active", "aria-current", "aria-selected"];
 /** How much smaller the row is seen in the lens, on each side, when it is drawn anew in there. */
@@ -72,6 +72,16 @@ export function useTravellingMark({ chosen, items, axis = "x", reveal = false }:
       /** The items one can choose and their middles along the way, as they were when the mark was last taken up. */
       let row: Array<readonly [item: HTMLElement, middle: number]> = [];
 
+      /**
+       * Whether there is more of the row than room. By the items and not by `scrollWidth`: the mark reaches out over
+       * the last one while it is lifted, and that is no more to scroll to.
+       */
+      const scrolls = () => {
+        if (container.scrollWidth <= container.clientWidth + 1 || getComputedStyle(container).overflowX === "visible") return false;
+        const places = Array.from(items ? container.querySelectorAll<HTMLElement>(items) : [], (item) => placeOf(item, container));
+        if (!places.length) return true;
+        return Math.max(...places.map(({ x, width }) => x + width)) - Math.min(...places.map(({ x }) => x)) > container.clientWidth + 1;
+      };
       const middle = (place: Place) => place[axis] + place[length] / 2;
       const all = () =>
         items
@@ -101,16 +111,35 @@ export function useTravellingMark({ chosen, items, axis = "x", reveal = false }:
         for (const [item, place] of row) if (Math.abs(place - x) < least) [best, least] = [item, Math.abs(place - x)];
         return best;
       };
+      /** A row that scrolls cuts off what is beyond its ends, but not the lens above it: that stops there. */
+      const inSight = (frame: DropFrame): DropFrame => {
+        if (host === container || !scrolls()) return frame;
+        const half = Math.min(body.rest[0], container.clientWidth) / 2;
+        const from = container.scrollLeft + half;
+        const x = Math.min(Math.max(frame.x, from), from + container.clientWidth - half * 2);
+        return x === frame.x ? frame : { ...frame, x, offset: frame.offset + x - frame.x };
+      };
       const drop = createDrop({
         stretch: 0.2,
         pace: 260,
-        paint(frame) {
+        paint(given) {
+          const frame = given && inSight(given);
           paintDrop(body, frame);
           under(frame ? nearest(frame.x) : undefined);
           if (!frame && container.hasAttribute("data-mark")) container.setAttribute("data-mark", "still");
         },
       });
       const [ready, unlens] = lens ? attachDropLens(host, lens, "wide") : [() => {}, () => {}];
+
+      /** How wide the row was when it was measured last, and whether all of the chosen one could be seen then. */
+      let room = 0;
+      let seen = true;
+      const isSeen = ({ x, width }: Place) => x >= container.scrollLeft - 1 && x + width <= container.scrollLeft + container.clientWidth + 1;
+      const show = ({ x, width }: Place, smooth: boolean) =>
+        container.scrollTo({
+          left: x - (container.clientWidth - width) / 2,
+          behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant",
+        });
 
       const measure = (travel: boolean) => {
         const target = container.querySelector<HTMLElement>(chosen);
@@ -134,13 +163,11 @@ export function useTravellingMark({ chosen, items, axis = "x", reveal = false }:
           if (!drop.held) look();
           drop.place(middle(place), true, at![length] / place[length]);
         } else drop.place(middle(place), false);
-        if (reveal && (travel || at === undefined)) {
-          container.scrollTo({
-            left: place.x - (container.clientWidth - place.width) / 2,
-            behavior: travel && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant",
-          });
-        }
+        // Also when the row has become too narrow for it, but not when the reader has scrolled away from it.
+        if (reveal && (travel || at === undefined || (seen && container.clientWidth !== room && !isSeen(place)))) show(place, travel);
         at = place;
+        room = container.clientWidth;
+        seen = isSeen(place);
       };
 
       const sizes = new ResizeObserver(() => measure(false));
@@ -159,11 +186,18 @@ export function useTravellingMark({ chosen, items, axis = "x", reveal = false }:
       watch();
       measure(false);
 
-      const scrolled = () => host.hasAttribute(LIFTED) && set("scroll", container.scrollLeft);
+      const scrolled = () => {
+        if (host.hasAttribute(LIFTED)) set("scroll", container.scrollLeft);
+        if (at) seen = isSeen(at);
+      };
       if (host !== container) container.addEventListener("scroll", scrolled, { passive: true });
+      // Whoever goes through the row with the keyboard has to see where they are.
+      const focused = (event: FocusEvent) => {
+        const item = items && (event.target as Element).closest<HTMLElement>(items);
+        if (item && scrolls() && item.matches(":focus-visible") && !isSeen(placeOf(item, container))) show(placeOf(item, container), true);
+      };
+      if (reveal) container.addEventListener("focusin", focused);
 
-      // The lens reaches out over the last one. That is no more to scroll to.
-      const scrolls = () => container.scrollWidth > container.clientWidth + 1 && getComputedStyle(container).overflowX !== "visible";
       /** How far the finger is from the middle of the mark, where the container starts on the screen, and how large its px are there. */
       let shift = 0;
       let start = 0;
@@ -182,7 +216,10 @@ export function useTravellingMark({ chosen, items, axis = "x", reveal = false }:
             down(event) {
               const target = (event.target as Element).closest<HTMLElement>(items);
               // A row that scrolls has to be able to. There a press only chooses.
-              if (!target || (column ? !isChosen(target) : scrolls())) return false;
+              if (!target) return false;
+              // A mouse that pulls there would drag the link along, with its address on the pointer.
+              const idle = event.pointerType === "mouse" && !column ? "press" : false;
+              if (column ? !isChosen(target) : scrolls()) return idle;
               settle();
               look();
               if (!row.some(([item]) => item === target)) return false;
@@ -196,7 +233,7 @@ export function useTravellingMark({ chosen, items, axis = "x", reveal = false }:
                 shift = placeIn(event) - middle(at);
                 drop.hold();
               }
-              return at !== undefined;
+              return at !== undefined || idle;
             },
             drag(event) {
               if (!drop.held) {
@@ -243,6 +280,7 @@ export function useTravellingMark({ chosen, items, axis = "x", reveal = false }:
         sizes.disconnect();
         choices.disconnect();
         container.removeEventListener("scroll", scrolled);
+        container.removeEventListener("focusin", focused);
         container.removeAttribute("data-held");
         drop.stop();
         container.removeAttribute("data-mark");

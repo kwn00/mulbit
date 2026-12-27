@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { FOCUS_RING_TRANSITION, focusRing, iconSlot, resetButton, text, truncate } from "./utils/index.ts";
+import { FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, itemRow, lineBox, merge, pillRow, resetButton, text, truncate, underLens, unmarked } from "./utils/index.ts";
 
 /** What stands beside the glass has to turn light by itself when dark content passes beneath. */
 const OVER_DARK = ":has(> [data-over-dark]) > * > &";
@@ -20,8 +20,8 @@ const capsule = {
 
 export default defineSlotRecipe({
   name: "top-navigation",
-  description: "화면의 제목과, 그 양옆에 떠 있는 유리 버튼입니다.",
-  slots: ["root", "leading", "heading", "title", "subtitle", "trailing", "button", "icon"],
+  description: "화면의 제목이나 앱의 갈래와, 그 양옆에 떠 있는 유리 버튼입니다.",
+  slots: ["root", "leading", "heading", "title", "subtitle", "trailing", "button", "icon", "tabs", "tabsPane", "tabList", "tabMark", "tab", "tabInner", "tabIcon", "tabBadge", "tabsLens"],
   base: {
     root: {
       position: "relative",
@@ -70,6 +70,27 @@ export default defineSlotRecipe({
       _disabled: { color: color.fg.onGlassDisabled, cursor: "not-allowed", _forcedColors: { color: "GrayText" } },
     },
     icon: { ...iconSlot("22px"), '[dir="rtl"] & > [data-mirrored]': { scale: "-1 1" } },
+    // As high as the buttons beside it.
+    tabs: merge(itemRow.bar, pillRow.bar),
+    tabsPane: pillRow.pane,
+    tabList: merge(itemRow.list, pillRow.list),
+    tabMark: merge(pillRow.mark, { "--mulbit-mark-fill": color.bg.onGlassSelected, _onGlass: { "--mulbit-mark-fill": color.bg.onGlassSelected } }),
+    // All of them are read on the way somewhere, over whatever passes beneath, so none is written any weaker.
+    tab: merge(itemRow.item, pillRow.item, underLens(color.fg.onGlass, color.fg.onGlass), {
+      minHeight: lineBox(dimension.x10, "t5"),
+      ...text("t5", "semibold"),
+      color: color.fg.onGlass,
+      textDecoration: "none",
+      _hover: { background: color.bg.onGlassWeak },
+      "&:active:not([data-active],[aria-current=page],[data-disabled])": { background: color.bg.onGlassWeakPressed },
+      // The mark is its ground.
+      _selected: { background: "none" },
+      [unmarked]: { _selected: { background: color.bg.onGlassSelected } },
+    }),
+    tabInner: merge(itemRow.inner, pillRow.inner),
+    tabIcon: iconSlot(dimension.x4_5),
+    tabBadge: { display: "inline-flex", alignItems: "center" },
+    tabsLens: heldLens,
   },
   variants: {
     position: {

@@ -2035,7 +2035,7 @@
       }
      }
     },
-    ":has(> [data-under]) > &:not([data-under])": {
+    ":has(> [data-under]) > &:not([data-under],:disabled,[data-disabled],[aria-disabled=true])": {
      "color": "var(--mulbit-color-fg-on-glass)",
      "_forcedColors": {
       "color": "CanvasText"
@@ -2060,7 +2060,10 @@
     },
     "[data-marked]:not([data-mark]):not(:is([data-small], :where(:has(+ [data-trailing] > [data-open])))) > &": {
      "_selected": {
-      "background": "var(--mulbit-color-bg-on-glass-weak)"
+      "background": "var(--mulbit-color-bg-on-glass-weak)",
+      "_forcedColors": {
+       "background": "Highlight"
+      }
      }
     },
     ":is([data-small], :where(:has(+ [data-trailing] > [data-open]))) > &": {
@@ -8809,7 +8812,7 @@
       }
      }
     },
-    ":has(> [data-under]) > &:not([data-under])": {
+    ":has(> [data-under]) > &:not([data-under],:disabled,[data-disabled],[aria-disabled=true])": {
      "color": "var(--mulbit-color-fg-on-glass-muted)",
      "_forcedColors": {
       "color": "CanvasText"
@@ -8841,7 +8844,10 @@
     "[data-marked]:not([data-mark]) > &": {
      "_checked": {
       "background": "var(--mulbit-material-drop-mark)",
-      "boxShadow": "var(--mulbit-material-drop-mark-rim)"
+      "boxShadow": "var(--mulbit-material-drop-mark-rim)",
+      "_forcedColors": {
+       "background": "Highlight"
+      }
      }
     }
    },
@@ -8953,7 +8959,10 @@
       "[data-marked]:not([data-mark]) > &": {
        "_checked": {
         "background": "var(--mulbit-color-bg-on-glass-weak)",
-        "boxShadow": "var(--mulbit-shadow-none)"
+        "boxShadow": "var(--mulbit-shadow-none)",
+        "_forcedColors": {
+         "background": "Highlight"
+        }
        }
       }
      }
@@ -11756,7 +11765,7 @@
         }
        }
       },
-      ":has(> [data-under]) > &:not([data-under])": {
+      ":has(> [data-under]) > &:not([data-under],:disabled,[data-disabled],[aria-disabled=true])": {
        "color": "var(--mulbit-color-fg-on-glass-muted)",
        "_forcedColors": {
         "color": "CanvasText"
@@ -11772,7 +11781,7 @@
         }
        }
       },
-      "&:active:not([data-active],[data-disabled])": {
+      "&:active:not([data-active],[aria-current=page],[data-disabled])": {
        "background": "var(--mulbit-color-bg-on-glass-weak)"
       },
       "_disabled": {
@@ -11784,7 +11793,10 @@
       },
       "[data-marked]:not([data-mark]) > &": {
        "_selected": {
-        "background": "var(--mulbit-color-bg-on-glass-weak)"
+        "background": "var(--mulbit-color-bg-on-glass-weak)",
+        "_forcedColors": {
+         "background": "Highlight"
+        }
        }
       }
      }
@@ -13151,7 +13163,7 @@
  },
  {
   "name": "top-navigation",
-  "description": "화면의 제목과, 그 양옆에 떠 있는 유리 버튼입니다.",
+  "description": "화면의 제목이나 앱의 갈래와, 그 양옆에 떠 있는 유리 버튼입니다.",
   "slots": [
    "root",
    "leading",
@@ -13160,7 +13172,16 @@
    "subtitle",
    "trailing",
    "button",
-   "icon"
+   "icon",
+   "tabs",
+   "tabsPane",
+   "tabList",
+   "tabMark",
+   "tab",
+   "tabInner",
+   "tabIcon",
+   "tabBadge",
+   "tabsLens"
   ],
   "base": {
    "root": {
@@ -13319,6 +13340,257 @@
     "[dir=\"rtl\"] & > [data-mirrored]": {
      "scale": "-1 1"
     }
+   },
+   "tabs": {
+    "position": "relative",
+    "display": "flex",
+    "maxWidth": "100%",
+    "minWidth": 0,
+    "--mulbit-mark-reach": "9px",
+    "width": "fit-content",
+    "borderRadius": "var(--mulbit-radius-full)",
+    "isolation": "isolate"
+   },
+   "tabsPane": {
+    "position": "absolute",
+    "inset": 0,
+    "zIndex": -2,
+    "borderRadius": "inherit"
+   },
+   "tabList": {
+    "position": "relative",
+    "display": "flex",
+    "flex": "0 1 auto",
+    "minWidth": 0,
+    "overflowX": "auto",
+    "overflowY": "hidden",
+    "overscrollBehaviorX": "contain",
+    "scrollbarWidth": "none",
+    "isolation": "isolate",
+    "&::-webkit-scrollbar": {
+     "display": "none"
+    },
+    "mask": "linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent)",
+    "padding": "var(--mulbit-dimension-x0_5)",
+    "borderRadius": "inherit",
+    "&:not([data-overflowing])": {
+     "touchAction": "pan-y"
+    }
+   },
+   "tabMark": {
+    "position": "absolute",
+    "top": "var(--mulbit-mark-y)",
+    "height": "var(--mulbit-mark-height)",
+    "left": "var(--mulbit-mark-x)",
+    "width": "var(--mulbit-mark-width)",
+    "transform": "var(--mulbit-drop-fill, none)",
+    "zIndex": -1,
+    "borderRadius": "var(--mulbit-radius-full)",
+    "pointerEvents": "none",
+    "visibility": "hidden",
+    "[data-mark] > &": {
+     "visibility": "visible"
+    },
+    "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-selected)",
+    "_onGlass": {
+     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-selected)"
+    },
+    "background": "var(--mulbit-mark-fill)",
+    "boxShadow": "var(--mulbit-shadow-none)",
+    "opacity": "var(--mulbit-drop-veil, 1)",
+    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard)",
+    "[data-disabled] > &": {
+     "boxShadow": "var(--mulbit-shadow-none)"
+    },
+    "_forcedColors": {
+     "background": "Highlight",
+     "[data-disabled] > &": {
+      "background": "none",
+      "outline": "1px solid GrayText"
+     }
+    },
+    "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": {
+     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)"
+    },
+    ":is([data-mulbit-transparency=\"reduced\"],[data-mulbit-transparency=\"none\"],[data-mulbit-contrast=\"more\"]) &": {
+     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)"
+    }
+   },
+   "tab": {
+    "outline": "2px solid transparent",
+    "outlineOffset": "-2px",
+    "_focusVisible": {
+     "outlineColor": "var(--mulbit-color-stroke-focus-ring)",
+     "outlineStyle": "solid",
+     "outlineWidth": "2px"
+    },
+    "_forcedColors": {
+     "outlineWidth": 0,
+     "_focusVisible": {
+      "outlineColor": "Highlight",
+      "outlineWidth": "2px"
+     }
+    },
+    "position": "relative",
+    "display": "inline-flex",
+    "alignItems": "center",
+    "justifyContent": "center",
+    "flexShrink": 0,
+    "margin": 0,
+    "border": 0,
+    "background": "none",
+    "whiteSpace": "nowrap",
+    "cursor": "pointer",
+    "userSelect": "none",
+    "transition": "color var(--mulbit-duration-color) var(--mulbit-easing-standard), background-color var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard)",
+    "paddingInline": "var(--mulbit-dimension-x4)",
+    "borderRadius": "var(--mulbit-radius-full)",
+    "color": "var(--mulbit-color-fg-on-glass)",
+    "_hover": {
+     "color": "var(--mulbit-color-fg-on-glass)",
+     "background": "var(--mulbit-color-bg-on-glass-weak)"
+    },
+    "_selected": {
+     "color": "var(--mulbit-color-fg-on-glass)",
+     "_forcedColors": {
+      "color": "HighlightText",
+      "forcedColorAdjust": "none",
+      "_hover": {
+       "color": "HighlightText"
+      }
+     },
+     "background": "none"
+    },
+    ":has(> [data-under]) > &:not([data-under],:disabled,[data-disabled],[aria-disabled=true])": {
+     "color": "var(--mulbit-color-fg-on-glass)",
+     "_forcedColors": {
+      "color": "CanvasText"
+     }
+    },
+    "&[data-under]": {
+     "color": "var(--mulbit-color-fg-on-glass)",
+     "_forcedColors": {
+      "color": "HighlightText",
+      "forcedColorAdjust": "none",
+      "_hover": {
+       "color": "HighlightText"
+      }
+     }
+    },
+    "&:active:not([data-active],[aria-current=page],[data-disabled])": {
+     "background": "var(--mulbit-color-bg-on-glass-weak-pressed)"
+    },
+    "_disabled": {
+     "color": "var(--mulbit-color-fg-on-glass-disabled)",
+     "cursor": "not-allowed",
+     "_forcedColors": {
+      "color": "GrayText"
+     }
+    },
+    "[data-marked]:not([data-mark]) > &": {
+     "_selected": {
+      "background": "var(--mulbit-color-bg-on-glass-selected)",
+      "_forcedColors": {
+       "background": "Highlight"
+      }
+     }
+    },
+    "minHeight": "max(var(--mulbit-dimension-x10), calc(var(--mulbit-line-height-t5) * 1.5))",
+    "fontSize": "var(--mulbit-font-size-t5)",
+    "lineHeight": "var(--mulbit-line-height-t5)",
+    "fontWeight": "var(--mulbit-font-weight-semibold)",
+    "textDecoration": "none"
+   },
+   "tabInner": {
+    "position": "relative",
+    "display": "inline-flex",
+    "alignItems": "center",
+    "gap": "var(--mulbit-dimension-x1_5)",
+    "transition": "scale var(--mulbit-duration-d3) var(--mulbit-easing-standard)",
+    "[data-under] > &": {
+     "scale": "1.1"
+    },
+    "_reducedMotion": {
+     "transition": "none",
+     "[data-under] > &": {
+      "scale": "1"
+     }
+    },
+    "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)": {
+     "[data-under] > &": {
+      "scale": "1"
+     }
+    },
+    ":is([data-mulbit-transparency=\"reduced\"],[data-mulbit-transparency=\"none\"],[data-mulbit-contrast=\"more\"]) [data-under] > &": {
+     "scale": "1"
+    }
+   },
+   "tabIcon": {
+    "display": "inline-flex",
+    "alignItems": "center",
+    "justifyContent": "center",
+    "flexShrink": 0,
+    "width": "var(--mulbit-dimension-x4_5)",
+    "height": "var(--mulbit-dimension-x4_5)",
+    "& > svg": {
+     "width": "100%",
+     "height": "100%",
+     "display": "block"
+    }
+   },
+   "tabBadge": {
+    "display": "inline-flex",
+    "alignItems": "center"
+   },
+   "tabsLens": {
+    "--mulbit-glass-lens": "",
+    "borderRadius": "var(--mulbit-radius-full)",
+    "pointerEvents": "none",
+    "visibility": "hidden",
+    "opacity": "clamp(0, var(--mulbit-drop-lift, 0) * 3, 1)",
+    "transform": "var(--mulbit-drop-lens, scale(.5))",
+    "background": "linear-gradient(var(--mulbit-material-drop-shine) 1.25px, transparent 6.5px, var(--mulbit-material-drop-shade) 12px 45%, transparent calc(100% - 7px), var(--mulbit-material-drop-shine) calc(100% - 1.25px))",
+    "boxShadow": "var(--mulbit-material-drop-edge), var(--mulbit-material-drop-shadow-held)",
+    "_before": {
+     "content": "\"\"",
+     "position": "absolute",
+     "inset": ".25px",
+     "borderRadius": "var(--mulbit-drop-cap)",
+     "pointerEvents": "none",
+     "padding": "1.25px",
+     "background": "conic-gradient(from 0deg at var(--mulbit-drop-cap) 50%, transparent 50% 52%, var(--mulbit-material-drop-rose) 58% 65%, transparent 74% 76%, var(--mulbit-material-drop-rose) 85% 92%, transparent 98%) left / 50% 100% no-repeat, conic-gradient(from 0deg at calc(100% - var(--mulbit-drop-cap)) 50%, transparent 2%, var(--mulbit-material-drop-rose) 8% 20%, transparent 25%, var(--mulbit-material-drop-rose) 30% 42%, transparent 48%) right / 50% 100% no-repeat",
+     "mask": "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)",
+     "filter": "blur(.35px)"
+    },
+    "_after": {
+     "content": "\"\"",
+     "position": "absolute",
+     "inset": "1.25px",
+     "borderRadius": "var(--mulbit-drop-cap)",
+     "pointerEvents": "none",
+     "padding": "1.25px",
+     "background": "conic-gradient(from 0deg at var(--mulbit-drop-cap) 50%, transparent 52%, var(--mulbit-material-drop-aqua) 58% 68%, transparent 73% 80%, var(--mulbit-material-drop-amber) 85% 92%, transparent 98%) left / 50% 100% no-repeat, conic-gradient(from 0deg at calc(100% - var(--mulbit-drop-cap)) 50%, transparent 2%, var(--mulbit-material-drop-aqua) 10% 22%, transparent 26%, var(--mulbit-material-drop-amber) 34% 42%, transparent 48%) right / 50% 100% no-repeat",
+     "mask": "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)",
+     "filter": "blur(.5px)"
+    },
+    "[data-lifted] &": {
+     "visibility": "visible",
+     "backdropFilter": "var(--mulbit-glass-lens)",
+     "left": "calc(var(--mulbit-mark-x) - var(--mulbit-mark-scroll, 0px) - 9px)"
+    },
+    "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)": {
+     "display": "none"
+    },
+    ":is([data-mulbit-transparency=\"reduced\"],[data-mulbit-transparency=\"none\"],[data-mulbit-contrast=\"more\"]) &": {
+     "display": "none"
+    },
+    "position": "absolute",
+    "top": "calc(var(--mulbit-mark-y) - var(--mulbit-mark-reach, 7px))",
+    "left": 0,
+    "width": "calc(var(--mulbit-mark-width) + 9px * 2)",
+    "height": "calc(var(--mulbit-mark-height) + var(--mulbit-mark-reach, 7px) * 2)",
+    "--mulbit-drop-cap": "calc((var(--mulbit-mark-height) + var(--mulbit-mark-reach, 7px) * 2) / 2)",
+    "zIndex": 1
    }
   },
   "variants": {

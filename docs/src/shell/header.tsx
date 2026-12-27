@@ -1,4 +1,4 @@
-import { ButtonGroup, ButtonGroupItem, GlassSurface, Popover, ScrollEdge } from "mulbit";
+import { ButtonGroup, ButtonGroupItem, GlassSurface, Popover, ScrollEdge, TopNavigation } from "mulbit";
 import { Mark, Menu, Moon, Search, Sun, Tinting } from "../icons.tsx";
 import { NAV } from "../nav.ts";
 import { linkTo } from "../router.ts";
@@ -20,13 +20,13 @@ export function Header({ section, slug }: { section: string | undefined; slug: s
             <Mark width="22" height="22" />
             <span>Mulbit</span>
           </GlassSurface>
-          <GlassSurface className="header-nav" shape="pill" elevation="bar" render={<nav aria-label="사이트" />}>
+          <TopNavigation.Tabs className="header-nav" aria-label="사이트" value={section ?? null}>
             {NAV.map((each) => (
-              <a key={each.id} href={linkTo(each.groups[0]!.pages[0]!)} aria-current={each.id === section ? "true" : undefined}>
+              <TopNavigation.Tab key={each.id} value={each.id} render={<a href={linkTo(each.groups[0]!.pages[0]!)} />}>
                 {each.title}
-              </a>
+              </TopNavigation.Tab>
             ))}
-          </GlassSurface>
+          </TopNavigation.Tabs>
           <ButtonGroup className="header-tools" aria-label="사이트 도구">
             <Popover.Root>
               <Popover.Trigger render={<ButtonGroupItem icon={<Tinting />} aria-label="유리의 진하기" />} />

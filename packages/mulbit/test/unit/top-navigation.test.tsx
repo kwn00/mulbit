@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import { TopNavigation } from "../../src/components/top-navigation/index.ts";
+import { NotificationBadge } from "../../src/components/notification-badge/index.ts";
+import { TopNavigation, type TopNavigationTabsProps } from "../../src/components/top-navigation/index.ts";
 import { enLabels, LabelsProvider } from "../../src/labels.tsx";
 import { expectAccessible } from "./a11y.ts";
 
@@ -48,4 +49,136 @@ it("has links that cannot be followed when disabled", async () => {
   expect(link).toHaveAttribute("aria-disabled", "true");
   await userEvent.click(link);
   expect(back).not.toHaveBeenCalled();
+});
+
+const Site = (props: Partial<TopNavigationTabsProps>) => (
+  <TopNavigation.Tabs aria-label="사이트" {...props}>
+    <TopNavigation.Tab value="start">시작하기</TopNavigation.Tab>
+    <TopNavigation.Tab value="glass" render={<a href="#glass" />} badge={<NotificationBadge count={2} />}>
+      유리
+    </TopNavigation.Tab>
+    <TopNavigation.Tab value="closed" disabled>
+      준비 중
+    </TopNavigation.Tab>
+    <TopNavigation.Tab value="news" icon={<svg data-testid="icon" />}>
+      소식
+    </TopNavigation.Tab>
+  </TopNavigation.Tabs>
+);
+const current = () => document.querySelector("[aria-current]");
+
+it("has tabs that are links or buttons, one of which is the page that is shown", async () => {
+  const change = vi.fn();
+  render(
+    <TopNavigation.Root trailing={<TopNavigation.IconButton icon={<svg />} aria-label="검색" />}>
+      <Site defaultValue="start" onValueChange={change} />
+    </TopNavigation.Root>,
+  );
+  const site = screen.getByRole("navigation", { name: "사이트" });
+  expect(within(site).getByRole("button", { name: "시작하기" })).toHaveAttribute("aria-current", "page");
+  const link = within(site).getByRole("link", { name: /^유리 / });
+  expect(link).not.toHaveAttribute("type");
+  await userEvent.click(link);
+  expect(change).toHaveBeenCalledExactlyOnceWith("glass", { event: expect.any(MouseEvent) });
+  expect(current()).toBe(link);
+  // Once more, or on one that cannot be chosen, and nothing is new.
+  await userEvent.click(link);
+  await userEvent.click(screen.getByRole("button", { name: "준비 중" }));
+  expect(change).toHaveBeenCalledOnce();
+  expect(screen.getByTestId("icon").parentElement).toHaveAttribute("aria-hidden", "true");
+  await expectAccessible();
+});
+
+it("leaves the choice of a tab to the page that gives the value", async () => {
+  const change = vi.fn();
+  const { rerender } = render(<Site value={null} onValueChange={change} />);
+  expect(current()).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "소식" }));
+  expect(change).toHaveBeenCalledOnce();
+  expect(current()).toBeNull();
+  rerender(<Site value="news" onValueChange={change} />);
+  expect(current()).toHaveTextContent("소식");
+  // A link that is opened in another tab of the browser changes nothing here.
+  fireEvent.click(screen.getByRole("link", { name: /^유리 / }), { metaKey: true });
+  expect(change).toHaveBeenCalledOnce();
+});
+
+/** jsdom has no layout: every tab is 80px wide, one beside the other. */
+function withTabs() {
+  const tabs = () => [...document.querySelectorAll<HTMLElement>("[data-top-tab]")];
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(80);
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(40);
+  vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (this: HTMLElement) {
+    return Math.max(0, tabs().indexOf(this)) * 80;
+  });
+}
+
+it("lets the drop go to the tab that is chosen, or be carried there", async () => {
+  withTabs();
+  Element.prototype.scrollTo ??= () => {};
+  const change = vi.fn();
+  render(<Site defaultValue="start" onValueChange={(value) => change(value)} />);
+  const site = screen.getByRole("navigation");
+  const list = site.querySelector("[data-marked]")!;
+  expect(list).toHaveAttribute("data-mark", "still");
+  await userEvent.click(screen.getByRole("button", { name: "소식" }));
+  await waitFor(() => expect(list).toHaveAttribute("data-mark", "right"));
+  await waitFor(() => expect(site).toHaveAttribute("data-lifted"));
+  await waitFor(() => expect(site).not.toHaveAttribute("data-lifted"), { timeout: 2000 });
+
+  fireEvent.pointerDown(current()!, { button: 0, buttons: 1, isPrimary: true, pointerId: 1, clientX: 280 });
+  fireEvent.pointerMove(document, { buttons: 1, pointerId: 1, clientX: 125 });
+  await waitFor(() => expect(screen.getByRole("link", { name: /^유리 / })).toHaveAttribute("data-under"));
+  fireEvent.pointerUp(document, { pointerId: 1 });
+  expect(change.mock.calls).toEqual([["news"], ["glass"]]);
+  await waitFor(() => expect(site).not.toHaveAttribute("data-lifted"), { timeout: 2000 });
+  expect(current()).toHaveTextContent("유리");
+  vi.restoreAllMocks();
+});
+
+/** A row of 200px with four tabs of 80px in it. */
+function withNarrowRow() {
+  withTabs();
+  const list = () => document.querySelector<HTMLElement>("[data-marked]")!;
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(200);
+  vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(320);
+  const scrollTo = vi.fn();
+  HTMLElement.prototype.scrollTo = scrollTo;
+  render(<Site defaultValue="start" />);
+  list().style.overflowX = "auto";
+  scrollTo.mockClear();
+  return { list: list(), scrollTo };
+}
+
+it("brings a tab into view that the keyboard goes to", () => {
+  const { scrollTo } = withNarrowRow();
+  screen.getByRole("button", { name: "시작하기" }).focus();
+  expect(scrollTo).not.toHaveBeenCalled();
+  screen.getByRole("button", { name: "소식" }).focus();
+  expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ left: 180, behavior: "smooth" });
+  vi.restoreAllMocks();
+});
+
+it("keeps the drop in sight in a row that scrolls, where a mouse carries neither the drop nor the link away", async () => {
+  const { list } = withNarrowRow();
+  const site = screen.getByRole("navigation");
+  const link = screen.getByRole("link", { name: /^유리 / });
+  fireEvent.pointerDown(link, { button: 0, buttons: 1, isPrimary: true, pointerId: 1, pointerType: "mouse", clientX: 100 });
+  fireEvent.pointerMove(document, { buttons: 1, pointerId: 1, clientX: 180 });
+  expect(fireEvent.dragStart(link)).toBe(false);
+  expect(list).not.toHaveAttribute("data-held");
+  fireEvent.pointerUp(document, { pointerId: 1 });
+
+  // It is chosen while it is out of view, and the row does not follow in jsdom.
+  await userEvent.click(screen.getByRole("button", { name: "소식" }));
+  const offsets: number[] = [];
+  await waitFor(() => {
+    const found = /translate\((.+?)px/.exec(site.style.getPropertyValue("--mulbit-drop-fill"));
+    if (found) offsets.push(parseFloat(found[1]!));
+    expect(site).not.toHaveAttribute("data-lifted");
+    expect(offsets.length).toBeGreaterThan(3);
+  }, { timeout: 2000, interval: 10 });
+  // Its place is 240 to 320px, and what can be seen ends at 200.
+  expect(Math.max(...offsets)).toBeLessThanOrEqual(-120);
+  vi.restoreAllMocks();
 });

@@ -1,8 +1,8 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { disabledText, FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, lineBox, magnified, onHighlight, raisedDrop, raisedFromPane, softSides, text, travellingDrop, underLens, unmarked } from "./utils/index.ts";
+import { disabledText, FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, itemRow, lineBox, pillRow, text, travellingDrop, unmarked } from "./utils/index.ts";
 
-const { color, dimension, duration, easing, radius } = vars;
+const { color, dimension, radius } = vars;
 
 /** Under the open tab. */
 const LINE = color.stroke.neutralContrast;
@@ -18,40 +18,12 @@ export default defineSlotRecipe({
   slots: ["root", "bar", "pane", "list", "indicator", "trigger", "inner", "icon", "badge", "lens", "content"],
   base: {
     root: { minWidth: 0 },
-    // The bar stays where it is, and the list scrolls in it when there are more tabs than room.
-    bar: { position: "relative", display: "flex", maxWidth: "100%", minWidth: 0 },
-    // A layer and not the bar, so that the lens can lie over it: glass in glass would see no page.
-    pane: { position: "absolute", inset: 0, zIndex: -2, borderRadius: "inherit" },
-    list: {
-      position: "relative",
-      display: "flex",
-      flex: "0 1 auto",
-      minWidth: 0,
-      overflowX: "auto",
-      overflowY: "hidden",
-      overscrollBehaviorX: "contain",
-      scrollbarWidth: "none",
-      isolation: "isolate",
-      "&::-webkit-scrollbar": { display: "none" },
-      ...softSides,
-    },
+    bar: itemRow.bar,
+    pane: pillRow.pane,
+    list: itemRow.list,
     indicator: travellingDrop,
-    trigger: {
-      ...focusRing("inside"),
-      position: "relative",
-      display: "inline-flex",
-      alignItems: "center",
-      justifyContent: "center",
-      flexShrink: 0,
-      margin: 0,
-      border: 0,
-      background: "none",
-      whiteSpace: "nowrap",
-      cursor: "pointer",
-      userSelect: "none",
-      transition: `color ${duration.color} ${easing.standard}, background-color ${duration.color} ${easing.standard}, ${FOCUS_RING_TRANSITION}`,
-    },
-    inner: { position: "relative", display: "inline-flex", alignItems: "center", gap: dimension.x1_5 },
+    trigger: itemRow.item,
+    inner: itemRow.inner,
     icon: {},
     badge: { display: "inline-flex", alignItems: "center" },
     lens: heldLens,
@@ -75,24 +47,7 @@ export default defineSlotRecipe({
           [unmarked]: { _selected: { background: `linear-gradient(${LINE}, ${LINE}) bottom / calc(100% - ${dimension.x3} * 2) 2px no-repeat` } },
         },
       },
-      pill: {
-        bar: { "--mulbit-mark-reach": "9px", width: "fit-content", borderRadius: radius.full, isolation: "isolate" },
-        // Where all of them fit, a drag sideways moves the mark and not the page.
-        list: { padding: dimension.x0_5, borderRadius: "inherit", "&:not([data-overflowing])": { touchAction: "pan-y" } },
-        indicator: { ...raisedDrop, ...raisedFromPane },
-        inner: magnified,
-        trigger: {
-          paddingInline: dimension.x4,
-          borderRadius: radius.full,
-          color: color.fg.onGlassMuted,
-          _hover: { color: color.fg.onGlass },
-          _selected: { color: color.fg.onGlass, _forcedColors: onHighlight },
-          ...underLens(color.fg.onGlass, color.fg.onGlassMuted),
-          "&:active:not([data-active],[data-disabled])": { background: color.bg.onGlassWeak },
-          _disabled: { color: color.fg.onGlassDisabled, cursor: "not-allowed", _forcedColors: { color: "GrayText" } },
-          [unmarked]: { _selected: { background: color.bg.onGlassWeak } },
-        },
-      },
+      pill: { bar: pillRow.bar, list: pillRow.list, indicator: pillRow.mark, inner: pillRow.inner, trigger: pillRow.item },
     },
     size: {
       small: size(dimension.x10, "t4", dimension.x4),

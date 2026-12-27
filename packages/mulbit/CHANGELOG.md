@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Top Navigation: `TopNavigation.Tabs`와 `TopNavigation.Tab`이 생겼습니다. 넓은 화면의 위쪽에 앱이나 사이트의 갈래를 두는 유리 탭입니다. 고른 표시가 물방울이 되어 다음 탭으로 흘러가고, 집어서 끌 수도 있습니다.
+- AI 코딩 도구용 스킬을 `npx skills add kwn00/mulbit`으로 설치합니다. 패키지에 들어 있는 스킬은 `npx skills sync`로 이어 둘 수 있습니다.
+- `pill` Tabs: 자리가 모자라 스크롤되는 줄에서 키보드로 옮겨 간 탭이 보이는 자리로 옵니다. 물방울은 줄 밖으로 나가지 않습니다.
+- Tabs, Segmented Control, Bottom Navigation: 물방울이 움직이는 동안 막힌 항목이 진해지지 않습니다. 고대비 모드에서 스크립트가 오기 전에도 고른 항목이 읽힙니다.
+
 ## 0.2.0
 
 유리를 처음부터 다시 만들었습니다. 0.1.0에서 올린다면 호환되지 않는 변경을 먼저 읽으세요.

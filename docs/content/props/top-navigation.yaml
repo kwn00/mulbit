@@ -7,6 +7,15 @@ TopNavigationRootProps:
   align: '제목의 자리. `center`는 안쪽 화면에, `start`는 첫 화면에 어울립니다.'
   position: '`sticky`는 스크롤해도 위에 붙어 있고, `static`은 내용과 함께 올라갑니다.'
   scrollEdge: '아래로 지나가는 내용을 다루는 방법. `"soft"`는 화면 끝으로 갈수록 페이지의 색에 묻고, `"hard"`는 고른 띠와 선을 둡니다. `true`는 `"soft"`와 같고 `false`는 그대로 비칩니다. 색은 `--mulbit-scroll-edge`로 바꿉니다.'
+TopNavigationTabsProps:
+  value: '지금 보고 있는 페이지의 탭. 어느 탭에도 속하지 않는 페이지면 `null`입니다.'
+  defaultValue: 처음에 고른 탭. 이후는 컴포넌트가 관리합니다.
+  onValueChange: 다른 탭을 누르거나 물방울을 끌어다 놓을 때 불립니다. 이미 고른 탭을 누르면 불리지 않습니다.
+TopNavigationTabProps:
+  value: 이 탭의 값
+  icon: 이름 앞의 아이콘
+  badge: '이름 뒤의 새 소식. `NotificationBadge`를 넣습니다.'
+  children: 탭의 이름. 한두 단어로 씁니다.
 TopNavigationIconButtonProps:
   icon: 22px 아이콘
   aria-label: 버튼의 이름. 아이콘만으로는 알 수 없으므로 꼭 필요합니다.

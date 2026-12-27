@@ -9,11 +9,11 @@ export interface TopNavigationVariants {
   withSubtitle?: boolean | undefined;
 }
 
-export type TopNavigationSlot = "root" | "leading" | "heading" | "title" | "subtitle" | "trailing" | "button" | "icon";
+export type TopNavigationSlot = "root" | "leading" | "heading" | "title" | "subtitle" | "trailing" | "button" | "icon" | "tabs" | "tabsPane" | "tabList" | "tabMark" | "tab" | "tabInner" | "tabIcon" | "tabBadge" | "tabsLens";
 
 export const topNavigation = /* @__PURE__ */ createSlotRecipe<TopNavigationSlot, TopNavigationVariants>(
   "mulbit-top-navigation",
-  ["root","leading","heading","title","subtitle","trailing","button","icon"],
+  ["root","leading","heading","title","subtitle","trailing","button","icon","tabs","tabsPane","tabList","tabMark","tab","tabInner","tabIcon","tabBadge","tabsLens"],
   {"position":["sticky","static"],"align":["center","start"],"withSubtitle":["true"]},
   {"position":"sticky","align":"center"},
 );

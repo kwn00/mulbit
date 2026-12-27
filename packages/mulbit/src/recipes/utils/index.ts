@@ -6,6 +6,7 @@ export * from "./lit-glass.ts";
 export * from "./merge.ts";
 export * from "./old-safari.ts";
 export * from "./overlay.ts";
+export * from "./pill-row.ts";
 export * from "./plain.ts";
 export * from "./presence.ts";
 export * from "./text.ts";

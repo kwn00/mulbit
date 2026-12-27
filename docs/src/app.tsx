@@ -99,7 +99,8 @@ export function App() {
       }}>
         본문으로 건너뛰기
       </a>
-      <Header section={section?.id} slug={route.slug} />
+      {/* At once, and not when the page has come: whoever pressed a tab wants to see that it moves. */}
+      <Header section={page?.section} slug={route.slug} />
       {route.slug === "home" ? (
         <Suspense fallback={<div style={{ minHeight: "100vh" }} />}>
           <Landing />

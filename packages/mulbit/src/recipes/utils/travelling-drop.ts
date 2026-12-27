@@ -51,7 +51,7 @@ export const onHighlight: StyleObject = { color: "HighlightText", forcedColorAdj
 
 /** The colours of the items while the lens is held or on its way: what lies under it is the one. They come after that of the chosen item. */
 export const underLens = (one: string, others: string): StyleObject => ({
-  ":has(> [data-under]) > &:not([data-under])": { color: others, _forcedColors: { color: "CanvasText" } },
+  ":has(> [data-under]) > &:not([data-under],:disabled,[data-disabled],[aria-disabled=true])": { color: others, _forcedColors: { color: "CanvasText" } },
   "&[data-under]": { color: one, _forcedColors: onHighlight },
 });
 

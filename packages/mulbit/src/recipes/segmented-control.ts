@@ -52,7 +52,7 @@ export default defineSlotRecipe({
       _checked: { color: color.fg.onGlass, _forcedColors: onHighlight },
       ...underLens(color.fg.onGlass, color.fg.onGlassMuted),
       _disabled: { ...disabledText, cursor: "not-allowed" },
-      [unmarked]: { _checked: { background: material.drop.mark, boxShadow: material.drop.markRim } },
+      [unmarked]: { _checked: { background: material.drop.mark, boxShadow: material.drop.markRim, _forcedColors: { background: "Highlight" } } },
     },
     content: merge(magnified, { display: "inline-flex", alignItems: "center", minWidth: 0 }),
     icon: { "&:not(:last-child)": { marginInlineEnd: dimension.x1_5 } },
@@ -60,7 +60,7 @@ export default defineSlotRecipe({
     lens: heldLens,
   },
   variants: {
-    variant: { filled: {}, glass: { indicator: raisedFromPane, item: { _disabled: { color: color.fg.onGlassDisabled }, [unmarked]: { _checked: { background: color.bg.onGlassWeak, boxShadow: shadow.none } } } } },
+    variant: { filled: {}, glass: { indicator: raisedFromPane, item: { _disabled: { color: color.fg.onGlassDisabled }, [unmarked]: { _checked: { background: color.bg.onGlassWeak, boxShadow: shadow.none, _forcedColors: { background: "Highlight" } } } } } },
     size: {
       small: { item: { height: lineBox(dimension.x9, "t4"), "--mulbit-segmented-control-room": dimension.x2, ...text("t4", "semibold") }, icon: icon(dimension.x4, dimension.x5) },
       medium: { item: { height: lineBox(dimension.x10, "t5"), "--mulbit-segmented-control-room": dimension.x3, ...text("t5", "semibold") }, icon: icon(dimension.x4_5, dimension.x6) },

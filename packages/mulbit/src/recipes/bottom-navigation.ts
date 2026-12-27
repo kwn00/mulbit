@@ -164,7 +164,7 @@ export default defineSlotRecipe({
       _selected: { color: "var(--mulbit-dock-accent)", _forcedColors: onHighlight },
       ...underLens("var(--mulbit-dock-accent)", color.fg.onGlass),
       _disabled: { color: color.fg.onGlassDisabled, cursor: "not-allowed", _forcedColors: { color: "GrayText" } },
-      [unmarked.replace(" >", `:not(${SMALL_DOCK}) >`)]: { _selected: { background: color.bg.onGlassWeak } },
+      [unmarked.replace(" >", `:not(${SMALL_DOCK}) >`)]: { _selected: { background: color.bg.onGlassWeak, _forcedColors: { background: "Highlight" } } },
       [DRAWN_IN]: { opacity: 0, filter: "blur(6px)", transition: `opacity ${GONE}, filter ${GONE}, translate ${GLIDE}` },
       // The one that is left goes to the middle of the circle, with its icon and without its label.
       [STAYS]: {

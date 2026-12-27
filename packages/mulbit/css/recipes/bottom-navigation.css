@@ -241,12 +241,12 @@
       }
     }
 
-    :has( > [data-under]) > .mulbit-bottom-navigation__item:not([data-under]) {
+    :has( > [data-under]) > .mulbit-bottom-navigation__item:not([data-under], :disabled, [data-disabled], [aria-disabled="true"]) {
       color: var(--mulbit-color-fg-on-glass);
     }
 
     @media (forced-colors: active) {
-      :has( > [data-under]) > .mulbit-bottom-navigation__item:not([data-under]) {
+      :has( > [data-under]) > .mulbit-bottom-navigation__item:not([data-under], :disabled, [data-disabled], [aria-disabled="true"]) {
         color: canvastext;
       }
     }
@@ -281,6 +281,12 @@
 
     [data-marked]:not([data-mark]):not(:is([data-small], :where(:has( + [data-trailing] > [data-open])))) > .mulbit-bottom-navigation__item:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
       background: var(--mulbit-color-bg-on-glass-weak);
+    }
+
+    @media (forced-colors: active) {
+      [data-marked]:not([data-mark]):not(:is([data-small], :where(:has( + [data-trailing] > [data-open])))) > .mulbit-bottom-navigation__item:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
+        background: highlight;
+      }
     }
 
     :is([data-small], :where(:has( + [data-trailing] > [data-open]))) > .mulbit-bottom-navigation__item {

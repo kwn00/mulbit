@@ -179,12 +179,12 @@
       }
     }
 
-    :has( > [data-under]) > .mulbit-segmented-control__item:not([data-under]) {
+    :has( > [data-under]) > .mulbit-segmented-control__item:not([data-under], :disabled, [data-disabled], [aria-disabled="true"]) {
       color: var(--mulbit-color-fg-on-glass-muted);
     }
 
     @media (forced-colors: active) {
-      :has( > [data-under]) > .mulbit-segmented-control__item:not([data-under]) {
+      :has( > [data-under]) > .mulbit-segmented-control__item:not([data-under], :disabled, [data-disabled], [aria-disabled="true"]) {
         color: canvastext;
       }
     }
@@ -224,6 +224,12 @@
     [data-marked]:not([data-mark]) > .mulbit-segmented-control__item:is([data-checked], [aria-checked="true"]) {
       background: var(--mulbit-material-drop-mark);
       box-shadow: var(--mulbit-material-drop-mark-rim);
+    }
+
+    @media (forced-colors: active) {
+      [data-marked]:not([data-mark]) > .mulbit-segmented-control__item:is([data-checked], [aria-checked="true"]) {
+        background: highlight;
+      }
     }
 
     .mulbit-segmented-control__content {
@@ -356,6 +362,12 @@
     [data-marked]:not([data-mark]) > .mulbit-segmented-control__item--variant_glass:is([data-checked], [aria-checked="true"]) {
       background: var(--mulbit-color-bg-on-glass-weak);
       box-shadow: var(--mulbit-shadow-none);
+    }
+
+    @media (forced-colors: active) {
+      [data-marked]:not([data-mark]) > .mulbit-segmented-control__item--variant_glass:is([data-checked], [aria-checked="true"]) {
+        background: highlight;
+      }
     }
 
     .mulbit-segmented-control__item--size_small {

@@ -1,14 +1,14 @@
 ---
 title: Top Navigation
-description: 화면의 제목과 그 양옆에 떠 있는 유리 버튼입니다.
-keywords: ["탑 내비게이션", "스크롤 엣지", "상단 바", "헤더", "앱 바", "뒤로 가기", "제목", "top navigation", "app bar", "header", "nav bar"]
+description: 화면의 제목이나 앱의 갈래와, 그 양옆에 떠 있는 유리 버튼입니다.
+keywords: ["탑 내비게이션", "스크롤 엣지", "상단 바", "헤더", "앱 바", "뒤로 가기", "제목", "상단 탭", "글로벌 내비게이션", "GNB", "top navigation", "app bar", "header", "nav bar", "tab bar"]
 ---
 
 <Example name="top-navigation/preview" bg="reef" height={640} />
 
 <UseWhen
-  use={["지금 어느 화면인지 알려주고 앞 화면으로 돌아가게 할 때", "화면 전체에 대한 행동을 한두 개 둘 때"]}
-  avoid={["앱의 큰 갈래를 오갈 때: Bottom Navigation을 쓰세요", "화면의 일부에만 해당하는 행동일 때: 그 내용 가까이에 버튼을 두세요", "화면에서 가장 중요한 행동일 때: 아래쪽에 Action Button으로 크게 두세요"]}
+  use={["지금 어느 화면인지 알려주고 앞 화면으로 돌아가게 할 때", "화면 전체에 대한 행동을 한두 개 둘 때", "넓은 화면에서 웹사이트나 앱의 큰 갈래를 위에 둘 때"]}
+  avoid={["휴대전화에서 앱의 큰 갈래를 오갈 때: Bottom Navigation을 쓰세요", "화면의 일부에만 해당하는 행동일 때: 그 내용 가까이에 버튼을 두세요", "화면에서 가장 중요한 행동일 때: 아래쪽에 Action Button으로 크게 두세요"]}
 />
 
 ## Usage
@@ -81,6 +81,25 @@ import { TopNavigation } from "mulbit";
 
 <Example name="top-navigation/search" bg="reef" height={400} />
 
+### Tabs
+
+넓은 화면에서는 제목 대신 앱의 갈래를 가운데에 둡니다. 다른 탭을 고르면 고른 표시가 물방울이 되어 그 탭까지 흘러가고, 집어서 옆으로 끌다가 놓아도 됩니다. 자리가 모자라면 탭만 옆으로 스크롤되고, 그때 끌면 물방울 대신 줄이 움직입니다.
+
+<Example name="top-navigation/tabs" bg="reef" height={360} />
+
+웹사이트처럼 탭마다 주소가 있다면 `render`에 링크를 넘기고, `value`에는 지금 보이는 페이지의 탭을 넣습니다. 어느 탭에도 속하지 않는 페이지라면 `null`을 넣으세요. 이 문서의 맨 위에 있는 탭도 이렇게 만들었습니다.
+
+```tsx
+<TopNavigation.Tabs aria-label="사이트" value={section}>
+  <TopNavigation.Tab value="start" render={<Link href="/start" />}>시작하기</TopNavigation.Tab>
+  <TopNavigation.Tab value="components" render={<Link href="/components" />}>컴포넌트</TopNavigation.Tab>
+</TopNavigation.Tabs>
+```
+
+`value`는 새 페이지를 다 받은 뒤가 아니라 주소가 바뀌는 즉시 바꾸세요. 그래야 누르자마자 물방울이 움직입니다. 직접 만든 바에는 `TopNavigation.Root` 없이 `TopNavigation.Tabs`만 놓아도 됩니다.
+
+휴대전화 너비에서는 두세 개가 넘는 탭이 한눈에 들어오지 않습니다. 그때는 [Bottom Navigation](#bottom-navigation)으로 바꾸거나 메뉴 하나로 모으세요. 한 화면 안에서 내용만 바꾸는 탭은 [Tabs](#tabs)입니다.
+
 ### Link
 
 돌아갈 곳의 주소를 안다면 `render`에 링크를 넘기세요. 앱을 거치지 않고 바로 들어온 사람도 한 단계 위로 갈 수 있습니다.
@@ -137,13 +156,22 @@ import { TopNavigation } from "mulbit";
 
 <Props of="TopNavigationIconButtonProps" />
 
+### TopNavigation.Tabs
+
+<Props of="TopNavigationTabsProps" />
+
+### TopNavigation.Tab
+
+<Props of="TopNavigationTabProps" />
+
 ## Accessibility
 
 - `<header>`로 그리고 제목은 `h1`입니다. 화면 안에 다른 `h1`이 있다면 `headingLevel`을 낮추세요. 이 문서의 예제도 문서의 제목 아래에 있으므로 `headingLevel={2}`를 씁니다.
 - 뒤로 버튼의 이름은 "뒤로"입니다. 다른 언어로 바꾸려면 `LabelsProvider`를 쓰세요.
+- `TopNavigation.Tabs`는 `<nav>`이고 탭은 링크나 버튼입니다. 고른 탭에는 `aria-current="page"`가 붙습니다. 무엇을 오가는지 `aria-label`로 알려 주세요. <kbd>Tab</kbd>으로 하나씩 옮겨 다닙니다.
 - 아이콘만 있는 버튼에는 `aria-label`이 꼭 필요합니다. 빠뜨리면 개발 중에 콘솔에서 알려줍니다.
 - 글을 오른쪽에서 왼쪽으로 읽는 화면에서는 버튼의 자리와 화살표의 방향이 함께 바뀝니다.
-- 버튼은 모두 44px이라 손가락으로 누르기 충분합니다.
+- 뒤로 버튼과 아이콘 버튼은 44px이라 손가락으로 누르기 충분합니다. 탭은 44px 높이의 유리 안에서 보이는 높이인 40px만큼 눌립니다.
 
 ## Specification
 
