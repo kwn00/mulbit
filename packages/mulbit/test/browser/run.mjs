@@ -513,7 +513,15 @@ async function checkCrowdedToolbar() {
   const { page, drag } = await openOnPhone("toolbar", {}, 320);
   await page.addStyleTag({ content: "body{min-height:1600px!important}" });
   const group = (name) => page.getByRole("toolbar", { name }).getByRole("group");
-  const scrolled = () => page.evaluate(() => [scrollY, document.querySelector("[aria-label='모두'] > *").scrollLeft].map(Math.round));
+  /** Once it has come to rest: a busy machine is still at it when the finger has gone. */
+  const scrolled = () => page.evaluate(async () => {
+    const at = () => [scrollY, document.querySelector("[aria-label='모두'] > *").scrollLeft].map(Math.round);
+    for (let was = "", rest = 0; rest < 10; was = `${at()}`) {
+      await new Promise(requestAnimationFrame);
+      rest = `${at()}` === was ? rest + 1 : 0;
+    }
+    return at();
+  });
   /** How far a finger draws the glass along. */
   const drawn = async (pane, way) => {
     let most = 0;
