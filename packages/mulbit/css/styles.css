@@ -5619,6 +5619,16 @@
       transition: background-color 0s 2147480s, color 0s 2147480s;
     }
 
+    @supports (field-sizing: content) {
+      [data-chip] ~ .mulbit-combobox__input {
+        field-sizing: content;
+        width: auto;
+        min-width: var(--mulbit-dimension-x4);
+        flex: auto;
+        max-width: 100%;
+      }
+    }
+
     [data-chip] ~ .mulbit-combobox__input:is(:read-only, :disabled) {
       min-width: 1px;
     }

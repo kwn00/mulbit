@@ -96,6 +96,10 @@ export default defineSlotRecipe({
       minWidth: "min(48px, 100%)",
       alignSelf: "stretch",
       textOverflow: "ellipsis",
+      // As wide as what is written, it does so only when it has to, and an empty one never.
+      "@supports (field-sizing: content)": {
+        "[data-chip] ~ &": { fieldSizing: "content", flex: "1 1 auto", width: "auto", minWidth: dimension.x4, maxWidth: "100%" },
+      },
       // Nothing can be written there, so beside chips it needs no room.
       "[data-chip] ~ &:is(:read-only,:disabled)": { minWidth: "1px" },
     },

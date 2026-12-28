@@ -4845,6 +4845,15 @@
     "minWidth": "min(48px, 100%)",
     "alignSelf": "stretch",
     "textOverflow": "ellipsis",
+    "@supports (field-sizing: content)": {
+     "[data-chip] ~ &": {
+      "fieldSizing": "content",
+      "flex": "1 1 auto",
+      "width": "auto",
+      "minWidth": "var(--mulbit-dimension-x4)",
+      "maxWidth": "100%"
+     }
+    },
     "[data-chip] ~ &:is(:read-only,:disabled)": {
      "minWidth": "1px"
     }
