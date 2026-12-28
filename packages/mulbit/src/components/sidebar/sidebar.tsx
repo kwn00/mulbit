@@ -317,7 +317,7 @@ export interface SidebarItemProps extends Omit<RenderProps<"button">, "value"> {
   icon?: ReactNode;
   /** Takes the place of `icon` while the item is chosen, such as its filled version. */
   activeIcon?: ReactNode;
-  /** At the end of the row: a count, or a `<NotificationBadge>`. */
+  /** At the end of the row: a count, or a `<NotificationBadge>`. On an icon alone it is on the corner, where only the badge has room. */
   suffix?: ReactNode;
   /** The label. Without one the icon stands in the middle, for a narrow rail, and the item needs an `aria-label`. */
   children?: ReactNode;
@@ -352,6 +352,7 @@ export const SidebarItem = forwardRef<HTMLButtonElement, SidebarItemProps>(funct
       ),
       "aria-current": chosen ? "page" : undefined,
       [ITEM]: "",
+      "data-icon-only": labelled ? undefined : "",
       className: cx(classes.item, className),
       children: (
         <>

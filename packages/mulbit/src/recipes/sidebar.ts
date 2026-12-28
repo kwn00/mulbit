@@ -150,10 +150,11 @@ export default defineSlotRecipe({
     item: {
       ...resetButton,
       ...focusRing("inside"),
+      position: "relative",
       display: "flex",
       alignItems: "center",
-      // An icon alone, in a sidebar that is only a rail. A label takes all the room there is.
-      justifyContent: "center",
+      // In a sidebar that is only a rail.
+      "&[data-icon-only]": { justifyContent: "center" },
       // It fills its line in a list, and keeps its height where it stands in the sidebar by itself.
       "li > &": { flex: "1 1 0" },
       flexShrink: 0,
@@ -181,7 +182,24 @@ export default defineSlotRecipe({
     },
     icon: merge(buttonIcon("22px"), magnified),
     label: merge(magnifiedLabel, { ...truncate, flex: "1 1 0", minWidth: 0 }),
-    suffix: { flexShrink: 0, display: "flex", alignItems: "center", ...text("t4"), color: color.fg.onGlassMuted, _forcedColors: { color: "inherit" } },
+    suffix: {
+      flexShrink: 0,
+      display: "flex",
+      alignItems: "center",
+      ...text("t4"),
+      color: color.fg.onGlassMuted,
+      _forcedColors: { color: "inherit" },
+      // Beside an icon alone there is no room for it. It is on the corner of that, as in the dock, and grows away from it
+      // as far as the edge of the pane.
+      "[data-icon-only] > &": {
+        position: "absolute",
+        top: "calc(50% - 8px)",
+        insetInlineStart: "calc(50% + 3px)",
+        whiteSpace: "nowrap",
+        translate: `min(0px, calc(${WIDTH} / 2 - 5px - 100%)) -50%`,
+        _rtl: { translate: `max(0px, calc(100% + 5px - ${WIDTH} / 2)) -50%` },
+      },
+    },
     trigger: {
       ...resetButton,
       ...focusRing("inside"),

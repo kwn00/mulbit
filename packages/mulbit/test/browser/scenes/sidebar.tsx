@@ -1,5 +1,6 @@
 import { type CSSProperties, useState } from "react";
 import { Avatar } from "../../../src/components/avatar/index.ts";
+import { NotificationBadge } from "../../../src/components/notification-badge/index.ts";
 import { Sidebar } from "../../../src/components/sidebar/index.ts";
 import { TopNavigation } from "../../../src/components/top-navigation/index.ts";
 import { SearchIcon, SidebarIcon } from "../../../src/icons.tsx";
@@ -46,13 +47,13 @@ function Shelf({ title, tall, from }: { title: string; tall: boolean; from: numb
   );
 }
 
-/** Only the icons, for a page that has no room for more. */
+/** Only the icons, for a page that has no room for more. What is new is a badge on the corner of them. */
 const Rail = () => (
   <Sidebar.Content aria-label="음악">
     <Sidebar.Body>
       <Sidebar.Group>
-        {main.map(({ value, label, d }) => (
-          <Sidebar.Item key={value} value={value} icon={<Icon d={d} />} aria-label={label} />
+        {main.map(({ value, label, d }, i) => (
+          <Sidebar.Item key={value} value={value} icon={<Icon d={d} />} aria-label={i ? `${label}, 새 소식` : label} suffix={i ? <NotificationBadge count={[3, 120][i - 1]} /> : undefined} />
         ))}
       </Sidebar.Group>
     </Sidebar.Body>

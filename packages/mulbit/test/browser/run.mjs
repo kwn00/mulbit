@@ -628,11 +628,21 @@ async function checkSidebar() {
     }
   }
   const page = await open("sidebar", { in: "page", rail: "1" });
-  const off = await page.evaluate(() => {
-    const [row, icon] = ["[data-sidebar-item]", "[data-sidebar-item] svg"].map((each) => document.querySelector(each).getBoundingClientRect());
-    return icon.left + icon.width / 2 - row.left - row.width / 2;
-  });
-  if (Math.abs(off) > 0.5) report(`sidebar: an icon alone is ${off}px beside the middle`);
+  for (const dir of ["ltr", "rtl"]) {
+    const rows = await page.evaluate((dir) => {
+      document.documentElement.dir = dir;
+      const pane = document.querySelector("[class*=__content]").getBoundingClientRect();
+      return Array.from(document.querySelectorAll("[data-sidebar-item]"), (row) => {
+        const [all, icon, badge] = [row, row.querySelector("svg"), row.querySelector("[class*=__badge]")].map((each) => each?.getBoundingClientRect());
+        const middle = (box) => box.left + box.width / 2;
+        return { off: middle(icon) - middle(all), further: badge && (middle(badge) - middle(icon)) * (dir === "rtl" ? -1 : 1), inside: !badge || (badge.left >= pane.left && badge.right <= pane.right) };
+      });
+    }, dir);
+    for (const { off, further, inside } of rows) {
+      if (Math.abs(off) > 0.5) report(`sidebar, ${dir}: an icon alone is ${off}px beside the middle`);
+      if (further < 6 || !inside) report(`sidebar, ${dir}: the badge of an icon alone is ${further}px beside it${inside ? "" : ", and out of the pane"}`);
+    }
+  }
   await page.close();
 }
 
