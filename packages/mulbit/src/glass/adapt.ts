@@ -272,7 +272,8 @@ const AT_ONCE = 5;
 function settle(): void {
   const touched = new Set<Band>();
   for (const [pane, view] of queue) {
-    pane.view = view;
+    // Looked up later, for the sake of the others, it is no longer new.
+    pane.view = { ...view, fresh: false };
     if (pane.band) touched.add(pane.band);
   }
   // What one of them has seen can turn the others.
@@ -292,7 +293,7 @@ function settle(): void {
     const anew = (pane.around ?? around) !== around;
     if (anew) halt(pane);
     // What opens and closes would wait for the end of it before it goes.
-    const still = !pane.settled || anew || document.hidden || !pane.node.animate || pane.node.matches("[data-open],[data-ending-style]");
+    const still = !pane.settled || view.fresh || anew || document.hidden || !pane.node.animate || pane.node.matches("[data-open],[data-ending-style]");
     if (!view.pending) pane.settled = true;
     const turns = put !== pane.put;
     if (turns && !still && performance.now() - pane.turned < REST) {

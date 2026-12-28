@@ -9,7 +9,7 @@
  *   - with forced colours one can see what has the focus
  *   - `styles.unlayered.css` makes the same of it as `styles.css`
  * on adaptive, that glass turns dark over dark content and back, also without a lens, on behind, that it sees grounds
- * that are hard to see,
+ * that are hard to see, what comes behind it and what it comes to, and looks at nothing else,
  * and, on glass-surface, that the lens is there, bends what is behind it, and goes when it is switched off. There and
  * on glass-group, that a pane which the window cuts off looks like the rest of it, on a screen with a device ratio of 2.
  */
@@ -362,6 +362,71 @@ async function checkBehind() {
   }
 }
 
+/** What may bring something else behind a pane, by the names in the scene. Each comes less than a second after the one before. */
+const STIRS = {
+  transform: (node) => (node.style.transform = "none"),
+  "left and top": (node) => Object.assign(node.style, { left: "0", top: "0" }),
+  slide: (node) => (node.style.transform = "none"),
+  colour: (node) => (node.style.color = "#04101c"),
+  mood: (node) => (node.dataset.mood = "night"),
+  class: (node) => node.classList.add("is-night"),
+  // A bar is no ground for itself, but for the glass that lies in it.
+  bar: (node) => (node.style.background = "#04101c"),
+  height: (node) => (node.style.height = "0"),
+};
+/** That a pane notices what comes behind it, and that nobody looks at what changes elsewhere. */
+async function checkStirred() {
+  const page = await open("behind", { bg: "plain", show: "stirred" }, { width: 390, height: 700 });
+  const looks = (ms) =>
+    page.evaluate(async (ms) => {
+      let count = 0;
+      document.elementsFromPoint = (...at) => (count++, Document.prototype.elementsFromPoint.apply(document, at));
+      await new Promise((done) => setTimeout(done, ms));
+      delete document.elementsFromPoint;
+      return count;
+    }, ms);
+  const isDark = (name) => page.evaluate((name) => document.querySelector(`[data-behind]:has([data-stir="${name}"]) .mulbit-glass`).dataset.mulbitTheme === "dark", name);
+  await page.waitForTimeout(1500);
+  // All of them are looked at once in four seconds: eight panes at six places each.
+  const count = await looks(4000);
+  if (count > 100) report(`behind/stirred: ${count} looks in 4 s at something that moves behind no pane`);
+  for (const [name, change] of Object.entries(STIRS)) {
+    if (await isDark(name)) report(`behind/stirred: ${name} is dark before anything has come`);
+    await page.locator(`[data-stir="${name}"]`).evaluate(change);
+    for (let i = 0; i < 9 && !(await isDark(name)); i++) await page.waitForTimeout(100);
+    if (!(await isDark(name))) report(`behind/stirred: does not notice what comes behind the pane by ${name}`);
+  }
+  await page.close();
+}
+
+/** That no pane in a box that scrolls is seen in the wrong theme or without its lens when it comes into view. */
+async function checkBox() {
+  const page = await open("behind", { bg: "plain", show: "box" }, { width: 390, height: 700 });
+  await page.waitForTimeout(1000);
+  const wrong = await page.evaluate(async () => {
+    const wrong = new Set();
+    for (const box of [...document.querySelectorAll("[data-box]")].reverse()) {
+      const side = box.scrollWidth > box.clientWidth ? "scrollLeft" : "scrollTop";
+      for (let last = -1; box[side] !== last; ) {
+        last = box[side];
+        box[side] += 140;
+        // What is painted is there once the frame is over.
+        await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+        const around = box.getBoundingClientRect();
+        for (const pane of box.querySelectorAll(":scope > .mulbit-glass, :scope > div > .mulbit-glass")) {
+          const { left, top, right, bottom } = pane.getBoundingClientRect();
+          if (right <= around.left + 1 || left >= around.right - 1 || bottom <= around.top + 1 || top >= around.bottom - 1) continue;
+          if (pane.dataset.mulbitTheme !== "dark") wrong.add(`${pane.textContent} is light at first`);
+          if (!pane.hasAttribute("data-lens")) wrong.add(`${pane.textContent} has no lens at first`);
+        }
+      }
+    }
+    return [...wrong];
+  });
+  for (const each of wrong.slice(0, 5)) report(`behind/box: ${each}`);
+  await page.close();
+}
+
 /** What only a page that is laid out can tell of the calendar. */
 async function checkCalendar() {
   const start = async (size, letters) => {
@@ -420,7 +485,11 @@ try {
   }
   if (scenes.includes("glass-group")) await checkCut("glass-group", ".mulbit-glass-group__pane");
   if (scenes.includes("calendar")) await checkCalendar();
-  if (scenes.includes("behind")) await checkBehind();
+  if (scenes.includes("behind")) {
+    await checkBehind();
+    await checkStirred();
+    await checkBox();
+  }
   if (scenes.includes("adaptive")) await Promise.all([checkAdaptation("on"), checkAdaptation("off")]);
 } finally {
   await browser.close();

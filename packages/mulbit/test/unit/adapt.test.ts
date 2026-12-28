@@ -486,6 +486,82 @@ describe("watching", () => {
     expect(sense.looks).toBe(before + 1);
   });
 
+  /** Looks in the time it takes to do something many times, one frame after the other. */
+  const during = async (frames: number, act: (i: number) => void) => {
+    const before = sense.looks;
+    for (let i = 0; i < frames; i++) {
+      act(i);
+      await later(16);
+    }
+    return sense.looks - before;
+  };
+
+  it("looks only now and then while something moves that has nothing to do with it", async () => {
+    sense.ground = LIGHT;
+    pane();
+    const dot = document.body.appendChild(document.createElement("i"));
+    await later(5000);
+    expect(await during(250, (i) => (dot.style.transform = `translateX(${i}px)`))).toBeLessThan(3);
+    expect(await during(250, (i) => dot.setAttribute("aria-valuenow", String(i)))).toBeLessThan(3);
+    // What would push the page away is looked at as often as ever.
+    expect(await during(250, (i) => (dot.style.height = `${i}px`))).toBeGreaterThan(8);
+    document.head.append(document.createElement("title"));
+    await later(5000);
+    expect(await during(60, (i) => (document.title = String(i)))).toBe(0);
+  });
+
+  it("looks soon at what it is in or lies on, whatever has changed there a moment ago", async () => {
+    sense.ground = LIGHT;
+    const card = document.body.appendChild(document.createElement("div"));
+    pane({ parent: card });
+    await later(5000);
+    const changes: Array<() => void> = [
+      () => (card.style.transform = "translateY(40px)"),
+      () => (card.style.color = "rgb(0, 0, 0)"),
+      () => card.setAttribute("data-mood", "night"),
+      () => card.setAttribute("aria-expanded", "true"),
+      () => card.style.setProperty("--shift", "10px"),
+      () => card.dispatchEvent(Object.assign(new Event("transitionend", { bubbles: true }), { propertyName: "transform" })),
+      () => document.body.appendChild(document.createElement("input")).dispatchEvent(new Event("change", { bubbles: true })),
+    ];
+    for (const change of changes) {
+      const before = sense.looks;
+      change();
+      await later(400);
+      expect(sense.looks, String(change)).toBe(before + 1);
+    }
+  });
+
+  it("does not look when a component of ours says something about itself, nor at a colour on hover", async () => {
+    sense.ground = LIGHT;
+    pane();
+    const control = document.body.appendChild(document.createElement("span"));
+    control.className = "mulbit-switch__control";
+    await later(5000);
+    const before = sense.looks;
+    control.setAttribute("data-checked", "");
+    control.setAttribute("aria-checked", "true");
+    document.documentElement.setAttribute("data-mulbit-window", "inactive");
+    control.dispatchEvent(Object.assign(new Event("transitionend", { bubbles: true }), { propertyName: "background-color" }));
+    await later(5000);
+    expect(sense.looks).toBe(before);
+    control.dispatchEvent(Object.assign(new Event("transitionend", { bubbles: true }), { propertyName: "height" }));
+    await later();
+    expect(sense.looks).toBe(before + 1);
+    document.documentElement.removeAttribute("data-mulbit-window");
+  });
+
+  it("looks every second where something moves behind a pane, and only there", async () => {
+    sense.ground = LIGHT;
+    const others = [pane(), pane()];
+    sense.own.set(others[0]!, { ...LIGHT, moving: true });
+    await later(3000);
+    const before = sense.looks;
+    await later(5000);
+    expect(sense.looks - before).toBeGreaterThan(3);
+    expect(sense.looks - before).toBeLessThan(6);
+  });
+
   it("looks when the page gives a pane another place", async () => {
     sense.ground = LIGHT;
     const node = pane();

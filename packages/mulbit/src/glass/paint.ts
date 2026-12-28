@@ -203,12 +203,16 @@ export function copyOf(source: Source, width: number, height: number): Picture |
   const share = CELLS / Math.max(width, height);
   const columns = Math.max(1, Math.round(width * share));
   const rows = Math.max(1, Math.round(height * share));
-  const brush = brushFor(source instanceof HTMLImageElement ? "read" : "shrink");
-  if (!brush) return null;
+  const brush = brushFor("read");
+  const first = source instanceof HTMLImageElement ? brush : brushFor("shrink");
+  if (!brush || !first) return null;
   try {
-    brush.clearRect(0, 0, CELLS, CELLS);
-    brush.imageSmoothingQuality = "medium";
-    brush.drawImage(source, 0, 0, columns, rows);
+    for (const each of new Set([first, brush])) {
+      each.clearRect(0, 0, CELLS, CELLS);
+      each.imageSmoothingQuality = "medium";
+    }
+    first.drawImage(source, 0, 0, columns, rows);
+    if (first !== brush) brush.drawImage(first.canvas, 0, 0);
     const { data } = brush.getImageData(0, 0, columns, rows);
     const cells = new Uint8ClampedArray(columns * rows * 2);
     for (let i = 0; i < columns * rows; i++) {
@@ -219,8 +223,9 @@ export function copyOf(source: Source, width: number, height: number): Picture |
     if (source instanceof HTMLVideoElement && cells.every((value, i) => i % 2 === 0 || !value)) return null;
     return { width, height, columns, rows, cells };
   } catch {
-    // It comes from another site. The canvas is spoilt for reading.
-    delete brushes[source instanceof HTMLImageElement ? "read" : "shrink"];
+    // It comes from another site. What it has been drawn on is spoilt for reading.
+    delete brushes.read;
+    delete brushes.shrink;
     return null;
   }
 }

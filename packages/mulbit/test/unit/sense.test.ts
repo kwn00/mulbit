@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cellAt, copyOf, copyOfCanvas, gradientAt, measure, shadeOf, split } from "../../src/glass/paint.ts";
-import { forgetSurfaces, senseGround, startLook } from "../../src/glass/sense.ts";
+import { forgetSurfaces, senseGround, startLook, stirUp } from "../../src/glass/sense.ts";
 
 const box = (left: number, top: number, width: number, height: number) =>
   ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top }) as DOMRect;
@@ -21,7 +21,13 @@ const ground = (node: Element, own?: Element) => {
   return senseGround(node, own);
 };
 
+/** What is read of any picture. The canvases it is read with are made once and kept, and so is this. */
+let pixels: ArrayLike<number> = [];
+const brush = { clearRect() {}, drawImage() {}, getImageData: () => ({ data: pixels }) };
+
 beforeEach(() => {
+  pixels = new Uint8ClampedArray(24 * 24 * 4);
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(brush as unknown as null);
   document.body.replaceChildren();
   document.body.removeAttribute("style");
   boxes.clear();
@@ -86,9 +92,7 @@ describe("what CSS paints", () => {
   });
 
   it("keeps the brightness of a picture, cell by cell", () => {
-    const pixels = new Uint8ClampedArray([255, 255, 255, 255, 0, 0, 0, 255]);
-    const brush = { clearRect() {}, drawImage() {}, getImageData: () => ({ data: pixels }) };
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(brush as unknown as null);
+    pixels = [255, 255, 255, 255, 0, 0, 0, 255];
     const copy = copyOf(document.createElement("img"), 48, 24)!;
     expect(copy).toMatchObject({ columns: 24, rows: 12 });
     expect(cellAt(copy, 0, 0)).toEqual([1, 1]);
@@ -106,11 +110,8 @@ describe("a canvas", () => {
     return { node, asked };
   };
   let pixel = [0, 0, 0, 0];
-  beforeEach(() => {
-    const brush = { clearRect() {}, drawImage() {}, getImageData: () => ({ data: Uint8ClampedArray.from({ length: 24 * 24 * 4 }, (_, i) => pixel[i % 4]!) }) };
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(brush as unknown as null);
-  });
   const at = (node: HTMLCanvasElement) => {
+    pixels = Uint8ClampedArray.from({ length: 24 * 24 * 4 }, (_, i) => pixel[i % 4]!);
     const copy = copyOfCanvas(node);
     return copy && cellAt(copy, 0.5, 0.5);
   };
@@ -136,9 +137,8 @@ describe("a canvas", () => {
   });
 });
 
+const PANE = box(100, 100, 60, 40);
 describe("senseGround", () => {
-  const PANE = box(100, 100, 60, 40);
-
   it("sees the nearest colour that covers the rest", () => {
     put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
     put(document.body, "background-color: rgb(0, 0, 0)", box(0, 0, 500, 300));
@@ -360,8 +360,89 @@ describe("senseGround", () => {
   });
 
   it("sees nothing where it is off the screen or has no size", () => {
-    expect(ground(put(document.body, "", box(0, -80, 60, 40)))).toBeUndefined();
-    expect(ground(put(document.body, "", box(0, 0, 0, 0)))).toBeUndefined();
+    expect(ground(put(document.body, "", box(0, -80, 60, 40)))).toBeNull();
+    expect(ground(put(document.body, "", box(0, 0, 0, 0)))).toBeNull();
+  });
+});
+
+describe("a pane in a box that scrolls", () => {
+  it("is not asked for while it is cut off, and is known from the first strip of it", () => {
+    put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const row = put(document.body, "overflow: auto; background-color: rgb(0, 0, 0)", box(0, 90, 100, 80));
+    const pane = put(row, "", PANE);
+    const asked = vi.spyOn(document, "elementsFromPoint");
+    expect(ground(pane)).toBeNull();
+    expect(asked).not.toHaveBeenCalled();
+    boxes.set(pane, box(94, 100, 60, 40));
+    expect(ground(pane)).toMatchObject({ brightness: 0, sure: 1 });
+    // What is placed by something further up hangs out of it.
+    boxes.set(pane, PANE);
+    pane.style.position = "absolute";
+    ground(pane);
+    expect(asked.mock.calls.length).toBeGreaterThan(1);
+  });
+});
+
+describe("a film", () => {
+  it("is one only while it plays", () => {
+    const pane = (parent: Element) => put(parent, "", PANE);
+    const play = (parent: Element, paused: boolean) => {
+      const node = put(parent, "", box(0, 0, 500, 500), {}, "video");
+      vi.spyOn(node as HTMLVideoElement, "paused", "get").mockReturnValue(paused);
+      return node;
+    };
+    const film = play(document.body, true);
+    expect(ground(pane(document.body))!.moving).toBe(false);
+    film.replaceWith(play(document.body, false));
+    expect(ground(pane(document.body))!.moving).toBe(true);
+  });
+});
+
+describe("a change in one element", () => {
+  /** Whether it has to do with a pane that has been looked at before. */
+  const concerns = (pane: Element, root: Element) => {
+    startLook();
+    return stirUp(new Set([root]))?.(pane, pane);
+  };
+
+  it("has to do with the panes it lies behind, has lain behind or holds", () => {
+    const page = put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const card = put(page, "", box(90, 90, 100, 100));
+    const behind = put(card, "background-color: rgb(255, 255, 255)", box(90, 90, 100, 100));
+    const bar = put(page, "", box(0, 0, 10, 10));
+    const pane = put(bar, "", PANE, { class: "mulbit-glass" });
+    const word = put(pane, "", PANE);
+    const far = put(page, "", box(300, 300, 20, 20));
+    const hangs = put(far, "", box(300, 300, 20, 20));
+    ground(pane);
+    expect(concerns(pane, far)).toBe(false);
+    expect(concerns(pane, word)).toBe(false);
+    for (const root of [page, card, behind, bar, pane]) expect(concerns(pane, root)).toBe(true);
+    boxes.set(hangs, box(110, 110, 20, 20));
+    expect(concerns(pane, far)).toBe(true);
+    // It lies there no longer, and did when the pane was looked at.
+    boxes.set(behind, box(400, 400, 20, 20));
+    boxes.set(card, box(400, 400, 20, 20));
+    boxes.set(hangs, box(300, 300, 20, 20));
+    expect(concerns(pane, card)).toBe(true);
+  });
+
+  it("is seen by the next look, though what was known a moment ago is still believed", () => {
+    put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const sheet = put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const pane = put(document.body, "", PANE, { class: "mulbit-glass" });
+    expect(ground(pane)!.brightness).toBeCloseTo(1);
+    sheet.style.backgroundColor = "rgb(0, 0, 0)";
+    expect(concerns(pane, sheet)).toBe(true);
+    expect(senseGround(pane)!.brightness).toBe(0);
+  });
+
+  it("is not looked into where so much is in it that every pane is looked at sooner", () => {
+    const list = put(document.body, "", box(300, 300, 20, 20));
+    for (let i = 0; i < 400; i++) put(list, "", box(300, 300, 20, 20));
+    const pane = put(document.body, "", PANE);
+    ground(pane);
+    expect(concerns(pane, list)).toBeUndefined();
   });
 });
 

@@ -5,12 +5,14 @@ import { BottomNavigation } from "../../../src/components/bottom-navigation/inde
 import { Card, CardHeader } from "../../../src/components/card/index.ts";
 import { Chip } from "../../../src/components/chip/index.ts";
 import { GlassSurface } from "../../../src/components/glass-surface/index.ts";
+import { ScrollEdge } from "../../../src/components/scroll-edge/index.ts";
 import { HStack } from "../../../src/components/stack/index.ts";
 import { CalendarIcon, SearchIcon, UserIcon } from "../../../src/icons.tsx";
 
 /**
- * Grounds that are hard to see, in a light page: `&show=rows|short|modal`. `data-behind` says what the panes in it are
- * to be, and `run.mjs` looks whether they are.
+ * Grounds that are hard to see, in a light page: `&show=rows|short|modal|stirred|box`. `data-behind` says what the panes
+ * in it are to be, and `run.mjs` looks whether they are. On `stirred` it brings the dark thing behind each pane first, one
+ * after the other, by the change its row is named after, while a dot goes on moving elsewhere.
  */
 const NIGHT = "#04101c";
 const all: CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%" };
@@ -131,7 +133,72 @@ function Modal() {
   );
 }
 
+const STIRS: Record<string, CSSProperties> = {
+  transform: { background: NIGHT, transform: "translateY(-60px)" },
+  "left and top": { background: NIGHT, left: -600, top: -60 },
+  slide: { background: NIGHT, transform: "translateY(-60px)", transition: "transform 0.3s" },
+  colour: { color: "#fff" },
+  mood: {},
+  class: {},
+  bar: { background: "#fff" },
+  height: { position: "static", height: 48 },
+};
+function Stirred() {
+  const dot = useRef<HTMLElement>(null);
+  useEffect(() => {
+    let id = requestAnimationFrame(function step(now) {
+      dot.current!.style.transform = `translateX(${20 * Math.sin(now / 300)}px)`;
+      id = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return (
+    <main style={{ minHeight: "100vh", background: "#fff" }}>
+      <style>{`[data-stir=colour] > i{background:currentColor}[data-stir=mood]{background:#fff}:is([data-mood=night],.is-night)[data-stir]{background:${NIGHT}}`}</style>
+      {Object.entries(STIRS).map(([name, style]) => {
+        const pane = (
+          <GlassSurface shape="pill" style={{ ...pill, position: "absolute", left: 8, top: 8 }}>
+            {name}
+          </GlassSurface>
+        );
+        return (
+          <Row key={name} is="dark" style={{ overflow: "hidden" }}>
+            <div data-stir={name} style={{ ...all, ...style }}>
+              {name === "bar" ? <ScrollEdge /> : <i style={all} />}
+              {name === "bar" && pane}
+            </div>
+            {name === "height" && <div style={{ height: 48, background: NIGHT }} />}
+            {name !== "bar" && pane}
+          </Row>
+        );
+      })}
+      <i ref={dot} data-dot style={{ position: "fixed", right: 40, bottom: 20, width: 12, height: 12, background: "#38a" }} />
+    </main>
+  );
+}
+
+/** Dark pictures in a box that scrolls, and a row in it that scrolls sideways. */
+const Box = () => (
+  <div data-box style={{ height: "100vh", overflow: "auto", background: "#fff" }}>
+    <div data-box style={{ display: "flex", gap: 8, width: 300, padding: 8, overflowX: "auto", background: NIGHT }}>
+      {Array.from({ length: 24 }, (_, i) => (
+        <GlassSurface key={i} material="thin" shape="pill" style={{ ...pill, flex: "none" }}>
+          {`물길 ${i + 1}`}
+        </GlassSurface>
+      ))}
+    </div>
+    {Array.from({ length: 24 }, (_, i) => (
+      <div key={i} style={{ position: "relative", height: 300, marginTop: 20, background: NIGHT }}>
+        <GlassSurface material="thin" shape="pill" style={{ ...pill, position: "absolute", left: 20, top: 40 }}>
+          {`답글 ${i + 1}`}
+        </GlassSurface>
+      </div>
+    ))}
+  </div>
+);
+
+const SHOWS = { rows: Rows, short: Short, modal: Modal, stirred: Stirred, box: Box };
 export default function Scene() {
-  const show = new URLSearchParams(location.search).get("show");
-  return show === "short" ? <Short /> : show === "modal" ? <Modal /> : <Rows />;
+  const Show = SHOWS[(new URLSearchParams(location.search).get("show") ?? "rows") as keyof typeof SHOWS];
+  return <Show />;
 }
