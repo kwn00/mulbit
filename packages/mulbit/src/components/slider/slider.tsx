@@ -123,8 +123,11 @@ export const Slider = forwardRef(function Slider(
       </>
     ),
   } satisfies ComponentProps<typeof BaseSlider.Thumb> & Record<`data-${string}`, string>;
-  /** How far the thumbs are from each other. What the upper one can be taken by lies over that of the lower, and ends in the middle. */
-  const between = { "--mulbit-slider-between": shares[1]! - shares[0]! || 1 } as CSSProperties;
+  /**
+   * Where a thumb is, and how far the upper one is from the lower. What the upper one can be taken by lies over that of the
+   * lower, and ends in the middle.
+   */
+  const place = (index: number) => ({ "--mulbit-slider-at": shares[index], ...(index ? { "--mulbit-slider-between": shares[1]! - shares[0]! || 1 } : {}) }) as CSSProperties;
   return (
     <Field {...fieldProps} className={cx(classes.field, className)} style={style} group>
       <BaseSlider.Root
@@ -156,10 +159,10 @@ export const Slider = forwardRef(function Slider(
                 <BaseSlider.Indicator className={classes.range} data-range={range ? "" : undefined} data-slider-range="" />
                 {range ? (
                   [labels.minimum, labels.maximum].map((end, index) => (
-                    <BaseSlider.Thumb key={end} {...thumb} index={index} aria-label={name ? `${name} ${end}` : end} style={index ? between : undefined} />
+                    <BaseSlider.Thumb key={end} {...thumb} index={index} aria-label={name ? `${name} ${end}` : end} style={place(index)} />
                   ))
                 ) : (
-                  <BaseSlider.Thumb {...thumb} aria-label={ariaLabel} />
+                  <BaseSlider.Thumb {...thumb} aria-label={ariaLabel} style={place(0)} />
                 )}
               </BaseSlider.Track>
               {marks?.some((mark) => mark.label) && (

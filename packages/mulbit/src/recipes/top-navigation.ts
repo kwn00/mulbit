@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, itemRow, lineBox, merge, pillRow, resetButton, text, truncate, underLens, unmarked } from "./utils/index.ts";
+import { FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, itemRow, lineBox, merge, pillRow, resetButton, text, truncate, underLens } from "./utils/index.ts";
 
 /** What stands beside the glass has to turn light by itself when dark content passes beneath. */
 const OVER_DARK = ":has(> [data-over-dark]) > * > &";
@@ -85,7 +85,6 @@ export default defineSlotRecipe({
       "&:active:not([data-active],[aria-current=page],[data-disabled])": { background: color.bg.onGlassWeakPressed },
       // The mark is its ground.
       _selected: { background: "none" },
-      [unmarked]: { _selected: { background: color.bg.onGlassSelected } },
     }),
     tabInner: merge(itemRow.inner, pillRow.inner),
     tabIcon: iconSlot(dimension.x4_5),

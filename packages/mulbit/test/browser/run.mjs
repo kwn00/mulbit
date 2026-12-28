@@ -501,6 +501,15 @@ async function checkFingerOnSlider() {
 
 /** A group with more icons than room: how a finger, the wheel and the keyboard get to them, and that its glass keeps still. */
 async function checkCrowdedToolbar() {
+  const roomy = await open("toolbar", {}, { width: 900, height: 900 });
+  const cut = await roomy.evaluate(() => {
+    const badge = document.querySelector("[aria-label='소식'] [class*=notification-badge]");
+    const boxes = [];
+    for (let node = badge.parentElement; node && node !== document.body; node = node.parentElement) if (getComputedStyle(node).overflowX !== "visible") boxes.push(node.className);
+    return boxes;
+  });
+  if (cut.length) report(`toolbar: a badge on the corner of a group is cut off by ${cut}`);
+  await roomy.close();
   const { page, drag } = await openOnPhone("toolbar", {}, 320);
   await page.addStyleTag({ content: "body{min-height:1600px!important}" });
   const group = (name) => page.getByRole("toolbar", { name }).getByRole("group");
@@ -899,6 +908,27 @@ async function brightnessOf(page, clip, colour) {
 }
 const ratio = (one, other) => Math.max(one, other) / Math.min(one, other);
 
+/** What is behind the mark of a bar is blurred. Without a shade of its own, or in glass, that would lie over the page by itself. */
+async function checkLoneMarks() {
+  for (const [scene, options, act] of [
+    ["bottom-navigation-phone", {}, (page) => page.evaluate(() => scrollTo(0, 400))],
+    ["bottom-navigation-phone", {}, (page) => page.getByRole("button", { name: "검색" }).first().click()],
+    ["bottom-sheet", { open: "controls" }, () => {}],
+  ]) {
+    const page = await open(scene, options, { width: 390, height: 700 });
+    await act(page);
+    await page.waitForTimeout(900);
+    const found = await page.evaluate(() => [...document.querySelectorAll("[class*=__indicator],[class*=__tabMark]")].flatMap((mark) => {
+      const { backdropFilter, backgroundColor } = getComputedStyle(mark);
+      if (backdropFilter === "none") return [];
+      if (/, 0\)$/.test(backgroundColor)) return [`${mark.className} blurs the page without a shade of its own`];
+      return mark.parentElement.closest(".mulbit-glass,.mulbit-on-glass") ? [`${mark.className} blurs the glass it lies in`] : [];
+    }));
+    for (const each of found) report(`${scene}: the mark ${each}`);
+    await page.close();
+  }
+}
+
 /** The mark of the chosen tab is a shade in the glass: it has no line, and what is behind it is blurred once more, so that stripes are gone there. */
 async function checkMark(theme) {
   const page = await open("top-navigation-tabs", { theme, bg: "plain" });
@@ -962,6 +992,7 @@ try {
   if (scenes.includes("switch")) await checkEdges("switch", [".mulbit-switch__track", "::before"], [".mulbit-switch__thumb", "::after"]);
   if (scenes.includes("toolbar")) await checkCrowdedToolbar();
   if (scenes.includes("bottom-sheet")) await checkDragsInSheet();
+  if (scenes.includes("bottom-navigation-phone")) await checkLoneMarks();
   if (scenes.includes("calendar")) {
     await checkCalendar();
     await checkChosenDay();

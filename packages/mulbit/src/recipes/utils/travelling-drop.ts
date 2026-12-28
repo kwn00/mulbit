@@ -48,9 +48,10 @@ const PLAIN_MARK: StyleObject = { "--mulbit-mark-fill": color.bg.onGlassWeakPres
  */
 export const raisedFromPane: StyleObject = {
   "--mulbit-mark-fill": drop.markOnPane,
-  _onGlass: { "--mulbit-mark-fill": drop.markOnPane },
   boxShadow: shadow.none,
   [LAYERS]: { backdropFilter: "blur(8px)" },
+  // In a dialog or a sheet it would see no page, but only the film of its own row, and lay that over itself once more.
+  _onGlass: { "--mulbit-mark-fill": drop.markOnPane, backdropFilter: "none" },
   "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": PLAIN_MARK,
   [`${PLAIN_SETTING} &`]: PLAIN_MARK,
 };

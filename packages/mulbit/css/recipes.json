@@ -1944,12 +1944,13 @@
     },
     "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)",
     "_onGlass": {
-     "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)"
+     "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)",
+     "backdropFilter": "none"
     },
     "background": "var(--mulbit-mark-fill)",
     "boxShadow": "var(--mulbit-shadow-none)",
     "opacity": "var(--mulbit-drop-veil, 1)",
-    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard) var(--mulbit-duration-d3)",
+    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard) var(--mulbit-duration-d3), backdrop-filter var(--mulbit-duration-d4) var(--mulbit-easing-standard) var(--mulbit-duration-d3)",
     "[data-disabled] > &": {
      "boxShadow": "var(--mulbit-shadow-none)"
     },
@@ -1973,6 +1974,7 @@
     },
     ":is([data-small], :where(:has(+ [data-trailing] > [data-open]))) > &": {
      "background": "var(--mulbit-color-bg-transparent)",
+     "backdropFilter": "none",
      "transition": "none",
      "_forcedColors": {
       "background": "none"
@@ -2984,7 +2986,6 @@
     "minWidth": 0,
     "margin": "calc(var(--mulbit-dimension-x1) * -1)",
     "padding": "var(--mulbit-dimension-x1)",
-    "overflowX": "clip",
     "&[data-overflowing]": {
      "mask": "linear-gradient(to right, transparent, #000 min(var(--mulbit-fade-left, 0px), 25%), #000 calc(100% - min(var(--mulbit-fade-right, 0px), 25%)), transparent)",
      "overflowX": "auto",
@@ -3126,18 +3127,18 @@
     "& > :not([role=group])": {
      "flexShrink": 1
     },
-    "& > [role=group]:has(> * > :nth-child(2))": {
+    "& > [role=group]:has(> * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item)": {
      "flexShrink": 9999,
      "--mulbit-button-group-least": "var(--mulbit-dimension-x7)"
     },
-    "& > [role=group]:has(> * > :nth-child(2)):has(.mulbit-button-group__text)": {
+    "& > [role=group]:has(> * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item):has(.mulbit-button-group__text)": {
      "flexShrink": 99
     },
     "_horizontal": {
-     "& > [role=group]:has(> * > :nth-child(2))": {
+     "& > [role=group]:has(> * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item)": {
       "minWidth": "var(--mulbit-dimension-x12)"
      },
-     "& > [role=group]:has(> * > :nth-child(2)):has(.mulbit-button-group__text)": {
+     "& > [role=group]:has(> * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item):has(.mulbit-button-group__text)": {
       "minWidth": "calc(var(--mulbit-button-group-item) * 1.6)"
      }
     },
@@ -10430,12 +10431,13 @@
     "glass": {
      "indicator": {
       "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)",
-      "_onGlass": {
-       "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)"
-      },
       "boxShadow": "var(--mulbit-shadow-none)",
       "@supports not ((-webkit-nbsp-mode: normal) or (-moz-orient: inline))": {
        "backdropFilter": "blur(8px)"
+      },
+      "_onGlass": {
+       "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)",
+       "backdropFilter": "none"
       },
       "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": {
        "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)",
@@ -11179,7 +11181,8 @@
     },
     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-selected)",
     "_onGlass": {
-     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-selected)"
+     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-selected)",
+     "backdropFilter": "none"
     },
     "background": "var(--mulbit-mark-fill)",
     "boxShadow": "var(--mulbit-shadow-none)",
@@ -12130,8 +12133,9 @@
    },
    "reach": {
     "position": "absolute",
-    "inset": "min(0px, 50% - 24px)",
-    "insetInlineStart": "max(min(0px, 50% - 24px), 50% - var(--mulbit-slider-between, 1) * 50cqw)",
+    "insetBlock": "min(0px, 50% - 24px)",
+    "insetInlineStart": "max(min(0px, 50% - 24px), var(--mulbit-slider-at) * -100cqw, 50% - var(--mulbit-slider-between, 1) * 50cqw)",
+    "insetInlineEnd": "max(min(0px, 50% - 24px), (var(--mulbit-slider-at) - 1) * 100cqw)",
     "pointerEvents": "auto",
     "touchAction": "pan-y",
     "[data-disabled] > &": {
@@ -13289,7 +13293,8 @@
       },
       "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)",
       "_onGlass": {
-       "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)"
+       "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)",
+       "backdropFilter": "none"
       },
       "background": "var(--mulbit-mark-fill)",
       "boxShadow": "var(--mulbit-shadow-none)",
@@ -14984,7 +14989,8 @@
     },
     "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)",
     "_onGlass": {
-     "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)"
+     "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)",
+     "backdropFilter": "none"
     },
     "background": "var(--mulbit-mark-fill)",
     "boxShadow": "var(--mulbit-shadow-none)",
@@ -15085,7 +15091,7 @@
     },
     "[data-marked]:not([data-mark]) > &": {
      "_selected": {
-      "background": "var(--mulbit-color-bg-on-glass-selected)",
+      "background": "var(--mulbit-material-drop-mark-on-pane)",
       "_forcedColors": {
        "background": "Highlight"
       }

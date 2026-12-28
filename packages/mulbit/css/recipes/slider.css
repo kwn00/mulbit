@@ -261,8 +261,9 @@
       pointer-events: auto;
       touch-action: pan-y;
       position: absolute;
-      inset: min(0px, 50% - 24px);
-      inset-inline-start: max(min(0px, 50% - 24px), 50% - var(--mulbit-slider-between, 1) * 50cqw);
+      inset-block: min(0px, 50% - 24px);
+      inset-inline-start: max(min(0px, 50% - 24px), var(--mulbit-slider-at) * -100cqw, 50% - var(--mulbit-slider-between, 1) * 50cqw);
+      inset-inline-end: max(min(0px, 50% - 24px), (var(--mulbit-slider-at) - 1) * 100cqw);
     }
 
     [data-disabled] > .mulbit-slider__reach {

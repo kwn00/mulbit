@@ -257,6 +257,8 @@
 
     :is(.mulbit-glass, .mulbit-on-glass) .mulbit-top-navigation__tabMark {
       --mulbit-mark-fill: var(--mulbit-material-drop-mark-on-pane);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
 
     [data-disabled] > .mulbit-top-navigation__tabMark {
@@ -406,7 +408,7 @@
     }
 
     [data-marked]:not([data-mark]) > .mulbit-top-navigation__tab:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
-      background: var(--mulbit-color-bg-on-glass-selected);
+      background: var(--mulbit-material-drop-mark-on-pane);
     }
 
     @media (forced-colors: active) {

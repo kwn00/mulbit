@@ -141,8 +141,8 @@ export default defineSlotRecipe({
     },
     // A shade in the glass, as high as the dock but for a hair all round. It comes back when there is glass under it.
     indicator: merge(raisedDrop, raisedFromPane, {
-      transition: `background-color ${duration.d4} ${easing.standard} ${duration.d3}`,
-      [DRAWN_IN]: { background: color.bg.transparent, transition: "none", _forcedColors: { background: "none" } },
+      transition: ["background-color", "backdrop-filter"].map((each) => `${each} ${duration.d4} ${easing.standard} ${duration.d3}`).join(", "),
+      [DRAWN_IN]: { background: color.bg.transparent, backdropFilter: "none", transition: "none", _forcedColors: { background: "none" } },
     }),
     item: {
       ...resetButton,

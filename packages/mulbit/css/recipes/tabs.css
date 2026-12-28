@@ -302,6 +302,8 @@
 
     :is(.mulbit-glass, .mulbit-on-glass) .mulbit-tabs__indicator--variant_pill {
       --mulbit-mark-fill: var(--mulbit-material-drop-mark-on-pane);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
 
     [data-disabled] > .mulbit-tabs__indicator--variant_pill {

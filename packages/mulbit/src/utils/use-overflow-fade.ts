@@ -13,7 +13,12 @@ const FADE = 24;
 export function useOverflowFade(fit?: (row: HTMLElement, items: HTMLElement[]) => void): RefCallback<HTMLElement> {
   const attach = useCallback((row: HTMLElement) => {
     if (typeof ResizeObserver === "undefined") return;
-    const itemsOf = () => (Array.from(row.children) as HTMLElement[]).filter((child) => !child.hasAttribute("aria-hidden"));
+    const itemsOf = () => {
+      const found = (within: Element): HTMLElement[] => (Array.from(within.children) as HTMLElement[]).filter((child) => !child.hasAttribute("aria-hidden"));
+      const items = found(row);
+      // A component of the page may have put an element around all of them.
+      return items.length === 1 && !items[0]!.matches("a,button,[role]") && found(items[0]!).length > 1 ? found(items[0]!) : items;
+    };
     const measure = () => {
       const { direction, paddingLeft, paddingRight } = getComputedStyle(row);
       const items = itemsOf();
@@ -42,7 +47,9 @@ export function useOverflowFade(fit?: (row: HTMLElement, items: HTMLElement[]) =
     });
     const watch = () => {
       sizes.observe(row);
-      for (const item of itemsOf()) sizes.observe(item);
+      // And of what is around them, if anything is, which tells of an item that has come.
+      const items = itemsOf();
+      for (const item of new Set([...items, ...items.map((item) => item.parentElement!)])) sizes.observe(item);
     };
     watch();
     // One that comes or goes changes neither the size of the row nor that of the others.

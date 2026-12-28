@@ -656,6 +656,8 @@
 
     :is(.mulbit-glass, .mulbit-on-glass) .mulbit-sidebar__drop {
       --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-selected);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
 
     [data-disabled] > .mulbit-sidebar__drop {

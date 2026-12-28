@@ -1,5 +1,6 @@
 import { ButtonGroup, ButtonGroupItem, ButtonGroupSeparator, Toolbar, ToolbarButton, ToolbarSpacer } from "../../../src/components/button-group/index.ts";
 import * as Menu from "../../../src/components/menu/namespace.ts";
+import { NotificationBadge } from "../../../src/components/notification-badge/index.ts";
 import { CheckIcon, MoreIcon, PlusIcon } from "../../../src/icons.tsx";
 
 const line = (d: string) => (
@@ -117,6 +118,28 @@ export default function Scene() {
           <ButtonGroupItem icon={redo} aria-label="다시 하기" />
         </ButtonGroup>
         <ToolbarButton>완료</ToolbarButton>
+      </Toolbar>
+      {/* A component of the page that draws an element around its items. */}
+      <Toolbar aria-label="감싼 묶음">
+        <ToolbarButton>취소</ToolbarButton>
+        <ButtonGroup aria-label="감싼 것">
+          <div style={{ display: "flex", gap: 2 }}>
+            <ButtonGroupItem icon={undo} aria-label="되돌리기" />
+            <ButtonGroupItem icon={redo} aria-label="다시 하기" />
+            <ButtonGroupItem icon={heart} aria-label="좋아요" />
+          </div>
+        </ButtonGroup>
+        {send}
+        <ToolbarSpacer />
+        <ToolbarButton>완료</ToolbarButton>
+      </Toolbar>
+      <Toolbar aria-label="알림">
+        <ButtonGroup aria-label="소식">
+          <ButtonGroupItem icon={share} aria-label="공유" />
+          <NotificationBadge count={12}>
+            <ButtonGroupItem icon={heart} aria-label="좋아요, 새로 12개" />
+          </NotificationBadge>
+        </ButtonGroup>
       </Toolbar>
       {/* Here nothing else is left to give way. */}
       <Toolbar aria-label="긴 말">

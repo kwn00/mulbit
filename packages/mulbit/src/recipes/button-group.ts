@@ -19,8 +19,8 @@ const size = (item: string, wide: string, space: string, gap: string, step: "t3"
   button: { "--mulbit-button-group-button": button },
 });
 
-/** A group of a bar with more than one item. A single one has nothing to scroll to. */
-const SEVERAL = "[role=group]:has(> * > :nth-child(2))";
+/** A group of a bar with more than one item, which may lie in an element of the page. A single one has nothing to scroll to. */
+const SEVERAL = "[role=group]:has(> * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item)";
 
 /** Part of the space around a label. Where there is little room it is given up before the label is cut. */
 const give = { content: '""', flexGrow: 0, flexShrink: 9999 };
@@ -73,8 +73,8 @@ export default defineSlotRecipe({
       minWidth: 0,
       margin: `calc(${dimension.x1} * -1)`,
       padding: dimension.x1,
-      // As long as there is nothing to scroll to, a finger that goes to the side draws the glass along.
-      overflowX: "clip",
+      // As long as there is nothing to scroll to, a finger that goes to the side draws the glass along, and a badge may
+      // lie over the corner of the glass.
       "&[data-overflowing]": {
         ...softSides,
         overflowX: "auto",

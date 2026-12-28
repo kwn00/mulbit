@@ -102,7 +102,7 @@
       background: var(--mulbit-mark-fill);
       box-shadow: var(--mulbit-shadow-none);
       opacity: var(--mulbit-drop-veil, 1);
-      transition: background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard) var(--mulbit-duration-d3);
+      transition: background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard) var(--mulbit-duration-d3), backdrop-filter var(--mulbit-duration-d4) var(--mulbit-easing-standard) var(--mulbit-duration-d3);
       position: absolute;
     }
 
@@ -112,6 +112,8 @@
 
     :is(.mulbit-glass, .mulbit-on-glass) .mulbit-bottom-navigation__indicator {
       --mulbit-mark-fill: var(--mulbit-material-drop-mark-on-pane);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
 
     [data-disabled] > .mulbit-bottom-navigation__indicator {
@@ -152,6 +154,8 @@
 
     :is([data-small], :where(:has( + [data-trailing] > [data-open]))) > .mulbit-bottom-navigation__indicator {
       background: var(--mulbit-color-bg-transparent);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
       transition: none;
     }
 

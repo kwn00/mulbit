@@ -341,15 +341,17 @@
       box-shadow: var(--mulbit-shadow-none);
     }
 
-    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-segmented-control__indicator--variant_glass {
-      --mulbit-mark-fill: var(--mulbit-material-drop-mark-on-pane);
-    }
-
     @supports not ((-webkit-nbsp-mode: normal) or (-moz-orient: inline)) {
       .mulbit-segmented-control__indicator--variant_glass {
         -webkit-backdrop-filter: blur(8px);
         backdrop-filter: blur(8px);
       }
+    }
+
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-segmented-control__indicator--variant_glass {
+      --mulbit-mark-fill: var(--mulbit-material-drop-mark-on-pane);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
 
     @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {

@@ -47,6 +47,9 @@ export default function Scene() {
           <Slider label="따뜻하기" errorMessage="50보다 낮게 맞춰 주세요" defaultValue={80} showValue />
         </div>
       </Columns>
+      {/* From edge to edge of the page. */}
+      <Slider aria-label="재생 위치" defaultValue={100} />
+      <Slider aria-label="처음부터" size="small" defaultValue={0} />
     </DirectionProvider>
   );
 }
