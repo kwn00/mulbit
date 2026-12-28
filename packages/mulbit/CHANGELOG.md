@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.6.0
+
+앱 하나를 Mulbit으로 처음부터 만들며 나온 문제들을 고쳤습니다.
+
+### 달라지는 동작
+
+- Slider: 트랙을 손가락이나 펜으로 누르면 닿을 때가 아니라 뗄 때 값이 바뀝니다. 슬라이더 위를 지나며 화면을 스크롤해도 값이 바뀌거나 확정되지 않습니다. 마우스는 그대로입니다.
+- `Card`나 `HStack`처럼 유리를 담기만 하는 것에 준 `data-mulbit-theme`은 안에 든 유리를 고정하지 않습니다. 유리는 뒤에 맞춥니다. 고정하려면 유리 컴포넌트에 직접 붙이세요.
+- Bottom Navigation: 어두운 사진 위에서 고른 항목의 이름이 브랜드 색 대신 흰색이나 검은색으로 보입니다. 사진 속 불빛 위에서도 4.5:1로 읽힙니다.
+- Bottom Navigation: 고정된 독은 페이지에 `scroll-padding-bottom`을 더합니다. 키보드로 내려갈 때 초점을 받은 요소가 독 아래에 가려지지 않습니다. `scroll-snap-type`으로 화면만 한 구역마다 멈추는 페이지라면 레이어 밖에 `html { scroll-padding-bottom: 0 }`을 적어 되돌리세요.
+- `useGlass`로 다른 요소의 뒤에 까는 유리 층을 직접 만들었다면 `aria-hidden`과 함께 `data-mulbit-layer`를 붙이세요.
+
+### 유리가 뒤를 보는 법
+
+- 화면 전체의 유리가 뒤를 다시 재는 일이 줄었습니다. 유리와 상관없는 요소가 `style`로 계속 움직여도 그 요소와 겹치는 유리만 바로 보고, 나머지는 2초에 한 번쯤만 확인합니다. `document.title`이 바뀔 때는 보지 않습니다. 캔버스나 영상도 그 위에 있는 유리만 1초마다 봅니다.
+- `document.startViewTransition()`으로 화면이나 테마를 바꾼 뒤에도 유리가 새 배경에 맞춥니다.
+- 안쪽 스크롤 영역이나 가로로 스크롤되는 줄에서 유리가 화면에 들어올 때 틀린 테마나 렌즈 없는 모습으로 번쩍이지 않습니다. 줄 끝에 걸친 유리가 줄 바깥을 배경으로 세지 않습니다.
+- 못 보던 배경을 봅니다: `pointer-events: none`인 배경, `<picture>`, 사진 위에 겹친 막, SVG의 `<image>`와 `fill-opacity`, 네이티브 모달의 `::backdrop`, `data-*`나 `aria-*` 속성으로 바뀌는 배경.
+- 잘못 보던 배경을 바로 봅니다: WebGL 캔버스를 검정으로 읽던 것, `color-scheme: light dark`인 페이지를 어둡다고 보던 것, `inert`인 요소의 `data-mulbit-ground`를 따르지 않던 것, 유리 위에 덮인 막을 배경으로 세던 것.
+- 유리 컴포넌트에 `aria-hidden`을 주어도 부모 요소의 테마가 바뀌지 않습니다.
+- `render`에 준 요소에 인라인 `ref`가 있어도 렌더할 때마다 유리가 떼어졌다 붙지 않습니다.
+- TextField, TextArea, SearchField, Combobox와 `Tabs.List`에 준 `data-mulbit-theme`이 글자에만 걸리지 않고 유리에도 걸립니다.
+- 유리가 스스로 붙이는 속성에 `data-against`와 `data-coloured`(`little`, `some`, `strong`)가 생겼습니다.
+
+### 컴포넌트
+
+- Sidebar: 항목을 아이콘만으로 만들 수 있습니다. `--mulbit-sidebar-width`를 `64px`로 줄이면 좁은 레일이 됩니다. 항목에는 `aria-label`이 필요하고, `suffix`에 넣은 Notification Badge는 아이콘의 모서리에 놓입니다.
+- `pill` Tabs, `glass` Segmented Control, Top Navigation, Bottom Navigation, Sidebar: 유리와 밝기가 반대인 사진이나 카드가 뒤로 지나가도 고른 칸을 알아볼 수 있습니다. 그늘이 묻힐 만한 곳에서만 가는 테두리가 생깁니다.
+- Tabs, Menu 등: `render`에 준 요소에 인라인 `ref`가 있어도 고른 표시와 메뉴의 움직임이 중간에 끊기지 않고, 끄는 중에 화면이 다시 그려져도 놓치지 않습니다.
+- Sidebar와 `ambient`를 켠 Glass Surface가 밝은 테마의 색 있는 페이지 위에서 형광색으로 빛나지 않습니다. 페이지의 색이 진할수록 둘레의 빛이 덜 선명해집니다.
+- Top Navigation: 사이드바 옆에 있을 때 스크롤 가장자리가 사이드바의 유리 아래까지 이어집니다. 제목 없이 버튼만 있으면 스크롤하기 전까지 사진을 덮거나 어둡게 하지 않습니다.
+- Bottom Navigation: CSS로 숨기면 `--mulbit-dock-space`를 남기지 않습니다.
+- Bottom Sheet: 시트 안의 Slider, Segmented Control, Switch, `pill` Tabs를 옆으로 끌 때 시트가 함께 내려가지 않습니다.
+- Snackbar: 알림에서 Esc를 누르면 알림만 닫히고 뒤에 열린 Dialog와 Bottom Sheet는 그대로 남습니다.
+- Menu, Popover, Select, Date Field: 화면 가운데의 유리 버튼에서 열 때 좌우로 튀지 않습니다.
+- Date Field: 낮은 화면에서 열어도 연도와 월, 화살표, 요일이 그대로 보이고 주만 스크롤됩니다.
+- Quantity Picker, Button Group, Toolbar: 긴 글과 한 줄에 놓거나 글자를 크게 키워도 숫자가 사라지거나 버튼이 유리 밖으로 나가지 않습니다. Toolbar는 자리가 모자라면 아이콘 사이를 먼저 좁히고, 그래도 모자라면 글자 버튼의 라벨을 줄입니다.
+- 화면을 `visibility: hidden`으로 숨기면 Tabs, Segmented Control, Top Navigation, Bottom Navigation, Sidebar의 고른 표시도 함께 숨습니다.
+
+### 접근성
+
+- 대비 높이기를 켜면 Switch와 Slider의 트랙과 손잡이에 진한 테두리가 생깁니다.
+- 강제 색상 모드에서 Calendar와 Date Field의 고른 날짜가 포인터를 올려도 또렷하게 읽히고, 오늘은 밑줄로 표시됩니다.
+
 ## 0.5.1
 
 - Combobox: Safari에서 한글을 이어 적으면 첫 번째 보기의 강조가 사라져 Enter로 고를 수 없던 문제를 고쳤습니다.

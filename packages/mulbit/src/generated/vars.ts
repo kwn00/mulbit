@@ -19,6 +19,8 @@ export const vars = {
       saturateCalm: "var(--mulbit-material-ambience-saturate-calm)",
       /** 뒤가 밝은 한 가지 색이거나 글일 때의 선명함 `3.2` / `2.4` */
       saturatePlain: "var(--mulbit-material-ambience-saturate-plain)",
+      /** 그 바탕에 진한 색이 있을 때의 선명함. 색이 옅으면 그만큼 덜 내려간다 `1.4` / `2.4` */
+      saturateColoured: "var(--mulbit-material-ambience-saturate-coloured)",
       /** 퍼진 빛의 밝기. 밝은 테마에서는 그림자처럼 어두워지지 않는다 `1.04` / `.9` */
       brightness: "var(--mulbit-material-ambience-brightness)",
     },
@@ -33,6 +35,8 @@ export const vars = {
       markOnGlass: "var(--mulbit-material-drop-mark-on-glass)",
       /** 독처럼 regular 유리로 된 막대에서 고른 칸. 뒤에 무엇이 있어도 글자가 읽힌다 `#75757526` / `#7575754d` */
       markOnPane: "var(--mulbit-material-drop-mark-on-pane)",
+      /** 막대에서 고른 칸의 가는 선. 뒤가 테마와 맞지 않을 때(`data-against`)만 있다 `#00000047` / `#ffffff42` */
+      markEdge: "var(--mulbit-material-drop-mark-edge)",
       /** 고른 칸의 밝은 테두리와 그 바깥의 가는 선 `inset 0 0 2px 1.25px #fffffff2, 0 0 0 .4px #00000026` / `inset 0 0 1.5px .5px #ffffff38, 0 0 0 .5px #0000004d` */
       markRim: "var(--mulbit-material-drop-mark-rim)",
       /** 렌즈의 가는 윤곽선 `0 0 0 .4px #00000024` / `0 0 0 .4px #ffffff4d` */
@@ -393,6 +397,8 @@ export const vars = {
       criticalSolid: "var(--mulbit-color-stroke-critical-solid)",
       /** `#febcb7` / `#7b0313` */
       criticalWeak: "var(--mulbit-color-stroke-critical-weak)",
+      /** 큰 유리 위에서 선택된 줄의 가는 테두리. 뒤가 테마와 맞지 않을 때(`data-against`)만 있다 `#0000002e` / `#ffffff2e` */
+      onGlassSelected: "var(--mulbit-color-stroke-on-glass-selected)",
       /** 키보드 초점 `#2968e5` / `#4f8bfe` */
       focusRing: "var(--mulbit-color-stroke-focus-ring)",
     },

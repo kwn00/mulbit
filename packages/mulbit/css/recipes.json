@@ -1251,8 +1251,14 @@
     "&:has(> [data-over])": {
      "--mulbit-ambience-vivid": "var(--mulbit-material-ambience-saturate-plain)"
     },
-    "&:has(> [data-coloured])": {
-     "--mulbit-ambience-vivid": "var(--mulbit-material-ambience-saturate)"
+    "&:has(> [data-over][data-coloured=little])": {
+     "--mulbit-ambience-vivid": "calc(var(--mulbit-material-ambience-saturate-plain) + (var(--mulbit-material-ambience-saturate-coloured) - var(--mulbit-material-ambience-saturate-plain)) * 0.25)"
+    },
+    "&:has(> [data-over][data-coloured=some])": {
+     "--mulbit-ambience-vivid": "calc(var(--mulbit-material-ambience-saturate-plain) + (var(--mulbit-material-ambience-saturate-coloured) - var(--mulbit-material-ambience-saturate-plain)) * 0.6)"
+    },
+    "&:has(> [data-over][data-coloured=strong])": {
+     "--mulbit-ambience-vivid": "var(--mulbit-material-ambience-saturate-coloured)"
     }
    },
    "light": {
@@ -1941,9 +1947,9 @@
      "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)"
     },
     "background": "var(--mulbit-mark-fill)",
-    "boxShadow": "var(--mulbit-shadow-none)",
+    "boxShadow": "inset 0 0 0 1px var(--mulbit-color-bg-transparent)",
     "opacity": "var(--mulbit-drop-veil, 1)",
-    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard) var(--mulbit-duration-d3)",
+    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard) var(--mulbit-duration-d3), box-shadow var(--mulbit-duration-d4) var(--mulbit-easing-standard) var(--mulbit-duration-d3)",
     "[data-disabled] > &": {
      "boxShadow": "var(--mulbit-shadow-none)"
     },
@@ -1954,6 +1960,9 @@
       "outline": "1px solid GrayText"
      }
     },
+    "[data-against] &": {
+     "boxShadow": "inset 0 0 0 1px var(--mulbit-material-drop-mark-edge)"
+    },
     "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": {
      "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)"
     },
@@ -1962,6 +1971,7 @@
     },
     ":is([data-small], :where(:has(+ [data-trailing] > [data-open]))) > &": {
      "background": "var(--mulbit-color-bg-transparent)",
+     "boxShadow": "inset 0 0 0 1px var(--mulbit-color-bg-transparent)",
      "transition": "none",
      "_forcedColors": {
       "background": "none"
@@ -2483,11 +2493,11 @@
       "zIndex": "var(--mulbit-z-index-bar)",
       "paddingLeft": "max(var(--mulbit-dimension-x5), env(safe-area-inset-left))",
       "paddingRight": "max(var(--mulbit-dimension-x5), env(safe-area-inset-right))",
-      ":root:has(:where(&:not([data-gone])))": {
+      ":where(:root:has(&:not([data-gone])))": {
        "--mulbit-dock-space": "calc(max(62px, calc(var(--mulbit-dimension-x7) + 1px + var(--mulbit-line-height-t1) + var(--mulbit-dimension-x4))) + var(--mulbit-dimension-x5) - var(--mulbit-dimension-dock-gap) + var(--mulbit-dimension-x2))",
        "scrollPaddingBottom": "calc(var(--mulbit-dimension-x3) + max(var(--mulbit-dimension-dock-gap), env(safe-area-inset-bottom)) + var(--mulbit-dock-space, 0px))"
       },
-      ":root:has(:where(&:not([data-gone]) [data-raised]))": {
+      ":where(:root:has(&:not([data-gone]) [data-raised]))": {
        "--mulbit-dock-space": "calc(max(62px, calc(var(--mulbit-dimension-x7) + 1px + var(--mulbit-line-height-t1) + var(--mulbit-dimension-x4))) + max(var(--mulbit-dimension-x12), calc(var(--mulbit-line-height-t3) + var(--mulbit-line-height-t2) + var(--mulbit-dimension-x2))) + var(--mulbit-dimension-x2) + var(--mulbit-dimension-x5) - var(--mulbit-dimension-dock-gap) + var(--mulbit-dimension-x2))"
       }
      }
@@ -2955,6 +2965,7 @@
    "text",
    "separator",
    "bar",
+   "button",
    "spacer"
   ],
   "base": {
@@ -3057,6 +3068,7 @@
     "WebkitBoxOrient": "vertical",
     "WebkitLineClamp": "1",
     "overflow": "hidden",
+    "textAlign": "start",
     "wordBreak": "break-all",
     "_before": {
      "content": "\"\"",
@@ -3094,17 +3106,26 @@
     "& > *": {
      "pointerEvents": "auto"
     },
-    "&:not(:has(> [role=group])) > *": {
+    "& > :not([role=group])": {
      "flexShrink": 1
+    },
+    "& > [role=group]": {
+     "flexShrink": 9999,
+     "--mulbit-button-group-least": "var(--mulbit-dimension-x6)"
     },
     "_vertical": {
      "flexDirection": "column"
     }
    },
+   "button": {
+    "--mulbit-button-group-button": "var(--mulbit-dimension-x8)",
+    ":has(> [role=group]) > &": {
+     "minWidth": "var(--mulbit-button-group-button)"
+    }
+   },
    "spacer": {
     "flex": "1 1 0",
     "alignSelf": "stretch",
-    "minWidth": "var(--mulbit-dimension-x2)",
     "minHeight": "var(--mulbit-dimension-x2)",
     "&&": {
      "pointerEvents": "none"
@@ -3116,7 +3137,8 @@
     "small": {
      "root": {
       "--mulbit-button-group-item": "max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5))",
-      "--mulbit-button-group-wide": "max(var(--mulbit-dimension-x10), max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)))"
+      "--mulbit-button-group-wide": "max(var(--mulbit-dimension-x10), max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)))",
+      "--mulbit-button-group-least": "var(--mulbit-dimension-x7)"
      },
      "item": {
       "fontSize": "var(--mulbit-font-size-t3)",
@@ -3145,12 +3167,16 @@
        "marginInlineEnd": "var(--mulbit-dimension-x1)",
        "marginInlineStart": "-2px"
       }
+     },
+     "button": {
+      "--mulbit-button-group-button": "var(--mulbit-dimension-x9)"
      }
     },
     "medium": {
      "root": {
       "--mulbit-button-group-item": "max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5))",
-      "--mulbit-button-group-wide": "max(var(--mulbit-dimension-x12), max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)))"
+      "--mulbit-button-group-wide": "max(var(--mulbit-dimension-x12), max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)))",
+      "--mulbit-button-group-least": "var(--mulbit-dimension-x9)"
      },
      "item": {
       "fontSize": "var(--mulbit-font-size-t4)",
@@ -3179,12 +3205,16 @@
        "marginInlineEnd": "var(--mulbit-dimension-x1_5)",
        "marginInlineStart": "-2px"
       }
+     },
+     "button": {
+      "--mulbit-button-group-button": "var(--mulbit-dimension-x11)"
      }
     },
     "large": {
      "root": {
       "--mulbit-button-group-item": "max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5))",
-      "--mulbit-button-group-wide": "max(var(--mulbit-dimension-x14), max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)))"
+      "--mulbit-button-group-wide": "max(var(--mulbit-dimension-x14), max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)))",
+      "--mulbit-button-group-least": "var(--mulbit-dimension-x11)"
      },
      "item": {
       "fontSize": "var(--mulbit-font-size-t5)",
@@ -3213,6 +3243,9 @@
        "marginInlineEnd": "var(--mulbit-dimension-x1_5)",
        "marginInlineStart": "-2px"
       }
+     },
+     "button": {
+      "--mulbit-button-group-button": "var(--mulbit-dimension-x11)"
      }
     }
    },
@@ -3228,16 +3261,23 @@
      "item": {
       "display": "inline-grid",
       "justifyItems": "center",
-      "gridTemplateColumns": "minmax(var(--mulbit-button-group-item), var(--mulbit-button-group-wide))",
+      "minWidth": "var(--mulbit-button-group-least)",
+      "gridTemplateColumns": "minmax(0, var(--mulbit-button-group-wide))",
       "paddingInline": 0,
       "&::before, &::after": {
        "content": "none"
       },
       "&:only-child": {
-       "gridTemplateColumns": "var(--mulbit-button-group-item)"
+       "gridTemplateColumns": "minmax(0, var(--mulbit-button-group-item))"
       },
       "_vertical": {
+       "minWidth": "var(--mulbit-button-group-item)",
        "gridTemplateColumns": "auto"
+      }
+     },
+     "button": {
+      "&&": {
+       "minWidth": "var(--mulbit-button-group-button)"
       }
      }
     }
@@ -9177,7 +9217,6 @@
    "field": {
     "&&": {
      "width": "auto",
-     "minWidth": "min-content",
      "maxWidth": "100%"
     }
    },
@@ -9244,10 +9283,10 @@
       "outlineColor": "GrayText"
      }
     },
-    "display": "inline-flex",
+    "--mulbit-quantity-picker-most": "calc(2 * var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch)",
+    "display": "inline-grid",
     "alignSelf": "flex-start",
     "maxWidth": "100%",
-    "alignItems": "center",
     "padding": "var(--mulbit-dimension-x1)",
     "borderRadius": "var(--mulbit-radius-full)"
    },
@@ -9275,9 +9314,6 @@
     "position": "relative",
     "display": "grid",
     "placeItems": "center",
-    "flexShrink": 0,
-    "height": "100%",
-    "aspectRatio": "1",
     "borderRadius": "var(--mulbit-radius-full)",
     "userSelect": "none",
     "touchAction": "manipulation",
@@ -9336,11 +9372,8 @@
     "&:autofill": {
      "transition": "background-color 0s 2147483s, color 0s 2147483s"
     },
-    "flex": "1 1 auto",
-    "width": "calc(var(--mulbit-quantity-picker-digits) * 1ch + 2 * var(--mulbit-dimension-x2))",
-    "minWidth": 0,
+    "width": "100%",
     "alignSelf": "stretch",
-    "paddingInline": "var(--mulbit-dimension-x2)",
     "textAlign": "center",
     "fontVariantNumeric": "tabular-nums",
     "_disabled": {
@@ -9369,11 +9402,17 @@
    },
    "size": {
     "small": {
-     "root": {
-      "height": "max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5))",
+     "field": {
       "fontSize": "var(--mulbit-font-size-t4)",
       "lineHeight": "var(--mulbit-line-height-t4)",
-      "fontWeight": "var(--mulbit-font-weight-semibold)"
+      "fontWeight": "var(--mulbit-font-weight-semibold)",
+      "&&": {
+       "minWidth": "max(calc(2 * var(--mulbit-dimension-x9) - var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), min(calc(2 * max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch), 50% - var(--mulbit-dimension-x2)))"
+      }
+     },
+     "root": {
+      "height": "max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5))",
+      "gridTemplateColumns": "minmax(calc(var(--mulbit-dimension-x9) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) - 2 * var(--mulbit-dimension-x1))) minmax(calc(var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), var(--mulbit-quantity-picker-most)) minmax(calc(var(--mulbit-dimension-x9) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) - 2 * var(--mulbit-dimension-x1)))"
      },
      "icon": {
       "display": "inline-flex",
@@ -9390,11 +9429,17 @@
      }
     },
     "medium": {
-     "root": {
-      "height": "max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5))",
+     "field": {
       "fontSize": "var(--mulbit-font-size-t5)",
       "lineHeight": "var(--mulbit-line-height-t5)",
-      "fontWeight": "var(--mulbit-font-weight-semibold)"
+      "fontWeight": "var(--mulbit-font-weight-semibold)",
+      "&&": {
+       "minWidth": "max(calc(2 * var(--mulbit-dimension-x11) - var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), min(calc(2 * max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch), 50% - var(--mulbit-dimension-x2)))"
+      }
+     },
+     "root": {
+      "height": "max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5))",
+      "gridTemplateColumns": "minmax(calc(var(--mulbit-dimension-x11) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) - 2 * var(--mulbit-dimension-x1))) minmax(calc(var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), var(--mulbit-quantity-picker-most)) minmax(calc(var(--mulbit-dimension-x11) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) - 2 * var(--mulbit-dimension-x1)))"
      },
      "icon": {
       "display": "inline-flex",
@@ -9411,11 +9456,17 @@
      }
     },
     "large": {
-     "root": {
-      "height": "max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5))",
+     "field": {
       "fontSize": "var(--mulbit-font-size-t6)",
       "lineHeight": "var(--mulbit-line-height-t6)",
-      "fontWeight": "var(--mulbit-font-weight-semibold)"
+      "fontWeight": "var(--mulbit-font-weight-semibold)",
+      "&&": {
+       "minWidth": "max(calc(2 * var(--mulbit-dimension-x13) - var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), min(calc(2 * max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch), 50% - var(--mulbit-dimension-x2)))"
+      }
+     },
+     "root": {
+      "height": "max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5))",
+      "gridTemplateColumns": "minmax(calc(var(--mulbit-dimension-x13) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5)) - 2 * var(--mulbit-dimension-x1))) minmax(calc(var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), var(--mulbit-quantity-picker-most)) minmax(calc(var(--mulbit-dimension-x13) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5)) - 2 * var(--mulbit-dimension-x1)))"
      },
      "icon": {
       "display": "inline-flex",
@@ -9440,7 +9491,8 @@
       }
      },
      "root": {
-      "display": "flex",
+      "--mulbit-quantity-picker-most": "1fr",
+      "display": "grid",
       "width": "100%"
      }
     }
@@ -9821,11 +9873,11 @@
     "insetInline": 0,
     "zIndex": -1,
     "pointerEvents": "none",
-    "[data-sidebar=\"start\"] &[data-beside]": {
-     "insetInlineStart": "calc(var(--mulbit-sidebar-space, 0px) * -1)"
+    "&[data-beside~=start]": {
+     "insetInlineStart": "calc(var(--mulbit-sidebar-start, 0px) * -1)"
     },
-    "[data-sidebar=\"end\"] &[data-beside]": {
-     "insetInlineEnd": "calc(var(--mulbit-sidebar-space, 0px) * -1)"
+    "&[data-beside~=end]": {
+     "insetInlineEnd": "calc(var(--mulbit-sidebar-end, 0px) * -1)"
     }
    },
    "layer": {
@@ -10129,7 +10181,7 @@
     "background": "var(--mulbit-mark-fill)",
     "boxShadow": "var(--mulbit-material-drop-mark-rim)",
     "opacity": "var(--mulbit-drop-veil, 1)",
-    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard)",
+    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard), box-shadow var(--mulbit-duration-d4) var(--mulbit-easing-standard)",
     "[data-disabled] > &": {
      "boxShadow": "var(--mulbit-shadow-none)"
     },
@@ -10326,7 +10378,10 @@
       "_onGlass": {
        "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)"
       },
-      "boxShadow": "var(--mulbit-shadow-none)",
+      "boxShadow": "inset 0 0 0 1px var(--mulbit-color-bg-transparent)",
+      "[data-against] &": {
+       "boxShadow": "inset 0 0 0 1px var(--mulbit-material-drop-mark-edge)"
+      },
       "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": {
        "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)"
       },
@@ -11070,9 +11125,9 @@
      "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-selected)"
     },
     "background": "var(--mulbit-mark-fill)",
-    "boxShadow": "var(--mulbit-shadow-none)",
+    "boxShadow": "inset 0 0 0 1px var(--mulbit-color-bg-transparent)",
     "opacity": "var(--mulbit-drop-veil, 1)",
-    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard)",
+    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard), box-shadow var(--mulbit-duration-d4) var(--mulbit-easing-standard)",
     "[data-disabled] > &": {
      "boxShadow": "var(--mulbit-shadow-none)"
     },
@@ -11082,6 +11137,9 @@
       "background": "none",
       "outline": "1px solid GrayText"
      }
+    },
+    "[data-against] &": {
+     "boxShadow": "inset 0 0 0 1px var(--mulbit-color-stroke-on-glass-selected)"
     },
     "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": {
      "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)"
@@ -11282,9 +11340,12 @@
       "outlineWidth": "2px"
      }
     },
+    "position": "relative",
     "display": "flex",
     "alignItems": "center",
-    "justifyContent": "center",
+    "&[data-icon-only]": {
+     "justifyContent": "center"
+    },
     "li > &": {
      "flex": "1 1 0"
     },
@@ -11321,6 +11382,22 @@
     },
     "[data-mark] &[aria-current=page]": {
      "touchAction": "pan-x"
+    },
+    "&[aria-current=page]::after": {
+     "content": "\"\"",
+     "position": "absolute",
+     "inset": 0,
+     "borderRadius": "inherit",
+     "pointerEvents": "none",
+     "boxShadow": "inset 0 0 0 1px var(--mulbit-color-stroke-on-glass-selected)",
+     "opacity": 0,
+     "transition": "opacity var(--mulbit-duration-d4) var(--mulbit-easing-standard)"
+    },
+    "[data-against] &::after": {
+     "opacity": 1
+    },
+    "[data-mark][data-lifted] &[data-sidebar-item]::after": {
+     "content": "none"
     },
     "[data-mark][data-lifted] &[data-sidebar-item]": {
      "background": "none",
@@ -11419,6 +11496,16 @@
     "color": "var(--mulbit-color-fg-on-glass-muted)",
     "_forcedColors": {
      "color": "inherit"
+    },
+    "[data-icon-only] > &": {
+     "position": "absolute",
+     "top": "calc(50% - 8px)",
+     "insetInlineStart": "calc(50% + 3px)",
+     "whiteSpace": "nowrap",
+     "translate": "min(0px, calc(var(--mulbit-sidebar-width, 264px) / 2 - 5px - 100%)) -50%",
+     "_rtl": {
+      "translate": "max(0px, calc(100% + 5px - var(--mulbit-sidebar-width, 264px) / 2)) -50%"
+     }
     }
    },
    "trigger": {
@@ -11498,6 +11585,9 @@
   "variants": {
    "side": {
     "start": {
+     "root": {
+      "--mulbit-sidebar-start": "var(--mulbit-sidebar-space, 0px)"
+     },
      "content": {
       "--mulbit-sidebar-away": "calc(-100% - 56px)",
       "insetInlineStart": "var(--mulbit-sidebar-gap)",
@@ -11524,6 +11614,9 @@
      }
     },
     "end": {
+     "root": {
+      "--mulbit-sidebar-end": "var(--mulbit-sidebar-space, 0px)"
+     },
      "content": {
       "--mulbit-sidebar-away": "calc(100% + 56px)",
       "insetInlineEnd": "var(--mulbit-sidebar-gap)",
@@ -13142,9 +13235,9 @@
        "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)"
       },
       "background": "var(--mulbit-mark-fill)",
-      "boxShadow": "var(--mulbit-shadow-none)",
+      "boxShadow": "inset 0 0 0 1px var(--mulbit-color-bg-transparent)",
       "opacity": "var(--mulbit-drop-veil, 1)",
-      "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard)",
+      "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard), box-shadow var(--mulbit-duration-d4) var(--mulbit-easing-standard)",
       "[data-disabled] > &": {
        "boxShadow": "var(--mulbit-shadow-none)"
       },
@@ -13154,6 +13247,9 @@
         "background": "none",
         "outline": "1px solid GrayText"
        }
+      },
+      "[data-against] &": {
+       "boxShadow": "inset 0 0 0 1px var(--mulbit-material-drop-mark-edge)"
       },
       "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": {
        "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)"
@@ -14830,9 +14926,9 @@
      "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-selected)"
     },
     "background": "var(--mulbit-mark-fill)",
-    "boxShadow": "var(--mulbit-shadow-none)",
+    "boxShadow": "inset 0 0 0 1px var(--mulbit-color-bg-transparent)",
     "opacity": "var(--mulbit-drop-veil, 1)",
-    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard)",
+    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard), box-shadow var(--mulbit-duration-d4) var(--mulbit-easing-standard)",
     "[data-disabled] > &": {
      "boxShadow": "var(--mulbit-shadow-none)"
     },
@@ -14842,6 +14938,9 @@
       "background": "none",
       "outline": "1px solid GrayText"
      }
+    },
+    "[data-against] &": {
+     "boxShadow": "inset 0 0 0 1px var(--mulbit-material-drop-mark-edge)"
     },
     "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": {
      "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)"

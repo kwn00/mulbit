@@ -242,9 +242,9 @@
       visibility: hidden;
       --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-selected);
       background: var(--mulbit-mark-fill);
-      box-shadow: var(--mulbit-shadow-none);
+      box-shadow: inset 0 0 0 1px var(--mulbit-color-bg-transparent);
       opacity: var(--mulbit-drop-veil, 1);
-      transition: background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard);
+      transition: background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard), box-shadow var(--mulbit-duration-d4) var(--mulbit-easing-standard);
       position: absolute;
     }
 
@@ -269,6 +269,10 @@
         background: none;
         outline: 1px solid graytext;
       }
+    }
+
+    [data-against] .mulbit-top-navigation__tabMark {
+      box-shadow: inset 0 0 0 1px var(--mulbit-material-drop-mark-edge);
     }
 
     @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {

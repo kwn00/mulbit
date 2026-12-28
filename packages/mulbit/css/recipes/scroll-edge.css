@@ -11,12 +11,12 @@
       inset-inline: 0;
     }
 
-    [data-sidebar="start"] .mulbit-scroll-edge__root[data-beside] {
-      inset-inline-start: calc(var(--mulbit-sidebar-space, 0px) * -1);
+    .mulbit-scroll-edge__root[data-beside~="start"] {
+      inset-inline-start: calc(var(--mulbit-sidebar-start, 0px) * -1);
     }
 
-    [data-sidebar="end"] .mulbit-scroll-edge__root[data-beside] {
-      inset-inline-end: calc(var(--mulbit-sidebar-space, 0px) * -1);
+    .mulbit-scroll-edge__root[data-beside~="end"] {
+      inset-inline-end: calc(var(--mulbit-sidebar-end, 0px) * -1);
     }
 
     .mulbit-scroll-edge__layer {

@@ -158,3 +158,11 @@ it("fades out only where tabs go on, also after some of them have gone", async (
   expect(list.style.getPropertyValue("--mulbit-fade-right")).toBe("0px");
   vi.restoreAllMocks();
 });
+
+it("gives the theme of the list to its glass as well", () => {
+  render(<Example defaultValue="news" list={{ variant: "pill", "data-mulbit-theme": "dark" } as TabsListProps} />);
+  const themed = document.querySelectorAll("[data-mulbit-theme]");
+  expect(themed).toHaveLength(1);
+  expect(themed[0]).toContainElement(document.querySelector<HTMLElement>(".mulbit-glass"));
+  expect(themed[0]).toContainElement(screen.getByRole("tablist"));
+});

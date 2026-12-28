@@ -114,6 +114,7 @@
 
     .mulbit-button-group__text {
       -webkit-line-clamp: 1;
+      text-align: start;
       word-break: break-all;
       -webkit-box-orient: vertical;
       min-width: 0;
@@ -167,16 +168,28 @@
       pointer-events: auto;
     }
 
-    .mulbit-button-group__bar:not(:has( > [role="group"])) > * {
+    .mulbit-button-group__bar > :not([role="group"]) {
       flex-shrink: 1;
+    }
+
+    .mulbit-button-group__bar > [role="group"] {
+      --mulbit-button-group-least: var(--mulbit-dimension-x6);
+      flex-shrink: 9999;
     }
 
     .mulbit-button-group__bar[data-orientation="vertical"] {
       flex-direction: column;
     }
 
+    .mulbit-button-group__button {
+      --mulbit-button-group-button: var(--mulbit-dimension-x8);
+    }
+
+    :has( > [role="group"]) > .mulbit-button-group__button {
+      min-width: var(--mulbit-button-group-button);
+    }
+
     .mulbit-button-group__spacer {
-      min-width: var(--mulbit-dimension-x2);
       min-height: var(--mulbit-dimension-x2);
       flex: 1 1 0;
       align-self: stretch;
@@ -189,6 +202,7 @@
     .mulbit-button-group__root--size_small {
       --mulbit-button-group-item: max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5));
       --mulbit-button-group-wide: max(var(--mulbit-dimension-x10), max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)));
+      --mulbit-button-group-least: var(--mulbit-dimension-x7);
     }
 
     .mulbit-button-group__item--size_small {
@@ -221,9 +235,14 @@
       margin-inline-end: var(--mulbit-dimension-x1);
     }
 
+    .mulbit-button-group__button--size_small {
+      --mulbit-button-group-button: var(--mulbit-dimension-x9);
+    }
+
     .mulbit-button-group__root--size_medium {
       --mulbit-button-group-item: max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5));
       --mulbit-button-group-wide: max(var(--mulbit-dimension-x12), max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)));
+      --mulbit-button-group-least: var(--mulbit-dimension-x9);
     }
 
     .mulbit-button-group__item--size_medium {
@@ -256,9 +275,14 @@
       margin-inline-end: var(--mulbit-dimension-x1_5);
     }
 
+    .mulbit-button-group__button--size_medium {
+      --mulbit-button-group-button: var(--mulbit-dimension-x11);
+    }
+
     .mulbit-button-group__root--size_large {
       --mulbit-button-group-item: max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5));
       --mulbit-button-group-wide: max(var(--mulbit-dimension-x14), max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)));
+      --mulbit-button-group-least: var(--mulbit-dimension-x11);
     }
 
     .mulbit-button-group__item--size_large {
@@ -291,12 +315,17 @@
       margin-inline-end: var(--mulbit-dimension-x1_5);
     }
 
+    .mulbit-button-group__button--size_large {
+      --mulbit-button-group-button: var(--mulbit-dimension-x11);
+    }
+
     .mulbit-button-group__item--layout_withText[data-orientation="vertical"] {
       justify-content: flex-start;
     }
 
     .mulbit-button-group__item--layout_iconOnly {
-      grid-template-columns: minmax(var(--mulbit-button-group-item), var(--mulbit-button-group-wide));
+      min-width: var(--mulbit-button-group-least);
+      grid-template-columns: minmax(0, var(--mulbit-button-group-wide));
       justify-items: center;
       padding-inline: 0;
       display: inline-grid;
@@ -307,11 +336,16 @@
     }
 
     .mulbit-button-group__item--layout_iconOnly:only-child {
-      grid-template-columns: var(--mulbit-button-group-item);
+      grid-template-columns: minmax(0, var(--mulbit-button-group-item));
     }
 
     .mulbit-button-group__item--layout_iconOnly[data-orientation="vertical"] {
+      min-width: var(--mulbit-button-group-item);
       grid-template-columns: auto;
+    }
+
+    .mulbit-button-group__button--layout_iconOnly.mulbit-button-group__button--layout_iconOnly {
+      min-width: var(--mulbit-button-group-button);
     }
 
     .mulbit-button-group__icon--size_small.mulbit-button-group__icon--layout_iconOnly {

@@ -19,8 +19,16 @@
       --mulbit-ambience-vivid: var(--mulbit-material-ambience-saturate-plain);
     }
 
-    .mulbit-ambience__host:has( > [data-coloured]) {
-      --mulbit-ambience-vivid: var(--mulbit-material-ambience-saturate);
+    .mulbit-ambience__host:has( > [data-over][data-coloured="little"]) {
+      --mulbit-ambience-vivid: calc(var(--mulbit-material-ambience-saturate-plain) + (var(--mulbit-material-ambience-saturate-coloured) - var(--mulbit-material-ambience-saturate-plain)) * .25);
+    }
+
+    .mulbit-ambience__host:has( > [data-over][data-coloured="some"]) {
+      --mulbit-ambience-vivid: calc(var(--mulbit-material-ambience-saturate-plain) + (var(--mulbit-material-ambience-saturate-coloured) - var(--mulbit-material-ambience-saturate-plain)) * .6);
+    }
+
+    .mulbit-ambience__host:has( > [data-over][data-coloured="strong"]) {
+      --mulbit-ambience-vivid: var(--mulbit-material-ambience-saturate-coloured);
     }
 
     .mulbit-ambience__light {

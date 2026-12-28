@@ -100,9 +100,9 @@
       visibility: hidden;
       --mulbit-mark-fill: var(--mulbit-material-drop-mark-on-pane);
       background: var(--mulbit-mark-fill);
-      box-shadow: var(--mulbit-shadow-none);
+      box-shadow: inset 0 0 0 1px var(--mulbit-color-bg-transparent);
       opacity: var(--mulbit-drop-veil, 1);
-      transition: background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard) var(--mulbit-duration-d3);
+      transition: background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard) var(--mulbit-duration-d3), box-shadow var(--mulbit-duration-d4) var(--mulbit-easing-standard) var(--mulbit-duration-d3);
       position: absolute;
     }
 
@@ -129,6 +129,10 @@
       }
     }
 
+    [data-against] .mulbit-bottom-navigation__indicator {
+      box-shadow: inset 0 0 0 1px var(--mulbit-material-drop-mark-edge);
+    }
+
     @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
       .mulbit-bottom-navigation__indicator {
         --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-weak-pressed);
@@ -141,6 +145,7 @@
 
     :is([data-small], :where(:has( + [data-trailing] > [data-open]))) > .mulbit-bottom-navigation__indicator {
       background: var(--mulbit-color-bg-transparent);
+      box-shadow: inset 0 0 0 1px var(--mulbit-color-bg-transparent);
       transition: none;
     }
 
@@ -806,12 +811,12 @@
       position: fixed;
     }
 
-    :root:has(:where(.mulbit-bottom-navigation__root--position_fixed:not([data-gone]))) {
+    :where(:root:has(.mulbit-bottom-navigation__root--position_fixed:not([data-gone]))) {
       --mulbit-dock-space: calc(max(62px, calc(var(--mulbit-dimension-x7) + 1px + var(--mulbit-line-height-t1) + var(--mulbit-dimension-x4))) + var(--mulbit-dimension-x5) - var(--mulbit-dimension-dock-gap) + var(--mulbit-dimension-x2));
       scroll-padding-bottom: calc(var(--mulbit-dimension-x3) + max(var(--mulbit-dimension-dock-gap), env(safe-area-inset-bottom)) + var(--mulbit-dock-space, 0px));
     }
 
-    :root:has(:where(.mulbit-bottom-navigation__root--position_fixed:not([data-gone]) [data-raised])) {
+    :where(:root:has(.mulbit-bottom-navigation__root--position_fixed:not([data-gone]) [data-raised])) {
       --mulbit-dock-space: calc(max(62px, calc(var(--mulbit-dimension-x7) + 1px + var(--mulbit-line-height-t1) + var(--mulbit-dimension-x4))) + max(var(--mulbit-dimension-x12), calc(var(--mulbit-line-height-t3) + var(--mulbit-line-height-t2) + var(--mulbit-dimension-x2))) + var(--mulbit-dimension-x2) + var(--mulbit-dimension-x5) - var(--mulbit-dimension-dock-gap) + var(--mulbit-dimension-x2));
     }
 

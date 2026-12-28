@@ -6,7 +6,6 @@
   @layer mulbit {
     .mulbit-quantity-picker__field.mulbit-quantity-picker__field {
       width: auto;
-      min-width: min-content;
       max-width: 100%;
     }
 
@@ -14,12 +13,12 @@
       min-width: 0;
       color: var(--mulbit-color-fg-neutral);
       transition: background-color var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      --mulbit-quantity-picker-most: calc(2 * var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch);
       max-width: 100%;
       padding: var(--mulbit-dimension-x1);
       border-radius: var(--mulbit-radius-full);
       align-self: flex-start;
-      align-items: center;
-      display: inline-flex;
+      display: inline-grid;
       position: relative;
     }
 
@@ -105,15 +104,12 @@
       color: inherit;
       text-align: inherit;
       cursor: pointer;
-      aspect-ratio: 1;
       border-radius: var(--mulbit-radius-full);
       -webkit-user-select: none;
       user-select: none;
       touch-action: manipulation;
-      height: 100%;
       transition: background-color var(--mulbit-duration-press) var(--mulbit-easing-standard), color var(--mulbit-duration-press) var(--mulbit-easing-standard);
       border: 0;
-      flex-shrink: 0;
       place-items: center;
       margin: 0;
       padding: 0;
@@ -168,18 +164,15 @@
       font: inherit;
       letter-spacing: inherit;
       cursor: text;
-      width: calc(var(--mulbit-quantity-picker-digits) * 1ch + 2 * var(--mulbit-dimension-x2));
-      min-width: 0;
-      padding: 0;
-      padding-inline: var(--mulbit-dimension-x2);
       text-align: center;
       font-variant-numeric: tabular-nums;
       background: none;
       border: 0;
       outline: none;
-      flex: auto;
       align-self: stretch;
+      width: 100%;
       margin: 0;
+      padding: 0;
     }
 
     .mulbit-quantity-picker__input::placeholder {
@@ -226,11 +219,19 @@
       background: var(--mulbit-color-bg-disabled);
     }
 
-    .mulbit-quantity-picker__root--size_small {
-      height: max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5));
+    .mulbit-quantity-picker__field--size_small {
       font-size: var(--mulbit-font-size-t4);
       line-height: var(--mulbit-line-height-t4);
       font-weight: var(--mulbit-font-weight-semibold);
+    }
+
+    .mulbit-quantity-picker__field--size_small.mulbit-quantity-picker__field--size_small {
+      min-width: max(calc(2 * var(--mulbit-dimension-x9) - var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), min(calc(2 * max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch), 50% - var(--mulbit-dimension-x2)));
+    }
+
+    .mulbit-quantity-picker__root--size_small {
+      height: max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5));
+      grid-template-columns: minmax(calc(var(--mulbit-dimension-x9) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) - 2 * var(--mulbit-dimension-x1))) minmax(calc(var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), var(--mulbit-quantity-picker-most)) minmax(calc(var(--mulbit-dimension-x9) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) - 2 * var(--mulbit-dimension-x1)));
     }
 
     .mulbit-quantity-picker__icon--size_small {
@@ -248,11 +249,19 @@
       display: block;
     }
 
-    .mulbit-quantity-picker__root--size_medium {
-      height: max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5));
+    .mulbit-quantity-picker__field--size_medium {
       font-size: var(--mulbit-font-size-t5);
       line-height: var(--mulbit-line-height-t5);
       font-weight: var(--mulbit-font-weight-semibold);
+    }
+
+    .mulbit-quantity-picker__field--size_medium.mulbit-quantity-picker__field--size_medium {
+      min-width: max(calc(2 * var(--mulbit-dimension-x11) - var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), min(calc(2 * max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch), 50% - var(--mulbit-dimension-x2)));
+    }
+
+    .mulbit-quantity-picker__root--size_medium {
+      height: max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5));
+      grid-template-columns: minmax(calc(var(--mulbit-dimension-x11) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) - 2 * var(--mulbit-dimension-x1))) minmax(calc(var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), var(--mulbit-quantity-picker-most)) minmax(calc(var(--mulbit-dimension-x11) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) - 2 * var(--mulbit-dimension-x1)));
     }
 
     .mulbit-quantity-picker__icon--size_medium {
@@ -270,11 +279,19 @@
       display: block;
     }
 
-    .mulbit-quantity-picker__root--size_large {
-      height: max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5));
+    .mulbit-quantity-picker__field--size_large {
       font-size: var(--mulbit-font-size-t6);
       line-height: var(--mulbit-line-height-t6);
       font-weight: var(--mulbit-font-weight-semibold);
+    }
+
+    .mulbit-quantity-picker__field--size_large.mulbit-quantity-picker__field--size_large {
+      min-width: max(calc(2 * var(--mulbit-dimension-x13) - var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), min(calc(2 * max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch), 50% - var(--mulbit-dimension-x2)));
+    }
+
+    .mulbit-quantity-picker__root--size_large {
+      height: max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5));
+      grid-template-columns: minmax(calc(var(--mulbit-dimension-x13) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5)) - 2 * var(--mulbit-dimension-x1))) minmax(calc(var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), var(--mulbit-quantity-picker-most)) minmax(calc(var(--mulbit-dimension-x13) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5)) - 2 * var(--mulbit-dimension-x1)));
     }
 
     .mulbit-quantity-picker__icon--size_large {
@@ -297,8 +314,9 @@
     }
 
     .mulbit-quantity-picker__root--fullWidth_true {
+      --mulbit-quantity-picker-most: 1fr;
       width: 100%;
-      display: flex;
+      display: grid;
     }
   }
 }
