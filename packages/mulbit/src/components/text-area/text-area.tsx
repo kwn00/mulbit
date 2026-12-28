@@ -7,6 +7,7 @@ import { useGlass } from "../../glass/use-glass.ts";
 import { cx } from "../../utils/class-name.ts";
 import { countCharacters } from "../../utils/count.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { splitTheme } from "../../utils/split-theme.ts";
 import { Field, type FieldProps, splitFieldProps, warnWithoutName } from "../field/field.tsx";
 import { useFieldValue } from "../field/use-field-value.ts";
 import { useAutoHeight } from "./use-auto-height.ts";
@@ -37,7 +38,8 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
 ) {
   const [variants, others] = textArea.split(props);
   const [fieldProps, input] = splitFieldProps(others);
-  const { value, defaultValue = "", ...rest } = input;
+  const { value, defaultValue = "", ...own } = input;
+  const [theme, rest] = splitTheme(own);
   warnWithoutName("TextArea", fieldProps, rest);
   const classes = textArea(variants);
   const pane = useGlass({ material: "regular", disabled: variants.variant !== "glass" });
@@ -53,7 +55,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
       count={maxCount === undefined ? undefined : countCharacters(text)}
       maxCount={maxCount}
     >
-      <div ref={pane.ref} className={cx(pane.className, classes.root, classNames?.root)}>
+      <div {...theme} ref={pane.ref} className={cx(pane.className, classes.root, classNames?.root)}>
         <BaseField.Control
           // Its types are those of an `<input>`.
           {...(rest as unknown as BaseField.Control.Props)}

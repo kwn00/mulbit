@@ -3,9 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { useActionState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { Checkbox } from "../../src/components/checkbox/index.ts";
+import { ComboboxField } from "../../src/components/combobox/index.ts";
 import { countCharacters, Field, FieldControl } from "../../src/components/field/index.ts";
 import { Switch } from "../../src/components/switch/index.ts";
 import { enLabels, LabelsProvider } from "../../src/labels.tsx";
+import { SearchField } from "../../src/components/search-field/index.ts";
+import { TextArea } from "../../src/components/text-area/index.ts";
 import { TextField } from "../../src/components/text-field/index.ts";
 import { expectAccessible } from "./a11y.ts";
 
@@ -147,4 +150,17 @@ it("gives several controls with names of their own an id each", () => {
   expect(ids).toEqual([...new Set(ids)]);
   expect(screen.getByRole("checkbox", { name: "메일" })).toBeInTheDocument();
   expect(screen.getByRole("switch", { name: "전화" })).toBeInTheDocument();
+});
+
+it.each([
+  ["TextField", TextField],
+  ["TextArea", TextArea],
+  ["SearchField", SearchField],
+  ["ComboboxField", ComboboxField],
+])("%s gives its theme to the glass around the input", (_, Component) => {
+  render(<Component aria-label="이름" variant="glass" data-mulbit-theme="dark" options={[]} />);
+  const themed = document.querySelectorAll("[data-mulbit-theme]");
+  expect(themed).toHaveLength(1);
+  expect(themed[0]).toHaveClass("mulbit-glass");
+  expect(themed[0]).toContainElement(document.querySelector("input,textarea"));
 });

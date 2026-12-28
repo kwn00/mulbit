@@ -9,6 +9,7 @@ import { useLabels } from "../../labels.tsx";
 import { cx } from "../../utils/class-name.ts";
 import { countCharacters } from "../../utils/count.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { splitTheme } from "../../utils/split-theme.ts";
 import { Field, type FieldProps, splitFieldProps, warnWithoutName } from "../field/field.tsx";
 import { emptyInput, useFieldValue } from "../field/use-field-value.ts";
 
@@ -41,7 +42,8 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   const labels = useLabels();
   const [variants, others] = textField.split(props);
   const [fieldProps, input] = splitFieldProps(others);
-  const { value, defaultValue = "", ...rest } = input;
+  const { value, defaultValue = "", ...own } = input;
+  const [theme, rest] = splitTheme(own);
   warnWithoutName("TextField", fieldProps, rest);
   const classes = textField(variants);
   const pane = useGlass({ material: "regular", disabled: variants.variant !== "glass" });
@@ -58,6 +60,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
       maxCount={maxCount}
     >
       <div
+        {...theme}
         ref={pane.ref}
         className={cx(pane.className, slot("root"))}
         // Pressing beside the text puts the cursor into it, as pressing a field does everywhere.

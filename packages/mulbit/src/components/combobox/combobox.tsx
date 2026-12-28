@@ -10,6 +10,7 @@ import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { isMeant } from "../../utils/korean-search.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { splitTheme } from "../../utils/split-theme.ts";
 import { ProgressCircle } from "../progress-circle/progress-circle.tsx";
 
 /** What there is to choose from. It may have more in it, for you to draw. */
@@ -137,7 +138,8 @@ export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(fu
   ref,
 ) {
   const labels = useLabels();
-  const [variants, rest] = combobox.split(props);
+  const [variants, own] = combobox.split(props);
+  const [theme, rest] = splitTheme(own);
   const classes = combobox(variants);
   const pane = useGlass({ material: "regular", disabled: variants.variant !== "glass" });
   const { labelOf, multiple } = useContext(SharedContext);
@@ -175,7 +177,7 @@ export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(fu
     />
   );
   return (
-    <BaseCombobox.InputGroup ref={pane.ref} className={cx(pane.className, slot("root"), className)} style={style} data-multiple={multiple ? "" : undefined}>
+    <BaseCombobox.InputGroup {...theme} ref={pane.ref} className={cx(pane.className, slot("root"), className)} style={style} data-multiple={multiple ? "" : undefined}>
       {prefixIcon && (
         <span className={slot("prefixIcon")} aria-hidden>
           {prefixIcon}
