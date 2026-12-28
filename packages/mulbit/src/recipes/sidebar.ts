@@ -214,7 +214,9 @@ export default defineSlotRecipe({
   },
   variants: {
     side: {
+      // The room it takes under the name of its side as well: a bar in the page may stand between two sidebars.
       start: {
+        root: { "--mulbit-sidebar-start": SPACE },
         content: { "--mulbit-sidebar-away": "calc(-100% - 56px)", insetInlineStart: GAP, "--mulbit-ambience-left": GAP, _rtl: { "--mulbit-sidebar-away": "calc(100% + 56px)", "--mulbit-ambience-left": "initial", "--mulbit-ambience-right": GAP } },
         copy: {
           "--mulbit-bleed-to": "to left",
@@ -224,6 +226,7 @@ export default defineSlotRecipe({
         },
       },
       end: {
+        root: { "--mulbit-sidebar-end": SPACE },
         content: { "--mulbit-sidebar-away": "calc(100% + 56px)", insetInlineEnd: GAP, "--mulbit-ambience-right": GAP, _rtl: { "--mulbit-sidebar-away": "calc(-100% - 56px)", "--mulbit-ambience-right": "initial", "--mulbit-ambience-left": GAP } },
         copy: {
           "--mulbit-bleed-to": "to right",

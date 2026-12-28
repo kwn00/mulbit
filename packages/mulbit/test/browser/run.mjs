@@ -606,16 +606,26 @@ async function checkChosenDay() {
   }
 }
 
-/** The edge of a bar beside a sidebar goes on beneath that, on either side. An icon alone is in the middle of its row. */
+/**
+ * The edge of a bar beside a sidebar goes on beneath that, on either side and between two of them. Not out of what
+ * scrolls beside it by itself, which would have something to scroll to at its side. An icon alone is in the middle of
+ * its row, with a badge on its corner.
+ */
 async function checkSidebar() {
-  for (const side of ["start", "end"]) {
-    const page = await open("sidebar", { in: "page", side }, { width: 1000, height: 640 });
-    const [edge, bar, wide] = await page.evaluate(() => {
-      const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth;
-      return [...["header > .mulbit-scroll-edge__root", "header"].map((each) => document.querySelector(each).getBoundingClientRect().width), wide];
-    });
-    if (edge !== bar + 280 || wide) report(`sidebar: at the ${side} the edge of the bar is ${edge}px wide beside ${bar}px, and the page ${wide}px too wide`);
-    await page.close();
+  for (const [options, further] of [[{}, 280], [{ own: "1" }, 0], [{ second: "1" }, 432], [{ second: "closed" }, 216]]) {
+    for (const [side, dir] of [["start", "ltr"], ["end", "ltr"], ["end", "rtl"]]) {
+      const page = await open("sidebar", { in: "page", side, ...options }, { width: 1280, height: 640 });
+      await page.evaluate((dir) => void (document.documentElement.dir = dir), dir);
+      await page.waitForTimeout(200);
+      const [edge, bar, ...wide] = await page.evaluate(() => {
+        // To the left with a page from right to left.
+        const ways = [document.scrollingElement, document.querySelector("main")].flatMap((box) => [500, -500].map((by) => (box.scrollBy(by, 0), Math.abs(box.scrollLeft))));
+        return [...["header > .mulbit-scroll-edge__root", "header"].map((each) => document.querySelector(each).getBoundingClientRect().width), ...ways];
+      });
+      const which = `at the ${side}, ${dir}, ${JSON.stringify(options)}`;
+      if (edge !== bar + further || Math.max(...wide)) report(`sidebar: ${which}: the edge of the bar is ${edge}px wide beside ${bar}px, and the page scrolls ${Math.max(...wide)}px to the side`);
+      await page.close();
+    }
   }
   const page = await open("sidebar", { in: "page", rail: "1" });
   const off = await page.evaluate(() => {

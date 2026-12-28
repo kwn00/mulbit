@@ -24,18 +24,19 @@ const library = [
 const pictures = ["reef", "dusk", "leaf", "dawn", "mist", "reef-night", "leaf", "reef"];
 const query = new URLSearchParams(location.search);
 const side = query.get("side") === "end" ? "end" : "start";
-const under = side === "start" ? "marginInlineStart" : "marginInlineEnd";
+const own = query.has("own");
+const margin = side === "start" ? "marginInlineStart" : "marginInlineEnd";
 const clear = side === "start" ? "paddingInlineStart" : "paddingInlineEnd";
 
 function Shelf({ title, tall, from }: { title: string; tall: boolean; from: number }) {
   return (
     <section>
       <h2 style={{ margin: "0 0 12px", paddingInline: 24, fontSize: 20 }}>{title}</h2>
-      {/* It goes on under the sidebar, and begins beside it. */}
+      {/* It goes on under the sidebar, and begins beside it. What scrolls by itself ends there. */}
       <div
         className="shelf"
         tabIndex={0}
-        style={{ display: "flex", gap: 16, overflowX: "auto", scrollbarWidth: "none", paddingBlockEnd: 24, paddingInline: 24, [under]: "calc(var(--mulbit-sidebar-space) * -1)", [clear]: "calc(var(--mulbit-sidebar-space) + 24px)" } as CSSProperties}
+        style={{ display: "flex", gap: 16, overflowX: "auto", scrollbarWidth: "none", paddingBlockEnd: 24, paddingInline: 24, ...(own ? {} : { [margin]: "calc(var(--mulbit-sidebar-space) * -1)", [clear]: "calc(var(--mulbit-sidebar-space) + 24px)" }) } as CSSProperties}
       >
         {pictures.map((_, at) => (
           <div key={at} style={{ flex: "none", width: tall ? 250 : 180, height: tall ? 330 : 180, borderRadius: 14, background: `url(/${pictures[(at + from) % pictures.length]}.webp) center/cover` }} />
@@ -58,7 +59,7 @@ const Rail = () => (
   </Sidebar.Content>
 );
 
-/** `&variant=docked`, `&side=end`, `&hero=1`, `&closed=1`, `&rail=1`, `&in=page` (in the window and not in a frame) and `&scroll=200` (the shelves). */
+/** `&variant=docked`, `&side=end`, `&hero=1`, `&closed=1`, `&rail=1`, `&in=page` (in the window and not in a frame), `&own=1` (what is beside it scrolls by itself), `&second=1` (another one around it, at the other side, or `closed`) and `&scroll=200` (the shelves). */
 export default function Scene() {
   const [page, setPage] = useState("home");
   const inPage = query.get("in") === "page";
@@ -99,7 +100,9 @@ export default function Scene() {
           </Sidebar.Item>
         </Sidebar.Footer>
       </Sidebar.Content>}
-      <main style={{ [clear]: "var(--mulbit-sidebar-space)", height: inPage ? undefined : "100%", overflow: inPage ? undefined : "hidden auto", boxSizing: "border-box" } as CSSProperties}>
+      <main
+        style={{ [own ? margin : clear]: "var(--mulbit-sidebar-space)", height: own ? "100vh" : inPage ? undefined : "100%", overflow: own ? "auto" : inPage ? undefined : "hidden auto", boxSizing: "border-box" } as CSSProperties}
+      >
         <TopNavigation.Root
           title={hero ? undefined : "홈"}
           align="start"
@@ -117,7 +120,19 @@ export default function Scene() {
       </main>
     </Sidebar.Root>
   );
-  if (inPage) return <div style={{ background: "var(--mulbit-color-bg-layer-default)", minHeight: "100vh" }}>{app}</div>;
+  const paper = { background: "var(--mulbit-color-bg-layer-default)", minHeight: "100vh" };
+  const info = side === "start" ? "end" : "start";
+  if (query.has("second")) {
+    return (
+      <Sidebar.Root side={info} defaultOpen={query.get("second") !== "closed"} style={{ ...paper, "--mulbit-sidebar-width": "200px" } as CSSProperties}>
+        <Sidebar.Content aria-label="노래 정보">
+          <Sidebar.Header title="노래 정보" />
+        </Sidebar.Content>
+        <div style={{ [info === "end" ? "paddingInlineEnd" : "paddingInlineStart"]: "var(--mulbit-sidebar-space)" }}>{app}</div>
+      </Sidebar.Root>
+    );
+  }
+  if (inPage) return <div style={paper}>{app}</div>;
   return (
     <div style={{ height: "100vh", boxSizing: "border-box", padding: 24 }}>
       <div
