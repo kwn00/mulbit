@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Safari와 iPhone의 모든 브라우저: Switch, Slider, Segmented Control, `pill` Tabs, Top Navigation, Bottom Navigation의 물방울이 아래의 글자와 트랙을 휘게 합니다. 크롬처럼 가장자리에서 접히고 색이 갈라집니다. Chromium에서 보이는 모습은 그대로이고, 이 스크립트는 Safari만 받습니다.
+- `attachLens`에 `copy`를 더했습니다. 뒤에 무엇이 있는지 정해진 유리를 Safari에서도 휘게 합니다.
+
 ## 0.3.0
 
 - 패키지 이름이 `mulbit`에서 `@mulbit/react`로 바뀌었습니다. 이전 이름으로는 더 올리지 않습니다.
