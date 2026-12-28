@@ -98,7 +98,7 @@
       border-radius: var(--mulbit-radius-full);
       pointer-events: none;
       visibility: hidden;
-      --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-weak);
+      --mulbit-mark-fill: var(--mulbit-material-drop-mark-on-pane);
       background: var(--mulbit-mark-fill);
       box-shadow: var(--mulbit-shadow-none);
       opacity: var(--mulbit-drop-veil, 1);
@@ -107,11 +107,11 @@
     }
 
     [data-mark] > .mulbit-bottom-navigation__indicator {
-      visibility: visible;
+      visibility: inherit;
     }
 
     :is(.mulbit-glass, .mulbit-on-glass) .mulbit-bottom-navigation__indicator {
-      --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-weak);
+      --mulbit-mark-fill: var(--mulbit-material-drop-mark-on-pane);
     }
 
     [data-disabled] > .mulbit-bottom-navigation__indicator {
@@ -167,6 +167,7 @@
       font-size: var(--mulbit-font-size-t1);
       line-height: var(--mulbit-line-height-t1);
       font-weight: var(--mulbit-font-weight-semibold);
+      --mulbit-dock-icon: var(--mulbit-color-fg-on-glass);
       -webkit-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
@@ -225,7 +226,8 @@
     }
 
     .mulbit-bottom-navigation__item:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
-      color: var(--mulbit-dock-accent);
+      color: var(--mulbit-dock-label);
+      --mulbit-dock-icon: var(--mulbit-dock-accent);
     }
 
     @media (forced-colors: active) {
@@ -243,6 +245,7 @@
 
     :has( > [data-under]) > .mulbit-bottom-navigation__item:not([data-under], :disabled, [data-disabled], [aria-disabled="true"]) {
       color: var(--mulbit-color-fg-on-glass);
+      --mulbit-dock-icon: var(--mulbit-color-fg-on-glass);
     }
 
     @media (forced-colors: active) {
@@ -252,7 +255,8 @@
     }
 
     .mulbit-bottom-navigation__item[data-under] {
-      color: var(--mulbit-dock-accent);
+      color: var(--mulbit-dock-label);
+      --mulbit-dock-icon: var(--mulbit-dock-accent);
     }
 
     @media (forced-colors: active) {
@@ -270,6 +274,7 @@
 
     .mulbit-bottom-navigation__item:is(:disabled, [data-disabled], [aria-disabled="true"]) {
       color: var(--mulbit-color-fg-on-glass-disabled);
+      --mulbit-dock-icon: var(--mulbit-color-fg-on-glass-disabled);
       cursor: not-allowed;
     }
 
@@ -280,7 +285,7 @@
     }
 
     [data-marked]:not([data-mark]):not(:is([data-small], :where(:has( + [data-trailing] > [data-open])))) > .mulbit-bottom-navigation__item:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
-      background: var(--mulbit-color-bg-on-glass-weak);
+      background: var(--mulbit-material-drop-mark-on-pane);
     }
 
     @media (forced-colors: active) {
@@ -345,6 +350,7 @@
 
     :is([data-searching] *, :where(:has( + [data-trailing] > [data-open]))) > .mulbit-bottom-navigation__item:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
       color: var(--mulbit-color-fg-on-glass);
+      --mulbit-dock-icon: var(--mulbit-color-fg-on-glass);
     }
 
     :is([data-searching] *, :where(:has( + [data-trailing] > [data-open]))) > .mulbit-bottom-navigation__item:not([data-stays]) {
@@ -353,7 +359,8 @@
     }
 
     .mulbit-bottom-navigation__icon {
-      transition: scale var(--mulbit-duration-morph) var(--mulbit-easing-liquid);
+      transition: color var(--mulbit-duration-color) var(--mulbit-easing-standard), scale var(--mulbit-duration-morph) var(--mulbit-easing-liquid);
+      color: var(--mulbit-dock-icon);
       flex-shrink: 0;
       display: grid;
       position: relative;
@@ -381,6 +388,12 @@
 
     :is([data-mulbit-transparency="reduced"], [data-mulbit-transparency="none"], [data-mulbit-contrast="more"]) [data-under] > .mulbit-bottom-navigation__icon {
       scale: 1;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-bottom-navigation__icon {
+        color: inherit;
+      }
     }
 
     :active:not([aria-current="page"], [aria-disabled="true"]) > .mulbit-bottom-navigation__icon {
@@ -523,7 +536,7 @@
     }
 
     [data-lifted] .mulbit-bottom-navigation__lens {
-      visibility: visible;
+      visibility: inherit;
       -webkit-backdrop-filter: var(--mulbit-glass-lens);
       backdrop-filter: var(--mulbit-glass-lens);
       left: calc(var(--mulbit-mark-x) - var(--mulbit-mark-scroll, 0px) - 9px);
@@ -793,16 +806,18 @@
       position: fixed;
     }
 
-    :root:has(.mulbit-bottom-navigation__root--position_fixed) {
+    :root:has(:where(.mulbit-bottom-navigation__root--position_fixed:not([data-gone]))) {
       --mulbit-dock-space: calc(max(62px, calc(var(--mulbit-dimension-x7) + 1px + var(--mulbit-line-height-t1) + var(--mulbit-dimension-x4))) + var(--mulbit-dimension-x5) - var(--mulbit-dimension-dock-gap) + var(--mulbit-dimension-x2));
+      scroll-padding-bottom: calc(var(--mulbit-dimension-x3) + max(var(--mulbit-dimension-dock-gap), env(safe-area-inset-bottom)) + var(--mulbit-dock-space, 0px));
     }
 
-    :root:has(.mulbit-bottom-navigation__root--position_fixed [data-raised]) {
-      --mulbit-dock-space: calc(max(62px, calc(var(--mulbit-dimension-x7) + 1px + var(--mulbit-line-height-t1) + var(--mulbit-dimension-x4))) + max(var(--mulbit-dimension-x12), calc(var(--mulbit-line-height-t3) + var(--mulbit-line-height-t2) + var(--mulbit-dimension-x2))) + var(--mulbit-dimension-x5) - var(--mulbit-dimension-dock-gap) + var(--mulbit-dimension-x2) * 2);
+    :root:has(:where(.mulbit-bottom-navigation__root--position_fixed:not([data-gone]) [data-raised])) {
+      --mulbit-dock-space: calc(max(62px, calc(var(--mulbit-dimension-x7) + 1px + var(--mulbit-line-height-t1) + var(--mulbit-dimension-x4))) + max(var(--mulbit-dimension-x12), calc(var(--mulbit-line-height-t3) + var(--mulbit-line-height-t2) + var(--mulbit-dimension-x2))) + var(--mulbit-dimension-x2) + var(--mulbit-dimension-x5) - var(--mulbit-dimension-dock-gap) + var(--mulbit-dimension-x2));
     }
 
     .mulbit-bottom-navigation__dock--tone_brand {
       --mulbit-dock-accent: var(--mulbit-color-fg-brand-contrast);
+      --mulbit-dock-label: var(--mulbit-color-fg-on-glass);
     }
 
     @supports (color: color-mix(in srgb, red 50%, blue)) {
@@ -813,10 +828,12 @@
 
     .mulbit-bottom-navigation__dock--tone_brand[data-calm] {
       --mulbit-dock-accent: var(--mulbit-color-fg-on-glass-brand);
+      --mulbit-dock-label: var(--mulbit-color-fg-brand-contrast);
     }
 
     .mulbit-bottom-navigation__dock--tone_neutral {
       --mulbit-dock-accent: var(--mulbit-color-fg-on-glass);
+      --mulbit-dock-label: var(--mulbit-color-fg-on-glass);
     }
   }
 }

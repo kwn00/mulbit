@@ -356,7 +356,7 @@
       --mulbit-color-bg-neutral-alpha-pressed: #1a2b4221;
       --mulbit-color-bg-on-glass-weak: #00000010;
       --mulbit-color-bg-on-glass-weak-pressed: #00000024;
-      --mulbit-color-bg-on-glass-selected: #0000001a;
+      --mulbit-color-bg-on-glass-selected: #75757530;
       --mulbit-color-bg-on-glass-raised: #ffffffd9;
       --mulbit-color-bg-transparent: #1a2b4200;
       --mulbit-color-bg-transparent-pressed: #1a2b4212;
@@ -400,6 +400,7 @@
       --mulbit-material-drop-shadow: 0 0 5px #0000000f, 0 1px 3px #0000001a, 0 3px 10px #00000014;
       --mulbit-material-drop-mark: #ffffff80;
       --mulbit-material-drop-mark-on-glass: #ffffff80;
+      --mulbit-material-drop-mark-on-pane: #75757526;
       --mulbit-material-drop-mark-rim: inset 0 0 2px 1.25px #fffffff2, 0 0 0 .4px #00000026;
       --mulbit-material-drop-edge: 0 0 0 .4px #00000024;
       --mulbit-material-drop-shine: #fffffff2;
@@ -578,7 +579,7 @@
         --mulbit-color-bg-neutral-alpha-pressed: #d8e6ff2e;
         --mulbit-color-bg-on-glass-weak: #ffffff1a;
         --mulbit-color-bg-on-glass-weak-pressed: #ffffff29;
-        --mulbit-color-bg-on-glass-selected: #ffffff24;
+        --mulbit-color-bg-on-glass-selected: #75757555;
         --mulbit-color-bg-on-glass-raised: #ffffff2b;
         --mulbit-color-bg-transparent: #d8e6ff00;
         --mulbit-color-bg-transparent-pressed: #d8e6ff1c;
@@ -622,6 +623,7 @@
         --mulbit-material-drop-shadow: 0 0 5px #0000001f, 0 1px 3px #00000047, 0 3px 10px #0003;
         --mulbit-material-drop-mark: #ffffff2b;
         --mulbit-material-drop-mark-on-glass: #ffffff14;
+        --mulbit-material-drop-mark-on-pane: #7575754d;
         --mulbit-material-drop-mark-rim: inset 0 0 1.5px .5px #ffffff38, 0 0 0 .5px #0000004d;
         --mulbit-material-drop-edge: 0 0 0 .4px #ffffff4d;
         --mulbit-material-drop-shine: #ffffff38;
@@ -800,7 +802,7 @@
       --mulbit-color-bg-neutral-alpha-pressed: #d8e6ff2e;
       --mulbit-color-bg-on-glass-weak: #ffffff1a;
       --mulbit-color-bg-on-glass-weak-pressed: #ffffff29;
-      --mulbit-color-bg-on-glass-selected: #ffffff24;
+      --mulbit-color-bg-on-glass-selected: #75757555;
       --mulbit-color-bg-on-glass-raised: #ffffff2b;
       --mulbit-color-bg-transparent: #d8e6ff00;
       --mulbit-color-bg-transparent-pressed: #d8e6ff1c;
@@ -844,6 +846,7 @@
       --mulbit-material-drop-shadow: 0 0 5px #0000001f, 0 1px 3px #00000047, 0 3px 10px #0003;
       --mulbit-material-drop-mark: #ffffff2b;
       --mulbit-material-drop-mark-on-glass: #ffffff14;
+      --mulbit-material-drop-mark-on-pane: #7575754d;
       --mulbit-material-drop-mark-rim: inset 0 0 1.5px .5px #ffffff38, 0 0 0 .5px #0000004d;
       --mulbit-material-drop-edge: 0 0 0 .4px #ffffff4d;
       --mulbit-material-drop-shine: #ffffff38;

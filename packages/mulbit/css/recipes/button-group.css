@@ -7,7 +7,7 @@
     .mulbit-button-group__root {
       align-items: center;
       gap: var(--mulbit-dimension-x0_5);
-      min-width: 0;
+      min-width: min-content;
       max-width: 100%;
       padding: var(--mulbit-dimension-x1);
       touch-action: pan-y pinch-zoom;
@@ -113,9 +113,11 @@
     }
 
     .mulbit-button-group__text {
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      -webkit-line-clamp: 1;
+      word-break: break-all;
+      -webkit-box-orient: vertical;
       min-width: 0;
+      display: -webkit-box;
       overflow: hidden;
     }
 
@@ -294,8 +296,10 @@
     }
 
     .mulbit-button-group__item--layout_iconOnly {
-      width: var(--mulbit-button-group-wide);
+      grid-template-columns: minmax(var(--mulbit-button-group-item), var(--mulbit-button-group-wide));
+      justify-items: center;
       padding-inline: 0;
+      display: inline-grid;
     }
 
     .mulbit-button-group__item--layout_iconOnly:before, .mulbit-button-group__item--layout_iconOnly:after {
@@ -303,11 +307,11 @@
     }
 
     .mulbit-button-group__item--layout_iconOnly:only-child {
-      width: var(--mulbit-button-group-item);
+      grid-template-columns: var(--mulbit-button-group-item);
     }
 
     .mulbit-button-group__item--layout_iconOnly[data-orientation="vertical"] {
-      width: auto;
+      grid-template-columns: auto;
     }
 
     .mulbit-button-group__icon--size_small.mulbit-button-group__icon--layout_iconOnly {

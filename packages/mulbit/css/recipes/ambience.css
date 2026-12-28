@@ -19,6 +19,10 @@
       --mulbit-ambience-vivid: var(--mulbit-material-ambience-saturate-plain);
     }
 
+    .mulbit-ambience__host:has( > [data-coloured]) {
+      --mulbit-ambience-vivid: var(--mulbit-material-ambience-saturate);
+    }
+
     .mulbit-ambience__light {
       z-index: -2;
       pointer-events: none;

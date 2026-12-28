@@ -84,6 +84,16 @@
       position: absolute;
     }
 
+    @media (prefers-contrast: more) {
+      .mulbit-slider__track:before {
+        box-shadow: inset 0 0 0 1px var(--mulbit-color-fg-on-glass);
+      }
+    }
+
+    :where([data-mulbit-contrast="more"]) .mulbit-slider__track:before {
+      box-shadow: inset 0 0 0 1px var(--mulbit-color-fg-on-glass);
+    }
+
     @media (forced-colors: active) {
       .mulbit-slider__track:before {
         background: graytext;
@@ -102,6 +112,16 @@
       inset-block: 0;
       inset-inline-start: calc(calc(var(--mulbit-slider-thumb) / 2) * -1);
       inset-inline-end: calc(var(--mulbit-slider-lag-end, 0px) * -1);
+    }
+
+    @media (prefers-contrast: more) {
+      .mulbit-slider__range:before {
+        box-shadow: inset 0 0 0 1px var(--mulbit-color-fg-on-glass);
+      }
+    }
+
+    :where([data-mulbit-contrast="more"]) .mulbit-slider__range:before {
+      box-shadow: inset 0 0 0 1px var(--mulbit-color-fg-on-glass);
     }
 
     :has( > [data-lifted="up"]) > .mulbit-slider__range:before {
@@ -162,6 +182,16 @@
       inset: 0;
     }
 
+    @media (prefers-contrast: more) {
+      .mulbit-slider__thumb:after {
+        box-shadow: inset 0 0 0 1px var(--mulbit-color-fg-on-glass), var(--mulbit-material-drop-shadow);
+      }
+    }
+
+    :where([data-mulbit-contrast="more"]) .mulbit-slider__thumb:after {
+      box-shadow: inset 0 0 0 1px var(--mulbit-color-fg-on-glass), var(--mulbit-material-drop-shadow);
+    }
+
     @media (forced-colors: active) {
       .mulbit-slider__thumb:after {
         background: buttontext;
@@ -208,7 +238,7 @@
     }
 
     [data-lifted] .mulbit-slider__lens {
-      visibility: visible;
+      visibility: inherit;
       -webkit-backdrop-filter: var(--mulbit-glass-lens);
       backdrop-filter: var(--mulbit-glass-lens);
     }
@@ -231,6 +261,16 @@
       margin: -2px;
       position: absolute;
       top: 50%;
+    }
+
+    @media (prefers-contrast: more) {
+      .mulbit-slider__mark {
+        background: var(--mulbit-color-fg-on-glass);
+      }
+    }
+
+    :where([data-mulbit-contrast="more"]) .mulbit-slider__mark {
+      background: var(--mulbit-color-fg-on-glass);
     }
 
     @media (forced-colors: active) {

@@ -7,6 +7,7 @@ export interface TopNavigationVariants {
   /** @default "center" */
   align?: "center" | "start" | undefined;
   withSubtitle?: boolean | undefined;
+  bare?: boolean | undefined;
 }
 
 export type TopNavigationSlot = "root" | "leading" | "heading" | "title" | "subtitle" | "trailing" | "button" | "icon" | "tabs" | "tabsPane" | "tabList" | "tabMark" | "tab" | "tabInner" | "tabIcon" | "tabBadge" | "tabsLens";
@@ -14,6 +15,6 @@ export type TopNavigationSlot = "root" | "leading" | "heading" | "title" | "subt
 export const topNavigation = /* @__PURE__ */ createSlotRecipe<TopNavigationSlot, TopNavigationVariants>(
   "mulbit-top-navigation",
   ["root","leading","heading","title","subtitle","trailing","button","icon","tabs","tabsPane","tabList","tabMark","tab","tabInner","tabIcon","tabBadge","tabsLens"],
-  {"position":["sticky","static"],"align":["center","start"],"withSubtitle":["true"]},
+  {"position":["sticky","static"],"align":["center","start"],"withSubtitle":["true"],"bare":["true"]},
   {"position":"sticky","align":"center"},
 );

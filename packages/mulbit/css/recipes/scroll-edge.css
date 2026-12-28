@@ -11,6 +11,14 @@
       inset-inline: 0;
     }
 
+    [data-sidebar="start"] .mulbit-scroll-edge__root[data-beside] {
+      inset-inline-start: calc(var(--mulbit-sidebar-space, 0px) * -1);
+    }
+
+    [data-sidebar="end"] .mulbit-scroll-edge__root[data-beside] {
+      inset-inline-end: calc(var(--mulbit-sidebar-space, 0px) * -1);
+    }
+
     .mulbit-scroll-edge__layer {
       content: "";
       opacity: var(--mulbit-scrolled, 0);
@@ -36,7 +44,7 @@
 
     .mulbit-scroll-edge__veil {
       content: "";
-      opacity: max(var(--mulbit-scrolled, 0), var(--mulbit-edge-least, 0));
+      opacity: max(var(--mulbit-scrolled, 0), var(--mulbit-edge-least, 0) * var(--mulbit-edge-rest, 1));
       transition: --mulbit-edge-least var(--mulbit-duration-d8) var(--mulbit-easing-standard);
       position: absolute;
       inset: 0;

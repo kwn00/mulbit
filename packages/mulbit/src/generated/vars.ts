@@ -31,6 +31,8 @@ export const vars = {
       mark: "var(--mulbit-material-drop-mark)",
       /** Dialog처럼 유리 위에 놓인 SegmentedControl에서 고른 칸. 뒤가 희어도 글자가 읽힌다 `#ffffff80` / `#ffffff14` */
       markOnGlass: "var(--mulbit-material-drop-mark-on-glass)",
+      /** 독처럼 regular 유리로 된 막대에서 고른 칸. 뒤에 무엇이 있어도 글자가 읽힌다 `#75757526` / `#7575754d` */
+      markOnPane: "var(--mulbit-material-drop-mark-on-pane)",
       /** 고른 칸의 밝은 테두리와 그 바깥의 가는 선 `inset 0 0 2px 1.25px #fffffff2, 0 0 0 .4px #00000026` / `inset 0 0 1.5px .5px #ffffff38, 0 0 0 .5px #0000004d` */
       markRim: "var(--mulbit-material-drop-mark-rim)",
       /** 렌즈의 가는 윤곽선 `0 0 0 .4px #00000024` / `0 0 0 .4px #ffffff4d` */
@@ -243,7 +245,7 @@ export const vars = {
       onGlassMuted: "var(--mulbit-color-fg-on-glass-muted)",
       /** 유리 위에 바로 놓인, 사용할 수 없는 글자. 반투명해서 어떤 유리에서도 유리와 구별된다 `#0000005c` / `#ffffff6b` */
       onGlassDisabled: "var(--mulbit-color-fg-on-glass-disabled)",
-      /** 고르게 밝은 바탕(어두운 테마에서는 고르게 어두운 바탕) 위 유리에 놓인 브랜드 색 아이콘과 굵은 글자. 그 밖에는 brand-contrast를 쓴다 `#006e83` / `#4ec5dd` */
+      /** 고르게 밝은 바탕(어두운 테마에서는 고르게 어두운 바탕) 위 유리에 놓인 브랜드 색 아이콘과 큰 글자. 그 밖에는 brand-contrast를 쓴다 `#006e83` / `#4ec5dd` */
       onGlassBrand: "var(--mulbit-color-fg-on-glass-brand)",
       /** clear 유리 위의 글자. 뒤를 어둡게 해야 읽힌다 `#ffffff` */
       onMedia: "var(--mulbit-color-fg-on-media)",
@@ -311,7 +313,7 @@ export const vars = {
       onGlassWeak: "var(--mulbit-color-bg-on-glass-weak)",
       /** `#00000024` / `#ffffff29` */
       onGlassWeakPressed: "var(--mulbit-color-bg-on-glass-weak-pressed)",
-      /** 큰 유리 위에서 선택된 줄. 이름은 색과 굵기로도 구별한다 `#0000001a` / `#ffffff24` */
+      /** 큰 유리 위에서 선택된 줄. 이름은 색과 굵기로도 구별한다 `#75757530` / `#75757555` */
       onGlassSelected: "var(--mulbit-color-bg-on-glass-selected)",
       /** 유리 위에서 떠오른 면. 선택된 칸 `#ffffffd9` / `#ffffff2b` */
       onGlassRaised: "var(--mulbit-color-bg-on-glass-raised)",

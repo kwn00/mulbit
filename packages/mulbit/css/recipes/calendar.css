@@ -349,7 +349,7 @@
 
     @media (hover: hover) and (pointer: fine) {
       .mulbit-calendar__day:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
-        background: var(--mulbit-color-bg-on-glass-weak);
+        background-color: var(--mulbit-color-bg-on-glass-weak);
       }
     }
 
@@ -357,25 +357,25 @@
       scale: var(--mulbit-scale-press-sink);
     }
 
-    .mulbit-calendar__day:is([aria-disabled], [data-beyond]) {
-      color: var(--mulbit-color-fg-disabled);
-    }
-
-    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-calendar__day:is([aria-disabled], [data-beyond]) {
-      color: var(--mulbit-color-fg-on-glass-disabled);
-    }
-
-    @media (forced-colors: active) {
-      .mulbit-calendar__day:is([aria-disabled], [data-beyond]) {
-        color: graytext;
-      }
-    }
-
     .mulbit-calendar__day[aria-disabled] {
       cursor: not-allowed;
     }
 
-    .mulbit-calendar__day[aria-current="date"]:not([aria-disabled], [data-beyond], :disabled) {
+    .mulbit-calendar__day:is([aria-disabled], [data-beyond]):not([data-selected]) {
+      color: var(--mulbit-color-fg-disabled);
+    }
+
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-calendar__day:is([aria-disabled], [data-beyond]):not([data-selected]) {
+      color: var(--mulbit-color-fg-on-glass-disabled);
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-calendar__day:is([aria-disabled], [data-beyond]):not([data-selected]) {
+        color: graytext;
+      }
+    }
+
+    .mulbit-calendar__day[aria-current="date"]:not([aria-disabled], [data-beyond], [data-selected], :disabled) {
       color: var(--mulbit-color-fg-brand-contrast);
       font-weight: var(--mulbit-font-weight-semibold);
     }
@@ -385,6 +385,15 @@
       background-position: 50% calc(100% - 4px);
       background-repeat: no-repeat;
       background-size: 6px 6px;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-calendar__day[aria-current="date"] {
+        text-underline-offset: 4px;
+        background-image: none;
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+      }
     }
 
     .mulbit-calendar__day[data-selected] {
@@ -397,16 +406,19 @@
       .mulbit-calendar__day[data-selected]:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
         background-color: var(--mulbit-color-bg-brand-solid-pressed);
       }
-    }
 
-    .mulbit-calendar__day[data-selected]:not([aria-disabled], :disabled) {
-      color: var(--mulbit-color-fg-on-brand-solid);
+      @media (forced-colors: active) {
+        .mulbit-calendar__day[data-selected]:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+          background-color: highlight;
+        }
+      }
     }
 
     @media (forced-colors: active) {
       .mulbit-calendar__day[data-selected] {
         color: highlighttext;
         forced-color-adjust: none;
+        outline-offset: 2px;
         background-color: highlight;
       }
     }
@@ -418,6 +430,13 @@
     .mulbit-calendar__day:disabled[data-selected] {
       color: var(--mulbit-color-fg-neutral-inverted);
       background-color: var(--mulbit-color-fg-disabled);
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-calendar__day:disabled[data-selected] {
+        color: canvas;
+        background-color: graytext;
+      }
     }
 
     .mulbit-calendar__wheels {

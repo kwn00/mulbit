@@ -316,6 +316,7 @@
       text-align: inherit;
       cursor: pointer;
       outline-offset: -2px;
+      justify-content: center;
       align-items: center;
       gap: var(--mulbit-dimension-x3);
       min-width: 0;
@@ -667,7 +668,7 @@
     }
 
     [data-lifted] > .mulbit-sidebar__drop {
-      visibility: visible;
+      visibility: inherit;
     }
 
     .mulbit-sidebar__lens {
@@ -717,7 +718,7 @@
     }
 
     [data-lifted] .mulbit-sidebar__lens {
-      visibility: visible;
+      visibility: inherit;
       -webkit-backdrop-filter: var(--mulbit-glass-lens);
       backdrop-filter: var(--mulbit-glass-lens);
       left: calc(var(--mulbit-mark-x) - var(--mulbit-mark-scroll, 0px) - 9px);
@@ -824,7 +825,7 @@
     }
 
     .mulbit-sidebar__content--position_fixed {
-      z-index: var(--mulbit-z-index-bar);
+      z-index: calc(var(--mulbit-z-index-bar) + 1);
       inset-block: var(--mulbit-sidebar-gap);
       position: fixed;
     }
@@ -849,7 +850,7 @@
     }
 
     .mulbit-sidebar__content--position_absolute {
-      z-index: var(--mulbit-z-index-bar);
+      z-index: calc(var(--mulbit-z-index-bar) + 1);
       inset-block: var(--mulbit-sidebar-gap);
       position: absolute;
     }

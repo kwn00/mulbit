@@ -53,7 +53,7 @@
     }
 
     [data-mark] > .mulbit-tabs__indicator {
-      visibility: visible;
+      visibility: inherit;
     }
 
     .mulbit-tabs__trigger {
@@ -150,7 +150,7 @@
     }
 
     [data-lifted] .mulbit-tabs__lens {
-      visibility: visible;
+      visibility: inherit;
       -webkit-backdrop-filter: var(--mulbit-glass-lens);
       backdrop-filter: var(--mulbit-glass-lens);
       left: calc(var(--mulbit-mark-x) - var(--mulbit-mark-scroll, 0px) - 9px);
@@ -285,7 +285,7 @@
       border-radius: var(--mulbit-radius-full);
       pointer-events: none;
       visibility: hidden;
-      --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-weak);
+      --mulbit-mark-fill: var(--mulbit-material-drop-mark-on-pane);
       background: var(--mulbit-mark-fill);
       box-shadow: var(--mulbit-shadow-none);
       opacity: var(--mulbit-drop-veil, 1);
@@ -294,11 +294,11 @@
     }
 
     [data-mark] > .mulbit-tabs__indicator--variant_pill {
-      visibility: visible;
+      visibility: inherit;
     }
 
     :is(.mulbit-glass, .mulbit-on-glass) .mulbit-tabs__indicator--variant_pill {
-      --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-weak);
+      --mulbit-mark-fill: var(--mulbit-material-drop-mark-on-pane);
     }
 
     [data-disabled] > .mulbit-tabs__indicator--variant_pill {
@@ -398,7 +398,7 @@
     }
 
     [data-marked]:not([data-mark]) > .mulbit-tabs__trigger--variant_pill:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
-      background: var(--mulbit-color-bg-on-glass-weak);
+      background: var(--mulbit-material-drop-mark-on-pane);
     }
 
     @media (forced-colors: active) {

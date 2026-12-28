@@ -6,6 +6,7 @@
   @layer mulbit {
     .mulbit-quantity-picker__field.mulbit-quantity-picker__field {
       width: auto;
+      min-width: min-content;
       max-width: 100%;
     }
 

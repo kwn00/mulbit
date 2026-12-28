@@ -378,7 +378,7 @@ it("comes minimized from the server with nothing left to measure", () => {
   expect(stays.closest("[style]")).toBeNull();
 });
 
-it("takes nothing of the bottom of the screen while the page does not show it", () => {
+it("takes nothing of the bottom of the screen while the page does not show it", async () => {
   let width = 0;
   vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(() => width);
   const { unmount } = render(<Example />);
@@ -388,6 +388,8 @@ it("takes nothing of the bottom of the screen while the page does not show it", 
   for (const { node, look } of looks) if (node === dock) look()?.();
   expect(dock).not.toHaveAttribute("data-gone");
   unmount();
+  // The glass comes off a moment later, once it is sure that the element does not come back.
+  await Promise.resolve();
   expect(looks.size).toBe(0);
   // The server cannot know, and leaves the room for it, so that nothing moves on a phone.
   expect(renderToString(<Example />)).not.toContain("data-gone");

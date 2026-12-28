@@ -89,7 +89,7 @@
     }
 
     [data-mark] > .mulbit-segmented-control__indicator {
-      visibility: visible;
+      visibility: inherit;
     }
 
     :is(.mulbit-glass, .mulbit-on-glass) .mulbit-segmented-control__indicator {
@@ -320,7 +320,7 @@
     }
 
     [data-lifted] .mulbit-segmented-control__lens {
-      visibility: visible;
+      visibility: inherit;
       -webkit-backdrop-filter: var(--mulbit-glass-lens);
       backdrop-filter: var(--mulbit-glass-lens);
       left: calc(var(--mulbit-mark-x) - var(--mulbit-mark-scroll, 0px) - 9px);
@@ -337,12 +337,12 @@
     }
 
     .mulbit-segmented-control__indicator--variant_glass {
-      --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-weak);
+      --mulbit-mark-fill: var(--mulbit-material-drop-mark-on-pane);
       box-shadow: var(--mulbit-shadow-none);
     }
 
     :is(.mulbit-glass, .mulbit-on-glass) .mulbit-segmented-control__indicator--variant_glass {
-      --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-weak);
+      --mulbit-mark-fill: var(--mulbit-material-drop-mark-on-pane);
     }
 
     @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
@@ -360,7 +360,7 @@
     }
 
     [data-marked]:not([data-mark]) > .mulbit-segmented-control__item--variant_glass:is([data-checked], [aria-checked="true"]) {
-      background: var(--mulbit-color-bg-on-glass-weak);
+      background: var(--mulbit-material-drop-mark-on-pane);
       box-shadow: var(--mulbit-shadow-none);
     }
 
