@@ -1,32 +1,57 @@
 "use client";
 
-import { type RefCallback, useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { type RefCallback, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { attachDropLens, type DropBody, paintDrop } from "../../utils/drop-body.ts";
 import type { Part } from "../../glass/own.ts";
 import { createDrop, type Drop } from "../../utils/liquid-drop.ts";
 
 const useIsoLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
 
+const ask = () => {};
+
+/** With steps as large as this the thumb glides from one to the next. With smaller ones a drag feels continuous. */
+const COARSE = 1 / 24;
 /** A change of more than this many px at once is a jump, which the thumb swims. */
 const JUMP = 12;
 
-interface Drops {
+export const isFinger = ({ pointerType }: { pointerType: string }) => pointerType === "touch" || pointerType === "pen";
+/** Whether a press is that of a finger beside the thumbs, which does nothing. */
+export const isBeside = (event: { pointerType: string; target: EventTarget | null }) => isFinger(event) && !(event.target as Element).closest("[data-drop]");
+/** Whether a press on a thumb takes hold of it. What a finger can take it by is larger than it is, and a mouse has to be on it. */
+export function grabs({ pointerType, clientX: x, clientY: y }: { pointerType: string; clientX: number; clientY: number }, thumb: Element): boolean {
+  const { left, right, top, bottom } = thumb.getBoundingClientRect();
+  return pointerType !== "mouse" || (x >= left && x <= right && y >= top && y <= bottom);
+}
+
+interface Look {
+  /** The value of each thumb, from 0 to 1. */
+  values: readonly number[];
+  /** One step, and how close two thumbs may be, as shares of the same. */
+  step: number;
+  apart: number;
+}
+
+export interface Drops {
   /** How many thumbs there are. */
   count: number;
-  /** Tells the thumbs where their values are now, from 0 to 1. */
-  place(values: readonly number[]): void;
+  /** Tells the thumbs where their values are now. */
+  place(look: Look): void;
   /** The finger has let go, or has turned out to scroll the page. */
   letGo(): void;
+  /** Lets go of a thumb that swims on by so many px, as far as it can. Says where the finger would be if it had taken it there. */
+  coast(by: number): number | undefined;
   end(): void;
 }
 
-function attachDrops(control: HTMLElement, first: readonly number[], stepped: () => boolean): Drops {
+function attachDrops(control: HTMLElement, first: Look): Drops {
   const thumbs = Array.from(control.querySelectorAll<HTMLElement>("[data-drop]"));
   const track = thumbs[0]!.parentElement!;
-  let values = first;
+  let { values, step, apart } = first;
   let flipped = false;
   let width = 0;
-  const placeOf = (value: number) => (flipped ? 1 - value : value) * width;
+  /** From the start of the line to the left of the track, and back. */
+  const sideOf = (share: number) => (flipped ? 1 - share : share);
+  const placeOf = (value: number) => sideOf(value) * width;
 
   /** The rail and what is coloured of it are drawn by a `::before`, which reaches out over the ends and goes along with the thumbs. */
   const range = track.querySelector<HTMLElement>("[data-slider-range]");
@@ -80,9 +105,8 @@ function attachDrops(control: HTMLElement, first: readonly number[], stepped: ()
   measure();
 
   const indexOf = (target: EventTarget | null) => thumbs.findIndex((thumb) => thumb.contains(target as Node));
-  /** Whose thumb a press takes: the one it is on, or else the nearest. */
-  const nearest = (event: PointerEvent) => {
-    let on = indexOf(event.target);
+  /** Which thumb a press takes: the one `on` which it is, or else the nearest. */
+  const nearest = (on: number, event: PointerEvent) => {
     // Of two at the very end the slider takes the one that can still go somewhere.
     while (on > 0 && values[on - 1] === 1) on--;
     if (on >= 0) return on;
@@ -92,15 +116,31 @@ function attachDrops(control: HTMLElement, first: readonly number[], stepped: ()
     return far.lastIndexOf(Math.min(...far));
   };
   const page = control.ownerDocument;
-  let held: { index: number; pointer: number; shift: number; left: number; right: number } | undefined;
+  let held:
+    | {
+        index: number;
+        pointer: number;
+        /** Where the middle of the thumb would be if it went along anywhere, and how far that is from the pointer. */
+        x: number;
+        shift: number;
+        /** The ends of the track. */
+        left: number;
+        right: number;
+        /** From how many px on a change is a jump. */
+        jump: number;
+      }
+    | undefined;
   const onDown = (event: PointerEvent) => {
-    if (event.button !== 0 || control.hasAttribute("data-disabled")) return;
+    if (event.button !== 0 || isBeside(event) || control.hasAttribute("data-disabled")) return;
     letGo();
     measure();
-    const index = nearest(event);
+    const on = thumbs.findIndex((thumb) => thumb.contains(event.target as Node) && grabs(event, thumb));
+    const index = nearest(on, event);
     const { left, right } = track.getBoundingClientRect();
-    const grabbed = thumbs[index]!.contains(event.target as Node);
-    held = { index, pointer: event.pointerId, left, right, shift: grabbed ? event.clientX - left - placeOf(values[index]!) : 0 };
+    // Something around it may be zoomed or scaled.
+    const x = on < 0 ? event.clientX : left + sideOf(values[index]!) * (right - left);
+    // A finger has gone a few px before it is known to slide. The thumb swims these.
+    held = { index, pointer: event.pointerId, x, shift: event.clientX - x, left, right, jump: isFinger(event) ? 0 : JUMP };
     parts[index]!.ready();
     parts[index]!.drop.hold();
     page.addEventListener("pointermove", onMove);
@@ -108,7 +148,7 @@ function attachDrops(control: HTMLElement, first: readonly number[], stepped: ()
   };
   const onMove = (event: PointerEvent) => {
     if (event.pointerId !== held?.pointer) return;
-    const x = event.clientX - held.shift;
+    const x = (held.x = event.clientX - held.shift);
     parts[held.index]!.drop.push(x < held.left ? x - held.left : x > held.right ? x - held.right : 0);
   };
   const onUp = (event: PointerEvent) => event.pointerId === held?.pointer && letGo();
@@ -130,6 +170,8 @@ function attachDrops(control: HTMLElement, first: readonly number[], stepped: ()
   };
   control.addEventListener("pointerdown", onDown);
   control.addEventListener("focusin", onFocus);
+  // A browser only asks whether to scroll with a finger that has come down where somebody listens to it from the start.
+  for (const thumb of thumbs) thumb.addEventListener("touchmove", ask, { passive: false });
   // The slider says itself when it is let go, but not when it is disabled meanwhile.
   const holding = new MutationObserver(() => {
     if (!control.hasAttribute("data-dragging") || control.hasAttribute("data-disabled")) letGo();
@@ -139,23 +181,39 @@ function attachDrops(control: HTMLElement, first: readonly number[], stepped: ()
   return {
     count: parts.length,
     letGo,
+    coast(by) {
+      if (!held || !width) return;
+      const { index, x, shift, left, right } = held;
+      const wide = right - left;
+      // From the step it is on, and not from where the finger is between two. The page may not have drawn it there yet.
+      const from = Math.round(Math.max(0, Math.min(1, sideOf((x - left) / wide))) / step) * step;
+      const low = Math.min(from, index ? values[index - 1]! + apart : 0);
+      const high = Math.max(from, index + 1 < values.length ? values[index + 1]! - apart : 1);
+      const to = Math.max(low, Math.min(high, from + (flipped ? -by : by) / wide));
+      parts[index]!.drop.letGo(true);
+      return left + sideOf(to) * wide + shift;
+    },
     place(next) {
-      if (next.every((value, index) => value === values[index])) return;
+      ({ step, apart } = next);
+      if (next.values.every((value, index) => value === values[index])) return;
       if (!held) measure();
-      values = next;
+      ({ values } = next);
       if (!width) return;
-      next.forEach((value, index) => {
+      values.forEach((value, index) => {
         const { drop, ready } = parts[index]!;
         const x = placeOf(value);
         ready();
-        drop.place(x, !drop.held || stepped() || Math.abs(x - drop.home) > JUMP);
+        drop.place(x, !drop.held || step >= COARSE || Math.abs(x - drop.home) > held!.jump);
       });
+      // From there on it stays under the finger.
+      if (held) held.jump ||= Infinity;
     },
     end() {
       letGo();
       holding.disconnect();
       control.removeEventListener("pointerdown", onDown);
       control.removeEventListener("focusin", onFocus);
+      for (const thumb of thumbs) thumb.removeEventListener("touchmove", ask);
       for (const { drop, unlens } of parts) {
         unlens();
         drop.stop();
@@ -166,23 +224,23 @@ function attachDrops(control: HTMLElement, first: readonly number[], stepped: ()
 
 /**
  * Makes each thumb of a slider a drop. Base UI holds it and knows its value: this draws how it gets there.
- * The thumbs have `data-drop` and their lens as the first child. `values` go from 0 to 1. Gives back the ref of what
- * is pressed, and what to call when the finger has let go without a word of the slider.
+ * The thumbs have `data-drop` and their lens as the first child. Gives back the ref of what is pressed, and the drops
+ * for whoever knows more of the finger than the slider does.
  */
-export function useSliderDrops(values: readonly number[], stepped: boolean): readonly [ref: RefCallback<HTMLElement>, letGo: () => void] {
-  const latest = useRef({ values, stepped });
+export function useSliderDrops(look: Look): readonly [ref: RefCallback<HTMLElement>, drops: Pick<Drops, "letGo" | "coast">] {
+  const latest = useRef(look);
   const drops = useRef<Drops>(undefined);
   const node = useRef<HTMLElement>(null);
   const attach = useCallback((control: HTMLElement | null) => {
     node.current = control;
     drops.current?.end();
-    drops.current = control ? attachDrops(control, latest.current.values, () => latest.current.stepped) : undefined;
+    drops.current = control ? attachDrops(control, latest.current) : undefined;
   }, []);
   useIsoLayoutEffect(() => {
-    latest.current = { values, stepped };
+    latest.current = look;
     // A single value that has become a range has another thumb.
-    if (drops.current && drops.current.count !== values.length) attach(node.current);
-    drops.current?.place(values);
+    if (drops.current && drops.current.count !== look.values.length) attach(node.current);
+    drops.current?.place(look);
   });
-  return [attach, useCallback(() => drops.current?.letGo(), [])];
+  return [attach, useMemo(() => ({ letGo: () => drops.current?.letGo(), coast: (by) => drops.current?.coast(by) }), [])];
 }

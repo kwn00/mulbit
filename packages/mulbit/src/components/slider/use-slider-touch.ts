@@ -3,6 +3,8 @@
 import type { Slider } from "@base-ui/react/slider";
 import { type RefCallback, useCallback, useInsertionEffect, useRef } from "react";
 import { detailsOf } from "../../utils/event-details.ts";
+import { calm } from "../../utils/liquid-drop.ts";
+import { type Drops, isBeside, isFinger } from "./use-slider-drops.ts";
 
 type Change = NonNullable<Slider.Root.Props["onValueChange"]>;
 type Commit = NonNullable<Slider.Root.Props["onValueCommitted"]>;
@@ -11,38 +13,53 @@ type Value = Parameters<Change>[0];
 /** From how many px to the side on a finger slides, and from how many up or down on it never will. */
 const ASIDE = 6;
 const AWAY = 10;
+/** A finger that has rested on the thumb for so many ms holds it, and does not scroll the page any more. */
+const REST = 150;
+/** Let go, the thumb goes on for as far as the finger would have in so many s. Below so many px/s it stays. */
+const COAST = 0.1;
+const SLOW = 60;
 
 interface Touch {
   readonly pointer: number;
-  /** Where it came down. For a pen that has gone up or down since then, where that was last seen. */
-  x: number;
-  y: number;
-  /** It is a pen that has gone up or down, and it is not known yet whether it scrolls. */
-  strayed?: boolean;
+  /** Where it came down, and when. */
+  readonly x: number;
+  readonly y: number;
+  readonly time: number;
   /** The value when it came down. */
   readonly before: Value;
+  /** Where it has been in the last moment. */
+  readonly path: { readonly x: number; readonly time: number }[];
+  held?: boolean;
   /** What it is about, once that is known. */
   does?: "slide" | "scroll";
-  /** What the slider makes of the press alone. */
-  press?: Parameters<Change> | undefined;
   /** The page has heard of a value. */
-  told: boolean;
+  told?: boolean;
 }
 
 interface SliderTouch {
   value: Value;
   change: Change;
   commit: Commit | undefined;
-  /** The finger scrolls the page: it has let go of the thumb. */
-  letGo(): void;
+  drops: Pick<Drops, "letGo" | "coast">;
 }
 
 /**
- * A finger that comes down on a slider may only want to scroll the page. Base UI takes the value at once, and goes on
- * after the browser has taken the finger away. Here nothing is told until it is known: a finger that goes to the
- * side slides, one that is lifted where it came down has tapped, and of any other the page hears nothing.
- * A pen scrolls on some devices, and on others it is a mouse. Only the browser knows, and it takes away the one that
- * scrolls. So one that has gone up or down is not given up for that: it slides once it goes to the side from there.
+ * How fast a finger that is lifted goes to the side, in px/s: the slower of what it has done just now and a little
+ * longer. One that has stopped has no speed, nor has one that only gives a start as it is lifted.
+ */
+function speedOf({ path }: Touch, time: number): number {
+  const over = (ms: number) => {
+    const from = path.findLast((each) => each.time <= time - ms) ?? path[0]!;
+    return ((path.at(-1)!.x - from.x) / Math.max(1, time - from.time)) * 1000;
+  };
+  const [now, before] = [over(40), over(100)];
+  return now * before > 0 ? Math.sign(now) * Math.min(Math.abs(now), Math.abs(before)) : 0;
+}
+
+/**
+ * What a finger or a pen does to a slider. It has to take hold of a thumb: beside one it does nothing, and the page
+ * scrolls. From a thumb it slides to the side, and scrolls up and down until it has rested. Base UI moves the value from
+ * the first px on, and goes on after the browser has taken the finger away. Here nothing is told until it slides.
  * A mouse and the keyboard are not held up. `ref` is for the part that is pressed.
  */
 export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLElement>; onValueChange: Change; onValueCommitted: Commit } {
@@ -52,62 +69,75 @@ export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLEleme
   const off = useRef<() => void>(undefined);
   /** The touch that this is about. What was the last one is still there when a key is pressed. */
   const touchOf = ({ reason }: { reason: string }) => (reason === "track-press" || reason === "drag" ? touch.current : undefined);
-  const tell = (now: Touch, change: Parameters<Change>) => {
-    latest.current.change(...change);
-    now.told ||= !change[1].isCanceled;
-  };
 
   const ref = useCallback((control: HTMLElement | null) => {
     off.current?.();
     off.current = undefined;
     if (!control) return;
     const page = control.ownerDocument;
-    const forget = () => {
-      page.removeEventListener("pointermove", onMove, true);
-      page.removeEventListener("pointercancel", onCancel, true);
-      page.removeEventListener("pointerup", onUp, true);
-    };
-    const scrolls = (now: Touch) => {
-      now.does = "scroll";
-      latest.current.letGo();
-    };
+    let during: AbortController | undefined;
+    const forget = () => during?.abort();
     const onDown = (event: PointerEvent) => {
+      const finger = isFinger(event);
+      // A mouse drags from anywhere, and a sheet around it stays where it is. A finger beside the thumbs pulls the sheet.
+      control.toggleAttribute("data-base-ui-swipe-ignore", !finger);
+      if (isBeside(event)) return;
       forget();
       touch.current = undefined;
-      if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
-      touch.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, before: latest.current.value, told: false };
+      if (!finger || control.hasAttribute("data-disabled")) return;
+      const { pointerId: pointer, clientX: x, clientY: y, timeStamp: time } = event;
+      touch.current = { pointer, x, y, time, before: latest.current.value, path: [{ x, time }] };
+      during = new AbortController();
       // Before the slider itself, which listens to the page as well.
-      page.addEventListener("pointermove", onMove, true);
-      page.addEventListener("pointercancel", onCancel, true);
-      page.addEventListener("pointerup", onUp, true);
+      const first = { capture: true, signal: during.signal };
+      page.addEventListener("pointermove", onMove, first);
+      page.addEventListener("pointercancel", onCancel, first);
+      page.addEventListener("pointerup", onUp, first);
+      // And before a sheet around it.
+      page.defaultView!.addEventListener("touchmove", onTouchMove, { ...first, passive: false });
     };
     const onMove = (event: PointerEvent) => {
       const now = touch.current;
-      if (event.pointerId !== now?.pointer || now.does) return;
-      const { clientX: x, clientY: y, pointerType } = event;
+      if (event.pointerId !== now?.pointer) return;
+      const { clientX: x, clientY: y, timeStamp: time } = event;
+      now.path.push({ x, time });
+      while (now.path[1]!.time <= time - 100) now.path.shift();
+      if (now.does) return;
       const [aside, away] = [Math.abs(x - now.x), Math.abs(y - now.y)];
-      // What scrolls has been taken away before it is this far, or goes on straight.
-      if (aside >= ASIDE && aside > (now.strayed ? away / 2 : away)) now.does = "slide";
-      else if (away < AWAY) return;
-      else if (pointerType !== "pen") scrolls(now);
-      // No tap any more. The browser takes it away right after this move, or it does not scroll.
-      else Object.assign(now, { x, y, strayed: true, press: undefined });
+      // It has not gone anywhere until now.
+      now.held ||= time - now.time >= REST;
+      if (aside >= ASIDE && (now.held || aside > away)) now.does = "slide";
+      else if (away >= AWAY && !now.held) scrolls(now);
+    };
+    // Comes after the move of the pointer. Whoever scrolls or moves by it does not hear of it.
+    const onTouchMove = (event: TouchEvent) => {
+      const now = touch.current;
+      if (!control.contains(event.target as Node) || !(now?.held || now?.does === "slide")) return;
+      if (event.cancelable) event.preventDefault();
+      event.stopPropagation();
+    };
+    const scrolls = (now: Touch) => {
+      now.does = "scroll";
+      latest.current.drops.letGo();
     };
     const onCancel = (event: PointerEvent) => {
       const now = touch.current;
       if (event.pointerId !== now?.pointer) return;
       forget();
       scrolls(now);
-      // It had begun to slide.
-      if (now.told) latest.current.change(now.before, detailsOf(event));
+      if (!now.told) return;
+      now.told = false;
+      latest.current.change(now.before, detailsOf(event));
     };
     // Of any finger: the slider ends with the first that is lifted.
-    const onUp = () => {
+    const onUp = ({ timeStamp, pointerId, pointerType, clientY }: PointerEvent) => {
       const now = touch.current;
       forget();
-      if (!now || now.does || control.hasAttribute("data-disabled")) return;
-      now.does = "slide";
-      if (now.press) tell(now, now.press);
+      if (now?.does !== "slide" || calm()) return;
+      const speed = speedOf(now, timeStamp);
+      const clientX = Math.abs(speed) < SLOW ? undefined : latest.current.drops.coast(speed * COAST);
+      // For the slider the finger goes there before it is lifted. It knows the steps, tells the page, and commits that.
+      if (clientX !== undefined) page.dispatchEvent(new PointerEvent("pointermove", { pointerId, pointerType, buttons: 1, clientX, clientY }));
     };
     control.addEventListener("pointerdown", onDown);
     off.current = () => {
@@ -120,15 +150,14 @@ export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLEleme
     ref,
     onValueChange(next, details) {
       const now = touchOf(details);
-      if (!now) latest.current.change(next, details);
-      else if (now.does === "slide") tell(now, [next, details]);
-      // It takes the press for done, and commits it when the finger is lifted.
-      else if (!now.does && details.reason === "track-press") now.press = [next, details];
-      else details.cancel();
+      // Nor does it slide by another finger on the page.
+      if (now && (now.does !== "slide" || (details.event as PointerEvent).pointerId !== now.pointer)) return details.cancel();
+      latest.current.change(next, details);
+      if (now) now.told ||= !details.isCanceled;
     },
     onValueCommitted(value, details) {
       const now = touchOf(details);
-      if (!now || (now.does === "slide" && now.told)) latest.current.commit?.(value, details);
+      if (!now || now.told) latest.current.commit?.(value, details);
     },
   };
 }

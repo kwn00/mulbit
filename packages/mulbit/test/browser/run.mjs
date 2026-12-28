@@ -16,8 +16,8 @@
  * distances in the docs keep it clear of a button,
  * and, on glass-surface, that the lens is there, bends what is behind it, and goes when it is switched off. There and
  * on glass-group, that a pane which the window cuts off looks like the rest of it, on a screen with a device ratio of 2.
- * On slider, that a finger which scrolls the page over it changes nothing, and on bottom-sheet, that the sheet stays
- * where it is while something in it is dragged to the side. On slider and switch, that more contrast draws their edges.
+ * On slider, that a finger moves the thumb alone, and scrolls the page from all else of it, and on bottom-sheet, that the
+ * sheet stays where it is while something in it is dragged to the side. On slider and switch, that more contrast draws their edges.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -402,20 +402,22 @@ async function checkBehind() {
   }
 }
 
-/** A page on a phone, and a finger that goes from one place by so many px and calls `look` on its way. */
+/** A page on a phone, and a finger that rests for a moment, goes from one place by so many px and calls `look` on its way. */
 async function openOnPhone(scene, options) {
   const page = await open(scene, options, { width: 390, height: 700 }, { hasTouch: true, isMobile: true });
   const input = await page.context().newCDPSession(page);
-  const send = (type, ...touchPoints) => input.send("Input.dispatchTouchEvent", { type, touchPoints });
-  const drag = async ({ x, y }, [aside, along], look = () => {}) => {
-    await send("touchStart", { x, y });
-    await page.waitForTimeout(60);
+  const drag = async ({ x, y }, [aside, along], look = () => {}, rest = 60) => {
+    // By its own clock: a busy machine takes longer, and a slow finger means something else.
+    let timestamp = Date.now() / 1000;
+    const send = (type, after, ...touchPoints) => input.send("Input.dispatchTouchEvent", { type, touchPoints, timestamp: (timestamp += after / 1000) });
+    await send("touchStart", 0, { x, y });
+    await page.waitForTimeout(rest);
     for (let i = 1; i <= 20; i++) {
-      await send("touchMove", { x: x + (aside * i) / 20, y: y + (along * i) / 20 });
+      await send("touchMove", i > 1 ? 16 : rest, { x: x + (aside * i) / 20, y: y + (along * i) / 20 });
       await page.waitForTimeout(16);
       if (i > 5) await look();
     }
-    await send("touchEnd");
+    await send("touchEnd", 100);
     await page.waitForTimeout(500);
   };
   return { page, drag };
@@ -425,19 +427,42 @@ const middleOf = async (part, share = 0.5) => {
   return { x: x + width * share, y: y + height / 2 };
 };
 
-async function checkScrollingOverSlider() {
+/** What a finger does on the thumb of a slider and beside it. */
+async function checkFingerOnSlider() {
   const { page, drag } = await openOnPhone("slider");
   const control = page.locator(".mulbit-slider__control", { has: page.getByRole("slider", { name: "이름 없는 슬라이더" }) });
-  const value = () => control.locator("input").inputValue();
-  await control.evaluate((node) => scrollTo(0, node.getBoundingClientRect().top + scrollY - 400));
-  const [before, from] = [await value(), await page.evaluate(() => scrollY)];
-  let lifted = 0;
-  await drag(await middleOf(control, 0.2), [6, -200], async () => (lifted = await page.locator("[data-lifted=up]").count()));
-  if ((await page.evaluate(() => scrollY)) - from < 100) report("slider: a finger on it does not scroll the page");
-  if ((await value()) !== before) report(`slider: scrolling the page over it has changed ${before} to ${await value()}`);
-  if (lifted) report("slider: its thumb is still held by a finger that scrolls the page");
-  await drag(await middleOf(control, 0.2), [-30, 10]);
-  if ((await value()) === before) report("slider: a finger that goes to the side does not move it");
+  const thumb = control.locator(".mulbit-slider__thumb");
+  // Something around it scrolls to the side as well.
+  await control.evaluate((node) => {
+    const box = node.closest(".mulbit-glass");
+    box.dataset.box = box.style.overflowX = "auto";
+    box.appendChild(document.createElement("i")).style.cssText = "position:absolute;left:0;bottom:0;width:900px;height:1px";
+    scrollTo(0, node.getBoundingClientRect().top + scrollY - 400);
+  });
+  const look = () =>
+    control.evaluate((node) => ({ value: node.querySelector("input").value, down: scrollY, aside: document.querySelector("[data-box]").scrollLeft, lifted: !!node.querySelector("[data-lifted=up]") }));
+  /** What a finger changes that comes down so many px beside `part`. */
+  const change = async (part, share, off, by, rest) => {
+    const from = await look();
+    const { x, y } = await middleOf(part, share);
+    let lifted = false;
+    await drag({ x: x + off[0], y: y + off[1] }, by, async () => (lifted = (await look()).lifted), rest);
+    const to = await look();
+    return { value: to.value - from.value, down: to.down - from.down, aside: to.aside - from.aside, lifted };
+  };
+  const track = await change(control, 0.2, [0, 0], [6, -160]);
+  if (track.value || track.lifted || track.down < 100) report(`slider: a finger that goes up beside its thumb does ${JSON.stringify(track)}`);
+  const pulled = await change(control, 0.9, [0, 0], [-120, 4], 300);
+  if (pulled.value || pulled.lifted || pulled.aside < 60) report(`slider: a finger that goes to the side beside its thumb does ${JSON.stringify(pulled)}`);
+  await page.evaluate(() => (document.querySelector("[data-box]").scrollLeft = 0));
+  const swiped = await change(thumb, 0.5, [0, 0], [6, 160]);
+  if (swiped.value || swiped.lifted || swiped.down > -100) report(`slider: a finger that goes down from its thumb does ${JSON.stringify(swiped)}`);
+  const tapped = await change(thumb, 0.5, [20, 20], [0, 0]);
+  if (tapped.value || !tapped.lifted) report(`slider: a finger on the edge of its thumb does ${JSON.stringify(tapped)}`);
+  const held = await change(thumb, 0.5, [0, 0], [3, -160], 250);
+  if (held.value || held.down || !held.lifted) report(`slider: a finger that has rested on its thumb does ${JSON.stringify(held)}`);
+  const slid = await change(thumb, 0.5, [-20, -20], [-60, 30]);
+  if (!(slid.value < 0) || slid.down || slid.aside || !slid.lifted) report(`slider: a finger that goes to the side on its thumb does ${JSON.stringify(slid)}`);
   await page.close();
 }
 
@@ -461,6 +486,15 @@ async function checkDragsInSheet() {
     moved = 0;
     await drag(await middleOf(sheet.locator(part).first()), [0, 60], look);
     if (moved < 20) report(`bottom-sheet: it cannot be pulled down on ${part}`);
+    if (part.includes("slider")) {
+      const track = sheet.locator(".mulbit-slider__control");
+      moved = 0;
+      await drag(await middleOf(track, 0.1), [40, 60], look);
+      if (moved < 20) report("bottom-sheet: it cannot be pulled down beside the thumb of a slider");
+      moved = 0;
+      await drag(await middleOf(sheet.locator(part)), [0, 60], look, 250);
+      if (moved > 1) report(`bottom-sheet: it goes ${Math.round(moved)}px along with a thumb that is held`);
+    }
     await page.close();
   }
 }
@@ -824,7 +858,7 @@ try {
     await checkBox();
   }
   if (scenes.includes("slider")) {
-    await checkScrollingOverSlider();
+    await checkFingerOnSlider();
     await checkEdges("slider", [".mulbit-slider__track", "::before"], [".mulbit-slider__range", "::before"], [".mulbit-slider__thumb", "::after"]);
   }
   if (scenes.includes("switch")) await checkEdges("switch", [".mulbit-switch__track", "::before"], [".mulbit-switch__thumb", "::after"]);

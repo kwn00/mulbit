@@ -7,6 +7,9 @@ const { color, dimension, radius } = vars;
 /** Half a thumb: what the rail is longer than the way of the thumb's middle, at either end. */
 const HALF = "calc(var(--mulbit-slider-thumb) / 2)";
 
+/** From the edges of the thumb to those of a box round its middle, 48px wide and high or as large as the thumb. */
+const REACH = "min(0px, 50% - 24px)";
+
 const size = (thumb: number, height: number, rail: number, lens: readonly [number, number]) => ({
   control: { "--mulbit-slider-thumb": `${thumb}px` },
   track: { height: rail, marginBlock: (height - rail) / 2 },
@@ -30,7 +33,7 @@ const bent = (what: "rail" | "range") => {
 export default defineSlotRecipe({
   name: "slider",
   description: "정해진 범위에서 대략의 값이나 구간을 밀어서 고릅니다.",
-  slots: ["field", "root", "value", "control", "track", "range", "thumb", "lens", "mark", "markLabels", "markLabel"],
+  slots: ["field", "root", "value", "control", "track", "range", "thumb", "lens", "reach", "mark", "markLabels", "markLabel"],
   base: {
     /**
      * The label and the value share the first line, although one belongs to the field and the other to the
@@ -56,8 +59,8 @@ export default defineSlotRecipe({
       paddingInline: HALF,
       cursor: "pointer",
       userSelect: "none",
-      // A finger that goes up or down still scrolls the page.
-      touchAction: "pan-y",
+      // As wide inside as the track, by which `reach` measures.
+      containerType: "inline-size",
       // Under the thumb, so that taking hold of the thumb is told apart from pressing beside it.
       _before: {
         content: '""',
@@ -71,6 +74,8 @@ export default defineSlotRecipe({
       "&[data-disabled]": { cursor: "not-allowed", opacity: 0.45 },
     },
     track: {
+      // It is pressed through the line above. Of what lies in it only `reach` is touched.
+      pointerEvents: "none",
       _before: {
         content: '""',
         position: "absolute",
@@ -121,6 +126,16 @@ export default defineSlotRecipe({
       _after: { ...dropFill, content: '""', position: "absolute", inset: 0, _forcedColors: { background: "ButtonText" } },
     },
     lens: dropLens("plain"),
+    /** What a finger takes the thumb by. That of the upper thumb goes no further than half way to the lower one. */
+    reach: {
+      position: "absolute",
+      inset: REACH,
+      insetInlineStart: `max(${REACH}, 50% - var(--mulbit-slider-between, 1) * 50cqw)`,
+      pointerEvents: "auto",
+      // To the side it moves the thumb, and up and down the page.
+      touchAction: "pan-y",
+      "[data-disabled] > &": { pointerEvents: "none" },
+    },
     mark: {
       position: "absolute",
       top: "50%",
