@@ -174,7 +174,7 @@ export const SidebarRoot = forwardRef<HTMLDivElement, SidebarRootProps>(function
 
   return (
     <SharedContext.Provider value={{ classes, side, narrow, unsure, shown, show, value: current, choose, leaves, id }}>
-      <div {...rest} ref={useMergedRefs(root, ref)} className={cx(classes.root, className)} data-open={beside ? "" : undefined}>
+      <div {...rest} ref={useMergedRefs(root, ref)} className={cx(classes.root, className)} data-sidebar={side} data-open={beside ? "" : undefined}>
         {children}
       </div>
     </SharedContext.Provider>
