@@ -367,6 +367,20 @@ describe("the shadow", () => {
   });
 });
 
+it("says that it lies over a colour, so that the light around it does not make that glow", async () => {
+  sense.ground = { ...LIGHT, even: true, vivid: 0.22 };
+  const node = pane({ size: 400 });
+  await later();
+  expect(node).toHaveAttribute("data-coloured");
+  // One that is just as strong as that does not come and go.
+  await over({ ...LIGHT, vivid: 0.055 });
+  expect(node).toHaveAttribute("data-coloured");
+  await over({ ...LIGHT, vivid: 0.01 });
+  expect(node).not.toHaveAttribute("data-coloured");
+  await over({ ...LIGHT, vivid: 0.055 });
+  expect(node).not.toHaveAttribute("data-coloured");
+});
+
 describe("a calm ground", () => {
   it("is bright all over under light glass and dark all over under dark glass", async () => {
     sense.ground = { ...LIGHT, least: 0.9, most: 1 };

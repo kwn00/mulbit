@@ -1,11 +1,15 @@
 /** Reads what CSS says is painted: colours, gradients and pictures, as brightness alone. */
 
-/** How bright a spot is and how much of what lies under it it covers, both from 0 to 1. */
-export type Shade = readonly [light: number, alpha: number];
+/**
+ * How bright a spot is, how much of what lies under it it covers, and how far it is from grey, all from 0 to 1. Of a
+ * picture nobody has asked for the last one yet.
+ */
+export type Shade = readonly [light: number, alpha: number, vivid?: number];
 
 const LUMA = [0.2126, 0.7152, 0.0722] as const;
 const CLEAR: Shade = [0, 0];
 const lightOf = (red: number, green: number, blue: number) => red * LUMA[0] + green * LUMA[1] + blue * LUMA[2];
+const vividOf = (red: number, green: number, blue: number) => (Math.max(red, green, blue) - Math.min(red, green, blue)) / 255;
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 /** Longest side of the small copy that is kept of a picture. */
@@ -30,7 +34,10 @@ const PLAIN = /^rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)$/;
 export function shadeOf(colour: string): Shade | undefined {
   if (colour === "transparent" || colour === "") return CLEAR;
   const plain = PLAIN.exec(colour);
-  if (plain) return [lightOf(+plain[1]!, +plain[2]!, +plain[3]!) / 255, plain[4] === undefined ? 1 : +plain[4]];
+  if (plain) {
+    const [red, green, blue] = [+plain[1]!, +plain[2]!, +plain[3]!];
+    return [lightOf(red, green, blue) / 255, plain[4] === undefined ? 1 : +plain[4], vividOf(red, green, blue)];
+  }
   if (shades.has(colour)) return shades.get(colour);
   let shade: Shade | undefined;
   const brush = brushFor("read");
@@ -40,7 +47,7 @@ export function shadeOf(colour: string): Shade | undefined {
     brush.fillStyle = colour;
     brush.fillRect(0, 0, 1, 1);
     const [red, green, blue, alpha] = brush.getImageData(0, 0, 1, 1).data;
-    shade = [lightOf(red!, green!, blue!) / 255, alpha! / 255];
+    shade = [lightOf(red!, green!, blue!) / 255, alpha! / 255, vividOf(red!, green!, blue!)];
   }
   if (shades.size > 400) shades.clear();
   shades.set(colour, shade);
@@ -132,8 +139,8 @@ function along(stops: readonly Stop[], place: number, repeats: boolean): Shade {
     const from = stops[i - 1]!;
     const share = to.at === from.at ? 1 : (at - from.at) / (to.at - from.at);
     const alpha = from.shade[1] + (to.shade[1] - from.shade[1]) * share;
-    const light = from.shade[0] * from.shade[1] * (1 - share) + to.shade[0] * to.shade[1] * share;
-    return [alpha ? light / alpha : 0, alpha];
+    const mixed = (one = 0, other = 0) => (alpha ? (one * from.shade[1] * (1 - share) + other * to.shade[1] * share) / alpha : 0);
+    return [mixed(from.shade[0], to.shade[0]), alpha, mixed(from.shade[2], to.shade[2])];
   }
   return last.shade;
 }

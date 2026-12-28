@@ -34,6 +34,10 @@ const CALM = "data-calm";
 /** What `least` has to be above for that under light glass, and `most` below under dark glass: to begin with, and to stay so. */
 export const BRIGHT = [0.68, 0.63] as const;
 export const DEEP = [0.12, 0.15] as const;
+/** On a pane that lies over a colour and not over white, grey or black. The light around large panes goes by that (`ambience.ts`). */
+const COLOURED = "data-coloured";
+/** What `vivid` has to be above for that: to begin with, and to stay so. */
+const VIVID = [0.06, 0.05] as const;
 
 /** Px of the shorter side from which on a pane keeps the way it is. */
 const LARGE = 120;
@@ -61,6 +65,7 @@ interface Pane {
   over: Over;
   text: number;
   calm: boolean;
+  coloured: boolean;
   around: Scheme | undefined;
   /** Until the ground has been seen once there is nothing to change from. */
   settled: boolean;
@@ -117,13 +122,13 @@ function isChosen({ host, put }: Pane): boolean {
 
 const themeOf = (node: Element): Scheme => (getComputedStyle(node).getPropertyValue("--mulbit-material-tone-regular").includes("dark") ? "dark" : "light");
 
-type Plan = Pick<Pane, "put" | "over" | "text" | "calm">;
+type Plan = Pick<Pane, "put" | "over" | "text" | "calm" | "coloured">;
 
 /** What a pane is to be. */
 function plan(pane: Pane, view: GroundView, around: Scheme): Plan {
   const { node, host } = pane;
   // Where the reader wants to see less through it, or more contrast, it keeps the colours of the theme around it.
-  if (wantsPlain(node) || liesOnGlass(host)) return { put: undefined, over: undefined, text: 0, calm: false };
+  if (wantsPlain(node) || liesOnGlass(host)) return { put: undefined, over: undefined, text: 0, calm: false, coloured: false };
   if (view.pending) return pane;
   let { put } = pane;
   if (!pane.flip || isChosen(pane)) put = undefined;
@@ -140,7 +145,7 @@ function plan(pane: Pane, view: GroundView, around: Scheme): Plan {
   const theme = put ?? (said === "light" || said === "dark" ? said : around);
   const now = pane.calm ? 1 : 0;
   const calm = view.sure > 0.99 && (theme === "light" ? view.least > BRIGHT[now] : view.most < DEEP[now]);
-  return { put, over, text, calm };
+  return { put, over, text, calm, coloured: view.vivid > VIVID[pane.coloured ? 1 : 0] };
 }
 
 /** How it looks at this moment, on the way or not. */
@@ -277,7 +282,8 @@ function settle(): void {
     const parent = pane.host.parentElement;
     let around = themes.get(parent);
     if (!around) themes.set(parent, (around = parent ? themeOf(parent) : "light"));
-    const { put, over, text, calm } = plan(pane, view, around);
+    const next = plan(pane, view, around);
+    const { put, over, text, calm, coloured } = next;
     // When the page itself changes its theme, all of it changes at once, also what is on its way to the one before.
     const anew = (pane.around ?? around) !== around;
     if (anew) halt(pane);
@@ -295,12 +301,12 @@ function settle(): void {
     }
     const { late } = pane;
     if (!view.pending) pane.late = false;
-    if (turns || over !== pane.over || text !== pane.text || calm !== pane.calm) {
-      changes.push({ pane, put, over, text, calm, turns, late, ...(still ? {} : { was: lookOf(pane, turns), from: wayOf(pane) }) });
+    if (turns || over !== pane.over || text !== pane.text || calm !== pane.calm || coloured !== pane.coloured) {
+      changes.push({ ...next, pane, turns, late, ...(still ? {} : { was: lookOf(pane, turns), from: wayOf(pane) }) });
     }
     pane.around = around;
   }
-  for (const { pane, put, over, text, calm, turns } of changes) {
+  for (const { pane, put, over, text, calm, coloured, turns } of changes) {
     const { node, host } = pane;
     if (turns) {
       halt(pane);
@@ -315,9 +321,11 @@ function settle(): void {
     if (text) node.style.setProperty(TEXT, String(text));
     else node.style.removeProperty(TEXT);
     for (const each of new Set([node, host])) each.toggleAttribute(CALM, calm);
+    node.toggleAttribute(COLOURED, coloured);
     pane.over = over;
     pane.text = text;
     pane.calm = calm;
+    pane.coloured = coloured;
   }
   const turning = changes.filter(({ turns }) => turns);
   if (turning.length) soothe(turning.map(({ pane }) => pane.host));
@@ -352,6 +360,7 @@ export function attachAdaptation(node: HTMLElement, { flip, host: given, size, s
     over: undefined,
     text: 0,
     calm: false,
+    coloured: false,
     around: undefined,
     settled: seen,
     late: seen,
@@ -379,6 +388,7 @@ export function attachAdaptation(node: HTMLElement, { flip, host: given, size, s
     queue.delete(pane);
     if (pane.put && host.getAttribute(THEME) === pane.put) host.removeAttribute(THEME);
     node.removeAttribute(OVER);
+    node.removeAttribute(COLOURED);
     node.removeAttribute(CALM);
     host.removeAttribute(CALM);
     node.style.removeProperty(TEXT);

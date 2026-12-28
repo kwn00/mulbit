@@ -47,6 +47,7 @@ What a pane says about itself. Read it in a recipe, never write it:
 | `data-mulbit-theme` | It has turned away from the theme around it. On the element it is a layer in, if it is one. |
 | `data-over` | It lies over `text`, or over one `plain` light colour. The shadow goes by that. |
 | `data-calm` | Nothing behind it is against its theme. Also on the element it is a layer in. |
+| `data-coloured` | What lies behind it has a colour, and is not white, grey or black. |
 | `data-lit` | The light of a touch is on it. |
 | `data-popping` | A popup on its way out of its button or back (`popOut`). |
 | `--mulbit-glass-thickness` | 0 for a button to 1 for what fills a phone: rim, blur and shadow follow it. |

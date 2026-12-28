@@ -30,7 +30,10 @@ const mask: StyleObject = {
   maskComposite: "intersect, intersect, add, add",
 };
 
-/** How vivid the light is. Beside a plain page it has been mixed with that and is pale. Over a picture it is not. */
+/**
+ * How vivid the light is. Beside a white or grey page it has been mixed with that and is pale. Over a picture it is not,
+ * nor where the page has a colour itself: that would glow.
+ */
 const VIVID = "--mulbit-ambience-vivid";
 
 const off: StyleObject = { display: "none" };
@@ -54,6 +57,7 @@ export default defineSlotRecipe({
       [VIVID]: material.ambience.saturate,
       "&[data-calm]": { [VIVID]: material.ambience.saturateCalm },
       "&:has(> [data-over])": { [VIVID]: material.ambience.saturatePlain },
+      "&:has(> [data-coloured])": { [VIVID]: material.ambience.saturate },
     },
     light: {
       position: "absolute",
