@@ -85,8 +85,10 @@ const compareSheets = (page) =>
 /** What axe finds wrong with the page as it is. */
 const askAxe = (page) =>
   page.evaluate(async () => {
+    // While a list is open under an input, Base UI hides all else from a screen reader. Tab closes it before the focus gets there.
+    const typing = !!document.querySelector("input[role=combobox][aria-expanded=true]");
     const { violations } = await window.axe.run(document, {
-      rules: { region: { enabled: false }, "landmark-one-main": { enabled: false }, "page-has-heading-one": { enabled: false }, "heading-order": { enabled: false }, "landmark-unique": { enabled: false }, /* It takes visually hidden words for visible ones. */ "label-content-name-mismatch": { enabled: false }, "landmark-no-duplicate-banner": { enabled: false }, "landmark-no-duplicate-main": { enabled: false } },
+      rules: { "aria-hidden-focus": { enabled: !typing }, region: { enabled: false }, "landmark-one-main": { enabled: false }, "page-has-heading-one": { enabled: false }, "heading-order": { enabled: false }, "landmark-unique": { enabled: false }, /* It takes visually hidden words for visible ones. */ "label-content-name-mismatch": { enabled: false }, "landmark-no-duplicate-banner": { enabled: false }, "landmark-no-duplicate-main": { enabled: false } },
     });
     /** The pane a text lies on: around it, or a layer of its component. */
     const paneOf = (node) => {
