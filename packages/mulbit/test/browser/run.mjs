@@ -8,7 +8,8 @@
  *     seen through is frosted. This holds for panes, scroll edges, what is held and what is open
  *   - with forced colours one can see what has the focus
  *   - `styles.unlayered.css` makes the same of it as `styles.css`
- * on adaptive, that glass turns dark over dark content and back, also without a lens,
+ * on adaptive, that glass turns dark over dark content and back, also without a lens, on sidebar and
+ * bottom-navigation-phone, that the bars leave room for each other, for the keyboard and for what can be read on them,
  * and, on glass-surface, that the lens is there, bends what is behind it, and goes when it is switched off. There and
  * on glass-group, that a pane which the window cuts off looks like the rest of it, on a screen with a device ratio of 2.
  */
@@ -383,6 +384,78 @@ async function checkCalendar() {
   await page.close();
 }
 
+/** The edge of a bar beside a sidebar goes on beneath that, on either side. An icon alone is in the middle of its row. */
+async function checkSidebar() {
+  for (const side of ["start", "end"]) {
+    const page = await open("sidebar", { in: "page", side }, { width: 1000, height: 640 });
+    const [edge, bar, wide] = await page.evaluate(() => {
+      const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+      return [...["header > .mulbit-scroll-edge__root", "header"].map((each) => document.querySelector(each).getBoundingClientRect().width), wide];
+    });
+    if (edge !== bar + 280 || wide) report(`sidebar: at the ${side} the edge of the bar is ${edge}px wide beside ${bar}px, and the page ${wide}px too wide`);
+    await page.close();
+  }
+  const page = await open("sidebar", { in: "page", rail: "1" });
+  const off = await page.evaluate(() => {
+    const [row, icon] = ["[data-sidebar-item]", "[data-sidebar-item] svg"].map((each) => document.querySelector(each).getBoundingClientRect());
+    return icon.left + icon.width / 2 - row.left - row.width / 2;
+  });
+  if (Math.abs(off) > 0.5) report(`sidebar: an icon alone is ${off}px beside the middle`);
+  await page.close();
+}
+
+/** What the keyboard goes to comes to a stop above the dock, and a dock that is not shown takes no room. */
+async function checkDock() {
+  const page = await open("bottom-navigation-phone", { accessory: "none" }, { width: 390, height: 700 });
+  await page.evaluate(() => {
+    const button = (_, i) => Object.assign(document.createElement("button"), { textContent: `글 ${i}`, style: "height:44px" });
+    document.querySelector("main").prepend(...Array.from({ length: 24 }, button));
+  });
+  for (let i = 0; i < 24; i++) {
+    await page.keyboard.press("Tab");
+    await page.waitForTimeout(20);
+    const under = await page.evaluate(() => document.activeElement.getBoundingClientRect().bottom - document.querySelector(".mulbit-bottom-navigation__dock").getBoundingClientRect().top);
+    if (under > 0) report(`bottom-navigation-phone: ${under}px of what has the focus is under the dock`);
+  }
+  const space = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--mulbit-dock-space"));
+  if (!(await space())) report("bottom-navigation-phone: the dock does not say how much room it takes");
+  await page.addStyleTag({ content: "nav{display:none}" });
+  await page.waitForTimeout(200);
+  if (await space()) report("bottom-navigation-phone: a dock that is not shown takes room");
+  await page.close();
+}
+
+/** A lamp in a picture of the night, right under the chosen item: its small label has 4.5:1 there. */
+async function checkLamp(tone) {
+  const page = await open("bottom-navigation-phone", { theme: "dark", tone, trailing: "none", accessory: "none", value: "library" }, { width: 390, height: 700 });
+  const label = "[aria-current=page] .mulbit-bottom-navigation__label";
+  const box = await page.locator(label).boundingBox();
+  await page.addStyleTag({ content: `main{height:100vh;overflow:hidden;box-sizing:border-box;background:radial-gradient(circle at ${box.x + box.width / 2}px calc(100% - 45px),#fff 0 26px,#1a2440 50px)!important}main>:not(nav),.mulbit-scroll-edge__root{display:none!important}` });
+  // It may have been light over what was there before, and takes its time to turn.
+  await page.waitForTimeout(800);
+  await page.waitForFunction(() => !document.querySelector(".mulbit-bottom-navigation__dock").getAnimations({ subtree: true }).length);
+  if (await page.locator(".mulbit-bottom-navigation__dock[data-mulbit-theme=light]").count()) report("bottom-navigation-phone: glass over a dark picture has turned light for one lamp");
+  const ink = await page.locator(label).evaluate((node) => getComputedStyle(node).color);
+  await page.addStyleTag({ content: ".mulbit-bottom-navigation__label{visibility:hidden}" });
+  const picture = `data:image/png;base64,${(await page.screenshot({ clip: box })).toString("base64")}`;
+  const least = await page.evaluate(async ([picture, ink]) => {
+    const image = await createImageBitmap(await (await fetch(picture)).blob());
+    const context = new OffscreenCanvas(image.width, image.height).getContext("2d");
+    const read = () => context.getImageData(0, 0, image.width, image.height).data;
+    const bright = (data, i) => 0.05 + [0.2126, 0.7152, 0.0722].reduce((sum, share, k) => sum + share * ((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))(data[i + k] / 255), 0);
+    context.fillStyle = ink;
+    context.fillRect(0, 0, 1, 1);
+    const letters = bright(read(), 0);
+    context.drawImage(image, 0, 0);
+    const ground = read();
+    let least = 21;
+    for (let i = 0; i < ground.length; i += 4) least = Math.min(least, Math.max(letters, bright(ground, i)) / Math.min(letters, bright(ground, i)));
+    return least;
+  }, [picture, ink]);
+  if (!(least >= 4.5)) report(`bottom-navigation-phone: over a lamp the chosen label (${tone}) has only ${least.toFixed(2)}:1`);
+  await page.close();
+}
+
 try {
   // Two at a time: more would only wait for each other.
   const queue = [...scenes];
@@ -395,6 +468,8 @@ try {
   }
   if (scenes.includes("glass-group")) await checkCut("glass-group", ".mulbit-glass-group__pane");
   if (scenes.includes("calendar")) await checkCalendar();
+  if (scenes.includes("sidebar")) await checkSidebar();
+  if (scenes.includes("bottom-navigation-phone")) await Promise.all([checkDock(), checkLamp("brand"), checkLamp("neutral")]);
   if (scenes.includes("adaptive")) await Promise.all([checkAdaptation("on"), checkAdaptation("off")]);
 } finally {
   await browser.close();
