@@ -1,4 +1,4 @@
-import { Avatar, Card, HStack, NotificationBadge, Text, VStack } from "mulbit";
+import { Avatar, Card, HStack, NotificationBadge, Text, VStack } from "@mulbit/react";
 
 const friends = [
   ["나무", "leaf", true],

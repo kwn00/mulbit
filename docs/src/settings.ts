@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { useColorMode } from "mulbit";
+import { useColorMode } from "@mulbit/react";
 
 export const BACKDROPS = [
   { id: "dawn", name: "새벽", dark: false },

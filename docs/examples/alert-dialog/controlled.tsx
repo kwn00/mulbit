@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, AlertDialog, List, ListItem } from "mulbit";
+import { ActionButton, AlertDialog, List, ListItem } from "@mulbit/react";
 
 export default function Controlled() {
   const [devices, setDevices] = useState(["거실 태블릿", "작업실 노트북", "예전 휴대폰"]);

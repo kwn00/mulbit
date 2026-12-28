@@ -1,4 +1,4 @@
-import { BottomNavigation } from "mulbit";
+import { BottomNavigation } from "@mulbit/react";
 
 const icon = (d: string, fill = "none") => (
   <svg viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

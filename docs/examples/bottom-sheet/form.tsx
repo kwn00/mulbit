@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { ActionButton, BottomSheet, ChipGroup, ChipGroupItem, TextArea, VStack } from "mulbit";
+import { ActionButton, BottomSheet, ChipGroup, ChipGroupItem, TextArea, VStack } from "@mulbit/react";
 
 export default function Form() {
   const [open, setOpen] = useState(false);

@@ -1,4 +1,4 @@
-import { Card, Divider, Text, VStack } from "mulbit";
+import { Card, Divider, Text, VStack } from "@mulbit/react";
 
 const block = { padding: 16 };
 

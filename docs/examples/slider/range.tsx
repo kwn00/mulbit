@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, Slider, Text } from "mulbit";
+import { Card, Slider, Text } from "@mulbit/react";
 
 const prices = [32000, 48000, 55000, 61000, 74000, 79000, 88000, 95000, 120000, 160000];
 

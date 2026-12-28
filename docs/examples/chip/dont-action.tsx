@@ -1,4 +1,4 @@
-import { Card, CardHeader, Chip, HStack } from "mulbit";
+import { Card, CardHeader, Chip, HStack } from "@mulbit/react";
 
 export default function DontAction() {
   return (

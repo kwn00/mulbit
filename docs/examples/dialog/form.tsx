@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { ActionButton, Card, CardHeader, CardMedia, Dialog, TextField } from "mulbit";
+import { ActionButton, Card, CardHeader, CardMedia, Dialog, TextField } from "@mulbit/react";
 
 export default function Form() {
   const [name, setName] = useState("여름 바다");

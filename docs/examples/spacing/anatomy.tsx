@@ -1,5 +1,5 @@
 import { type CSSProperties, Fragment } from "react";
-import { HStack, Text, VStack } from "mulbit";
+import { HStack, Text, VStack } from "@mulbit/react";
 
 // 여백이 드러나도록 바탕에 색을 칠하고, 내용만 흰 면으로 덮습니다.
 const room: CSSProperties = { background: "var(--mulbit-color-bg-brand-weak-pressed)" };

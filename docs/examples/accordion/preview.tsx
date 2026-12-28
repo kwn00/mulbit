@@ -1,4 +1,4 @@
-import { Accordion, Card } from "mulbit";
+import { Accordion, Card } from "@mulbit/react";
 
 export default function Preview() {
   return (

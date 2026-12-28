@@ -1,4 +1,4 @@
-import { GlassSurface, HStack, Icon } from "mulbit";
+import { GlassSurface, HStack, Icon } from "@mulbit/react";
 
 const paths = [
   "M3 8c2.2-2 3.8-2 6 0s3.8 2 6 0 3.8-2 6 0M3 13c2.2-2 3.8-2 6 0s3.8 2 6 0 3.8-2 6 0M3 18c2.2-2 3.8-2 6 0s3.8 2 6 0 3.8-2 6 0",

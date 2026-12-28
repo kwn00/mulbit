@@ -1,4 +1,4 @@
-import { ActionButton, HStack } from "mulbit";
+import { ActionButton, HStack } from "@mulbit/react";
 
 export default function Sizes() {
   return (

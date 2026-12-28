@@ -1,4 +1,4 @@
-import { ActionButton, Card, List, ListItem, ToggleButton } from "mulbit";
+import { ActionButton, Card, List, ListItem, ToggleButton } from "@mulbit/react";
 
 const Heart = ({ filled = false }) => (
   <svg viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round">

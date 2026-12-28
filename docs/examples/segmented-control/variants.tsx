@@ -1,4 +1,4 @@
-import { Card, CardBody, CardHeader, SegmentedControl, SegmentedControlItem, Text, VStack } from "mulbit";
+import { Card, CardBody, CardHeader, SegmentedControl, SegmentedControlItem, Text, VStack } from "@mulbit/react";
 
 export default function Variants() {
   return (

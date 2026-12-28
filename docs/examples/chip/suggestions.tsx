@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Chip, HStack, SearchField, VStack } from "mulbit";
+import { Chip, HStack, SearchField, VStack } from "@mulbit/react";
 
 const suggestions = ["조용한 해변", "아이와 가기 좋은 숲", "해 지는 카페", "반려견 산책길"];
 

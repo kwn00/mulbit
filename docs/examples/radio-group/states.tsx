@@ -1,4 +1,4 @@
-import { Card, HStack, RadioGroup, RadioGroupItem } from "mulbit";
+import { Card, HStack, RadioGroup, RadioGroupItem } from "@mulbit/react";
 
 export default function States() {
   return (

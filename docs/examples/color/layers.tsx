@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Text } from "mulbit";
+import { Text } from "@mulbit/react";
 
 function Layer({ name, token, shadow = "none", children }: { name: string; token: string; shadow?: string; children?: ReactNode }) {
   return (

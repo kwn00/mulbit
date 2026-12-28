@@ -1,4 +1,4 @@
-import { Badge, Card, HStack, Text } from "mulbit";
+import { Badge, Card, HStack, Text } from "@mulbit/react";
 
 const tones = [
   ["neutral", "임시 저장", "아직 정해지지 않았거나 끝난 상태"],

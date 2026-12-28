@@ -1,4 +1,4 @@
-import { ActionButton, Card } from "mulbit";
+import { ActionButton, Card } from "@mulbit/react";
 
 export default function DontSilent() {
   return (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, HStack } from "mulbit";
+import { ActionButton, HStack } from "@mulbit/react";
 
 const icon = (d: string) => (
   <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

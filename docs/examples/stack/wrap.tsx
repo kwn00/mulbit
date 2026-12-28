@@ -1,4 +1,4 @@
-import { Badge, Card, CardHeader, HStack } from "mulbit";
+import { Badge, Card, CardHeader, HStack } from "@mulbit/react";
 
 const tags = ["무료 주차", "샤워실", "장비 대여", "얕은 물", "안전 요원", "반려견과 함께", "해 지는 풍경", "찻집"];
 

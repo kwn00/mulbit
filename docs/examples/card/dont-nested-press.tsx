@@ -1,4 +1,4 @@
-import { ActionButton, Card, CardFooter, CardHeader } from "mulbit";
+import { ActionButton, Card, CardFooter, CardHeader } from "@mulbit/react";
 
 export default function DontNestedPress() {
   return (

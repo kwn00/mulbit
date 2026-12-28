@@ -1,4 +1,4 @@
-import { Badge, Card, HStack, Text, VisuallyHidden, VStack } from "mulbit";
+import { Badge, Card, HStack, Text, VisuallyHidden, VStack } from "@mulbit/react";
 
 export default function Preview() {
   return (

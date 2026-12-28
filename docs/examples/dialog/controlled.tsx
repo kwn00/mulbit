@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Dialog, List, ListItem, Text } from "mulbit";
+import { Dialog, List, ListItem, Text } from "@mulbit/react";
 
 const places = [
   { name: "물안개 전망대", distance: "0.4km", about: "해 뜨기 직전에 안개가 가장 짙어요. 난간 끝에서는 강이 굽어 도는 모습까지 보여요." },

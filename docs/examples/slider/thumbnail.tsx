@@ -1,4 +1,4 @@
-import { GlassSurface, Slider } from "mulbit";
+import { GlassSurface, Slider } from "@mulbit/react";
 
 export default function Thumbnail() {
   return (

@@ -1,4 +1,4 @@
-import { ActionButton, AlertDialog } from "mulbit";
+import { ActionButton, AlertDialog } from "@mulbit/react";
 
 export default function Preview() {
   return (

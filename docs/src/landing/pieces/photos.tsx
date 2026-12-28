@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ActionButton, ButtonGroup, ButtonGroupItem, GlassSurface, snackbar } from "mulbit";
+import { ActionButton, ButtonGroup, ButtonGroupItem, GlassSurface, snackbar } from "@mulbit/react";
 import { BackGlyph, ForthGlyph, HeartFullGlyph, HeartGlyph, ShareGlyph } from "../glyphs.tsx";
 import { useDrift } from "../use-drift.ts";
 

@@ -1,4 +1,4 @@
-import { GlassGroup, GlassGroupItem } from "mulbit";
+import { GlassGroup, GlassGroupItem } from "@mulbit/react";
 
 const drop = { display: "grid", placeItems: "center", width: 52, height: 52, fontWeight: 600 };
 

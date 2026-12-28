@@ -1,4 +1,4 @@
-import { ActionButton, GlassSurface, HStack, Text, VStack } from "mulbit";
+import { ActionButton, GlassSurface, HStack, Text, VStack } from "@mulbit/react";
 
 /** The open look, drawn: a picture of a sheet has nothing to swipe away. */
 export default function Thumbnail() {

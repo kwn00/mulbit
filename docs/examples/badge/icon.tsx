@@ -1,4 +1,4 @@
-import { Badge, Card, HStack } from "mulbit";
+import { Badge, Card, HStack } from "@mulbit/react";
 
 const icon = (d: string) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">

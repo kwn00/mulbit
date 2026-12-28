@@ -1,4 +1,4 @@
-import { ActionButton, Avatar, Card, HStack, Popover, Text, VStack } from "mulbit";
+import { ActionButton, Avatar, Card, HStack, Popover, Text, VStack } from "@mulbit/react";
 
 export default function Hover() {
   return (

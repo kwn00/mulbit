@@ -1,4 +1,4 @@
-import { Badge, List, ListItem } from "mulbit";
+import { Badge, List, ListItem } from "@mulbit/react";
 
 export default function DoOne() {
   return (

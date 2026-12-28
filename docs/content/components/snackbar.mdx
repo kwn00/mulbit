@@ -16,7 +16,7 @@ keywords: ["스낵바", "토스트", "toast", "알림", "되돌리기", "실행 
 알림이 나타날 자리인 `SnackbarRegion`을 앱의 가장 바깥에 하나만 둡니다. 두 개를 두면 같은 알림이 두 번 보이고, 개발 중에 콘솔에서 알려줍니다.
 
 ```tsx
-import { SnackbarRegion } from "mulbit";
+import { SnackbarRegion } from "@mulbit/react";
 
 export function App() {
   return (
@@ -31,7 +31,7 @@ export function App() {
 그다음부터는 어디서든 `snackbar`를 부르면 됩니다. 컴포넌트 밖이나 API 요청 함수 안에서도 쓸 수 있습니다.
 
 ```tsx
-import { snackbar } from "mulbit";
+import { snackbar } from "@mulbit/react";
 
 snackbar("링크를 복사했어요");
 ```

@@ -1,4 +1,4 @@
-import { Avatar, List, ListItem } from "mulbit";
+import { Avatar, List, ListItem } from "@mulbit/react";
 
 export default function DoShapes() {
   return (

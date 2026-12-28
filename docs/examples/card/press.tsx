@@ -1,4 +1,4 @@
-import { Card, CardHeader, CardMedia, HStack, VStack } from "mulbit";
+import { Card, CardHeader, CardMedia, HStack, VStack } from "@mulbit/react";
 
 const places = [
   ["reef", "산호가 보이는 얕은 바다", "걸어서 5분, 물이 맑은 날이 많아요"],

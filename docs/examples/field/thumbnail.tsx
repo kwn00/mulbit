@@ -1,4 +1,4 @@
-import { Card, Field } from "mulbit";
+import { Card, Field } from "@mulbit/react";
 
 export default function Thumbnail() {
   return (

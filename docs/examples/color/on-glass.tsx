@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GlassSurface, Text } from "mulbit";
+import { GlassSurface, Text } from "@mulbit/react";
 
 const times = [
   ["오전", "19°"],

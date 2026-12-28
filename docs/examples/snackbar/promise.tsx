@@ -1,4 +1,4 @@
-import { ActionButton, HStack, snackbar } from "mulbit";
+import { ActionButton, HStack, snackbar } from "@mulbit/react";
 
 /** Stands for a request that takes a while. */
 const upload = (count: number, online = true) =>

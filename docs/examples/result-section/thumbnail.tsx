@@ -1,4 +1,4 @@
-import { GlassSurface, ResultSection } from "mulbit";
+import { GlassSurface, ResultSection } from "@mulbit/react";
 
 export default function Thumbnail() {
   return (

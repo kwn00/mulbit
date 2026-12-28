@@ -20,7 +20,7 @@ keywords: ["AI", "LLM", "llms.txt", "스킬", "스킬 설치", "skill", "skills"
 | `-g` | 이 프로젝트가 아니라 사용자 폴더에 넣어 모든 프로젝트에서 씁니다 |
 | `-y` | 묻지 않고 바로 넣습니다 |
 
-설치한 뒤에는 평소처럼 부탁하면 됩니다. "하단 바를 mulbit으로 만들어 줘"라고 하면 도구가 스킬을 읽고 시작합니다.
+설치한 뒤에는 평소처럼 부탁하면 됩니다. "하단 바를 Mulbit으로 만들어 줘"라고 하면 도구가 스킬을 읽고 시작합니다.
 
 ### Keep it up to date
 
@@ -32,7 +32,7 @@ keywords: ["AI", "LLM", "llms.txt", "스킬", "스킬 설치", "skill", "skills"
 
 ### Match the installed version
 
-스킬은 npm 패키지 안에도 들어 있습니다. `mulbit`을 이미 설치했다면 저장소의 최신 스킬 대신 설치한 버전의 스킬을 이어 둘 수 있습니다. 여럿이 함께 쓰는 프로젝트에서는 이쪽이 낫습니다.
+스킬은 npm 패키지 안에도 들어 있습니다. `@mulbit/react`를 이미 설치했다면 저장소의 최신 스킬 대신 설치한 버전의 스킬을 이어 둘 수 있습니다. 여럿이 함께 쓰는 프로젝트에서는 이쪽이 낫습니다.
 
 <Run line="skills sync -y" />
 
@@ -51,7 +51,7 @@ keywords: ["AI", "LLM", "llms.txt", "스킬", "스킬 설치", "skill", "skills"
 설치 도구를 쓰지 않는다면 `AGENTS.md`나 `CLAUDE.md`에 한 줄만 더해도 충분합니다.
 
 ```md title="AGENTS.md"
-UI는 mulbit으로 만든다. 먼저 node_modules/mulbit/skills/mulbit/SKILL.md를 읽는다.
+UI는 Mulbit으로 만든다. 먼저 node_modules/@mulbit/react/skills/mulbit/SKILL.md를 읽는다.
 ```
 
 ## Bundled docs
@@ -60,9 +60,9 @@ UI는 mulbit으로 만든다. 먼저 node_modules/mulbit/skills/mulbit/SKILL.md�
 
 | 파일 | 내용 |
 | --- | --- |
-| `node_modules/mulbit/llms/index.md` | 전체 목록과 한 줄 설명 |
-| `node_modules/mulbit/llms/action-button.md` | 컴포넌트 하나의 사용법, 예제, props |
-| `node_modules/mulbit/skills/mulbit/SKILL.md` | 규칙과 컴포넌트를 고르는 방법 |
+| `node_modules/@mulbit/react/llms/index.md` | 전체 목록과 한 줄 설명 |
+| `node_modules/@mulbit/react/llms/action-button.md` | 컴포넌트 하나의 사용법, 예제, props |
+| `node_modules/@mulbit/react/skills/mulbit/SKILL.md` | 규칙과 컴포넌트를 고르는 방법 |
 
 ## On the web
 

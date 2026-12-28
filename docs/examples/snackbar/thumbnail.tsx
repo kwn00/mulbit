@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ActionButton, GlassSurface, Text, VStack } from "mulbit";
+import { ActionButton, GlassSurface, Text, VStack } from "@mulbit/react";
 
 const Check = (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--mulbit-color-fg-positive-contrast)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

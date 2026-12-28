@@ -1,4 +1,4 @@
-import { BottomNavigation, NotificationBadge } from "mulbit";
+import { BottomNavigation, NotificationBadge } from "@mulbit/react";
 
 const items = [
   ["홈", "M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z", 0],

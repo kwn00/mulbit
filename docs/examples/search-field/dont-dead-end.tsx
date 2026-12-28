@@ -1,4 +1,4 @@
-import { Card, SearchField, Text } from "mulbit";
+import { Card, SearchField, Text } from "@mulbit/react";
 
 export default function DontDeadEnd() {
   return (

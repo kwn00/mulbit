@@ -1,4 +1,4 @@
-import { Accordion } from "mulbit";
+import { Accordion } from "@mulbit/react";
 
 const slim = { paddingBlock: 11 };
 

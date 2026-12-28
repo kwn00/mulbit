@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Callout, Card, QuantityPicker, Text } from "mulbit";
+import { ActionButton, Callout, Card, QuantityPicker, Text } from "@mulbit/react";
 
 const guests = [
   { name: "adults", label: "어른", about: "만 13세부터", first: 0 },

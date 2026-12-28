@@ -1,4 +1,4 @@
-import { GlassSurface, ThemeScope } from "mulbit";
+import { GlassSurface, ThemeScope } from "@mulbit/react";
 import { TintingSlider } from "../../shell/tinting.tsx";
 
 /** The same choice as in the header, over something that shows what it does. */

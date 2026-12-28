@@ -1,4 +1,4 @@
-import { Card, HStack, Text, VStack } from "mulbit";
+import { Card, HStack, Text, VStack } from "@mulbit/react";
 
 const lines = [
   ["neutral", "주문 번호 2412-0093"],

@@ -1,4 +1,4 @@
-import { Card, Switch, VStack } from "mulbit";
+import { Card, Switch, VStack } from "@mulbit/react";
 
 export default function States() {
   return (

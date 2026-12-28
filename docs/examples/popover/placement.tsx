@@ -1,4 +1,4 @@
-import { ActionButton, HStack, Popover } from "mulbit";
+import { ActionButton, HStack, Popover } from "@mulbit/react";
 
 const sides = ["top", "bottom", "left", "right"] as const;
 

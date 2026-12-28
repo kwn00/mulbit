@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActionButton, Card, List, ListItem, Skeleton, VStack } from "mulbit";
+import { ActionButton, Card, List, ListItem, Skeleton, VStack } from "@mulbit/react";
 
 export default function Loading() {
   const [loading, setLoading] = useState(true);

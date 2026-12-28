@@ -1,4 +1,4 @@
-import { Card, TextField } from "mulbit";
+import { Card, TextField } from "@mulbit/react";
 
 export default function Counter() {
   return (

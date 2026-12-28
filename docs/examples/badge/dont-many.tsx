@@ -1,4 +1,4 @@
-import { Badge, HStack, List, ListItem } from "mulbit";
+import { Badge, HStack, List, ListItem } from "@mulbit/react";
 
 export default function DontMany() {
   return (

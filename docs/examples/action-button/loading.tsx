@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton } from "mulbit";
+import { ActionButton } from "@mulbit/react";
 
 export default function Loading() {
   const [saving, setSaving] = useState(false);

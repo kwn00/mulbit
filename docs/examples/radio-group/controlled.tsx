@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, RadioGroup, RadioGroupItem, TextField } from "mulbit";
+import { Card, RadioGroup, RadioGroupItem, TextField } from "@mulbit/react";
 
 export default function Controlled() {
   const [place, setPlace] = useState("door");

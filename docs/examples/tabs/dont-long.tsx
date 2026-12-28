@@ -1,4 +1,4 @@
-import { Card, Tabs } from "mulbit";
+import { Card, Tabs } from "@mulbit/react";
 
 export default function DontLong() {
   return (

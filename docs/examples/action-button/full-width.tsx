@@ -1,4 +1,4 @@
-import { ActionButton, Card, HStack, Text } from "mulbit";
+import { ActionButton, Card, HStack, Text } from "@mulbit/react";
 
 export default function FullWidth() {
   return (

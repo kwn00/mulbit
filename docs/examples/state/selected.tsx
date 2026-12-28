@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, List, ListItem, SegmentedControl, SegmentedControlItem, VStack } from "mulbit";
+import { Card, List, ListItem, SegmentedControl, SegmentedControlItem, VStack } from "@mulbit/react";
 
 const lines = {
   bus: [

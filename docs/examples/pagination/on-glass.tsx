@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GlassSurface, Pagination } from "mulbit";
+import { GlassSurface, Pagination } from "@mulbit/react";
 
 const pictures = [
   ["reef", "햇빛이 비치는 얕은 바다"],

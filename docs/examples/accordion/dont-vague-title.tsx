@@ -1,4 +1,4 @@
-import { Accordion } from "mulbit";
+import { Accordion } from "@mulbit/react";
 
 export default function DontVagueTitle() {
   return (

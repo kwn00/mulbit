@@ -1,4 +1,4 @@
-import { GlassSurface } from "mulbit";
+import { GlassSurface } from "@mulbit/react";
 
 export default function Thickness() {
   return (

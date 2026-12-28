@@ -1,4 +1,4 @@
-import { GlassSurface, Text } from "mulbit";
+import { GlassSurface, Text } from "@mulbit/react";
 
 const materials = {
   clear: "사진 위의 컨트롤",

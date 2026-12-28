@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, AlertDialog, Card, CardFooter, CardHeader, Text } from "mulbit";
+import { ActionButton, AlertDialog, Card, CardFooter, CardHeader, Text } from "@mulbit/react";
 
 // 서버가 답하는 데 걸리는 시간을 흉내 냅니다.
 const wait = (time: number) => new Promise((done) => setTimeout(done, time));

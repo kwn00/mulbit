@@ -1,4 +1,4 @@
-import { ScrollEdge, Text } from "mulbit";
+import { ScrollEdge, Text } from "@mulbit/react";
 
 const tides = [
   ["얕은 바다", "오전 5:12", "오전 11:20"],

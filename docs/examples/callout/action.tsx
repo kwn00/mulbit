@@ -1,4 +1,4 @@
-import { ActionButton, Callout, VStack } from "mulbit";
+import { ActionButton, Callout, VStack } from "@mulbit/react";
 
 export default function Action() {
   return (

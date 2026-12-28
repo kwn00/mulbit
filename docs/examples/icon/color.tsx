@@ -1,4 +1,4 @@
-import { Card, HStack, Icon, Text } from "mulbit";
+import { Card, HStack, Icon, Text } from "@mulbit/react";
 
 const check = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.2l2.8 2.8L16 9.5";
 const clock = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5V12l3 2";

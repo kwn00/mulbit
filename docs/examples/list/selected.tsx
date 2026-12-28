@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Avatar, Card, List, ListItem, NotificationBadge, Text } from "mulbit";
+import { Avatar, Card, List, ListItem, NotificationBadge, Text } from "@mulbit/react";
 
 const rooms = [
   { id: "walk", picture: "reef", name: "느린 바다 모임", last: "내일은 등대 앞에서 만나요", time: "오후 2시", unread: 0 },

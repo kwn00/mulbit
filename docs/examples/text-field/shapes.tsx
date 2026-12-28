@@ -1,4 +1,4 @@
-import { TextField } from "mulbit";
+import { TextField } from "@mulbit/react";
 
 const Smile = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

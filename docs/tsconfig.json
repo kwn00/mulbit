@@ -5,8 +5,8 @@
     "resolveJsonModule": true,
     "rewriteRelativeImportExtensions": false,
     "paths": {
-      "mulbit": ["../packages/mulbit/src/index.ts"],
-      "mulbit/vars": ["../packages/mulbit/src/generated/vars.ts"]
+      "@mulbit/react": ["../packages/mulbit/src/index.ts"],
+      "@mulbit/react/vars": ["../packages/mulbit/src/generated/vars.ts"]
     }
   },
   "include": ["src", "examples", "scripts", "plugins", "*.ts"]

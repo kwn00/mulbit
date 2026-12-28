@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Card, ResultSection } from "mulbit";
+import { ActionButton, Card, ResultSection } from "@mulbit/react";
 
 export default function ErrorResult() {
   const [trying, setTrying] = useState(false);

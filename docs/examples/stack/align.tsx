@@ -1,4 +1,4 @@
-import { Avatar, Card, Divider, HStack, Text, VStack } from "mulbit";
+import { Avatar, Card, Divider, HStack, Text, VStack } from "@mulbit/react";
 
 export default function Align() {
   return (

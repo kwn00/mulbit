@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, CardHeader, CardMedia, Tabs } from "mulbit";
+import { Card, CardHeader, CardMedia, Tabs } from "@mulbit/react";
 
 const shows: Record<string, string[][]> = {
   now: [

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Card, List, ListItem, ResultSection, snackbar } from "mulbit";
+import { ActionButton, Card, List, ListItem, ResultSection, snackbar } from "@mulbit/react";
 
 const albums = [
   { id: "jeju", name: "제주의 봄", count: 24 },

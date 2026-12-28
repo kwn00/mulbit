@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActionButton, Card, GlassSurface, HStack, refreshLenses, SegmentedControl, SegmentedControlItem, Text, VStack } from "mulbit";
+import { ActionButton, Card, GlassSurface, HStack, refreshLenses, SegmentedControl, SegmentedControlItem, Text, VStack } from "@mulbit/react";
 
 const looks: Record<string, object> = {
   plain: {},

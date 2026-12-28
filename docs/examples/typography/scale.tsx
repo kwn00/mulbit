@@ -1,4 +1,4 @@
-import { Text, type TextProps } from "mulbit";
+import { Text, type TextProps } from "@mulbit/react";
 
 const steps = [
   ["t13", 48],

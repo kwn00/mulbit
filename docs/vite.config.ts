@@ -51,9 +51,9 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     // The site runs on the source of the package: what it shows is what is being worked on.
     alias: [
-      { find: /^mulbit$/, replacement: path.join(pkg, "src/index.ts") },
-      { find: /^mulbit\/vars$/, replacement: path.join(pkg, "src/generated/vars.ts") },
-      { find: /^mulbit\/(.+\.css)$/, replacement: path.join(pkg, "css/$1") },
+      { find: /^@mulbit\/react$/, replacement: path.join(pkg, "src/index.ts") },
+      { find: /^@mulbit\/react\/vars$/, replacement: path.join(pkg, "src/generated/vars.ts") },
+      { find: /^@mulbit\/react\/(.+\.css)$/, replacement: path.join(pkg, "css/$1") },
     ],
     dedupe: ["react", "react-dom", "@base-ui/react"],
   },

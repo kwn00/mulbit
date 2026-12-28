@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Card, CardHeader, Menu } from "mulbit";
+import { ActionButton, Card, CardHeader, Menu } from "@mulbit/react";
 
 const folders = ["여행", "영수증", "나중에 읽을 글"];
 const More = (

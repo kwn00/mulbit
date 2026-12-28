@@ -1,4 +1,4 @@
-import { SegmentedControl, SegmentedControlItem, VStack } from "mulbit";
+import { SegmentedControl, SegmentedControlItem, VStack } from "@mulbit/react";
 
 export default function Sizes() {
   return (

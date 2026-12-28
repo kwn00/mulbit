@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, CardHeader, List, ListHeader, ListItem } from "mulbit";
+import { Card, CardHeader, List, ListHeader, ListItem } from "@mulbit/react";
 
 const trails = [
   { name: "물안개 전망대", about: "강을 따라 평평한 길", far: "0.4km" },

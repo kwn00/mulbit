@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { GlassSurface } from "mulbit";
+import { GlassSurface } from "@mulbit/react";
 
 const words = "물이 맑은 날에는 바닥의 모래까지 보여요. 천천히 걸으면 작은 물고기가 발등을 스쳐 가요. ";
 

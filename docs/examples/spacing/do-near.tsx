@@ -1,4 +1,4 @@
-import { Card, Text, VStack } from "mulbit";
+import { Card, Text, VStack } from "@mulbit/react";
 
 export default function DoNear() {
   return (

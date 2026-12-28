@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SegmentedControl, SegmentedControlItem, Slider, Switch, ThemeScope } from "mulbit";
+import { SegmentedControl, SegmentedControlItem, Slider, Switch, ThemeScope } from "@mulbit/react";
 
 const HOURS = [
   { value: "dawn", name: "새벽", dark: false },

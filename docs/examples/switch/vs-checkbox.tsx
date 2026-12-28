@@ -1,4 +1,4 @@
-import { ActionButton, Card, Checkbox, HStack, Switch } from "mulbit";
+import { ActionButton, Card, Checkbox, HStack, Switch } from "@mulbit/react";
 
 export default function VsCheckbox() {
   return (

@@ -1,4 +1,4 @@
-import { ScrollEdge, Text } from "mulbit";
+import { ScrollEdge, Text } from "@mulbit/react";
 
 /** 바 아래로 지나가는 모습이 처음부터 보이게 조금 내려 둔다. */
 const start = (list: HTMLElement | null) => list?.scrollTo(0, 48);

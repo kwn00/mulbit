@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useState } from "react";
-import { ActionButton, Card, TextArea } from "mulbit";
+import { ActionButton, Card, TextArea } from "@mulbit/react";
 
 const Send = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

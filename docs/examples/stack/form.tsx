@@ -1,4 +1,4 @@
-import { ActionButton, Card, CardHeader, HStack, TextField, VStack } from "mulbit";
+import { ActionButton, Card, CardHeader, HStack, TextField, VStack } from "@mulbit/react";
 
 export default function Form() {
   return (

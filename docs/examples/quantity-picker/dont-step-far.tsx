@@ -1,4 +1,4 @@
-import { Card, QuantityPicker } from "mulbit";
+import { Card, QuantityPicker } from "@mulbit/react";
 
 export default function DontStepFar() {
   return (

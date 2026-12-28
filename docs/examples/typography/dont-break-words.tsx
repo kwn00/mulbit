@@ -1,4 +1,4 @@
-import { Card, Text } from "mulbit";
+import { Card, Text } from "@mulbit/react";
 
 export default function DontBreakWords() {
   return (

@@ -1,4 +1,4 @@
-import { Avatar, List, ListItem, Skeleton, VStack } from "mulbit";
+import { Avatar, List, ListItem, Skeleton, VStack } from "@mulbit/react";
 
 export default function DontAnyShape() {
   return (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ButtonGroup, ButtonGroupItem, Card, Text, VStack } from "mulbit";
+import { ButtonGroup, ButtonGroupItem, Card, Text, VStack } from "@mulbit/react";
 
 const styles = [
   { id: "bold", name: "굵게", sample: <b>가</b> },

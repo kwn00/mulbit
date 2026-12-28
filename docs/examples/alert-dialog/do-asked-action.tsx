@@ -1,4 +1,4 @@
-import { ActionButton, GlassSurface, Text, VStack } from "mulbit";
+import { ActionButton, GlassSurface, Text, VStack } from "@mulbit/react";
 
 /** The open look, drawn: a picture of a dialog has nothing to close. */
 export default function DoAskedAction() {

@@ -1,4 +1,4 @@
-import { Card, SelectField } from "mulbit";
+import { Card, SelectField } from "@mulbit/react";
 
 const hours = Array.from({ length: 9 }, (_, i) => ({ value: `${i + 10}`, label: `${i + 10}시` }));
 

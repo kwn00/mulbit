@@ -1,4 +1,4 @@
-import { ActionButton, Dialog, HStack, Text, TextField } from "mulbit";
+import { ActionButton, Dialog, HStack, Text, TextField } from "@mulbit/react";
 
 export default function Sizes() {
   return (

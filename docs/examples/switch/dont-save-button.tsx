@@ -1,4 +1,4 @@
-import { ActionButton, Card, Switch } from "mulbit";
+import { ActionButton, Card, Switch } from "@mulbit/react";
 
 export default function DontSaveButton() {
   return (

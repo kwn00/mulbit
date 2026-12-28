@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NotificationBadge, Tabs } from "mulbit";
+import { NotificationBadge, Tabs } from "@mulbit/react";
 
 const icon = (d: string) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

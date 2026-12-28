@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, HStack, NotificationBadge } from "mulbit";
+import { ActionButton, HStack, NotificationBadge } from "@mulbit/react";
 
 const Bell = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

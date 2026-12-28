@@ -1,4 +1,4 @@
-import { Card, Switch } from "mulbit";
+import { Card, Switch } from "@mulbit/react";
 
 export default function DoAtOnce() {
   return (

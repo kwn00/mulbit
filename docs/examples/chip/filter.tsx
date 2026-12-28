@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Chip, HStack, List, ListItem, Menu, ToggleChip, VStack } from "mulbit";
+import { Chip, HStack, List, ListItem, Menu, ToggleChip, VStack } from "@mulbit/react";
 
 const Chevron = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

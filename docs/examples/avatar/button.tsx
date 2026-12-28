@@ -1,4 +1,4 @@
-import { Avatar, GlassSurface, HStack, Popover, Text } from "mulbit";
+import { Avatar, GlassSurface, HStack, Popover, Text } from "@mulbit/react";
 
 export default function Button() {
   return (

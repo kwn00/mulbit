@@ -1,4 +1,4 @@
-import { GlassSurface } from "mulbit";
+import { GlassSurface } from "@mulbit/react";
 
 const materials = ["clear", "regular", "thick", "brand", "critical", "neutral"] as const;
 

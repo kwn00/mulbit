@@ -65,7 +65,7 @@ keywords: ["디자인 토큰", "토큰", "변수", "CSS 변수", "vars", "tokens
 
 ### CSS
 
-`mulbit/styles.css`에 모든 토큰이 들어 있습니다. 컴포넌트의 스타일 없이 토큰만 필요하면 `mulbit/base.css`를 불러오세요. 두 파일 모두 Pretendard를 함께 불러와 페이지의 기본 글꼴로 지정합니다.
+`@mulbit/react/styles.css`에 모든 토큰이 들어 있습니다. 컴포넌트의 스타일 없이 토큰만 필요하면 `@mulbit/react/base.css`를 불러오세요. 두 파일 모두 Pretendard를 함께 불러와 페이지의 기본 글꼴로 지정합니다.
 
 ```css
 .notice {
@@ -81,7 +81,7 @@ keywords: ["디자인 토큰", "토큰", "변수", "CSS 변수", "vars", "tokens
 `vars`의 값은 `"var(--mulbit-…)"` 문자열입니다. 인라인 스타일이나 CSS-in-JS에서 자동 완성과 타입 검사를 받으며 쓸 수 있습니다. 화면을 그리려면 스타일시트도 불러와 두어야 합니다.
 
 ```tsx
-import { vars } from "mulbit/vars";
+import { vars } from "@mulbit/react/vars";
 
 <section style={{ padding: vars.dimension.x5, background: vars.color.bg.layerDefault }}>
   내일은 비가 와요
@@ -90,11 +90,11 @@ import { vars } from "mulbit/vars";
 
 ### Tailwind CSS
 
-`mulbit/tailwind.css`를 불러오면 토큰이 유틸리티 이름이 됩니다. 자세한 이름은 [Tailwind CSS](#tailwind)에 있습니다.
+`@mulbit/react/tailwind.css`를 불러오면 토큰이 유틸리티 이름이 됩니다. 자세한 이름은 [Tailwind CSS](#tailwind)에 있습니다.
 
 ### JSON
 
-Figma 플러그인이나 네이티브 앱처럼 CSS가 닿지 않는 곳에서는 `mulbit/tokens.json`을 읽으세요. `values`는 원본에 적힌 대로이고, `resolved`는 가리키는 곳을 끝까지 따라가 얻은 값입니다. 파일은 색, 간격처럼 종류별로 나뉜 묶음의 배열이고, 각 묶음의 `tokens`에 아래와 같은 항목이 있습니다.
+Figma 플러그인이나 네이티브 앱처럼 CSS가 닿지 않는 곳에서는 `@mulbit/react/tokens.json`을 읽으세요. `values`는 원본에 적힌 대로이고, `resolved`는 가리키는 곳을 끝까지 따라가 얻은 값입니다. 파일은 색, 간격처럼 종류별로 나뉜 묶음의 배열이고, 각 묶음의 `tokens`에 아래와 같은 항목이 있습니다.
 
 ```json
 {

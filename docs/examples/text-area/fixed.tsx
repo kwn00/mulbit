@@ -1,4 +1,4 @@
-import { Card, TextArea } from "mulbit";
+import { Card, TextArea } from "@mulbit/react";
 
 const terms = `객실에서는 불을 피울 수 없어요. 바비큐는 마당에 있는 화로를 써주세요.
 밤 10시부터는 이웃을 위해 조용히 지내주세요.

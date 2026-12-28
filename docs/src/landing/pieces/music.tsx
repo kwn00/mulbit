@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { BottomNavigation } from "mulbit";
+import { BottomNavigation } from "@mulbit/react";
 import { ALBUMS, Cover } from "../covers.tsx";
 import { HomeGlyph, LibraryGlyph, NewGlyph, NextGlyph, PauseGlyph, PlayGlyph, RadioGlyph } from "../glyphs.tsx";
 import { useDrift } from "../use-drift.ts";

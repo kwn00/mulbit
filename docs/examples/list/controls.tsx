@@ -1,4 +1,4 @@
-import { ActionButton, List, ListHeader, ListItem, Switch } from "mulbit";
+import { ActionButton, List, ListHeader, ListItem, Switch } from "@mulbit/react";
 
 const Trash = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

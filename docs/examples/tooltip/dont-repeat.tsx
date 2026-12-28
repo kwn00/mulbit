@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Tooltip, TooltipProvider } from "mulbit";
+import { ActionButton, Tooltip, TooltipProvider } from "@mulbit/react";
 
 /** A tooltip that is always open, in the picture and not over the page. */
 export default function DontRepeat() {

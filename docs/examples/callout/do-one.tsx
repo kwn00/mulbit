@@ -1,4 +1,4 @@
-import { Callout } from "mulbit";
+import { Callout } from "@mulbit/react";
 
 export default function DoOne() {
   return (

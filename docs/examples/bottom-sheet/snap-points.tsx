@@ -1,4 +1,4 @@
-import { ActionButton, BottomSheet, List, ListItem } from "mulbit";
+import { ActionButton, BottomSheet, List, ListItem } from "@mulbit/react";
 
 const places = ["물안개 전망대", "초록 온실", "모래톱 산책로", "바람 언덕", "작은 등대", "갈대 습지", "돌다리 옛길", "별 보는 마당", "은빛 갯벌", "솔숲 쉼터", "달맞이 정자", "노을 부두"];
 

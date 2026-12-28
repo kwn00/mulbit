@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Card, Checkbox, CheckboxGroup, Divider } from "mulbit";
+import { ActionButton, Card, Checkbox, CheckboxGroup, Divider } from "@mulbit/react";
 
 const all = ["terms", "privacy", "news"];
 

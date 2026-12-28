@@ -1,4 +1,4 @@
-import { Divider, Text } from "mulbit";
+import { Divider, Text } from "@mulbit/react";
 
 export default function Styles() {
   return (

@@ -1,4 +1,4 @@
-import { ActionButton, TextArea, TopNavigation } from "mulbit";
+import { ActionButton, TextArea, TopNavigation } from "@mulbit/react";
 
 export default function DontBack() {
   return (

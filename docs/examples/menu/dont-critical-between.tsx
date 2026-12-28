@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Menu } from "mulbit";
+import { Menu } from "@mulbit/react";
 
 /** A menu that is always open, in the picture and not over the page. */
 export default function DontCriticalBetween() {

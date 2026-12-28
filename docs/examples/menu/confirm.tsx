@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, AlertDialog, Menu } from "mulbit";
+import { ActionButton, AlertDialog, Menu } from "@mulbit/react";
 
 export default function Confirm() {
   const [asking, setAsking] = useState(false);

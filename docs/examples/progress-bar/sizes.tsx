@@ -1,4 +1,4 @@
-import { Card, CardBody, CardHeader, ProgressBar } from "mulbit";
+import { Card, CardBody, CardHeader, ProgressBar } from "@mulbit/react";
 
 export default function Sizes() {
   return (

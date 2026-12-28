@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GlassGroup, GlassGroupItem } from "mulbit";
+import { GlassGroup, GlassGroupItem } from "@mulbit/react";
 
 const icon = (d: string) => (
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

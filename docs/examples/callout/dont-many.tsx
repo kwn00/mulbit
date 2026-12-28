@@ -1,4 +1,4 @@
-import { Callout, VStack } from "mulbit";
+import { Callout, VStack } from "@mulbit/react";
 
 export default function DontMany() {
   return (

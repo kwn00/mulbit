@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BottomSheet } from "mulbit";
+import { BottomSheet } from "@mulbit/react";
 import { ArrowLeft, ArrowRight } from "../icons.tsx";
 import { NAV } from "../nav.ts";
 import { NavList } from "./sidebar.tsx";

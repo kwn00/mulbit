@@ -1,4 +1,4 @@
-import { Card, SelectField } from "mulbit";
+import { Card, SelectField } from "@mulbit/react";
 
 const regions = [
   { value: "seoul", label: "서울" },

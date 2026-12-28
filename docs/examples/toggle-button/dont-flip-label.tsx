@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { HStack, ToggleButton } from "mulbit";
+import { HStack, ToggleButton } from "@mulbit/react";
 
 export default function DontFlipLabel() {
   const [first, setFirst] = useState(false);

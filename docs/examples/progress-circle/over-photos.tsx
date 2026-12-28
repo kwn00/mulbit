@@ -1,4 +1,4 @@
-import { ProgressCircle } from "mulbit";
+import { ProgressCircle } from "@mulbit/react";
 
 const photos = [
   { name: "노을", colours: "#ffd9a8, #ff8a6b 55%, #8a5bd6" },

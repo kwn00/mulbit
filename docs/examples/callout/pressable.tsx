@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Callout, VStack } from "mulbit";
+import { Callout, VStack } from "@mulbit/react";
 
 export default function Pressable() {
   const [read, setRead] = useState(false);

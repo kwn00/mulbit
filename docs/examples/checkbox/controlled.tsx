@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, Checkbox, TextField } from "mulbit";
+import { Card, Checkbox, TextField } from "@mulbit/react";
 
 export default function Controlled() {
   const [same, setSame] = useState(true);

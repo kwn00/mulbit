@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Text, TopNavigation } from "mulbit";
+import { Text, TopNavigation } from "@mulbit/react";
 
 const letter = [
   "어제는 호수 건너편까지 걸었어요. 물이 빠진 자리에 작은 발자국이 줄지어 있었는데, 누구의 것인지는 끝내 알아내지 못했어요.",

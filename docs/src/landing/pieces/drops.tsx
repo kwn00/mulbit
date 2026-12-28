@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { GlassGroup, GlassGroupItem, snackbar } from "mulbit";
+import { GlassGroup, GlassGroupItem, snackbar } from "@mulbit/react";
 import { PenGlyph, PhotoGlyph, PinGlyph, PlusGlyph } from "../glyphs.tsx";
 
 const DROPS: Array<[name: string, icon: ReactNode]> = [

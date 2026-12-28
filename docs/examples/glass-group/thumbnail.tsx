@@ -1,4 +1,4 @@
-import { GlassGroup, GlassGroupItem } from "mulbit";
+import { GlassGroup, GlassGroupItem } from "@mulbit/react";
 
 export default function Thumbnail() {
   return (

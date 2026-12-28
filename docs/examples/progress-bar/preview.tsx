@@ -1,4 +1,4 @@
-import { ActionButton, GlassSurface, HStack, ProgressBar, Text } from "mulbit";
+import { ActionButton, GlassSurface, HStack, ProgressBar, Text } from "@mulbit/react";
 
 export default function Preview() {
   return (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, GlassSurface, VStack } from "mulbit";
+import { ActionButton, GlassSurface, VStack } from "@mulbit/react";
 
 export default function Materialize() {
   const [shown, setShown] = useState(true);

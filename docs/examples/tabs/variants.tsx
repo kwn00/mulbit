@@ -1,4 +1,4 @@
-import { Card, Tabs, Text, VStack } from "mulbit";
+import { Card, Tabs, Text, VStack } from "@mulbit/react";
 
 const steps = [
   ["week", "주간", "8,210걸음"],

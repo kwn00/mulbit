@@ -1,4 +1,4 @@
-import { Card, SelectField } from "mulbit";
+import { Card, SelectField } from "@mulbit/react";
 
 const ways = [
   { value: "mail", label: "메일" },

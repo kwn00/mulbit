@@ -1,4 +1,4 @@
-import { type ColorMode, SegmentedControl, SegmentedControlItem, useColorMode } from "mulbit";
+import { type ColorMode, SegmentedControl, SegmentedControlItem, useColorMode } from "@mulbit/react";
 
 export default function ColorModeSwitch() {
   const { mode, setMode } = useColorMode();

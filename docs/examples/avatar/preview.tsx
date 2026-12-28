@@ -1,4 +1,4 @@
-import { ActionButton, Avatar, AvatarGroup, GlassSurface, Text, VStack } from "mulbit";
+import { ActionButton, Avatar, AvatarGroup, GlassSurface, Text, VStack } from "@mulbit/react";
 
 const people = ["leaf", "mist", "dawn", "reef-night"];
 

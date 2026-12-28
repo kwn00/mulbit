@@ -1,4 +1,4 @@
-import { ActionButton, VStack } from "mulbit";
+import { ActionButton, VStack } from "@mulbit/react";
 
 export default function Thumbnail() {
   return (

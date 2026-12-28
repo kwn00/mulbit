@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, HStack, Popover, Slider } from "mulbit";
+import { ActionButton, HStack, Popover, Slider } from "@mulbit/react";
 
 function Volume({ name, sideOffset }: { name: string; sideOffset?: number }) {
   const [volume, setVolume] = useState(60);

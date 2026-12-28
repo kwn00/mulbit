@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SegmentedControl, SegmentedControlItem, Text, VStack } from "mulbit";
+import { SegmentedControl, SegmentedControlItem, Text, VStack } from "@mulbit/react";
 
 const water = { morning: "19°", noon: "23°", night: "21°" };
 

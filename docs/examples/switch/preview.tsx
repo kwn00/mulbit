@@ -1,4 +1,4 @@
-import { GlassSurface, Switch, VStack } from "mulbit";
+import { GlassSurface, Switch, VStack } from "@mulbit/react";
 
 export default function Preview() {
   return (

@@ -1,4 +1,4 @@
-import { Pagination, Text, VStack } from "mulbit";
+import { Pagination, Text, VStack } from "@mulbit/react";
 
 export default function Siblings() {
   return (

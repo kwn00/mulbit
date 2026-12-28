@@ -1,4 +1,4 @@
-import { ActionButton, Card, ResultSection } from "mulbit";
+import { ActionButton, Card, ResultSection } from "@mulbit/react";
 
 export default function DoNextStep() {
   return (

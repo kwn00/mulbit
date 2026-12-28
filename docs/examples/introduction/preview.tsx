@@ -1,4 +1,4 @@
-import { ActionButton, GlassSurface, Slider, Switch } from "mulbit";
+import { ActionButton, GlassSurface, Slider, Switch } from "@mulbit/react";
 
 export default function Preview() {
   return (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, HStack, Switch, Text, VStack } from "mulbit";
+import { ActionButton, HStack, Switch, Text, VStack } from "@mulbit/react";
 
 // 가로가 시간, 세로가 움직인 정도입니다.
 const easings = [

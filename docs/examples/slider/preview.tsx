@@ -1,4 +1,4 @@
-import { GlassSurface, Slider, VStack } from "mulbit";
+import { GlassSurface, Slider, VStack } from "@mulbit/react";
 
 export default function Preview() {
   return (

@@ -1,4 +1,4 @@
-import { Card, Checkbox, CheckboxGroup } from "mulbit";
+import { Card, Checkbox, CheckboxGroup } from "@mulbit/react";
 
 const days = ["월", "화", "수", "목", "금", "토", "일"];
 

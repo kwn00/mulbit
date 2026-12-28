@@ -1,4 +1,4 @@
-import { ButtonGroup, ButtonGroupItem } from "mulbit";
+import { ButtonGroup, ButtonGroupItem } from "@mulbit/react";
 
 export default function DontUnrelated() {
   return (

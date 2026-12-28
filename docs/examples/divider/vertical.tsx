@@ -1,4 +1,4 @@
-import { Divider, GlassSurface, HStack, Text, VStack } from "mulbit";
+import { Divider, GlassSurface, HStack, Text, VStack } from "@mulbit/react";
 
 function Value({ name, children }: { name: string; children: string }) {
   return (

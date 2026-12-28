@@ -1,4 +1,4 @@
-import { ActionButton, Dialog, HStack } from "mulbit";
+import { ActionButton, Dialog, HStack } from "@mulbit/react";
 
 export default function Footer() {
   return (

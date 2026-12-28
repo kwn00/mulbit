@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, CardHeader, List, ListItem, Select } from "mulbit";
+import { Card, CardHeader, List, ListItem, Select } from "@mulbit/react";
 
 const orders = [
   { value: "near", label: "가까운 순" },

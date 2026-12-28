@@ -1,4 +1,4 @@
-import { Card, ResultSection } from "mulbit";
+import { Card, ResultSection } from "@mulbit/react";
 
 export default function DontDeadEnd() {
   return (

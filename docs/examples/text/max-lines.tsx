@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Card, Text, VStack } from "mulbit";
+import { ActionButton, Card, Text, VStack } from "@mulbit/react";
 
 export default function MaxLines() {
   const [open, setOpen] = useState(false);

@@ -1,4 +1,4 @@
-import { ChipGroup, ChipGroupItem, ScrollEdge, Text } from "mulbit";
+import { ChipGroup, ChipGroupItem, ScrollEdge, Text } from "@mulbit/react";
 
 const photos = [
   ["reef", "물속에 비친 빛", "얕은 바다, 오후 1시"],

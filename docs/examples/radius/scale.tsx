@@ -1,4 +1,4 @@
-import { GlassSurface, Text } from "mulbit";
+import { GlassSurface, Text } from "@mulbit/react";
 
 const steps = [
   ["r1", 4],

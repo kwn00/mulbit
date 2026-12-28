@@ -1,4 +1,4 @@
-import { Card, SelectField } from "mulbit";
+import { Card, SelectField } from "@mulbit/react";
 
 const repeats = [
   { value: "", label: "반복 안 함" },

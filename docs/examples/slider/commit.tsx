@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, Slider, Text } from "mulbit";
+import { Card, Slider, Text } from "@mulbit/react";
 
 export default function Commit() {
   const [saved, setSaved] = useState(8000);

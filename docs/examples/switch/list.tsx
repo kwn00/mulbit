@@ -1,4 +1,4 @@
-import { List, ListItem, Switch } from "mulbit";
+import { List, ListItem, Switch } from "@mulbit/react";
 
 export default function InList() {
   return (

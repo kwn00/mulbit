@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GlassSurface, Text } from "mulbit";
+import { GlassSurface, Text } from "@mulbit/react";
 
 const moods = ["잔잔한 파도", "비 오는 창가", "모닥불"];
 

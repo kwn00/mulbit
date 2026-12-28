@@ -1,4 +1,4 @@
-import { ActionButton, Card, Text, ToggleButton } from "mulbit";
+import { ActionButton, Card, Text, ToggleButton } from "@mulbit/react";
 
 const row = { display: "flex", alignItems: "center", justifyContent: "space-between", height: 44 } as const;
 

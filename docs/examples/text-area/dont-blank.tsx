@@ -1,4 +1,4 @@
-import { Card, TextArea } from "mulbit";
+import { Card, TextArea } from "@mulbit/react";
 
 export default function DontBlank() {
   return (

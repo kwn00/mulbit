@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, SelectField } from "mulbit";
+import { Card, SelectField } from "@mulbit/react";
 
 const districts: Record<string, string[]> = {
   서울: ["마포구", "성동구", "용산구", "종로구"],

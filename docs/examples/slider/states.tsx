@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, Slider } from "mulbit";
+import { Card, Slider } from "@mulbit/react";
 
 export default function States() {
   const [volume, setVolume] = useState(90);

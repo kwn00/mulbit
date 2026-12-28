@@ -1,4 +1,4 @@
-import { Text } from "mulbit";
+import { Text } from "@mulbit/react";
 
 // 브라우저의 글자 크기를 두 배로 키운 사용자의 화면입니다.
 const doubled = { fontSize: "calc(var(--mulbit-font-size-t4) * 2)", lineHeight: "calc(var(--mulbit-line-height-t4) * 2)" };

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ActionButton, AlertDialog, Text } from "mulbit";
+import { ActionButton, AlertDialog, Text } from "@mulbit/react";
 
 const wait = (time: number) => new Promise((done) => setTimeout(done, time));
 

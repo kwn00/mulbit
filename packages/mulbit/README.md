@@ -13,14 +13,14 @@
 ## 설치
 
 ```sh
-npm install mulbit
+npm install @mulbit/react
 ```
 
 React 18.2 이상이 필요합니다.
 
 ```tsx
-import "mulbit/styles.css"; // 앱에서 한 번만
-import { ActionButton, Dialog } from "mulbit";
+import "@mulbit/react/styles.css"; // 앱에서 한 번만
+import { ActionButton, Dialog } from "@mulbit/react";
 
 export function Example() {
   return (
@@ -63,15 +63,15 @@ npx skills add kwn00/mulbit
 
 | 경로 | 내용 |
 | --- | --- |
-| `mulbit` | React 컴포넌트, `snackbar`, `useGlass`, `useGlassTinting`, `useColorMode`, `ThemeScope` |
-| `mulbit/styles.css` | 토큰과 모든 컴포넌트의 스타일. 줄인 `styles.min.css`와, 레이어를 쓰지 못하는 앱을 위한 `styles.unlayered.css`도 있습니다 |
-| `mulbit/base.css`, `mulbit/recipes/*.css` | 필요한 것만 골라 쓸 때 |
-| `mulbit/vars` | 타입이 있는 토큰: `vars.color.fg.neutral` |
-| `mulbit/recipes` | 클래스 이름을 만드는 함수. React 없이 쓸 때 |
-| `mulbit/glass` | 유리 엔진: `attachLens`, `useGlass`, `refreshLenses`, `corners`, `concentric` |
-| `mulbit/theme` | `useColorMode`, `useGlassTinting`, `ThemeScope`, `<head>`에 넣는 `getThemeScript`와 `getGlassTintingScript` |
-| `mulbit/tailwind.css` | Tailwind CSS 4 테마 |
-| `mulbit/tokens.json` | 토큰 원본과 계산된 값 |
+| `@mulbit/react` | React 컴포넌트, `snackbar`, `useGlass`, `useGlassTinting`, `useColorMode`, `ThemeScope` |
+| `@mulbit/react/styles.css` | 토큰과 모든 컴포넌트의 스타일. 줄인 `styles.min.css`와, 레이어를 쓰지 못하는 앱을 위한 `styles.unlayered.css`도 있습니다 |
+| `@mulbit/react/base.css`, `@mulbit/react/recipes/*.css` | 필요한 것만 골라 쓸 때 |
+| `@mulbit/react/vars` | 타입이 있는 토큰: `vars.color.fg.neutral` |
+| `@mulbit/react/recipes` | 클래스 이름을 만드는 함수. React 없이 쓸 때 |
+| `@mulbit/react/glass` | 유리 엔진: `attachLens`, `useGlass`, `refreshLenses`, `corners`, `concentric` |
+| `@mulbit/react/theme` | `useColorMode`, `useGlassTinting`, `ThemeScope`, `<head>`에 넣는 `getThemeScript`와 `getGlassTintingScript` |
+| `@mulbit/react/tailwind.css` | Tailwind CSS 4 테마 |
+| `@mulbit/react/tokens.json` | 토큰 원본과 계산된 값 |
 | `llms/*.md` | 문서 전체. AI 도구가 설치된 버전 그대로 읽을 수 있습니다 |
 | `skills/mulbit` | AI 코딩 도구용 스킬. `npx skills sync`로 설치합니다 |
 

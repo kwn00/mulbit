@@ -14,7 +14,7 @@ keywords: ["사이드바", "옆 메뉴", "내비게이션 드로어", "햄버거
 ## Usage
 
 ```tsx
-import { Sidebar } from "mulbit";
+import { Sidebar } from "@mulbit/react";
 
 <Sidebar.Root defaultValue="home">
   <Sidebar.Content aria-label="음악">
@@ -123,7 +123,7 @@ import { Sidebar } from "mulbit";
 글을 오른쪽에서 왼쪽으로 읽는 언어에서는 사이드바가 오른쪽에 섭니다. 문서에 `dir="rtl"`을 주고, 앱을 `DirectionProvider`로 감싸세요. 자리와 모양은 `dir`이, 미는 방향과 방향키는 `DirectionProvider`가 정합니다. 하나만 있으면 좁은 창에서 사이드바를 엉뚱한 쪽으로 밀어야 닫힙니다.
 
 ```tsx
-import { DirectionProvider } from "mulbit";
+import { DirectionProvider } from "@mulbit/react";
 
 <html dir="rtl">
   <body>

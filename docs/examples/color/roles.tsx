@@ -1,4 +1,4 @@
-import { Badge, Card, CardBody, CardHeader, ProgressBar, Text } from "mulbit";
+import { Badge, Card, CardBody, CardHeader, ProgressBar, Text } from "@mulbit/react";
 
 const roles = [
   ["color.bg.layer-basement", "가장 아래의 바닥"],

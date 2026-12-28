@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Card, QuantityPicker, Text } from "mulbit";
+import { ActionButton, Card, QuantityPicker, Text } from "@mulbit/react";
 
 const price = 18000;
 

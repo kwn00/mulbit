@@ -9,7 +9,7 @@ keywords: ["CSS", "바닐라", "Vue", "Svelte", "HTML", "recipe", "레시피"]
 ## Class names
 
 ```html
-<link rel="stylesheet" href="node_modules/mulbit/css/styles.min.css" />
+<link rel="stylesheet" href="node_modules/@mulbit/react/css/styles.min.css" />
 
 <div class="mulbit-glass mulbit-glass--material_regular mulbit-glass--shape_rounded">
   흐린 유리
@@ -19,7 +19,7 @@ keywords: ["CSS", "바닐라", "Vue", "Svelte", "HTML", "recipe", "레시피"]
 이름을 외울 필요 없이 함수로 만들 수도 있습니다. 넘기지 않은 값은 기본값이 됩니다.
 
 ```ts
-import { actionButton, glass } from "mulbit/recipes";
+import { actionButton, glass } from "@mulbit/react/recipes";
 
 glass({ material: "thin", shape: "pill" });
 // "mulbit-glass mulbit-glass--material_thin mulbit-glass--elevation_control mulbit-glass--shape_pill"
@@ -57,14 +57,14 @@ button.className = `${pane} ${save.root}`;
 | 켜진 토글 버튼 | `data-pressed` |
 | 고른 탭과 지금 있는 페이지 | `aria-selected="true"`, `aria-current="page"` |
 
-`data-` 속성은 모습만 바꿉니다. 스크린 리더에는 `aria-checked`나 `aria-pressed`로 따로 알려야 합니다. 부분마다 어떤 속성을 쓰는지는 `node_modules/mulbit/css/recipes`의 파일에서 찾을 수 있습니다.
+`data-` 속성은 모습만 바꿉니다. 스크린 리더에는 `aria-checked`나 `aria-pressed`로 따로 알려야 합니다. 부분마다 어떤 속성을 쓰는지는 `node_modules/@mulbit/react/css/recipes`의 파일에서 찾을 수 있습니다.
 
 ## Refraction
 
 클래스만으로는 흐린 유리까지 그려집니다. 가장자리의 굴절은 `attachLens`가 더합니다. 크기나 둥글기가 바뀌면 렌즈를 다시 맞추고, 화면에서 멀어지면 떼어 둡니다. 굴절을 그리지 못하는 브라우저에서는 크기에 맞춰 유리의 두께만 정합니다.
 
 ```ts
-import { attachLens } from "mulbit/glass";
+import { attachLens } from "@mulbit/react/glass";
 
 const pane = document.querySelector<HTMLElement>(".mulbit-glass")!;
 const detach = attachLens(pane);
@@ -87,7 +87,7 @@ detach();
 
 뒤의 밝기에 따라 어두워지거나 밝아지고, 누른 자리에서 빛이 번지는 일은 `useGlass`와 React 컴포넌트에만 있습니다. 클래스로 만든 유리는 둘러싼 테마를 그대로 따릅니다. 어두운 사진 위에 놓는다면 요소에 `data-mulbit-theme="dark"`를 붙이세요.
 
-`mulbit/glass`에는 React용 `useGlass`도 들어 있어 번들러와 함께 써야 합니다. 쓰지 않는 코드는 번들러가 걷어 내므로 React가 결과물에 남지는 않습니다.
+`@mulbit/react/glass`에는 React용 `useGlass`도 들어 있어 번들러와 함께 써야 합니다. 쓰지 않는 코드는 번들러가 걷어 내므로 React가 결과물에 남지는 않습니다.
 
 <Note title="동작은 직접 만들어야 합니다">
   초점 이동이나 키보드 조작 같은 동작은 React 컴포넌트에 들어 있습니다. 클래스만 쓴다면 접근성도 직접 챙겨야 합니다.

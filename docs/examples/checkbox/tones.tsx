@@ -1,4 +1,4 @@
-import { Card, Checkbox, CheckboxGroup, HStack } from "mulbit";
+import { Card, Checkbox, CheckboxGroup, HStack } from "@mulbit/react";
 
 export default function Tones() {
   return (

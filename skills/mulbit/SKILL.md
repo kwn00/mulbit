@@ -1,21 +1,19 @@
 ---
 name: mulbit
-description: Builds React interfaces with Mulbit, a liquid glass design system (npm package `mulbit`, also published as `@mulbit/react`). Use when a project has either of them in its package.json and UI is added or changed, or when the user asks for liquid glass, refracting glass, frosted navigation, glass buttons, menus, dialogs or sheets with Mulbit. Not for other glass libraries.
+description: Builds React interfaces with Mulbit, a liquid glass design system (npm package `@mulbit/react`). Use when a project has `@mulbit/react` in its package.json and UI is added or changed, or when the user asks for liquid glass, refracting glass, frosted navigation, glass buttons, menus, dialogs or sheets with Mulbit. Not for other glass libraries.
 ---
 
 # Mulbit
 
-The docs of the installed version are in `node_modules/mulbit/llms/`: `index.md` lists every page, `<component>.md` has usage, examples, props and accessibility. Read the page of a component before you use it for the first time. Do not guess props. The docs are in Korean; code and prop names are English.
+The docs of the installed version are in `node_modules/@mulbit/react/llms/`: `index.md` lists every page, `<component>.md` has usage, examples, props and accessibility. Read the page of a component before you use it for the first time. Do not guess props. The docs are in Korean; code and prop names are English.
 
-`@mulbit/react` is the same package under another name. In a project that has it, read `@mulbit/react` wherever this says `mulbit` as something to install or to import, and `node_modules/@mulbit/react/` for its folder. Never add the second one beside the first.
+If `@mulbit/react` is not in `package.json` yet, install it with the package manager of the project (`npm install @mulbit/react`, React 18.2 or newer). If the folder cannot be read, the same pages are on the web: `https://mulbit-kohl.vercel.app/llms.txt` and `https://mulbit-kohl.vercel.app/llms/<component>.md`. Those are of the newest version.
 
-If neither is in `package.json` yet, install `mulbit` with the package manager of the project (`npm install mulbit`, React 18.2 or newer). If the folder cannot be read, the same pages are on the web: `https://mulbit-kohl.vercel.app/llms.txt` and `https://mulbit-kohl.vercel.app/llms/<component>.md`. Those are of the newest version.
-
-This skill may be newer than the package. When something named here is missing from `llms/index.md` or from the page of its component, the installed version does not have it: say so, and offer to update `mulbit`, instead of building a copy of it.
+This skill may be newer than the package. When something named here is missing from `llms/index.md` or from the page of its component, the installed version does not have it: say so, and offer to update `@mulbit/react`, instead of building a copy of it.
 
 ## Setup, once per app
 
-1. `import "mulbit/styles.css";` in the entry file (`node_modules/mulbit/llms/installation.md`).
+1. `import "@mulbit/react/styles.css";` in the entry file (`node_modules/@mulbit/react/llms/installation.md`).
 2. `body { color: var(--mulbit-color-fg-neutral); background: var(--mulbit-color-bg-layer-default) }` and `isolation: isolate` on the app root. The font (Pretendard) comes with the stylesheet; another one is set with `--mulbit-font-family-sans`.
 3. `<SnackbarRegion />` near the root if `snackbar()` is used.
 4. In an app with settings, offer how see-through the glass is: `useGlassTinting()` with a `Slider`, and `getGlassTintingScript()` in the `<head>` (`tinting.md`).
@@ -29,7 +27,7 @@ This skill may be newer than the package. When something named here is missing f
 5. **Glass needs something behind it.** Let content scroll beneath bars and leave room at its end. `TopNavigation` and a fixed `BottomNavigation` dissolve what passes beneath them; a bar of your own takes a `<ScrollEdge />`. On a plain white page prefer flat variants (`neutralWeak`, `brandWeak`).
 6. **`clear` glass only over photos and video you control**, with something dark behind it.
 7. **Small glass looks at what is behind it and turns light or dark by itself.** Do not switch its theme by hand and do not wrap it in a `ThemeScope` for that. Where the browser cannot read a picture (another origin without CORS, an iframe, WebGL), put `data-mulbit-ground="dark"` or `"light"` on the picture. After moving things behind glass with a script animation call `refreshLenses()` (`adaptivity.md`).
-8. **Colours come from tokens** (`vars` from `mulbit/vars`, or `var(--mulbit-…)`), never as hex, so that both themes work. A part of the page in the other theme is a `<ThemeScope theme="dark">`, which its menus and dialogs follow; the attribute `data-mulbit-theme` alone does not reach those. Give the scope `color` and `background` if text lies on it. Tokens are changed in `:root, [data-mulbit-theme] { … }`, not in `:root` alone (`theming.md`). Text on `thin`, `regular` and `thick` glass is `color.fg.onGlass`, and `onGlassMuted` works on the last two. A custom brand colour is set for the whole page, never for a part of it.
+8. **Colours come from tokens** (`vars` from `@mulbit/react/vars`, or `var(--mulbit-…)`), never as hex, so that both themes work. A part of the page in the other theme is a `<ThemeScope theme="dark">`, which its menus and dialogs follow; the attribute `data-mulbit-theme` alone does not reach those. Give the scope `color` and `background` if text lies on it. Tokens are changed in `:root, [data-mulbit-theme] { … }`, not in `:root` alone (`theming.md`). Text on `thin`, `regular` and `thick` glass is `color.fg.onGlass`, and `onGlassMuted` works on the last two. A custom brand colour is set for the whole page, never for a part of it.
 9. **Icon-only controls need an `aria-label`.** Inputs need a `label`, or an `aria-label` where none is shown.
 10. Another element: `render={<Link href="/docs" />}`. There is no `asChild` and no `as`. A trigger draws the button and not the other way round: `<Dialog.Trigger render={<ActionButton>열기</ActionButton>} />`.
 11. **A menu opens over its button**, and so does a popover from a glass button. Pass `sideOffset={8}` when the button has to stay in sight.

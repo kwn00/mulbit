@@ -10,7 +10,7 @@ importers:
 
   docs:
     dependencies:
-      mulbit:
+      '@mulbit/react':
         specifier: workspace:^
         version: link:../packages/mulbit
       react:

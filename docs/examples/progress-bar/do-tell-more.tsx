@@ -1,4 +1,4 @@
-import { ActionButton, Card, HStack, ProgressBar, Text } from "mulbit";
+import { ActionButton, Card, HStack, ProgressBar, Text } from "@mulbit/react";
 
 export default function DoTellMore() {
   return (

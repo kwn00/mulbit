@@ -1,4 +1,4 @@
-import { ActionButton, Card, GlassSurface, HStack, Slider, Text, useGlassTinting, VStack } from "mulbit";
+import { ActionButton, Card, GlassSurface, HStack, Slider, Text, useGlassTinting, VStack } from "@mulbit/react";
 
 export default function TintingSlider() {
   const { tinting, setTinting } = useGlassTinting();

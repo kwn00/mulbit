@@ -1,4 +1,4 @@
-import { Card, ProgressBar } from "mulbit";
+import { Card, ProgressBar } from "@mulbit/react";
 
 export default function DontJustWait() {
   return (

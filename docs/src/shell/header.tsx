@@ -1,4 +1,4 @@
-import { ButtonGroup, ButtonGroupItem, GlassSurface, Popover, ScrollEdge, TopNavigation } from "mulbit";
+import { ButtonGroup, ButtonGroupItem, GlassSurface, Popover, ScrollEdge, TopNavigation } from "@mulbit/react";
 import { Mark, Menu, Moon, Search, Sun, Tinting } from "../icons.tsx";
 import { NAV } from "../nav.ts";
 import { linkTo } from "../router.ts";

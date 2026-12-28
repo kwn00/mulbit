@@ -1,4 +1,4 @@
-import { ActionButton, Card, CardHeader } from "mulbit";
+import { ActionButton, Card, CardHeader } from "@mulbit/react";
 
 export default function DontAllRaised() {
   return (

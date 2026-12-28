@@ -1,4 +1,4 @@
-import { Card, Chip, HStack, ToggleChip, VStack } from "mulbit";
+import { Card, Chip, HStack, ToggleChip, VStack } from "@mulbit/react";
 
 export default function Variants() {
   return (

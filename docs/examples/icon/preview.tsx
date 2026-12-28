@@ -1,4 +1,4 @@
-import { GlassSurface, HStack, Icon, Text, VStack } from "mulbit";
+import { GlassSurface, HStack, Icon, Text, VStack } from "@mulbit/react";
 
 const icon = (d: string) => (
   <Icon size="large">

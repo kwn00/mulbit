@@ -1,4 +1,4 @@
-import { Avatar, List, ListItem, NotificationBadge } from "mulbit";
+import { Avatar, List, ListItem, NotificationBadge } from "@mulbit/react";
 
 const rooms = [
   ["leaf", "나무", "사진을 올려두었어요", 12],

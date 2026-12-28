@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, List, ListItem, ToggleChip, VisuallyHidden, VStack } from "mulbit";
+import { Card, List, ListItem, ToggleChip, VisuallyHidden, VStack } from "@mulbit/react";
 
 const cafes = [
   { name: "물가의 의자", quiet: true, open: "밤 10시까지" },

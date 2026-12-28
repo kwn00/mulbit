@@ -1,4 +1,4 @@
-import { Card, HStack, Text, VStack } from "mulbit";
+import { Card, HStack, Text, VStack } from "@mulbit/react";
 
 const steps = ["t13", "t12", "t11", "t10", "t9", "t8", "t7", "t6", "t5", "t4", "t3", "t2", "t1"] as const;
 

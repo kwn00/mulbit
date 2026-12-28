@@ -1,4 +1,4 @@
-import { Card, Tabs, Text } from "mulbit";
+import { Card, Tabs, Text } from "@mulbit/react";
 
 export default function Disabled() {
   return (

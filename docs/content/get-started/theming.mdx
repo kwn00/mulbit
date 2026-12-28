@@ -25,7 +25,7 @@ keywords: ["테마", "다크 모드", "다크모드", "dark mode", "색 바꾸�
 `ThemeScope`는 토큰의 값만 바꾸고 배경과 글자색은 칠하지 않습니다. 글을 담는 영역이라면 두 가지를 토큰으로 지정하세요. `render`로 `<div>` 대신 다른 요소를 그릴 수 있습니다.
 
 ```tsx
-import { ThemeScope } from "mulbit";
+import { ThemeScope } from "@mulbit/react";
 
 <ThemeScope
   theme="dark"
@@ -54,7 +54,7 @@ import { ThemeScope } from "mulbit";
 저장된 값을 페이지에 적용하는 것은 `<head>`의 스크립트입니다. 화면이 그려지기 전에 실행되므로 새로고침할 때 다른 테마가 비치지 않습니다. 이 스크립트가 없으면 다시 열었을 때 시스템 설정으로 보입니다.
 
 ```tsx title="app/layout.tsx"
-import { getThemeScript } from "mulbit/theme";
+import { getThemeScript } from "@mulbit/react/theme";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -71,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 Vite에서는 설정 파일에 작은 플러그인을 두어 `index.html`에 넣습니다.
 
 ```ts title="vite.config.ts"
-import { getThemeScript } from "mulbit/theme";
+import { getThemeScript } from "@mulbit/react/theme";
 import { defineConfig } from "vite";
 
 export default defineConfig({
@@ -132,7 +132,7 @@ export default defineConfig({
 컴포넌트가 스스로 붙이는 말(닫기, 지우기, 불러오는 중)은 한국어입니다. 영어는 준비되어 있어 앱을 감싸기만 하면 됩니다.
 
 ```tsx
-import { enLabels, LabelsProvider } from "mulbit";
+import { enLabels, LabelsProvider } from "@mulbit/react";
 
 <LabelsProvider labels={enLabels}>
   <App />
@@ -148,7 +148,7 @@ import { enLabels, LabelsProvider } from "mulbit";
 아랍어나 히브리어처럼 오른쪽에서 왼쪽으로 쓰는 화면은 두 곳에 알려야 합니다. `dir`은 스타일을, `DirectionProvider`는 화살표 키와 끌기, 밀어서 닫기의 방향을 뒤집습니다. 하나를 빠뜨리면 사이드바가 보이는 쪽과 반대로 밀어야 닫힙니다.
 
 ```tsx
-import { DirectionProvider } from "mulbit";
+import { DirectionProvider } from "@mulbit/react";
 
 <div dir="rtl">
   <DirectionProvider direction="rtl">

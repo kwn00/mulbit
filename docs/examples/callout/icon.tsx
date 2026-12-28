@@ -1,4 +1,4 @@
-import { Callout, VStack } from "mulbit";
+import { Callout, VStack } from "@mulbit/react";
 
 const Gift = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

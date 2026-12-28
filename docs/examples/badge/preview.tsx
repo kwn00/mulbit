@@ -1,4 +1,4 @@
-import { Badge, List, ListHeader, ListItem } from "mulbit";
+import { Badge, List, ListHeader, ListItem } from "@mulbit/react";
 
 /** 회색 바탕의 화면 한 부분 */
 const screen = { width: "min(100%, 384px)", padding: "8px 12px 12px", borderRadius: 36, background: "var(--mulbit-color-bg-layer-basement)" };

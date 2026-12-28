@@ -1,4 +1,4 @@
-import { GlassSurface, HStack, Text } from "mulbit";
+import { GlassSurface, HStack, Text } from "@mulbit/react";
 
 const order = [
   ["페이지", "내용", "0"],

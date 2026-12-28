@@ -1,4 +1,4 @@
-import { Card, Tabs, Text } from "mulbit";
+import { Card, Tabs, Text } from "@mulbit/react";
 
 const topics = {
   all: ["전체", "이번 주에 올라온 글 128편"],

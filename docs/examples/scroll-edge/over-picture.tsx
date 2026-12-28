@@ -1,4 +1,4 @@
-import { ScrollEdge, Text } from "mulbit";
+import { ScrollEdge, Text } from "@mulbit/react";
 
 const pictures = ["reef-night", "dusk", "mist", "leaf"];
 /** 사진 위의 글자는 유리가 아니므로, 어두운 사진 위에서 흰색으로 바꾸는 일은 직접 적는다. */

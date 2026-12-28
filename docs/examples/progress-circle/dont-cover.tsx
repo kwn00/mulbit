@@ -1,4 +1,4 @@
-import { ActionButton, Card, CardBody, CardHeader, ProgressCircle } from "mulbit";
+import { ActionButton, Card, CardBody, CardHeader, ProgressCircle } from "@mulbit/react";
 
 export default function DontCover() {
   return (

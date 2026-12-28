@@ -1,4 +1,4 @@
-import { GlassSurface, Text } from "mulbit";
+import { GlassSurface, Text } from "@mulbit/react";
 
 const heights = [
   ["flat", "다른 면에 붙은 것"],

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Card, TextField } from "mulbit";
+import { ActionButton, Card, TextField } from "@mulbit/react";
 
 function whatToDo(mail: string) {
   if (!mail) return "초대장을 받을 메일 주소를 적어주세요";

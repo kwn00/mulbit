@@ -1,4 +1,4 @@
-import { SegmentedControl, SegmentedControlItem } from "mulbit";
+import { SegmentedControl, SegmentedControlItem } from "@mulbit/react";
 
 export default function Thumbnail() {
   return (

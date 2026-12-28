@@ -1,4 +1,4 @@
-import { ChipGroup, ChipGroupItem } from "mulbit";
+import { ChipGroup, ChipGroupItem } from "@mulbit/react";
 
 export default function Thumbnail() {
   return (

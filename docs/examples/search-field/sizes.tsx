@@ -1,4 +1,4 @@
-import { SearchField } from "mulbit";
+import { SearchField } from "@mulbit/react";
 
 export default function Sizes() {
   return (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Card, CardHeader, Popover, Switch, Text, VStack } from "mulbit";
+import { ActionButton, Card, CardHeader, Popover, Switch, Text, VStack } from "@mulbit/react";
 
 const photos = ["reef", "mist", "leaf", "dawn", "dusk", "reef-night"];
 

@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { ActionButton, Card, Checkbox, CheckboxGroup } from "mulbit";
+import { ActionButton, Card, Checkbox, CheckboxGroup } from "@mulbit/react";
 
 export default function Validation() {
   const [reasons, setReasons] = useState<string[]>([]);

@@ -14,7 +14,7 @@ keywords: ["텍스트 필드", "입력창", "입력 필드", "인풋", "글자 �
 ## Usage
 
 ```tsx
-import { TextField } from "mulbit";
+import { TextField } from "@mulbit/react";
 
 <TextField label="이름" name="name" autoComplete="name" />
 ```
@@ -70,7 +70,7 @@ import { TextField } from "mulbit";
 제출할 때는 길이를 한 번 더 확인하세요. `countCharacters`가 화면에 보이는 수와 똑같이 세어줍니다. `length`로 세면 이모지 하나가 두 글자 이상이 됩니다.
 
 ```tsx
-import { countCharacters } from "mulbit";
+import { countCharacters } from "@mulbit/react";
 
 if (countCharacters(name) > 20) setError("20자 안으로 줄여주세요");
 ```

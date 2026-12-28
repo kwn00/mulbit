@@ -1,4 +1,4 @@
-import { Card, CardHeader, ChipGroup, ChipGroupItem } from "mulbit";
+import { Card, CardHeader, ChipGroup, ChipGroupItem } from "@mulbit/react";
 
 export default function DoValue() {
   return (

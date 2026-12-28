@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Callout } from "mulbit";
+import { ActionButton, Callout } from "@mulbit/react";
 
 export default function Dismiss() {
   const [open, setOpen] = useState(true);

@@ -1,4 +1,4 @@
-import { Card, CardBody, CardHeader, Text } from "mulbit";
+import { Card, CardBody, CardHeader, Text } from "@mulbit/react";
 
 const card = { flex: "1 1 220px", maxWidth: 280 } as const;
 

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { ActionButton, BottomSheet, Dialog, RadioGroup, RadioGroupItem } from "mulbit";
+import { ActionButton, BottomSheet, Dialog, RadioGroup, RadioGroupItem } from "@mulbit/react";
 
 const query = "(min-width: 640px)";
 function watch(listener: () => void) {

@@ -1,4 +1,4 @@
-import { ButtonGroup, ButtonGroupItem, Menu } from "mulbit";
+import { ButtonGroup, ButtonGroupItem, Menu } from "@mulbit/react";
 
 export default function Small() {
   return (

@@ -1,4 +1,4 @@
-import { Avatar, GlassSurface, List, ListHeader, ListItem } from "mulbit";
+import { Avatar, GlassSurface, List, ListHeader, ListItem } from "@mulbit/react";
 
 const people = [
   ["leaf", "나무", "2km"],

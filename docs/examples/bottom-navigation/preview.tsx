@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { BottomNavigation, Card, CardHeader, CardMedia, NotificationBadge } from "mulbit";
+import { BottomNavigation, Card, CardHeader, CardMedia, NotificationBadge } from "@mulbit/react";
 
 const HOME = "M4 10.800l8-6.800 8 6.800V20H4z";
 const PIN = "M12 21s7-6.200 7-11.300A7 7 0 0 0 5 9.700C5 14.800 12 21 12 21z";

@@ -1,4 +1,4 @@
-import { Avatar, AvatarGroup, Card, CardFooter, CardHeader, Text } from "mulbit";
+import { Avatar, AvatarGroup, Card, CardFooter, CardHeader, Text } from "@mulbit/react";
 
 const people = [
   ["나무", "leaf"],

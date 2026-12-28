@@ -1,4 +1,4 @@
-import { Avatar, Card, HStack, Text, VisuallyHidden } from "mulbit";
+import { Avatar, Card, HStack, Text, VisuallyHidden } from "@mulbit/react";
 
 export default function Heading() {
   return (

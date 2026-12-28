@@ -1,4 +1,4 @@
-import { Badge, Card, HStack, Text } from "mulbit";
+import { Badge, Card, HStack, Text } from "@mulbit/react";
 
 const variants = ["weak", "outline", "solid"] as const;
 

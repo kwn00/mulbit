@@ -1,4 +1,4 @@
-import { GlassSurface } from "mulbit";
+import { GlassSurface } from "@mulbit/react";
 
 const tile = { display: "grid", placeItems: "center", width: 230, height: 160 };
 

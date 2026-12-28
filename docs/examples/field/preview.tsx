@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, Field, HStack, Text, TextField } from "mulbit";
+import { Card, Field, HStack, Text, TextField } from "@mulbit/react";
 
 export default function Preview() {
   const [from, setFrom] = useState("4");

@@ -1,4 +1,4 @@
-import { Accordion } from "mulbit";
+import { Accordion } from "@mulbit/react";
 
 const questions = [
   { value: "water", title: "얼마나 자주 물을 주나요?", answer: "흙의 겉이 마르면 주세요. 여름에는 이틀, 겨울에는 일주일쯤이에요." },

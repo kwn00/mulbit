@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, Field } from "mulbit";
+import { Card, Field } from "@mulbit/react";
 
 const colors = [
   { name: "바다", value: "#0b8094" },

@@ -1,4 +1,4 @@
-import { Card, GlassSurface, Text, VStack } from "mulbit";
+import { Card, GlassSurface, Text, VStack } from "@mulbit/react";
 
 function Forecast() {
   return (

@@ -1,4 +1,4 @@
-import { ActionButton, Callout, GlassSurface, Text, VStack } from "mulbit";
+import { ActionButton, Callout, GlassSurface, Text, VStack } from "@mulbit/react";
 
 export default function Glass() {
   return (

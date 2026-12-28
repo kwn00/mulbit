@@ -16,7 +16,7 @@ keywords: ["셀렉트", "선택 상자", "드롭다운", "콤보박스", "고르
 폼에서 하나를 고르는 일은 대부분 `SelectField`로 충분합니다. 보기를 배열로 넘기면 이름, 설명, 오류, 목록까지 그려줍니다.
 
 ```tsx
-import { SelectField } from "mulbit";
+import { SelectField } from "@mulbit/react";
 
 <SelectField
   label="여행할 곳"
@@ -32,7 +32,7 @@ import { SelectField } from "mulbit";
 여러 개를 고르거나 트리거에 다른 말을 보여줘야 한다면 `Select`의 부품을 직접 조립하세요. `items`를 함께 넘겨야 목록을 열기 전에도 트리거에 값 대신 이름이 보입니다.
 
 ```tsx
-import { Select } from "mulbit";
+import { Select } from "@mulbit/react";
 
 <Select.Root items={regions} defaultValue="jeju">
   <Select.Trigger aria-label="지역" />

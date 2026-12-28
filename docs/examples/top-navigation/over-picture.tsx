@@ -1,4 +1,4 @@
-import { Card, CardHeader, CardMedia, Text, TopNavigation, VStack } from "mulbit";
+import { Card, CardHeader, CardMedia, Text, TopNavigation, VStack } from "@mulbit/react";
 
 const icon = (d: string) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

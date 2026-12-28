@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ActionButton, Card, Checkbox, HStack, Switch, Text } from "mulbit";
+import { ActionButton, Card, Checkbox, HStack, Switch, Text } from "@mulbit/react";
 
 /** 점선이 손가락으로 누를 수 있는 영역입니다. */
 const Area = ({ name, children }: { name: string; children: ReactNode }) => (

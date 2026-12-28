@@ -1,4 +1,4 @@
-import { ActionButton, Avatar, Badge, Card, HStack, Text, VStack } from "mulbit";
+import { ActionButton, Avatar, Badge, Card, HStack, Text, VStack } from "@mulbit/react";
 
 export default function Preview() {
   return (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Callout, Card, countCharacters, TextArea, TextField } from "mulbit";
+import { ActionButton, Callout, Card, countCharacters, TextArea, TextField } from "@mulbit/react";
 
 export default function Form() {
   const [error, setError] = useState("");

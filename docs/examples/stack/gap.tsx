@@ -1,4 +1,4 @@
-import { Card, HStack, Text, VStack } from "mulbit";
+import { Card, HStack, Text, VStack } from "@mulbit/react";
 
 const gaps = [
   ["x1", "4px"],

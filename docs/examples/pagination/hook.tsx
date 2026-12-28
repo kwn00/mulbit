@@ -1,4 +1,4 @@
-import { ActionButton, Card, CardBody, HStack, Text, usePagination } from "mulbit";
+import { ActionButton, Card, CardBody, HStack, Text, usePagination } from "@mulbit/react";
 
 const pages = [
   "물가에 앉으면 먼저 귀가 열린다. 눈은 그다음이다. 한참을 듣고 나서야 물결이 어디로 가는지 보인다.",

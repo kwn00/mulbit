@@ -1,4 +1,4 @@
-import { ActionButton, Card, CardHeader, HStack, VStack } from "mulbit";
+import { ActionButton, Card, CardHeader, HStack, VStack } from "@mulbit/react";
 
 export default function Press() {
   return (

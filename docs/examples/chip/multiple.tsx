@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Card, CardHeader, ChipGroup, ChipGroupItem } from "mulbit";
+import { ActionButton, Card, CardHeader, ChipGroup, ChipGroupItem } from "@mulbit/react";
 
 const topics = ["바다", "숲", "오래된 골목", "미술관", "시장", "캠핑", "자전거", "온천"];
 

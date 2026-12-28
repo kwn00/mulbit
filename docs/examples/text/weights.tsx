@@ -1,4 +1,4 @@
-import { Card, HStack, Text, VStack } from "mulbit";
+import { Card, HStack, Text, VStack } from "@mulbit/react";
 
 const weights = ["regular", "medium", "semibold", "bold"] as const;
 

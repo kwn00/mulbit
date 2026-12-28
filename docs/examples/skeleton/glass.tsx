@@ -1,4 +1,4 @@
-import { GlassSurface, HStack, Skeleton, Text, VStack } from "mulbit";
+import { GlassSurface, HStack, Skeleton, Text, VStack } from "@mulbit/react";
 
 export default function Glass() {
   return (

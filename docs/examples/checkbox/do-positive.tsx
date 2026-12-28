@@ -1,4 +1,4 @@
-import { Card, Checkbox } from "mulbit";
+import { Card, Checkbox } from "@mulbit/react";
 
 export default function DoPositive() {
   return (

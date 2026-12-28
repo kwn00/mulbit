@@ -1,4 +1,4 @@
-import { ActionButton, Card, CardBody } from "mulbit";
+import { ActionButton, Card, CardBody } from "@mulbit/react";
 
 export default function DoFloat() {
   return (

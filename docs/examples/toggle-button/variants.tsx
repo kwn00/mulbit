@@ -1,4 +1,4 @@
-import { Card, CardFooter, CardHeader, HStack, ToggleButton, VStack } from "mulbit";
+import { Card, CardFooter, CardHeader, HStack, ToggleButton, VStack } from "@mulbit/react";
 
 export default function Variants() {
   return (

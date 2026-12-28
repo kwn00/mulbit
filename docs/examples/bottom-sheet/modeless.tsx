@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, BottomSheet, Card, CardMedia, SegmentedControl, SegmentedControlItem, Text } from "mulbit";
+import { ActionButton, BottomSheet, Card, CardMedia, SegmentedControl, SegmentedControlItem, Text } from "@mulbit/react";
 
 const places: Record<string, { name: string; picture: string; about: string }> = {
   lake: { name: "안개 호수", picture: "mist", about: "아침 여섯 시에 안개가 가장 짙어요. 한 바퀴 도는 데 40분쯤 걸려요." },

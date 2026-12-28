@@ -1,4 +1,4 @@
-import { ActionButton } from "mulbit";
+import { ActionButton } from "@mulbit/react";
 
 export default function Fixed() {
   return (

@@ -1,4 +1,4 @@
-import { Text } from "mulbit";
+import { Text } from "@mulbit/react";
 
 const weights = [
   ["regular", 400, "본문과 설명"],

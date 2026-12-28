@@ -1,4 +1,4 @@
-import { GlassSurface, Text } from "mulbit";
+import { GlassSurface, Text } from "@mulbit/react";
 
 const photo = (name: string) => ({ flex: "1 1 90px", height: 200, borderRadius: 24, background: `url("./bg/${name}.webp") center / cover` });
 

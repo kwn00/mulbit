@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, SearchField, Text } from "mulbit";
+import { ActionButton, SearchField, Text } from "@mulbit/react";
 
 export default function Form() {
   const [address, setAddress] = useState("");

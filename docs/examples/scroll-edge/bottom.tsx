@@ -1,5 +1,5 @@
 import { type CSSProperties, useRef } from "react";
-import { ActionButton, ScrollEdge, Text, TextField } from "mulbit";
+import { ActionButton, ScrollEdge, Text, TextField } from "@mulbit/react";
 
 const talk = [
   ["은하", "내일 새벽에 나루에서 볼까?"],

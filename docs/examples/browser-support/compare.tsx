@@ -1,4 +1,4 @@
-import { GlassSurface } from "mulbit";
+import { GlassSurface } from "@mulbit/react";
 
 const KINDS = [
   { name: "굴절하는 유리", setting: {} },

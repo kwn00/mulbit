@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Chip, SearchField } from "mulbit";
+import { Chip, SearchField } from "@mulbit/react";
 
 export default function Submit() {
   const [word, setWord] = useState("");

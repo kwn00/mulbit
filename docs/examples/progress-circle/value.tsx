@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActionButton, List, ListItem, ProgressCircle } from "mulbit";
+import { ActionButton, List, ListItem, ProgressCircle } from "@mulbit/react";
 
 const maps = [
   { name: "제주 지도", size: "128MB" },

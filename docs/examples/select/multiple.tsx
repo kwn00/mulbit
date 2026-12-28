@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, Field, Select } from "mulbit";
+import { Card, Field, Select } from "@mulbit/react";
 
 const days = [
   { value: "mon", label: "월요일" },

@@ -5,13 +5,13 @@
   "packageManager": "pnpm@10.8.1",
   "engines": { "node": ">=22.18" },
   "scripts": {
-    "generate": "pnpm --filter mulbit generate",
-    "build": "pnpm --filter mulbit build",
+    "generate": "pnpm --filter @mulbit/react generate",
+    "build": "pnpm --filter @mulbit/react build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm --filter mulbit test",
-    "test:browser": "pnpm --filter mulbit test:browser",
-    "dev": "pnpm --filter mulbit generate && pnpm --filter docs dev",
-    "docs:build": "pnpm --filter mulbit build && pnpm --filter docs build",
-    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm --filter mulbit check:package"
+    "test": "pnpm --filter @mulbit/react test",
+    "test:browser": "pnpm --filter @mulbit/react test:browser",
+    "dev": "pnpm --filter @mulbit/react generate && pnpm --filter docs dev",
+    "docs:build": "pnpm --filter @mulbit/react build && pnpm --filter docs build",
+    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm --filter @mulbit/react check:package"
   }
 }

@@ -1,4 +1,4 @@
-import { ActionButton, Menu } from "mulbit";
+import { ActionButton, Menu } from "@mulbit/react";
 
 export default function Links() {
   return (

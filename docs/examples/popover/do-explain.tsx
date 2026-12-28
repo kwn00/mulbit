@@ -1,4 +1,4 @@
-import { GlassSurface, Text, VStack } from "mulbit";
+import { GlassSurface, Text, VStack } from "@mulbit/react";
 
 /** The open look, drawn: a picture of a popover has nothing to close. */
 export default function DoExplain() {

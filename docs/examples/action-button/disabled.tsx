@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Card, Checkbox } from "mulbit";
+import { ActionButton, Card, Checkbox } from "@mulbit/react";
 
 export default function Disabled() {
   const [agreed, setAgreed] = useState(false);

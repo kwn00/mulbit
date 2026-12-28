@@ -1,4 +1,4 @@
-import { ActionButton, Card, CardHeader, CardMedia, Dialog, Text } from "mulbit";
+import { ActionButton, Card, CardHeader, CardMedia, Dialog, Text } from "@mulbit/react";
 
 interface Room {
   name: string;

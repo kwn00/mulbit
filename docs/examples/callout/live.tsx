@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Callout, Card, TextArea } from "mulbit";
+import { ActionButton, Callout, Card, TextArea } from "@mulbit/react";
 
 export default function Live() {
   const [memo, setMemo] = useState("바다가 보이는 방으로 잡기. 저녁은 시장에서.");

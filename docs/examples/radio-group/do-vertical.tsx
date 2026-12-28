@@ -1,4 +1,4 @@
-import { Card, RadioGroup, RadioGroupItem } from "mulbit";
+import { Card, RadioGroup, RadioGroupItem } from "@mulbit/react";
 
 export default function DoVertical() {
   return (

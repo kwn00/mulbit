@@ -1,4 +1,4 @@
-import { Badge, Card, CardHeader, HStack, Tabs, Text } from "mulbit";
+import { Badge, Card, CardHeader, HStack, Tabs, Text } from "@mulbit/react";
 
 const reviews = [
   ["하늘", "창가 자리에 앉으면 책장 넘기는 소리와 물소리만 들려요."],

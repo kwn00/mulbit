@@ -1,5 +1,5 @@
 import { type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode, Suspense, useRef } from "react";
-import { Callout } from "mulbit";
+import { Callout } from "@mulbit/react";
 import { ArrowRight, Check } from "../icons.tsx";
 import { BY_SLUG, PAGES } from "../manifest.ts";
 import { NAV } from "../nav.ts";

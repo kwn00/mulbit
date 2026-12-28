@@ -1,4 +1,4 @@
-import { ActionButton, Avatar, AvatarGroup, Badge, Card, CardFooter, CardHeader, CardMedia } from "mulbit";
+import { ActionButton, Avatar, AvatarGroup, Badge, Card, CardFooter, CardHeader, CardMedia } from "@mulbit/react";
 
 const people = ["leaf", "mist", "dusk", "dawn"];
 

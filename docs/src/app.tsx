@@ -1,5 +1,5 @@
 import { type ComponentType, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { SnackbarRegion, TooltipProvider } from "mulbit";
+import { SnackbarRegion, TooltipProvider } from "@mulbit/react";
 import { BY_SLUG, loadPage, type Page } from "./manifest.ts";
 import { useRoute } from "./router.ts";
 import { Footer } from "./shell/footer.tsx";

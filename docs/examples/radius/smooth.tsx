@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { corners, GlassSurface } from "mulbit";
+import { corners, GlassSurface } from "@mulbit/react";
 
 const tile: CSSProperties = { display: "grid", placeItems: "center", width: 200, height: 200 };
 

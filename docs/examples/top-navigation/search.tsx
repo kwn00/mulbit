@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { List, ListItem, SearchField, TopNavigation } from "mulbit";
+import { List, ListItem, SearchField, TopNavigation } from "@mulbit/react";
 
 const places = ["안개 호수", "얕은 바다", "노을 지는 만", "연못 숲길", "새벽 나루", "겨울 강변", "물소리 계곡"];
 

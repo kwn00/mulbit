@@ -1,4 +1,4 @@
-import { ActionButton, Badge, Card, CardBody, CardFooter, CardHeader, Text } from "mulbit";
+import { ActionButton, Badge, Card, CardBody, CardFooter, CardHeader, Text } from "@mulbit/react";
 
 function Trip() {
   return (

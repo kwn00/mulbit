@@ -1,4 +1,4 @@
-import { ActionButton, snackbar } from "mulbit";
+import { ActionButton, snackbar } from "@mulbit/react";
 
 export default function Preview() {
   return (

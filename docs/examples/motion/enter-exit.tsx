@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, GlassSurface, Text, VStack } from "mulbit";
+import { ActionButton, GlassSurface, Text, VStack } from "@mulbit/react";
 
 const move = (name: "enter" | "exit") =>
   ["opacity", "scale"].map((property) => `${property} var(--mulbit-duration-${name}) var(--mulbit-easing-${name})`).join(", ");

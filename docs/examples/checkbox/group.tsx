@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Card, Checkbox, CheckboxGroup } from "mulbit";
+import { ActionButton, Card, Checkbox, CheckboxGroup } from "@mulbit/react";
 
 const stays = [
   { name: "파도 소리 방", has: ["sea", "bath"] },

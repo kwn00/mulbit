@@ -1,4 +1,4 @@
-import { ActionButton, Callout, Card, CardHeader } from "mulbit";
+import { ActionButton, Callout, Card, CardHeader } from "@mulbit/react";
 
 export default function Preview() {
   return (

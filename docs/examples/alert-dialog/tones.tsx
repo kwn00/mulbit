@@ -1,4 +1,4 @@
-import { ActionButton, AlertDialog, HStack } from "mulbit";
+import { ActionButton, AlertDialog, HStack } from "@mulbit/react";
 
 export default function Tones() {
   return (

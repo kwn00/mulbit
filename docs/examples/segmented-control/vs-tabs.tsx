@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, SegmentedControl, SegmentedControlItem, Tabs, Text } from "mulbit";
+import { Card, SegmentedControl, SegmentedControlItem, Tabs, Text } from "@mulbit/react";
 
 const photos = [
   ["물때 전", "aqua"],

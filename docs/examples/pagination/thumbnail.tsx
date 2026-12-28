@@ -1,4 +1,4 @@
-import { GlassSurface, Pagination } from "mulbit";
+import { GlassSurface, Pagination } from "@mulbit/react";
 
 export default function Thumbnail() {
   return (

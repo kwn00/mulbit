@@ -1,5 +1,5 @@
 import { type ComponentType, lazy, Suspense, useEffect, useRef, useState } from "react";
-import { SegmentedControl, SegmentedControlItem } from "mulbit";
+import { SegmentedControl, SegmentedControlItem } from "@mulbit/react";
 import { CopyButton } from "./copy.tsx";
 import { Backdrops, Stage, type StageProps } from "./stage.tsx";
 

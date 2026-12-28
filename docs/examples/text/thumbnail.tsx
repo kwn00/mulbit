@@ -1,4 +1,4 @@
-import { Card, HStack, Text } from "mulbit";
+import { Card, HStack, Text } from "@mulbit/react";
 
 export default function Thumbnail() {
   return (

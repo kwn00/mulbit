@@ -1,4 +1,4 @@
-import { Card, Checkbox, VStack } from "mulbit";
+import { Card, Checkbox, VStack } from "@mulbit/react";
 
 export default function Sizes() {
   return (

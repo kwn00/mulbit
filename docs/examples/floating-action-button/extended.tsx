@@ -1,5 +1,5 @@
 import { type UIEvent, useRef, useState } from "react";
-import { Card, CardBody, CardHeader, FloatingActionButton, Text } from "mulbit";
+import { Card, CardBody, CardHeader, FloatingActionButton, Text } from "@mulbit/react";
 
 const Pen = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

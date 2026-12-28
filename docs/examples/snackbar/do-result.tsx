@@ -1,4 +1,4 @@
-import { ActionButton, GlassSurface, Text } from "mulbit";
+import { ActionButton, GlassSurface, Text } from "@mulbit/react";
 
 /** A drawing, as a real one would go to the region of the page. */
 export default function DoResult() {

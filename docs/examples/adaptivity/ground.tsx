@@ -1,4 +1,4 @@
-import { ActionButton } from "mulbit";
+import { ActionButton } from "@mulbit/react";
 
 /** 색이 번지는 SVG는 안쪽의 색을 읽을 수 없습니다. */
 function NightSky({ id, ground }: { id: string; ground?: "dark" }) {

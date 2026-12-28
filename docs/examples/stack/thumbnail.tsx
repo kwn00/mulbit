@@ -1,4 +1,4 @@
-import { GlassSurface, HStack, VStack } from "mulbit";
+import { GlassSurface, HStack, VStack } from "@mulbit/react";
 
 const block = (flex: number, color = "brand-solid") => (
   <div style={{ flex, height: 32, borderRadius: 10, background: `var(--mulbit-color-bg-${color})` }} />

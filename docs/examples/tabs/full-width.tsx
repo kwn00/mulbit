@@ -1,4 +1,4 @@
-import { Card, List, ListItem, Tabs } from "mulbit";
+import { Card, List, ListItem, Tabs } from "@mulbit/react";
 
 export default function FullWidth() {
   return (

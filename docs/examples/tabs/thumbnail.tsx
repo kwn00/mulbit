@@ -1,4 +1,4 @@
-import { Tabs } from "mulbit";
+import { Tabs } from "@mulbit/react";
 
 export default function Thumbnail() {
   return (

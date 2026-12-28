@@ -13,7 +13,7 @@ keywords: ["투명도", "틴트", "유리 진하기", "투명도 조절", "설�
 `useGlassTinting`이 값을 읽고, `<html>`에 적용하고, 브라우저에 저장합니다. 같은 사이트를 띄운 다른 탭에도 바로 적용됩니다.
 
 ```tsx
-import { Slider, useGlassTinting } from "mulbit";
+import { Slider, useGlassTinting } from "@mulbit/react";
 
 function GlassSetting() {
   const { tinting, setTinting } = useGlassTinting();
@@ -41,7 +41,7 @@ function GlassSetting() {
 저장한 값을 다시 적용하는 것은 `<head>`의 스크립트입니다. 화면이 그려지기 전에 실행되므로 새로고침할 때 다른 유리가 비치지 않습니다. 이 스크립트가 없으면 다시 열었을 때 슬라이더의 값과 유리의 모습이 어긋납니다. [테마의 스크립트](#theming--color-mode-switch)와 나란히 둡니다.
 
 ```tsx title="app/layout.tsx"
-import { getGlassTintingScript, getThemeScript } from "mulbit/theme";
+import { getGlassTintingScript, getThemeScript } from "@mulbit/react/theme";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

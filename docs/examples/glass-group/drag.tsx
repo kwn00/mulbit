@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { GlassGroup, GlassGroupItem } from "mulbit";
+import { GlassGroup, GlassGroupItem } from "@mulbit/react";
 
 export default function Drag() {
   const [place, setPlace] = useState({ x: 0, y: 0 });

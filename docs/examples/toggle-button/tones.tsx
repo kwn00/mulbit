@@ -1,4 +1,4 @@
-import { ActionButton, Card, CardFooter, CardHeader, ToggleButton } from "mulbit";
+import { ActionButton, Card, CardFooter, CardHeader, ToggleButton } from "@mulbit/react";
 
 export default function Tones() {
   return (

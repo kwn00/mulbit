@@ -1,4 +1,4 @@
-import { ActionButton, Card, HStack, Text } from "mulbit";
+import { ActionButton, Card, HStack, Text } from "@mulbit/react";
 
 const lines = [
   ["유리 화병", "28,000원"],

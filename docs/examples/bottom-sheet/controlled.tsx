@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, BottomSheet, Card, CardHeader, List, ListItem, RadioGroup, RadioGroupItem } from "mulbit";
+import { ActionButton, BottomSheet, Card, CardHeader, List, ListItem, RadioGroup, RadioGroupItem } from "@mulbit/react";
 
 const places = [
   { name: "초록 온실", distance: 0.8, visits: 320 },

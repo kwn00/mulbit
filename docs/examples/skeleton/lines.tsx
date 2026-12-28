@@ -1,4 +1,4 @@
-import { Card, CardBody, CardHeader, Skeleton } from "mulbit";
+import { Card, CardBody, CardHeader, Skeleton } from "@mulbit/react";
 
 export default function Lines() {
   return (

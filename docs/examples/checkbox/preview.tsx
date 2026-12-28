@@ -1,4 +1,4 @@
-import { Card, Checkbox, CheckboxGroup } from "mulbit";
+import { Card, Checkbox, CheckboxGroup } from "@mulbit/react";
 
 export default function Preview() {
   return (

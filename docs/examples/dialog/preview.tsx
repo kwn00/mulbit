@@ -1,4 +1,4 @@
-import { ActionButton, Dialog, Switch, VStack } from "mulbit";
+import { ActionButton, Dialog, Switch, VStack } from "@mulbit/react";
 
 export default function Preview() {
   return (

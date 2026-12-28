@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { ActionButton, Sidebar, Text } from "mulbit";
+import { ActionButton, Sidebar, Text } from "@mulbit/react";
 
 const facts = [
   ["찍은 날", "7월 3일 오후 1시"],

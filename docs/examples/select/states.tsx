@@ -1,4 +1,4 @@
-import { Card, SelectField } from "mulbit";
+import { Card, SelectField } from "@mulbit/react";
 
 const rooms = [
   { value: "sea", label: "바다가 보이는 방" },

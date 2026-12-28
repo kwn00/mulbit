@@ -1,4 +1,4 @@
-import { ActionButton, GlassSurface, Text } from "mulbit";
+import { ActionButton, GlassSurface, Text } from "@mulbit/react";
 
 export default function DontStack() {
   return (

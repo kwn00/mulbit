@@ -1,5 +1,5 @@
 import { type CSSProperties, useState } from "react";
-import { ActionButton, Card, Checkbox, SegmentedControl, SegmentedControlItem, Slider, Switch, VStack } from "mulbit";
+import { ActionButton, Card, Checkbox, SegmentedControl, SegmentedControlItem, Slider, Switch, VStack } from "@mulbit/react";
 
 const brand = (solid: string, pressed: string) =>
   ({

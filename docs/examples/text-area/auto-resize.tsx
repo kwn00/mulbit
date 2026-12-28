@@ -1,4 +1,4 @@
-import { Card, TextArea } from "mulbit";
+import { Card, TextArea } from "@mulbit/react";
 
 const story = `첫째 날은 바다를 보며 걸었어요.
 둘째 날은 비가 와서 책방에 오래 있었고요.

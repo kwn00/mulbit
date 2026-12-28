@@ -1,4 +1,4 @@
-import { HStack, Skeleton, Text, VStack } from "mulbit";
+import { HStack, Skeleton, Text, VStack } from "@mulbit/react";
 
 const shapes = [
   { name: "프로필", radius: "full", width: 56, height: 56 },

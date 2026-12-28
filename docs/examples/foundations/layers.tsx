@@ -1,4 +1,4 @@
-import { ActionButton, GlassSurface, Text } from "mulbit";
+import { ActionButton, GlassSurface, Text } from "@mulbit/react";
 
 const layers = [
   { name: "토큰", note: "색, 글자, 간격의 값" },

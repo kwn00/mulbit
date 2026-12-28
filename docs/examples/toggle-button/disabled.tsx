@@ -1,4 +1,4 @@
-import { Card, CardFooter, CardHeader, ToggleButton } from "mulbit";
+import { Card, CardFooter, CardHeader, ToggleButton } from "@mulbit/react";
 
 export default function Disabled() {
   return (

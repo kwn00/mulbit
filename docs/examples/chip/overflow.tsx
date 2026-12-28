@@ -1,4 +1,4 @@
-import { Card, CardBody, CardHeader, ChipGroup, ChipGroupItem, Text } from "mulbit";
+import { Card, CardBody, CardHeader, ChipGroup, ChipGroupItem, Text } from "@mulbit/react";
 
 const moods = ["전체", "조용한", "햇살 좋은", "바다가 보이는", "오래된", "새로 생긴", "밤늦게 여는"];
 

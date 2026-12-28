@@ -1,4 +1,4 @@
-import { Card, HStack, Switch } from "mulbit";
+import { Card, HStack, Switch } from "@mulbit/react";
 
 export default function Sizes() {
   return (

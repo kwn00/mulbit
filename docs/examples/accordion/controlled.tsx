@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Accordion, ActionButton, Card } from "mulbit";
+import { Accordion, ActionButton, Card } from "@mulbit/react";
 
 const days = [
   { value: "first", title: "첫째 날", plan: "한라산 둘레길을 걷고 동문 시장에서 저녁을 먹어요." },

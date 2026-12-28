@@ -1,4 +1,4 @@
-import { Card, Icon, Text, VStack } from "mulbit";
+import { Card, Icon, Text, VStack } from "@mulbit/react";
 
 const icon = (d: string, label?: string) => (
   <Icon size="inherit" label={label}>

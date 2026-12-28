@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GlassGroup, GlassGroupItem } from "mulbit";
+import { GlassGroup, GlassGroupItem } from "@mulbit/react";
 
 const places = ["가까운 곳", "조용한 곳", "바다", "호수", "숲길", "해 질 녘", "아이와 함께", "강아지와 함께"];
 

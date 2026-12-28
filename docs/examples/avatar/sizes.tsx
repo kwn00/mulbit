@@ -1,4 +1,4 @@
-import { Avatar, Card, HStack, Text, VStack } from "mulbit";
+import { Avatar, Card, HStack, Text, VStack } from "@mulbit/react";
 
 const sizes = [
   ["xsmall", 24],

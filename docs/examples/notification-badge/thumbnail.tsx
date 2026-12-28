@@ -1,4 +1,4 @@
-import { GlassSurface, HStack, NotificationBadge } from "mulbit";
+import { GlassSurface, HStack, NotificationBadge } from "@mulbit/react";
 
 const icon = (d: string) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

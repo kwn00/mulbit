@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActionButton, Card, ProgressBar } from "mulbit";
+import { ActionButton, Card, ProgressBar } from "@mulbit/react";
 
 export default function Value() {
   const [running, setRunning] = useState(false);

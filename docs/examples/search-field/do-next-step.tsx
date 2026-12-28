@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Card, SearchField, Text } from "mulbit";
+import { ActionButton, Card, SearchField, Text } from "@mulbit/react";
 
 export default function DoNextStep() {
   const [word, setWord] = useState("제주 한 달 살기");

@@ -1,4 +1,4 @@
-import { Card, CardHeader, CardMedia } from "mulbit";
+import { Card, CardHeader, CardMedia } from "@mulbit/react";
 
 export default function Thumbnail() {
   return (

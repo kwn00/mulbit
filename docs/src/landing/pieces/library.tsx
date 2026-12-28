@@ -1,5 +1,5 @@
 import { type CSSProperties, useRef, useState } from "react";
-import { ActionButton, Sidebar } from "mulbit";
+import { ActionButton, Sidebar } from "@mulbit/react";
 import { ALBUMS, Cover } from "../covers.tsx";
 import { ClockGlyph, HomeGlyph, LibraryGlyph, NewGlyph, PeopleGlyph, RadioGlyph, SidebarGlyph, SongGlyph } from "../glyphs.tsx";
 import { useDrift } from "../use-drift.ts";

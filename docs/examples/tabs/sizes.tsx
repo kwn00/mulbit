@@ -1,4 +1,4 @@
-import { Card, Tabs, VStack } from "mulbit";
+import { Card, Tabs, VStack } from "@mulbit/react";
 
 const tabs = (
   <>

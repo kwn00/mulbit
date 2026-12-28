@@ -1,4 +1,4 @@
-import { Card, SearchField } from "mulbit";
+import { Card, SearchField } from "@mulbit/react";
 
 export default function Label() {
   return (

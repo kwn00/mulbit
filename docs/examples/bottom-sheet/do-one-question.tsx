@@ -1,4 +1,4 @@
-import { ActionButton, GlassSurface, RadioGroup, RadioGroupItem, Text } from "mulbit";
+import { ActionButton, GlassSurface, RadioGroup, RadioGroupItem, Text } from "@mulbit/react";
 
 /** The open look, drawn: a picture of a sheet has nothing to swipe away. */
 export default function DoOneQuestion() {

@@ -1,4 +1,4 @@
-import { Badge, Card, CardHeader, CardMedia } from "mulbit";
+import { Badge, Card, CardHeader, CardMedia } from "@mulbit/react";
 
 const places = [
   { picture: "reef", title: "산호가 보이는 바다", word: "사진 24장", tone: "neutral" },

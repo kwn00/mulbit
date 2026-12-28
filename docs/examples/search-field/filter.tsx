@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, List, ListItem, SearchField, Text } from "mulbit";
+import { Card, List, ListItem, SearchField, Text } from "@mulbit/react";
 
 const trails = [
   { name: "올레 7코스", about: "서귀포 해안, 17.6km" },

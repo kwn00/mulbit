@@ -1,4 +1,4 @@
-import { ActionButton, GlassSurface, ResultSection } from "mulbit";
+import { ActionButton, GlassSurface, ResultSection } from "@mulbit/react";
 
 export default function Glass() {
   return (

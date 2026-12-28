@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { ActionButton, Card, Checkbox, CheckboxGroup, SelectField, TextField } from "mulbit";
+import { ActionButton, Card, Checkbox, CheckboxGroup, SelectField, TextField } from "@mulbit/react";
 
 const times = [
   { value: "10", label: "오전 10시" },

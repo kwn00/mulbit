@@ -1,5 +1,5 @@
 import { type CSSProperties, useState } from "react";
-import { HStack, Slider, Switch, Text, VStack } from "mulbit";
+import { HStack, Slider, Switch, Text, VStack } from "@mulbit/react";
 
 /** 모서리를 이루는 원과 그 중심입니다. */
 const circle = (radius: number, at: number, color: string): CSSProperties => ({

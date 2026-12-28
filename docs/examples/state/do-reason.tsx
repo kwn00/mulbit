@@ -1,4 +1,4 @@
-import { ActionButton, Card, Text } from "mulbit";
+import { ActionButton, Card, Text } from "@mulbit/react";
 
 export default function DoReason() {
   return (

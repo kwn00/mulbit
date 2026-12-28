@@ -1,4 +1,4 @@
-import { Card, Field, SegmentedControl, SegmentedControlItem, TextField } from "mulbit";
+import { Card, Field, SegmentedControl, SegmentedControlItem, TextField } from "@mulbit/react";
 
 export default function FullWidth() {
   return (

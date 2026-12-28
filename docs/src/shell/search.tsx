@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { corners, SearchField, useGlass } from "mulbit";
+import { corners, SearchField, useGlass } from "@mulbit/react";
 import { type Page, PAGES } from "../manifest.ts";
 import { NAV } from "../nav.ts";
 import { linkTo } from "../router.ts";

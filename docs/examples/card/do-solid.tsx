@@ -1,4 +1,4 @@
-import { Card, CardBody, CardHeader, Text } from "mulbit";
+import { Card, CardBody, CardHeader, Text } from "@mulbit/react";
 
 export default function DoSolid() {
   return (

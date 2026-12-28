@@ -1,4 +1,4 @@
-import { Toolbar, ToolbarButton, ToolbarSpacer } from "mulbit";
+import { Toolbar, ToolbarButton, ToolbarSpacer } from "@mulbit/react";
 
 export default function ManyTints() {
   return (

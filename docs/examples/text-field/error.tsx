@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, TextField } from "mulbit";
+import { Card, TextField } from "@mulbit/react";
 
 export default function ErrorMessage() {
   const [phone, setPhone] = useState("010-1234");

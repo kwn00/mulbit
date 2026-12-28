@@ -1,4 +1,4 @@
-import { GlassSurface, ProgressBar } from "mulbit";
+import { GlassSurface, ProgressBar } from "@mulbit/react";
 
 export default function Thumbnail() {
   return (

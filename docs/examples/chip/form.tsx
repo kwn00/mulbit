@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { ActionButton, Card, ChipGroup, ChipGroupItem, Text, VStack } from "mulbit";
+import { ActionButton, Card, ChipGroup, ChipGroupItem, Text, VStack } from "@mulbit/react";
 
 export default function Form() {
   const [sent, setSent] = useState("");

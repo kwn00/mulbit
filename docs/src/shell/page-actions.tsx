@@ -1,4 +1,4 @@
-import { Menu, snackbar } from "mulbit";
+import { Menu, snackbar } from "@mulbit/react";
 import { ChevronDown, Copy, Link, List } from "../icons.tsx";
 import type { Page } from "../manifest.ts";
 

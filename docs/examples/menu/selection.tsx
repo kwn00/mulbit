@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, HStack, List, ListItem, Menu, Text, VStack } from "mulbit";
+import { ActionButton, HStack, List, ListItem, Menu, Text, VStack } from "@mulbit/react";
 
 const files = [
   { name: "바다에서.jpg", size: 4.2, day: 3 },

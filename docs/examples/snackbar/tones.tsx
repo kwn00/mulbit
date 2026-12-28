@@ -1,4 +1,4 @@
-import { ActionButton, HStack, snackbar } from "mulbit";
+import { ActionButton, HStack, snackbar } from "@mulbit/react";
 
 export default function Tones() {
   return (

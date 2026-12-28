@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActionButton, Avatar, List, ListItem, Skeleton, VStack } from "mulbit";
+import { ActionButton, Avatar, List, ListItem, Skeleton, VStack } from "@mulbit/react";
 
 const people = [
   { name: "김하늘", message: "내일 열 시에 역 앞에서 만나요" },

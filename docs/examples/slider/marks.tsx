@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, Slider, Text } from "mulbit";
+import { Card, Slider, Text } from "@mulbit/react";
 
 const sizes = ["t4", "t5", "t6", "t7", "t8"] as const;
 

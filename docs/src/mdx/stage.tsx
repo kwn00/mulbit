@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ThemeScope } from "mulbit";
+import { ThemeScope } from "@mulbit/react";
 import { BACKDROPS, type Backdrop, useBackdrop } from "../settings.ts";
 
 export interface StageProps {

@@ -1,4 +1,4 @@
-import { GlassSurface, HStack, Icon, NotificationBadge, Text, VStack } from "mulbit";
+import { GlassSurface, HStack, Icon, NotificationBadge, Text, VStack } from "@mulbit/react";
 
 const Bell = () => (
   <Icon size="large">

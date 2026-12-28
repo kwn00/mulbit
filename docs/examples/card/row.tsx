@@ -1,4 +1,4 @@
-import { ActionButton, Card, CardBody, CardFooter, CardHeader, Text } from "mulbit";
+import { ActionButton, Card, CardBody, CardFooter, CardHeader, Text } from "@mulbit/react";
 
 const plans = [
   ["하루", "처음 온 분", "장비를 빌려드리고 기초부터 함께해요.", "35,000원"],

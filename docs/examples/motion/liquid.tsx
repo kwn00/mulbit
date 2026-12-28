@@ -1,4 +1,4 @@
-import { Card, SegmentedControl, SegmentedControlItem, Switch, VStack } from "mulbit";
+import { Card, SegmentedControl, SegmentedControlItem, Switch, VStack } from "@mulbit/react";
 
 export default function Liquid() {
   return (

@@ -1,4 +1,4 @@
-import { ActionButton, GlassSurface, Text } from "mulbit";
+import { ActionButton, GlassSurface, Text } from "@mulbit/react";
 
 /** The open look, drawn: a picture of a dialog has nothing to close. */
 export default function Thumbnail() {

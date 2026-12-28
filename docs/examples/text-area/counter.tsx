@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, countCharacters, TextArea } from "mulbit";
+import { Card, countCharacters, TextArea } from "@mulbit/react";
 
 const limit = 60;
 

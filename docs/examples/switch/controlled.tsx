@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, Divider, Switch } from "mulbit";
+import { Card, Divider, Switch } from "@mulbit/react";
 
 export default function Controlled() {
   const [notified, setNotified] = useState(true);

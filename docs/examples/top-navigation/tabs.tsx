@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { List, ListItem, TopNavigation } from "mulbit";
+import { List, ListItem, TopNavigation } from "@mulbit/react";
 
 const icon = (d: string) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

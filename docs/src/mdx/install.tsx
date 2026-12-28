@@ -26,6 +26,6 @@ function Line({ words, rest }: { words: Record<Manager, string>; rest: string })
   );
 }
 
-export const Install = ({ packages = "mulbit" }: { packages?: string }) => <Line words={INSTALL} rest={packages} />;
+export const Install = ({ packages = "@mulbit/react" }: { packages?: string }) => <Line words={INSTALL} rest={packages} />;
 /** Runs a package without installing it. */
 export const Run = ({ line }: { line: string }) => <Line words={RUN} rest={line} />;

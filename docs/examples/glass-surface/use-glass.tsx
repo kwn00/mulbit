@@ -1,4 +1,4 @@
-import { useGlass } from "mulbit";
+import { useGlass } from "@mulbit/react";
 
 export default function Photo() {
   const pane = useGlass({ material: "regular", shape: "pill" });

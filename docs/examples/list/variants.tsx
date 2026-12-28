@@ -1,4 +1,4 @@
-import { Avatar, Card, List, ListItem, VStack } from "mulbit";
+import { Avatar, Card, List, ListItem, VStack } from "@mulbit/react";
 
 const people = [
   ["leaf", "나무", "서귀포에 살아요"],

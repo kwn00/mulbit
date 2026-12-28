@@ -1,4 +1,4 @@
-import { Card, CardMedia, HStack, Skeleton, Text, VStack } from "mulbit";
+import { Card, CardMedia, HStack, Skeleton, Text, VStack } from "@mulbit/react";
 
 export default function Preview() {
   return (

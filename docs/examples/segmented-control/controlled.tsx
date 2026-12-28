@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, CardHeader, SegmentedControl, SegmentedControlItem, Text } from "mulbit";
+import { Card, CardHeader, SegmentedControl, SegmentedControlItem, Text } from "@mulbit/react";
 
 const steps = {
   week: [6200, 9100, 7400, 11300, 8240, 4300, 5900],

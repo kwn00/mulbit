@@ -1,4 +1,4 @@
-import { Avatar, Card, HStack } from "mulbit";
+import { Avatar, Card, HStack } from "@mulbit/react";
 
 const online = <span role="img" aria-label="접속 중" style={{ background: "var(--mulbit-color-bg-positive-solid)" }} />;
 const verified = (

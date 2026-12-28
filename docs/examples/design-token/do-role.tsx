@@ -1,4 +1,4 @@
-import { Card, CardHeader } from "mulbit";
+import { Card, CardHeader } from "@mulbit/react";
 
 export default function DoRole() {
   return (

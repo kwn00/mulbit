@@ -1,5 +1,5 @@
 {
-  "name": "mulbit",
+  "name": "@mulbit/react",
   "version": "0.3.0",
   "description": "A liquid glass design system for React: tokens, glass materials that really refract, and accessible components.",
   "keywords": [
@@ -28,6 +28,9 @@
   ],
   "engines": {
     "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "files": [
     "dist",

@@ -1,4 +1,4 @@
-import { ChipGroup, ChipGroupItem, VStack } from "mulbit";
+import { ChipGroup, ChipGroupItem, VStack } from "@mulbit/react";
 
 export default function Sizes() {
   return (

@@ -1,4 +1,4 @@
-import { List, ListItem } from "mulbit";
+import { List, ListItem } from "@mulbit/react";
 
 const Dot = ({ tone }: { tone: string }) => (
   <span style={{ width: 10, height: 10, borderRadius: "50%", background: `var(--mulbit-color-bg-${tone}-solid)` }} />

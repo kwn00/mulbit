@@ -1,4 +1,4 @@
-import { GlassSurface, HStack, Icon } from "mulbit";
+import { GlassSurface, HStack, Icon } from "@mulbit/react";
 
 export default function DontMixedStyle() {
   return (

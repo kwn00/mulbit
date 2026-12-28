@@ -1,4 +1,4 @@
-import { Card, Tabs, Text, TextArea } from "mulbit";
+import { Card, Tabs, Text, TextArea } from "@mulbit/react";
 
 export default function KeepMounted() {
   return (

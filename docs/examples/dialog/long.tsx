@@ -1,4 +1,4 @@
-import { ActionButton, Dialog, Text, VStack } from "mulbit";
+import { ActionButton, Dialog, Text, VStack } from "@mulbit/react";
 
 const rules = [
   ["물때를 먼저 확인해요", "바닷길은 하루에 두 번 잠겨요. 들어가기 전에 돌아올 시간부터 정해두면 서두르지 않아도 돼요."],

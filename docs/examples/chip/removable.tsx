@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, CardHeader, Chip, HStack } from "mulbit";
+import { Card, CardHeader, Chip, HStack } from "@mulbit/react";
 
 const Plus = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

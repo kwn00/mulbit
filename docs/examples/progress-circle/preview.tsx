@@ -1,4 +1,4 @@
-import { GlassSurface, ProgressCircle, Text } from "mulbit";
+import { GlassSurface, ProgressCircle, Text } from "@mulbit/react";
 
 export default function Preview() {
   return (

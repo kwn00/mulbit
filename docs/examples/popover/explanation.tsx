@@ -1,4 +1,4 @@
-import { ActionButton, Card, HStack, Popover, Text } from "mulbit";
+import { ActionButton, Card, HStack, Popover, Text } from "@mulbit/react";
 
 const Question = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

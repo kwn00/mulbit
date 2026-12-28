@@ -1,4 +1,4 @@
-import { Card, SegmentedControl, SegmentedControlItem } from "mulbit";
+import { Card, SegmentedControl, SegmentedControlItem } from "@mulbit/react";
 
 export default function Disabled() {
   return (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, List, ListItem, ResultSection, SearchField, VisuallyHidden, VStack } from "mulbit";
+import { Card, List, ListItem, ResultSection, SearchField, VisuallyHidden, VStack } from "@mulbit/react";
 
 const places = [
   { name: "물빛 서점", area: "바닷가 골목" },

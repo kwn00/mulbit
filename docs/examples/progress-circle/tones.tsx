@@ -1,4 +1,4 @@
-import { Card, HStack, ProgressCircle, Text } from "mulbit";
+import { Card, HStack, ProgressCircle, Text } from "@mulbit/react";
 
 export default function Tones() {
   return (

@@ -1,4 +1,4 @@
-import { Card, Slider } from "mulbit";
+import { Card, Slider } from "@mulbit/react";
 
 export default function Sizes() {
   return (

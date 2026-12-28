@@ -1,4 +1,4 @@
-import { GlassSurface, RadioGroup, RadioGroupItem } from "mulbit";
+import { GlassSurface, RadioGroup, RadioGroupItem } from "@mulbit/react";
 
 export default function OnGlass() {
   return (

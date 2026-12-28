@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, CardHeader, ChipGroup, ChipGroupItem, HStack, Text } from "mulbit";
+import { Card, CardHeader, ChipGroup, ChipGroupItem, HStack, Text } from "@mulbit/react";
 
 const records: Record<string, { distance: number; count: number }> = {
   week: { distance: 9.1, count: 3 },

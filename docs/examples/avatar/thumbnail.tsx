@@ -1,4 +1,4 @@
-import { Avatar, HStack } from "mulbit";
+import { Avatar, HStack } from "@mulbit/react";
 
 export default function Thumbnail() {
   return (

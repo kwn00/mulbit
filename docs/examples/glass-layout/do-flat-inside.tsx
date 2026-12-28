@@ -1,4 +1,4 @@
-import { ActionButton, GlassSurface, HStack, Text } from "mulbit";
+import { ActionButton, GlassSurface, HStack, Text } from "@mulbit/react";
 
 export default function DoFlatInside() {
   return (

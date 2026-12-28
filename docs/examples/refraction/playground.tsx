@@ -1,5 +1,5 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
-import { attachLens, GlassSurface, Slider } from "mulbit";
+import { attachLens, GlassSurface, Slider } from "@mulbit/react";
 
 export default function Playground() {
   const lens = useRef<HTMLDivElement>(null);

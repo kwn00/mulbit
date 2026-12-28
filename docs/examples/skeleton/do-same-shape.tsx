@@ -1,4 +1,4 @@
-import { Avatar, List, ListItem, Skeleton } from "mulbit";
+import { Avatar, List, ListItem, Skeleton } from "@mulbit/react";
 
 export default function DoSameShape() {
   return (

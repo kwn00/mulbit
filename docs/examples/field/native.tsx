@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, Field, FieldControl } from "mulbit";
+import { Card, Field, FieldControl } from "@mulbit/react";
 
 export default function Native() {
   const [file, setFile] = useState("");

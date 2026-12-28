@@ -1,5 +1,5 @@
 import { type CSSProperties, lazy, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
-import { ActionButton, ThemeScope } from "mulbit";
+import { ActionButton, ThemeScope } from "@mulbit/react";
 import { ArrowRight } from "../icons.tsx";
 import { Install, Run } from "../mdx/install.tsx";
 import { PAGES } from "../manifest.ts";
@@ -144,8 +144,8 @@ export default function Landing() {
         </header>
         <Install />
         <pre className="start-code" tabIndex={0}>
-          <code>{`import "mulbit/styles.css";
-import { ActionButton } from "mulbit";
+          <code>{`import "@mulbit/react/styles.css";
+import { ActionButton } from "@mulbit/react";
 
 <ActionButton onClick={save}>저장하기</ActionButton>`}</code>
         </pre>

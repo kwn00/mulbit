@@ -1,4 +1,4 @@
-import { ActionButton, GlassSurface, Switch, Text, VStack } from "mulbit";
+import { ActionButton, GlassSurface, Switch, Text, VStack } from "@mulbit/react";
 
 /** The open look, drawn: a picture of a popover has nothing to close. */
 export default function Thumbnail() {

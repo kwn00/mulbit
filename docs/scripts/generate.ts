@@ -134,7 +134,7 @@ function toMarkdown(source: string, at: string): string {
       for (const name of ["doExample", "dontExample"]) if (attribute(tag, name)) example(attribute(tag, name), at);
       return [`- 이렇게 하세요: ${attribute(tag, "do")}`, `- 이렇게 하지 마세요: ${attribute(tag, "dont")}`].join("\n");
     })
-    .replace(/<Install\b[^>]*\/>/g, () => keep("```sh\nnpm install mulbit\n```"))
+    .replace(/<Install\b[^>]*\/>/g, () => keep("```sh\nnpm install @mulbit/react\n```"))
     .replace(/<Run line="([^"]*)"\s*\/>/g, (_, line: string) => keep(`\`\`\`sh\nnpx ${line}\n\`\`\``))
     .replace(/<Yes \/>/g, "지원")
     .replace(/<Note\b([^>]*)>([\s\S]*?)<\/Note>/g, (_, head: string, body: string) => {
@@ -200,14 +200,14 @@ put(path.join(docs, ".generated/manifest.json"), JSON.stringify(pages));
 put(path.join(docs, ".generated/props.json"), JSON.stringify(props));
 
 const version = JSON.parse(read(pkg, "package.json")).version as string;
-const about = "Mulbit(물빛)은 React용 리퀴드 글래스 디자인시스템입니다. 디자인 토큰, 뒤 배경을 실제로 굴절시키는 유리 재질, 접근성을 갖춘 컴포넌트를 npm 패키지 `mulbit` 하나로 제공합니다.";
+const about = "Mulbit(물빛)은 React용 리퀴드 글래스 디자인시스템입니다. 디자인 토큰, 뒤 배경을 실제로 굴절시키는 유리 재질, 접근성을 갖춘 컴포넌트를 npm 패키지 `@mulbit/react` 하나로 제공합니다.";
 const index = [
   "# Mulbit",
   "",
   `> ${about}`,
   "",
-  `Version ${version}. Install with \`npm install mulbit\`, import \`mulbit/styles.css\` once, then \`import { ActionButton } from "mulbit"\`.`,
-  "Every page below also ships inside the package, in `node_modules/mulbit/llms/`.",
+  `Version ${version}. Install with \`npm install @mulbit/react\`, import \`@mulbit/react/styles.css\` once, then \`import { ActionButton } from "@mulbit/react"\`.`,
+  "Every page below also ships inside the package, in `node_modules/@mulbit/react/llms/`.",
   ...NAV.flatMap((section) => ["", `## ${section.title}`, "", ...pages.filter((page) => page.section === section.id).map((page) => `- [${page.title}](llms/${page.slug}.md): ${page.description}`)]),
   "",
 ].join("\n");

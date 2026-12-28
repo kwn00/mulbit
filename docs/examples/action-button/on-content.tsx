@@ -1,4 +1,4 @@
-import { ActionButton, Card, CardFooter, CardHeader } from "mulbit";
+import { ActionButton, Card, CardFooter, CardHeader } from "@mulbit/react";
 
 const More = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round">

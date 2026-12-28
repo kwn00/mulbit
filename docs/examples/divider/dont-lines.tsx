@@ -1,4 +1,4 @@
-import { Card, Divider, Text } from "mulbit";
+import { Card, Divider, Text } from "@mulbit/react";
 
 export default function DontLines() {
   return (

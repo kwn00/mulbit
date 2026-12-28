@@ -1,4 +1,4 @@
-import { concentric, corners, GlassSurface, Text } from "mulbit";
+import { concentric, corners, GlassSurface, Text } from "@mulbit/react";
 
 export default function Nested() {
   return (

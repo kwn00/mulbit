@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, AlertDialog, Dialog, TextArea } from "mulbit";
+import { ActionButton, AlertDialog, Dialog, TextArea } from "@mulbit/react";
 
 export default function Unsaved() {
   const [open, setOpen] = useState(false);

@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { ActionButton, Card, RadioGroup, RadioGroupItem } from "mulbit";
+import { ActionButton, Card, RadioGroup, RadioGroupItem } from "@mulbit/react";
 
 export default function Validation() {
   const [error, setError] = useState<string>();

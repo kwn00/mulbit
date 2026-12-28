@@ -1,4 +1,4 @@
-import { Text } from "mulbit";
+import { Text } from "@mulbit/react";
 
 const tones = [
   ["neutral", "중립"],

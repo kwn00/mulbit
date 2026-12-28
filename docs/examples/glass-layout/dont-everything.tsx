@@ -1,4 +1,4 @@
-import { ActionButton, GlassSurface } from "mulbit";
+import { ActionButton, GlassSurface } from "@mulbit/react";
 
 export default function DontEverything() {
   return (

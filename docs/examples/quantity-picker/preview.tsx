@@ -1,4 +1,4 @@
-import { Card, QuantityPicker, Text } from "mulbit";
+import { Card, QuantityPicker, Text } from "@mulbit/react";
 
 export default function Preview() {
   return (

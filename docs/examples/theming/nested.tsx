@@ -1,4 +1,4 @@
-import { ActionButton, Menu, Switch, ThemeScope } from "mulbit";
+import { ActionButton, Menu, Switch, ThemeScope } from "@mulbit/react";
 
 const page = {
   flex: "1 1 220px",

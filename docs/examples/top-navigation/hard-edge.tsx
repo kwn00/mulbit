@@ -1,4 +1,4 @@
-import { Text, TopNavigation } from "mulbit";
+import { Text, TopNavigation } from "@mulbit/react";
 
 const row = { display: "grid", gridTemplateColumns: "1.2fr 1fr 1fr 1fr", padding: "9px 24px", fontVariantNumeric: "tabular-nums" } as const;
 const days = ["일", "월", "화", "수", "목", "금", "토"];

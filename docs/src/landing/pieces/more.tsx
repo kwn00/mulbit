@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Menu, snackbar } from "mulbit";
+import { ActionButton, Menu, snackbar } from "@mulbit/react";
 import { CopyGlyph, FolderGlyph, MoreGlyph, ShareGlyph, TrashGlyph } from "../glyphs.tsx";
 
 /** A round button that turns into its menu. */

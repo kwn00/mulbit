@@ -1,4 +1,4 @@
-import { Slider, useGlassTinting } from "mulbit";
+import { Slider, useGlassTinting } from "@mulbit/react";
 
 const MARKS = [{ value: 0.5 }];
 

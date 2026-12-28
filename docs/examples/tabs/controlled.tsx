@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Card, Tabs, Text, VStack } from "mulbit";
+import { ActionButton, Card, Tabs, Text, VStack } from "@mulbit/react";
 
 export default function Controlled() {
   const [open, setOpen] = useState("summary");

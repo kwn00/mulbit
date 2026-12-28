@@ -1,4 +1,4 @@
-import { Card, Divider, HStack, Text, VStack } from "mulbit";
+import { Card, Divider, HStack, Text, VStack } from "@mulbit/react";
 
 const items = [
   ["유리 화병", "28,000원"],

@@ -1,4 +1,4 @@
-import { ActionButton, Card, GlassSurface, ResultSection } from "mulbit";
+import { ActionButton, Card, GlassSurface, ResultSection } from "@mulbit/react";
 
 export default function Preview() {
   return (

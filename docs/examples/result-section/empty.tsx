@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Card, List, ListItem, ResultSection } from "mulbit";
+import { ActionButton, Card, List, ListItem, ResultSection } from "@mulbit/react";
 
 export default function Empty() {
   const [notes, setNotes] = useState<string[]>([]);

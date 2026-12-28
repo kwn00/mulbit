@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, HStack, Menu } from "mulbit";
+import { ActionButton, HStack, Menu } from "@mulbit/react";
 
 const orders = { near: "가까운 순", popular: "많이 찾는 순", latest: "새로 생긴 순" };
 

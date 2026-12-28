@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionButton, Callout, Card, SelectField, TextField } from "mulbit";
+import { ActionButton, Callout, Card, SelectField, TextField } from "@mulbit/react";
 
 const topics = [
   { value: "booking", label: "예약을 바꾸거나 취소하고 싶어요" },

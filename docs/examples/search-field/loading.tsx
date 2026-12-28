@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { SearchField } from "mulbit";
+import { SearchField } from "@mulbit/react";
 
 export default function Loading() {
   const [word, setWord] = useState("을지로 노포");

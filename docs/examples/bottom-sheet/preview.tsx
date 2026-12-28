@@ -1,4 +1,4 @@
-import { ActionButton, BottomSheet, List, ListItem } from "mulbit";
+import { ActionButton, BottomSheet, List, ListItem } from "@mulbit/react";
 
 export default function Preview() {
   return (

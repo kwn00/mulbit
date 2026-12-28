@@ -30,7 +30,7 @@ keywords: ["둥글기", "라운드", "모서리", "코너", "border-radius", "ra
 <Example name="radius/smooth" bg="dawn" height={290} />
 
 ```tsx
-import { corners, GlassSurface } from "mulbit";
+import { corners, GlassSurface } from "@mulbit/react";
 
 <GlassSurface shape="none" style={{ ...corners(40), padding: 24 }}>…</GlassSurface>
 ```
@@ -52,7 +52,7 @@ Card, Dialog, Menu, Text Field처럼 둥근 사각형인 컴포넌트와 `GlassS
 <Example name="radius/nested" bg="dawn" height={360} />
 
 ```tsx
-import { concentric, corners } from "mulbit";
+import { concentric, corners } from "@mulbit/react";
 
 <div style={{ ...corners(32), padding: 8 }}>
   <img style={concentric(8)} src="/night-sea.jpg" alt="빛이 스며드는 밤바다" />
@@ -75,7 +75,7 @@ import { concentric, corners } from "mulbit";
 
 ```tsx
 import { type ReactNode, useEffect } from "react";
-import { GlassSurface, refreshLenses } from "mulbit";
+import { GlassSurface, refreshLenses } from "@mulbit/react";
 
 function Shelf({ compact, children }: { compact: boolean; children: ReactNode }) {
   // 유리의 둥글기를 바깥 요소의 클래스가 정합니다.

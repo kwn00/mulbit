@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Card, Divider, HStack, Text, VStack } from "mulbit";
+import { Card, Divider, HStack, Text, VStack } from "@mulbit/react";
 
 const hours = [
   ["오전 6시", "0.4m"],
