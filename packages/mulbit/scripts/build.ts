@@ -39,7 +39,7 @@ const wrap = (layer: "base" | "glass" | "components", css: string) =>
  */
 const TOGETHER = [
   ["action-button", "floating-action-button", "toggle-button", "chip", "button-group"],
-  ["ambience", "tooltip", "popover", "menu", "select", "combobox", "dialog", "alert-dialog", "bottom-sheet", "sidebar", "top-navigation", "snackbar"],
+  ["ambience", "tooltip", "popover", "menu", "select", "combobox", "calendar", "date-field", "dialog", "alert-dialog", "bottom-sheet", "sidebar", "top-navigation", "snackbar"],
   ["bottom-navigation", "tabs", "segmented-control", "switch", "field", "slider"],
   ["checkbox", "radio-group", "quantity-picker", "text-field", "text-area"],
 ].flat();

@@ -158,7 +158,7 @@ export type FieldControlProps = BaseField.Control.Props;
 
 /**
  * An `<input>` of your own for the `Field` around it, or another native control:
- * `<FieldControl render={<input type="date" />} />`. It takes its name, description and error from the field,
+ * `<FieldControl render={<input type="time" />} />`. It takes its name, description and error from the field,
  * and is `required`, `disabled` and `invalid` when that is. The inputs of this system do so by themselves.
  */
 export const FieldControl = forwardRef<HTMLElement, FieldControlProps>(function FieldControl(props, ref) {

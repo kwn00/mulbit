@@ -1,0 +1,109 @@
+---
+title: Date Field
+description: 누르면 달력이 열려 날짜 하나나 기간을 고르는 필드입니다.
+keywords: ["데이트 필드", "날짜 선택", "날짜 입력", "기간 선택", "데이트피커", "달력", "date picker", "date field", "date range"]
+---
+
+<Example name="date-field/preview" bg="dawn" height={500} />
+
+<UseWhen
+  use={["폼에서 날짜나 기간을 받을 때", "요일을 보고 정해야 하는 날짜일 때"]}
+  avoid={["생일처럼 이미 외우고 있는 날짜일 때: 숫자로 적는 Text Field가 빠릅니다", "날짜를 고르는 일이 화면의 중심일 때: Calendar를 펼쳐두세요", "오늘, 내일, 이번 주말처럼 몇 가지로 충분할 때: Chip으로 바로 고르게 하세요"]}
+/>
+
+## Usage
+
+값은 `"2026-05-14"`처럼 적은 글자이고 고르지 않은 상태는 `""`입니다. 고르면 달력이 닫힙니다.
+
+```tsx
+import { DateField } from "@mulbit/react";
+
+<DateField label="떠나는 날" name="departure" placeholder="날짜 선택" />
+```
+
+`Date` 객체로 바꿔야 한다면 `new Date("2026-05-14T00:00")`처럼 시각을 붙이세요. 시각 없이 넘기면 세계 표준시의 자정이 되어 나라에 따라 전날이 됩니다.
+
+## Examples
+
+### Range
+
+`range`를 주면 첫날과 마지막 날을 고릅니다. 값은 두 날짜의 배열이고, 둘을 모두 고르면 닫힙니다. 고를 수 있는 날은 `min`, `max`, `isDateDisabled`로 정합니다. 자세한 동작은 [Calendar](#calendar--limits)와 같습니다.
+
+<Example name="date-field/range" bg="dawn" height={500} />
+
+### Far away
+
+지금에서 먼 날짜라면 `defaultMonth`로 그 무렵을 먼저 보여주세요. 달력 위쪽의 연도와 월을 누르면 돌려서 고를 수 있습니다.
+
+<Example name="date-field/far" bg="dawn" height={500} />
+
+### Clearable
+
+고르지 않아도 되는 날짜라면 `clearable`을 주세요. 고른 것이 있을 때 달력 아래에 "지우기"가 나타납니다.
+
+<Example name="date-field/clearable" bg="dawn" height={540} />
+
+### Format
+
+보이는 모양은 `format`으로 바꿉니다. [Intl.DateTimeFormat](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat)의 옵션입니다. 폼에 담기는 값은 달라지지 않습니다.
+
+<Example name="date-field/format" bg="dawn" height={540} />
+
+### Variant
+
+`filled`는 카드와 Dialog 안에, `glass`는 지도나 사진 위에 떠 있을 때 씁니다. 달력은 언제나 유리 위에 열립니다.
+
+<Example name="date-field/variants" bg="reef" height={540} />
+
+### Size
+
+`large`는 52px, `medium`은 44px입니다. 옆에 있는 입력과 크기를 맞추세요.
+
+<Example name="date-field/sizes" bg="dawn" height={540} />
+
+### Disabled and read-only
+
+`readOnly`는 달력을 열어볼 수는 있지만 바꿀 수 없고 폼과 함께 보내집니다. `disabled`는 열리지 않고 폼에서도 빠집니다.
+
+<Example name="date-field/states" bg="dawn" height={500} />
+
+### Form
+
+`name`을 주면 고른 날짜가 `2026-05-14` 모양으로 폼에 담깁니다. 기간은 같은 이름으로 두 번 담기고 앞의 것이 첫날입니다. 폼을 되돌리면(`reset`) `defaultValue`로 돌아갑니다.
+
+<Example name="date-field/form" bg="dawn" height={600} />
+
+## Guidelines
+
+### 외우는 날짜는 적게 하기
+
+생년월일은 달력에서 찾는 것보다 여덟 자리 숫자로 적는 편이 빠릅니다. `TextField`에 `inputMode="numeric"`을 주고 "19950314"처럼 적는 본보기를 `description`에 남겨주세요.
+
+### 날짜가 아니라 할 일로 이름 짓기
+
+"날짜"보다 "떠나는 날", "받고 싶은 날"이 무엇을 골라야 하는지 분명합니다.
+
+## Props
+
+<Props of="DateFieldProps" />
+
+`ref`와 `id`는 누르는 버튼에 붙습니다. `className`과 `style`은 이름과 오류까지 감싸는 바깥 요소에 붙습니다.
+
+## Accessibility
+
+| 키 | 동작 |
+| --- | --- |
+| <kbd>Enter</kbd> <kbd>Space</kbd> <kbd>↓</kbd> <kbd>↑</kbd> | 달력을 열고 고른 날이나 오늘로 갑니다 |
+| <kbd>Esc</kbd> | 고르지 않고 닫습니다. 기간의 한쪽만 골랐다면 그것을 먼저 되돌립니다 |
+
+달력 안의 키는 [Calendar](#calendar--accessibility)와 같습니다.
+
+- 누르는 버튼은 `combobox`이고 달력은 `dialog`입니다. 이름, 설명, 오류를 필드에서 받아 읽습니다.
+- 닫으면 초점이 버튼으로 돌아옵니다.
+- `label` 없이 쓸 때는 `aria-label`이 꼭 필요합니다.
+
+## Specification
+
+<Spec recipe="date-field" />
+
+누르는 버튼의 클래스 이름은 [Select](#select--specification)의 `trigger`와 같고, 달력의 클래스 이름은 [Calendar](#calendar--specification)에 있습니다. 이름, 설명, 오류의 클래스 이름은 [Field](#field)에 있습니다.

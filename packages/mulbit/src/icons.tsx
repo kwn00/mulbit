@@ -32,6 +32,7 @@ export const ChevronRightIcon = /* @__PURE__ */ line("M9.5 6l6 6-6 6");
 export const ChevronLeftIcon = /* @__PURE__ */ line("M14.5 6l-6 6 6 6");
 export const ChevronUpDownIcon = /* @__PURE__ */ line("M8 9.5l4-4 4 4M8 14.5l4 4 4-4");
 export const ArrowLeftIcon = /* @__PURE__ */ line("M19 12H5M11 6l-6 6 6 6");
+export const CalendarIcon = /* @__PURE__ */ line("M7 5.500h10a3 3 0 0 1 3 3V17a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8.500a3 3 0 0 1 3-3zM8 3.500v4M16 3.500v4M4 11h16");
 export const SearchIcon = /* @__PURE__ */ line("M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8");
 /** A window with a column at its side. */
 export const SidebarIcon = /* @__PURE__ */ line("M7 4.5h10a3.500 3.500 0 0 1 3.500 3.500v8a3.500 3.500 0 0 1-3.500 3.500H7A3.500 3.500 0 0 1 3.500 16V8A3.500 3.500 0 0 1 7 4.500zM9.500 4.500v15");

@@ -1,0 +1,518 @@
+@layer theme, base;
+
+@layer components {
+  @layer mulbit-base, mulbit-glass;
+
+  @layer mulbit {
+    .mulbit-calendar__root {
+      gap: var(--mulbit-dimension-x1);
+      width: 100%;
+      max-width: calc(7 * max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)));
+      min-width: 0;
+      color: var(--mulbit-color-fg-neutral);
+      font-variant-numeric: tabular-nums;
+      flex-direction: column;
+      display: flex;
+    }
+
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-calendar__root {
+      color: var(--mulbit-color-fg-on-glass);
+    }
+
+    .mulbit-calendar__root[data-disabled] {
+      color: var(--mulbit-color-fg-disabled);
+    }
+
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-calendar__root[data-disabled] {
+      color: var(--mulbit-color-fg-on-glass-disabled);
+    }
+
+    .mulbit-calendar__header {
+      min-height: var(--mulbit-dimension-x11);
+      justify-content: space-between;
+      align-items: center;
+      display: flex;
+    }
+
+    .mulbit-calendar__title {
+      appearance: none;
+      font: inherit;
+      font-family: var(--mulbit-font-family-sans);
+      color: inherit;
+      text-align: start;
+      cursor: pointer;
+      outline-offset: 2px;
+      align-items: center;
+      gap: var(--mulbit-dimension-x1);
+      min-width: 0;
+      min-height: var(--mulbit-dimension-x11);
+      margin: 0;
+      padding: 0;
+      padding-inline: var(--mulbit-dimension-x2);
+      border-radius: var(--mulbit-radius-full);
+      font-size: var(--mulbit-font-size-t5);
+      line-height: var(--mulbit-line-height-t5);
+      font-weight: var(--mulbit-font-weight-bold);
+      background: none;
+      border: 0;
+      outline: 2px solid #0000;
+      margin-inline-start: calc(var(--mulbit-dimension-x2) * -1);
+      text-decoration: none;
+      display: flex;
+    }
+
+    .mulbit-calendar__title:focus-visible {
+      outline-color: var(--mulbit-color-stroke-focus-ring);
+      outline-width: 2px;
+      outline-style: solid;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-calendar__title {
+        outline-width: 0;
+      }
+
+      .mulbit-calendar__title:focus-visible {
+        outline-width: 2px;
+        outline-color: highlight;
+      }
+    }
+
+    .mulbit-calendar__title:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      cursor: not-allowed;
+    }
+
+    .mulbit-calendar__titleIcon {
+      width: var(--mulbit-dimension-x4);
+      height: var(--mulbit-dimension-x4);
+      color: var(--mulbit-color-fg-brand-contrast);
+      transition: rotate var(--mulbit-duration-morph) var(--mulbit-easing-liquid);
+      flex-shrink: 0;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+    }
+
+    .mulbit-calendar__titleIcon > svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    [dir="rtl"] .mulbit-calendar__titleIcon {
+      rotate: 180deg;
+    }
+
+    [aria-expanded="true"] > .mulbit-calendar__titleIcon {
+      rotate: 90deg;
+    }
+
+    [data-disabled] .mulbit-calendar__titleIcon {
+      color: inherit;
+    }
+
+    .mulbit-calendar__turns {
+      flex-shrink: 0;
+      display: flex;
+    }
+
+    .mulbit-calendar__turn {
+      appearance: none;
+      font: inherit;
+      font-family: var(--mulbit-font-family-sans);
+      color: var(--mulbit-color-fg-brand-contrast);
+      text-align: inherit;
+      cursor: pointer;
+      outline-offset: 2px;
+      width: var(--mulbit-dimension-x11);
+      height: var(--mulbit-dimension-x11);
+      border-radius: var(--mulbit-radius-full);
+      transition: scale var(--mulbit-duration-press) var(--mulbit-easing-standard), background-color var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      background: none;
+      border: 0;
+      outline: 2px solid #0000;
+      place-items: center;
+      margin: 0;
+      padding: 0;
+      text-decoration: none;
+      display: grid;
+    }
+
+    .mulbit-calendar__turn:focus-visible {
+      outline-color: var(--mulbit-color-stroke-focus-ring);
+      outline-width: 2px;
+      outline-style: solid;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-calendar__turn {
+        outline-width: 0;
+      }
+
+      .mulbit-calendar__turn:focus-visible {
+        outline-width: 2px;
+        outline-color: highlight;
+      }
+    }
+
+    .mulbit-calendar__turn > svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    [dir="rtl"] .mulbit-calendar__turn > svg {
+      transform: scaleX(-1);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .mulbit-calendar__turn:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+        background: var(--mulbit-color-bg-on-glass-weak);
+      }
+    }
+
+    .mulbit-calendar__turn:active:not([aria-disabled]) {
+      background: var(--mulbit-color-bg-on-glass-weak-pressed);
+      scale: var(--mulbit-scale-press-sink);
+    }
+
+    .mulbit-calendar__turn:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      color: var(--mulbit-color-fg-disabled);
+      cursor: not-allowed;
+    }
+
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-calendar__turn:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      color: var(--mulbit-color-fg-on-glass-disabled);
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-calendar__turn:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+        color: graytext;
+      }
+    }
+
+    .mulbit-calendar__body {
+      height: calc(max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)) + var(--mulbit-calendar-weeks) * (max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x0_5)));
+      transition: height var(--mulbit-duration-morph) var(--mulbit-easing-standard);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mulbit-calendar__body {
+        transition: none;
+      }
+    }
+
+    .mulbit-calendar__week {
+      grid-template-columns: repeat(7, minmax(0, max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5))));
+      display: grid;
+    }
+
+    .mulbit-calendar__weekday {
+      height: max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5));
+      font-size: var(--mulbit-font-size-t3);
+      line-height: var(--mulbit-line-height-t3);
+      font-weight: var(--mulbit-font-weight-medium);
+      color: var(--mulbit-color-fg-neutral-subtle);
+      place-items: center;
+      display: grid;
+    }
+
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-calendar__weekday {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    [data-disabled] .mulbit-calendar__weekday {
+      color: inherit;
+    }
+
+    .mulbit-calendar__weeks {
+      touch-action: pan-y;
+      --mulbit-calendar-side: 1;
+      transition: translate var(--mulbit-duration-morph) var(--mulbit-easing-enter), opacity var(--mulbit-duration-enter) var(--mulbit-easing-standard);
+    }
+
+    [dir="rtl"] .mulbit-calendar__weeks {
+      --mulbit-calendar-side: -1;
+    }
+
+    @starting-style {
+      .mulbit-calendar__weeks[data-turned] {
+        opacity: 0;
+        translate: calc(var(--mulbit-calendar-turned) * var(--mulbit-calendar-side) * 32px) 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      @starting-style {
+        .mulbit-calendar__weeks[data-turned] {
+          translate: none;
+        }
+      }
+    }
+
+    .mulbit-calendar__cell {
+      height: max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5));
+      margin-bottom: var(--mulbit-dimension-x0_5);
+      place-items: center;
+      display: grid;
+      position: relative;
+      container-type: inline-size;
+    }
+
+    .mulbit-calendar__cell[data-band]:before {
+      content: "";
+      height: min(100cqi, max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)));
+      background: var(--mulbit-color-bg-on-glass-weak);
+      margin: auto 0;
+      position: absolute;
+      inset-block: 0;
+      inset-inline: 0;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-calendar__cell[data-band]:before {
+        border-block: 1px solid highlight;
+      }
+    }
+
+    .mulbit-calendar__cell[data-band]:first-child:before {
+      border-start-start-radius: var(--mulbit-radius-full);
+      border-end-start-radius: var(--mulbit-radius-full);
+    }
+
+    .mulbit-calendar__cell[data-band]:last-child:before {
+      border-start-end-radius: var(--mulbit-radius-full);
+      border-end-end-radius: var(--mulbit-radius-full);
+    }
+
+    .mulbit-calendar__cell[data-band="start"]:before {
+      inset-inline-start: 50%;
+    }
+
+    .mulbit-calendar__cell[data-band="end"]:before {
+      inset-inline-end: 50%;
+    }
+
+    .mulbit-calendar__day {
+      appearance: none;
+      font: inherit;
+      font-family: var(--mulbit-font-family-sans);
+      color: inherit;
+      text-align: inherit;
+      cursor: pointer;
+      outline-offset: 0;
+      z-index: 1;
+      width: min(100%, max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)));
+      aspect-ratio: 1;
+      border-radius: var(--mulbit-radius-full);
+      font-size: var(--mulbit-font-size-t6);
+      line-height: var(--mulbit-line-height-t6);
+      font-weight: var(--mulbit-font-weight-regular);
+      -webkit-user-select: none;
+      user-select: none;
+      transition: scale var(--mulbit-duration-press) var(--mulbit-easing-standard), background-color var(--mulbit-duration-color) var(--mulbit-easing-standard), color var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      background: none;
+      border: 0;
+      outline: 2px solid #0000;
+      place-items: center;
+      margin: 0;
+      padding: 0;
+      text-decoration: none;
+      display: grid;
+      position: static;
+    }
+
+    .mulbit-calendar__day:focus-visible {
+      outline-color: var(--mulbit-color-stroke-focus-ring);
+      outline-width: 2px;
+      outline-style: solid;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-calendar__day {
+        outline-width: 0;
+      }
+
+      .mulbit-calendar__day:focus-visible {
+        outline-width: 2px;
+        outline-color: highlight;
+      }
+    }
+
+    .mulbit-calendar__day:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .mulbit-calendar__day:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+        background: var(--mulbit-color-bg-on-glass-weak);
+      }
+    }
+
+    .mulbit-calendar__day:active:not(:disabled, [aria-disabled]) {
+      scale: var(--mulbit-scale-press-sink);
+    }
+
+    .mulbit-calendar__day:is([aria-disabled], [data-beyond]) {
+      color: var(--mulbit-color-fg-disabled);
+    }
+
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-calendar__day:is([aria-disabled], [data-beyond]) {
+      color: var(--mulbit-color-fg-on-glass-disabled);
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-calendar__day:is([aria-disabled], [data-beyond]) {
+        color: graytext;
+      }
+    }
+
+    .mulbit-calendar__day[aria-disabled] {
+      cursor: not-allowed;
+    }
+
+    .mulbit-calendar__day[aria-current="date"]:not([aria-disabled], [data-beyond], :disabled) {
+      color: var(--mulbit-color-fg-brand-contrast);
+      font-weight: var(--mulbit-font-weight-semibold);
+    }
+
+    .mulbit-calendar__day[aria-current="date"] {
+      background-image: radial-gradient(circle, currentColor 2px, #0000 2.5px);
+      background-position: 50% calc(100% - 4px);
+      background-repeat: no-repeat;
+      background-size: 6px 6px;
+    }
+
+    .mulbit-calendar__day[data-selected] {
+      color: var(--mulbit-color-fg-on-brand-solid);
+      background-color: var(--mulbit-color-bg-brand-solid);
+      font-weight: var(--mulbit-font-weight-semibold);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .mulbit-calendar__day[data-selected]:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+        background-color: var(--mulbit-color-bg-brand-solid-pressed);
+      }
+    }
+
+    .mulbit-calendar__day[data-selected]:not([aria-disabled], :disabled) {
+      color: var(--mulbit-color-fg-on-brand-solid);
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-calendar__day[data-selected] {
+        color: highlighttext;
+        forced-color-adjust: none;
+        background-color: highlight;
+      }
+    }
+
+    .mulbit-calendar__day:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      cursor: not-allowed;
+    }
+
+    .mulbit-calendar__day:disabled[data-selected] {
+      color: var(--mulbit-color-fg-neutral-inverted);
+      background-color: var(--mulbit-color-fg-disabled);
+    }
+
+    .mulbit-calendar__wheels {
+      grid-template-columns: 1fr 1fr;
+      height: 100%;
+      display: grid;
+      position: relative;
+    }
+
+    .mulbit-calendar__wheels:before {
+      content: "";
+      inset-inline: 0;
+      height: max(var(--mulbit-dimension-x10), calc(var(--mulbit-line-height-t6) * 1.5));
+      margin-top: calc(max(var(--mulbit-dimension-x10), calc(var(--mulbit-line-height-t6) * 1.5)) / -2);
+      border-radius: var(--mulbit-radius-full);
+      background: var(--mulbit-color-bg-on-glass-weak);
+      position: absolute;
+      top: 50%;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-calendar__wheels:before {
+        border: 1px solid highlight;
+      }
+    }
+
+    .mulbit-calendar__wheel {
+      outline-offset: -2px;
+      height: calc(max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)) + var(--mulbit-calendar-weeks) * (max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x0_5)));
+      padding-block: calc((max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)) + var(--mulbit-calendar-weeks) * (max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x0_5)) - max(var(--mulbit-dimension-x10), calc(var(--mulbit-line-height-t6) * 1.5))) / 2);
+      border-radius: var(--mulbit-radius-r4);
+      overscroll-behavior: contain;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+      outline: 2px solid #0000;
+      position: relative;
+      overflow-y: auto;
+      -webkit-mask: linear-gradient(#0000, #000 40% 60%, #0000);
+      mask: linear-gradient(#0000, #000 40% 60%, #0000);
+    }
+
+    .mulbit-calendar__wheel:focus-visible {
+      -webkit-mask: none;
+      mask: none;
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-calendar__wheel {
+        outline-width: 0;
+      }
+
+      .mulbit-calendar__wheel:focus-visible {
+        outline-width: 2px;
+        outline-color: highlight;
+      }
+    }
+
+    .mulbit-calendar__wheel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mulbit-calendar__option {
+      height: max(var(--mulbit-dimension-x10), calc(var(--mulbit-line-height-t6) * 1.5));
+      scroll-snap-align: center;
+      font-size: var(--mulbit-font-size-t6);
+      line-height: var(--mulbit-line-height-t6);
+      font-weight: var(--mulbit-font-weight-regular);
+      color: var(--mulbit-color-fg-neutral-subtle);
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      place-items: center;
+      display: grid;
+    }
+
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-calendar__option {
+      color: var(--mulbit-color-fg-on-glass-muted);
+    }
+
+    .mulbit-calendar__option[aria-selected="true"] {
+      color: var(--mulbit-color-fg-neutral);
+      font-weight: var(--mulbit-font-weight-semibold);
+    }
+
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-calendar__option[aria-selected="true"] {
+      color: var(--mulbit-color-fg-on-glass);
+    }
+
+    .mulbit-calendar__option:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      color: var(--mulbit-color-fg-disabled);
+      cursor: not-allowed;
+    }
+
+    :is(.mulbit-glass, .mulbit-on-glass) .mulbit-calendar__option:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      color: var(--mulbit-color-fg-on-glass-disabled);
+    }
+  }
+}
+
+@layer utilities;

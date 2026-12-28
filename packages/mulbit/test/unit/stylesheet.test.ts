@@ -45,7 +45,7 @@ it("greys out words on glass in a way that is seen on any glass", () => {
 it("stays small enough to load on a phone", () => {
   // As it is sent. What gzip makes of it differs by some bytes from one zlib to the next, and few servers still use it.
   const sent = (...files: string[]) => brotliCompressSync(files.map(css).join("")).length / 1024;
-  expect(sent("styles.min.css")).toBeLessThan(33);
+  expect(sent("styles.min.css")).toBeLessThan(34);
   // Whoever takes only what they need gets away with much less.
   expect(sent("base.css", "recipes/glass.css", "recipes/action-button.css")).toBeLessThan(9);
 });

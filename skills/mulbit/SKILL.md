@@ -46,7 +46,8 @@ This skill may be newer than the package. When something named here is missing f
 | On or off, at once | `Switch` | `Checkbox` |
 | On or off, saved with a form | `Checkbox` | `Switch` |
 | Several of a few, under one name | `CheckboxGroup` | `Checkbox`es in a `Field` |
-| An input this system does not have, such as a date | `Field` with `FieldControl render={<input type="date" />}` | a bare `<input>` |
+| A day or a range of days (`"2026-05-14"`, not a `Date`) | `DateField`; `Calendar` where it is what the page is about | `<input type="date">` |
+| An input this system does not have, such as a time | `Field` with `FieldControl render={<input type="time" />}` | a bare `<input>` |
 | A mark like "saved" or "following" | `ToggleButton` | `Switch` |
 | One of 2 to 5, always visible, changes a view | `SegmentedControl` | `RadioGroup` |
 | One of a few in a form, with explanations | `RadioGroup` | `SegmentedControl` |
