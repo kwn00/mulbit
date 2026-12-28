@@ -39,6 +39,8 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
   return (
     <Classes.Provider value={classes}>
       <RadioGroup<string | null>
+        // A sheet around it leaves a finger that goes to the side alone.
+        data-base-ui-swipe-ignore="x"
         {...(rest as RadioGroup.Props<string | null>)}
         ref={useMergedRefs<HTMLDivElement>(node, ref, mark)}
         className={withClass(classes.root, className)}

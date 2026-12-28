@@ -12,5 +12,5 @@ SnackbarPromiseOptions:
   error: 실패했을 때의 내용. 오류를 받아 내용을 돌려주는 함수도 됩니다.
 SnackbarRegionProps:
   max: 한 번에 보이는 개수. 넘치면 오래된 것부터 숨깁니다.
-  offset: '가장자리에서 더 띄울 거리. px 숫자나 CSS 길이입니다. 화면 아래에 고정된 Bottom Navigation 위에는 저절로 뜨므로, 직접 만든 바가 있을 때만 지정합니다.'
+  offset: '가장자리에서 더 띄울 거리. px 숫자나 CSS 길이입니다. 화면 아래에 고정된 Bottom Navigation 위에는 저절로 뜨므로, 직접 만든 바나 Floating Action Button이 있을 때만 지정합니다.'
   placement: 화면의 위와 아래 중 어디에 띄울지

@@ -1,9 +1,13 @@
 import { vars } from "../../generated/vars.ts";
 import type { StyleObject } from "../../recipe/define.ts";
-import { PLAIN, PLAIN_SETTING } from "./plain.ts";
+import { PLAIN, PLAIN_SETTING, whenContrast } from "./plain.ts";
 
-const { material, duration, easing, radius } = vars;
+const { color, material, duration, easing, radius } = vars;
 const { drop } = material;
+
+const EDGE = `inset 0 0 0 1px ${color.fg.onGlass}`;
+/** The edge of a track for readers who want more contrast: it is nearly as pale as the page. `dropFill` has it for the thumb. */
+export const edged: StyleObject = whenContrast({ boxShadow: EDGE });
 
 const drawn: StyleObject = { content: '""', position: "absolute", inset: 0, borderRadius: "inherit", pointerEvents: "none" };
 
@@ -15,6 +19,7 @@ export const dropFill: StyleObject = {
   borderRadius: radius.full,
   background: drop.fill,
   boxShadow: drop.shadow,
+  ...whenContrast({ boxShadow: `${EDGE}, ${drop.shadow}` }),
   transform: "var(--mulbit-drop-fill, none)",
   opacity: "var(--mulbit-drop-veil, 1)",
 };

@@ -19,6 +19,7 @@ import { CloseIcon } from "../../icons.tsx";
 import { useLabels } from "../../labels.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
+import { detailsOf } from "../../utils/event-details.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
 import { useSoftEdges } from "../../utils/use-soft-edges.ts";
@@ -112,20 +113,6 @@ export const BottomSheetClose = Drawer.Close;
 const DRAG = 6;
 /** How long after a release its click can come, in ms. */
 const CLICK = 500;
-
-/** The same shape as what Base UI gives with a change of its own. */
-function detailsOf(event: Event): SnapDetails {
-  const details = {
-    reason: "none",
-    event,
-    trigger: undefined,
-    isCanceled: false,
-    isPropagationAllowed: false,
-    cancel: () => void (details.isCanceled = true),
-    allowPropagation: () => void (details.isPropagationAllowed = true),
-  };
-  return details as SnapDetails;
-}
 
 /**
  * The bar at the top. Dragging works on the whole sheet, so without snap points it only shows that it can

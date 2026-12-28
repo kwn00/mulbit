@@ -1,6 +1,10 @@
 import { ActionButton } from "../../../src/components/action-button/index.ts";
 import { AlertDialog } from "../../../src/components/alert-dialog/index.ts";
 import { BottomSheet } from "../../../src/components/bottom-sheet/index.ts";
+import { SegmentedControl, SegmentedControlItem } from "../../../src/components/segmented-control/index.ts";
+import { Slider } from "../../../src/components/slider/index.ts";
+import { Switch } from "../../../src/components/switch/index.ts";
+import { Tabs } from "../../../src/components/tabs/index.ts";
 import { TextField } from "../../../src/components/text-field/index.ts";
 
 /** `&open=snap` opens one of them at once. */
@@ -74,6 +78,29 @@ export default function Scene() {
             </AlertDialog.Root>
             <BottomSheet.Close render={<ActionButton size="large">저장</ActionButton>} />
           </BottomSheet.Footer>
+        </BottomSheet.Content>
+      </BottomSheet.Root>
+      <BottomSheet.Root defaultOpen={first === "controls"}>
+        {opener("소리")}
+        <BottomSheet.Content title="소리">
+          <BottomSheet.Body>
+            <div style={{ display: "grid", gap: 24 }}>
+              <Slider label="크기" defaultValue={30} showValue />
+              <Switch label="빗소리 섞기" />
+              <SegmentedControl aria-label="음색" defaultValue="a">
+                <SegmentedControlItem value="a">맑게</SegmentedControlItem>
+                <SegmentedControlItem value="b">깊게</SegmentedControlItem>
+                <SegmentedControlItem value="c">고르게</SegmentedControlItem>
+              </SegmentedControl>
+              <Tabs.Root defaultValue="a">
+                <Tabs.List variant="pill" aria-label="들을 곳">
+                  <Tabs.Trigger value="a">거실</Tabs.Trigger>
+                  <Tabs.Trigger value="b">침실</Tabs.Trigger>
+                  <Tabs.Trigger value="c">부엌</Tabs.Trigger>
+                </Tabs.List>
+              </Tabs.Root>
+            </div>
+          </BottomSheet.Body>
         </BottomSheet.Content>
       </BottomSheet.Root>
       <BottomSheet.Root defaultOpen={first === "nested"}>

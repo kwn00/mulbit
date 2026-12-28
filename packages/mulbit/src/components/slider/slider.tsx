@@ -10,6 +10,7 @@ import { tenSteps } from "../../utils/steps.ts";
 import { Field, type FieldProps, splitFieldProps, warnWithoutName } from "../field/field.tsx";
 import { useFieldValue } from "../field/use-field-value.ts";
 import { useSliderDrops } from "./use-slider-drops.ts";
+import { useSliderTouch } from "./use-slider-touch.ts";
 
 /** One value, or the lower and the upper end of a range. */
 export type SliderValue = number | readonly [number, number];
@@ -90,7 +91,16 @@ export const Slider = forwardRef(function Slider(
   const current = !empty ? given : range ? ([min, min] as const) : min;
   const stepped = (max - min) / step <= CONTINUOUS;
   const values = Array.isArray(current) ? (current as readonly number[]) : [current as number];
-  const drops = useSliderDrops(values.map((value) => Math.min(1, Math.max(0, (value - min) / (max - min)))), stepped);
+  const [drops, letGo] = useSliderDrops(values.map((value) => Math.min(1, Math.max(0, (value - min) / (max - min)))), stepped);
+  const { ref: touch, ...told } = useSliderTouch({
+    value: current,
+    change(next, details) {
+      (onValueChange as BaseSlider.Root.Props["onValueChange"])?.(next, details);
+      if (!details.isCanceled) setCurrent(next as SliderValue);
+    },
+    commit: onValueCommitted as BaseSlider.Root.Props["onValueCommitted"],
+    letGo,
+  });
   const name = ariaLabel ?? (typeof label === "string" ? label : undefined);
   const at = (value: number) => `${((value - min) / (max - min)) * 100}%`;
   const readOut = (written: string, value: number) => {
@@ -112,11 +122,7 @@ export const Slider = forwardRef(function Slider(
         largeStep={largeStep}
         disabled={empty}
         value={current}
-        onValueChange={(next, details) => {
-          (onValueChange as BaseSlider.Root.Props["onValueChange"])?.(next, details);
-          if (!details.isCanceled) setCurrent(next as SliderValue);
-        }}
-        onValueCommitted={onValueCommitted as BaseSlider.Root.Props["onValueCommitted"]}
+        {...told}
         aria-label={range ? ariaLabel : undefined}
         className={classes.root}
       >
@@ -125,7 +131,8 @@ export const Slider = forwardRef(function Slider(
             {(written, values) => written.map((each, index) => readOut(each, values[index]!)).join(" – ")}
           </BaseSlider.Value>
         )}
-        <BaseSlider.Control ref={useMergedRefs(node, ref, drops as Ref<HTMLDivElement>)} className={classes.control}>
+        {/* A sheet around it leaves a finger that goes to the side alone. */}
+        <BaseSlider.Control ref={useMergedRefs<HTMLDivElement>(node, ref, drops, touch)} className={classes.control} data-base-ui-swipe-ignore="x">
           <BaseSlider.Track className={classes.track}>
             {/* Under the coloured part, which covers those that are reached. */}
             {marks?.map((mark) => (
