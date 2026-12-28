@@ -21,6 +21,27 @@ export function overGlass(popup: HTMLElement | null, placing: Placing, distance:
   return opener && isGlass(opener) ? over(placing) : distance;
 }
 
+/** What is nearer than this to what it was has not changed, in px. */
+const STILL = 0.5;
+/**
+ * The box of an opener at rest, and the very same one until it moves. While glass is still swinging it is worked out
+ * anew in every frame and is never quite the same number, by which a menu that has as little room on one side as on
+ * the other would go from side to side. Which side that is hangs on the middle alone, and that is right from the first
+ * frame, while the size can still be some px off in WebKit. In 128ths of a px nothing is lost when it is added up.
+ */
+function steadyBox(opener: Element): () => DOMRect {
+  let held: number[] | undefined;
+  return () => {
+    const { left, top, width, height } = boxAtRest(opener);
+    held = [left + width / 2, top + height / 2, width, height].map((now, i) => {
+      const last = held?.[i];
+      return last !== undefined && Math.abs(now - last) < STILL ? last : Math.round(now * 128) / 128;
+    });
+    const [x, y, wide, high] = held as [number, number, number, number];
+    return new DOMRect(x - wide / 2, y - high / 2, wide, high);
+  };
+}
+
 /**
  * What a popup is placed by: the box its opener has at rest. Glass swells under a finger and is still swinging back
  * when its menu opens, which would lie beside it then, and jump as soon as somebody looked again.
@@ -40,7 +61,7 @@ export function useAnchor(): { anchor: { contextElement: Element; getBoundingCli
     turns.observe(popup.getRootNode(), { subtree: true, attributes: true, attributeFilter: ["aria-controls"] });
     off.current = () => turns.disconnect();
   }, []);
-  const anchor = useMemo(() => opener && { contextElement: opener, getBoundingClientRect: () => boxAtRest(opener) }, [opener]);
+  const anchor = useMemo(() => opener && { contextElement: opener, getBoundingClientRect: steadyBox(opener) }, [opener]);
   return { anchor, anchorRef };
 }
 

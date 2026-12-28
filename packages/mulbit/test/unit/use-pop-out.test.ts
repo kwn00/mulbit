@@ -219,3 +219,22 @@ it("places a popup by its button at rest, and not as it is under the finger", as
   });
   expect(result.current.anchor?.contextElement).toBe(other);
 });
+
+it("keeps a popup where it is while its button is almost still", () => {
+  const { opener, pane } = scene({ button: [100, 20, 44, 44], popup: [100, 20, 250, 180] });
+  let [left, width] = [134.9375, 105.125];
+  restsAt(opener, () => ({ left, top: 20, right: left + width, bottom: 72 }));
+  const { result } = renderHook(useAnchor);
+  act(() => result.current.anchorRef(pane));
+  const box = () => result.current.anchor!.getBoundingClientRect();
+  expect(box()).toMatchObject({ left: 134.9375, width: 105.125 });
+  // As it is worked out in the frames of a swing. A menu that fits on neither side would change sides with it.
+  for (left of [134.93751, 134.93749, 135.2]) expect(box()).toMatchObject({ left: 134.9375, width: 105.125 });
+  // Still out by some px in its size, but not in its middle.
+  [left, width] = [133.4374, 108.125];
+  expect(box()).toMatchObject({ left: 133.4375, width: 108.125 });
+  // What moves the button itself takes the popup along, however slowly.
+  for (left of [133.8, 134.1]) box();
+  expect(box().left).toBeCloseTo(134.1, 1);
+  restsAt(opener);
+});
