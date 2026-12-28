@@ -28,12 +28,14 @@ export const centred: StyleObject = {
   "&[hidden]": { display: "none" },
 };
 
+/** Of a short row not much more would be left to see. */
+const soft = (side: "left" | "right") => `min(var(--mulbit-fade-${side}, 0px), 25%)`;
 /**
  * What goes on beyond an end of a row that scrolls sideways fades out there, with `useOverflowFade`. Not for a row
  * with glass in it, which the mask would cut off from the page.
  */
 export const softSides: StyleObject = {
-  mask: "linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent)",
+  mask: `linear-gradient(to right, transparent, #000 ${soft("left")}, #000 calc(100% - ${soft("right")}), transparent)`,
 };
 
 /**

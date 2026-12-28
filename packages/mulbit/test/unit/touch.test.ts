@@ -300,6 +300,25 @@ it("does not come along while something in it is dragged", () => {
   expect(last(moves[0]!.frames)[0]).toBe(0);
 });
 
+it("does not come along with a finger that scrolls what is in it to the side", () => {
+  const bar = pane({ x: 300, y: 0, width: 200, height: 44 }, { tag: "div" });
+  const row = put({ x: 300, y: 0, width: 200, height: 44 }, "div", bar);
+  const drawn = () => {
+    moves.length = 0;
+    fireEvent.pointerDown(row, { pointerType: "touch", isPrimary: true, clientX: 320, clientY: 20 });
+    fireEvent.pointerMove(row, { pointerType: "touch", isPrimary: true, clientX: 380, clientY: 20 });
+    vi.advanceTimersByTime(20);
+    const count = moves.length;
+    fireEvent.pointerUp(row);
+    vi.advanceTimersByTime(1000);
+    return count;
+  };
+  // The press itself is one.
+  expect(drawn()).toBe(2);
+  row.setAttribute("data-overflowing", "");
+  expect(drawn()).toBe(1);
+});
+
 it("goes on when the pane turns into another material while it is pressed", async () => {
   const button = pane({ x: 400, y: 100, width: 44, height: 44 });
   fireEvent.pointerDown(button);

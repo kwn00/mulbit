@@ -7,9 +7,10 @@ const FADE = 24;
 
 /**
  * For the `softSides` style: keeps how much of a row lies beyond either end, up to 24px, in `--mulbit-fade-left`
- * and `-right`. `data-overflowing` says that something does.
+ * and `-right`. `data-overflowing` says that something does. `fit` is called before that whenever there is another size,
+ * and may change those of the items. It has to stay the same function.
  */
-export function useOverflowFade(): RefCallback<HTMLElement> {
+export function useOverflowFade(fit?: (row: HTMLElement, items: HTMLElement[]) => void): RefCallback<HTMLElement> {
   const attach = useCallback((row: HTMLElement) => {
     if (typeof ResizeObserver === "undefined") return;
     const itemsOf = () => (Array.from(row.children) as HTMLElement[]).filter((child) => !child.hasAttribute("aria-hidden"));
@@ -22,14 +23,23 @@ export function useOverflowFade(): RefCallback<HTMLElement> {
       const beyond = items.length ? end - start + parseFloat(paddingLeft) + parseFloat(paddingRight) - row.clientWidth : 0;
       // From right to left it scrolls from 0 down.
       const left = direction === "rtl" ? beyond + row.scrollLeft : row.scrollLeft;
-      const overflows = beyond > 1;
+      // All of these are whole px, which together can be some 2px off. A box that is not drawn as one has no width.
+      const overflows = beyond > 2 && row.clientWidth > 0;
       const set = (side: string, value: number) =>
         row.style.setProperty(`--mulbit-fade-${side}`, `${overflows ? Math.min(FADE, Math.max(0, Math.round(value))) : 0}px`);
       row.toggleAttribute("data-overflowing", overflows);
       set("left", left);
       set("right", beyond - left);
     };
-    const sizes = new ResizeObserver(measure);
+    const fitted = () => {
+      fit?.(row, itemsOf());
+      measure();
+    };
+    const sizes = new ResizeObserver((entries) => {
+      // Items that are changed while the row itself was not are an error to the browser in this moment.
+      if (!fit || entries.some(({ target }) => target === row)) fitted();
+      else requestAnimationFrame(fitted);
+    });
     const watch = () => {
       sizes.observe(row);
       for (const item of itemsOf()) sizes.observe(item);
@@ -38,16 +48,16 @@ export function useOverflowFade(): RefCallback<HTMLElement> {
     // One that comes or goes changes neither the size of the row nor that of the others.
     const changes = new MutationObserver(() => {
       watch();
-      measure();
+      fitted();
     });
     changes.observe(row, { childList: true });
     row.addEventListener("scroll", measure, { passive: true });
-    measure();
+    fitted();
     return () => {
       sizes.disconnect();
       changes.disconnect();
       row.removeEventListener("scroll", measure);
     };
-  }, []);
+  }, [fit]);
   return useAttached(attach);
 }

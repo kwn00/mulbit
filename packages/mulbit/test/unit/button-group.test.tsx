@@ -1,8 +1,9 @@
 import { Toggle } from "@base-ui/react/toggle";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ButtonGroup, ButtonGroupItem, ButtonGroupSeparator, Toolbar, ToolbarButton, ToolbarSpacer } from "../../src/components/button-group/index.ts";
+import { Menu } from "../../src/components/menu/index.ts";
 import { expectAccessible } from "./a11y.ts";
 
 const button = (name: string) => screen.getByRole("button", { name });
@@ -177,6 +178,141 @@ it("shares a toolbar with other groups and buttons, all of them one tab stop", a
   await userEvent.tab();
   expect(button("다음")).toHaveFocus();
   await expectAccessible();
+});
+
+it("keeps the items of a toolbar in a box of their own that can scroll, and what the page says on the pane", async () => {
+  const pane = { current: null as HTMLDivElement | null };
+  render(
+    <>
+      <Toolbar aria-label="편집">
+        <ButtonGroup ref={pane} aria-label="파일" className="mine" style={{ gap: 6 }}>
+          <ButtonGroupItem className="item">공유</ButtonGroupItem>
+        </ButtonGroup>
+      </Toolbar>
+      <ButtonGroup aria-label="혼자">
+        <ButtonGroupItem>복사</ButtonGroupItem>
+      </ButtonGroup>
+    </>,
+  );
+  const group = screen.getByRole("group", { name: "파일" });
+  expect(pane.current).toBe(group);
+  expect(group).toHaveClass("mine", "mulbit-glass--material_regular");
+  expect(group).toHaveStyle({ gap: "6px" });
+  const row = group.firstElementChild!;
+  expect(row).toHaveClass("mulbit-button-group__items");
+  expect(row).not.toHaveClass("mulbit-glass");
+  expect(button("공유").parentElement).toBe(row);
+  expect(button("공유")).toHaveClass("item");
+  // A sheet around it leaves a finger that scrolls it alone, and the tab key goes past it to the items.
+  expect(row).toHaveAttribute("data-base-ui-swipe-ignore", "x");
+  await userEvent.tab();
+  expect(button("공유")).toHaveFocus();
+  await userEvent.tab();
+  expect(button("복사")).toHaveFocus();
+  expect(button("복사").parentElement).toBe(screen.getByRole("toolbar", { name: "혼자" }));
+});
+
+describe("with less room than its icons need", () => {
+  /** The room there is in a group, and how wide its icons get in it. */
+  let room = 200;
+  const wide = (node: HTMLElement) => {
+    if (node.getAttribute("role") === "separator") return 1;
+    if (node.matches("[class*=iconOnly]")) return Number.parseFloat(node.parentElement!.style.getPropertyValue("--mulbit-button-group-least")) || 28;
+    return 60;
+  };
+  const from = (node: HTMLElement): number => {
+    const before = node.previousElementSibling as HTMLElement | null;
+    return before ? from(before) + wide(before) + 2 : 4;
+  };
+  const inGroup = (node: HTMLElement) => !!node.parentElement?.matches("[class*=__items]");
+  beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return inGroup(this) ? wide(this) : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (this: HTMLElement) {
+      return inGroup(this) ? from(this) : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return this.matches("[class*=__items]") ? room : 0;
+    });
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const Tools = ({ count = 5, orientation }: { count?: number; orientation?: "vertical" }) => (
+    <Toolbar aria-label="편집" orientation={orientation}>
+      <ButtonGroup aria-label="도구">
+        {Array.from({ length: count }, (_, i) => (
+          <ButtonGroupItem key={i} icon={<svg />} aria-label={`${i + 1}`} />
+        ))}
+      </ButtonGroup>
+    </Toolbar>
+  );
+  const row = () => screen.getByRole("group").firstElementChild as HTMLElement;
+  const least = () => row().style.getPropertyValue("--mulbit-button-group-least");
+
+  it("scrolls, and stops to when all of them fit", async () => {
+    room = 100;
+    const { rerender } = render(<Tools />);
+    expect(row()).toHaveAttribute("data-overflowing");
+    expect(row().style.getPropertyValue("--mulbit-fade-right")).toBe("24px");
+    rerender(<Tools count={3} />);
+    await waitFor(() => expect(row()).not.toHaveAttribute("data-overflowing"));
+    expect(row().style.getPropertyValue("--mulbit-fade-right")).toBe("0px");
+    expect(least()).toBe("");
+  });
+
+  // At 28px the end is near the middle of the third one, just after its beginning, and just after its end.
+  it.each([
+    [76, ""],
+    [66, "37px"],
+    [92, "32px"],
+  ])("in %ipx its icons go apart until the last one in sight is cut through the middle", (width, expected) => {
+    room = width;
+    render(<Tools />);
+    expect(least()).toBe(expected);
+    const last = [...row().children].find((each) => from(each as HTMLElement) + wide(each as HTMLElement) > room) as HTMLElement;
+    const share = (room - from(last)) / wide(last);
+    expect(share).toBeGreaterThan(0.3);
+    expect(share).toBeLessThan(0.7);
+  });
+
+  it("leaves a group that stands as it is", () => {
+    // Its box is not drawn as one then.
+    room = 0;
+    render(<Tools orientation="vertical" />);
+    expect(row()).not.toHaveAttribute("data-overflowing");
+    expect(least()).toBe("");
+  });
+
+  it("brings what the keyboard goes to out of the soft side, and nothing for what is drawn elsewhere", async () => {
+    room = 100;
+    render(
+      <Toolbar aria-label="편집">
+        <ButtonGroup aria-label="도구">
+          <ButtonGroupItem icon={<svg />} aria-label="1" />
+          <Menu.Root>
+            <Menu.Trigger render={<ButtonGroupItem icon={<svg />} aria-label="더 보기" />} />
+            <Menu.Content>
+              <Menu.Item>복사</Menu.Item>
+            </Menu.Content>
+          </Menu.Root>
+        </ButtonGroup>
+      </Toolbar>,
+    );
+    const box = (left: number, width: number) => () => new DOMRect(left, 0, width, 36);
+    row().getBoundingClientRect = box(0, 100);
+    button("1").getBoundingClientRect = box(-20, 28);
+    button("더 보기").getBoundingClientRect = box(90, 28);
+    await userEvent.tab();
+    expect(row().scrollLeft).toBe(-44);
+    await userEvent.keyboard("{ArrowRight}");
+    expect(row().scrollLeft).toBe(-2);
+    await userEvent.keyboard("{Enter}");
+    const item = await screen.findByRole("menuitem");
+    item.getBoundingClientRect = box(900, 100);
+    fireEvent.focus(item);
+    expect(row().scrollLeft).toBe(-2);
+  });
 });
 
 it("is off as a whole when the toolbar is", async () => {

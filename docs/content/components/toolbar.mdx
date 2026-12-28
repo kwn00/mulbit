@@ -54,6 +54,19 @@ import { ButtonGroup, ButtonGroupItem, Toolbar, ToolbarButton, ToolbarSpacer } f
 
 <Example name="toolbar/menu" bg="dusk" height={320} />
 
+### Little room
+
+자리가 모자라면 라벨은 그대로 두고 아이콘 묶음이 자리를 내줍니다. 줄어드는 차례는 다음과 같습니다.
+
+1. `ToolbarSpacer`의 빈자리가 없어집니다.
+2. 아이콘 사이가 좁아집니다. 아이콘 버튼의 너비는 28px 아래로 줄지 않습니다.
+3. 묶음이 버튼 한 개 반 너비까지 짧아지고, 버튼은 유리 안에서 옆으로 스크롤됩니다. 끝에 걸친 아이콘이 반쯤 잘려 보여서 더 있다는 것을 압니다. 라벨이 있는 묶음은 아이콘만 있는 묶음보다 나중에 짧아집니다.
+4. `ToolbarButton`의 긴 라벨이 잘립니다. "취소"나 "완료"처럼 두 글자인 라벨은 잘리지 않습니다.
+
+<Example name="toolbar/little-room" bg="mist" height={220} />
+
+아주 좁은 화면과 글자를 크게 쓰는 사용자를 위한 마지막 방법입니다. 버튼이 하나뿐인 묶음과 세로로 세운 막대는 스크롤되지 않습니다.
+
 ### Vertical
 
 `orientation="vertical"`로 세웁니다. 안에 있는 `ButtonGroup`도 함께 서므로 따로 정하지 않아도 됩니다. 지도나 캔버스의 옆에 붙일 때 내용을 덜 가립니다.
@@ -108,9 +121,7 @@ import { ButtonGroup, ButtonGroupItem, Toolbar, ToolbarButton, ToolbarSpacer } f
 
 ### 유리는 네 조각까지만 띄우기
 
-조각이 많아지면 사이로 보이는 내용이 잘게 끊기고, 좁은 화면에서는 버튼이 서로 붙습니다. 덜 쓰는 것부터 메뉴로 옮기세요.
-
-자리가 모자라면 `ButtonGroup`이 먼저 좁아져 아이콘 버튼 하나의 너비가 24px까지 줄어듭니다. 그래도 모자라면 글자 버튼의 라벨이 잘립니다. 맨 끝에 있는 중요한 버튼이 화면 밖으로 밀려나지 않게 하려는 것이므로, 라벨이 잘려 보인다면 조각을 줄이세요.
+조각이 많아지면 사이로 보이는 내용이 잘게 끊기고, 좁은 화면에서는 버튼이 서로 붙습니다. 많이 쓰는 휴대폰 너비에서 묶음이 이미 스크롤된다면 덜 쓰는 것부터 [메뉴](#toolbar--menu)로 옮기세요. 스크롤해야 나오는 버튼은 있는지도 모르고 지나치기 쉽지만, 메뉴에서는 이름을 읽고 찾을 수 있습니다.
 
 ## Toolbar vs. Button Group
 
@@ -142,7 +153,7 @@ import { ButtonGroup, ButtonGroupItem, Toolbar, ToolbarButton, ToolbarSpacer } f
 ## Accessibility
 
 - `toolbar` 역할입니다. 무엇에 쓰는 도구인지 `aria-label`로 이름을 붙이세요. 안에 있는 `ButtonGroup`은 `group`이 되므로 묶음마다 이름을 하나씩 더 줍니다.
-- <kbd>Tab</kbd>을 누르면 막대 전체에 한 번만 멈춥니다. 안에서는 <kbd>←</kbd> <kbd>→</kbd>로, 세로로 세웠다면 <kbd>↑</kbd> <kbd>↓</kbd>로 묶음을 넘어 옮깁니다. 끝에서 한 번 더 누르면 처음으로 돌아갑니다.
+- <kbd>Tab</kbd>을 누르면 막대 전체에 한 번만 멈춥니다. 안에서는 <kbd>←</kbd> <kbd>→</kbd>로, 세로로 세웠다면 <kbd>↑</kbd> <kbd>↓</kbd>로 묶음을 넘어 옮깁니다. 끝에서 한 번 더 누르면 처음으로 돌아갑니다. 좁아서 스크롤되는 묶음에서는 초점을 받은 버튼이 저절로 보이는 자리로 옵니다.
 - 아이콘만 있는 버튼에 `aria-label`이 없으면 개발 중에 콘솔로 알려줍니다.
 - 글을 오른쪽에서 왼쪽으로 읽는 화면에서는 순서가 저절로 뒤집힙니다. 방향키까지 맞추려면 `dir="rtl"`과 함께 [`DirectionProvider`](#sidebar--right-to-left)로 감싸세요.
 
