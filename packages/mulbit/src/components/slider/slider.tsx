@@ -1,7 +1,7 @@
 "use client";
 
 import { Slider as BaseSlider } from "@base-ui/react/slider";
-import { type CSSProperties, type ForwardedRef, forwardRef, type ReactElement, type ReactNode, type Ref, useRef } from "react";
+import { type ComponentProps, type CSSProperties, type ForwardedRef, forwardRef, type ReactElement, type ReactNode, type Ref, useRef } from "react";
 import { slider, type SliderVariants } from "../../generated/recipes/slider.ts";
 import { useLabels } from "../../labels.tsx";
 import { cx } from "../../utils/class-name.ts";
@@ -9,7 +9,7 @@ import { useMergedRefs } from "../../utils/refs.ts";
 import { tenSteps } from "../../utils/steps.ts";
 import { Field, type FieldProps, splitFieldProps, warnWithoutName } from "../field/field.tsx";
 import { useFieldValue } from "../field/use-field-value.ts";
-import { useSliderDrops } from "./use-slider-drops.ts";
+import { grabs, isBeside, useSliderDrops } from "./use-slider-drops.ts";
 import { useSliderTouch } from "./use-slider-touch.ts";
 
 /** One value, or the lower and the upper end of a range. */
@@ -65,9 +65,6 @@ export interface SliderProps<Value extends SliderValue = number>
   style?: CSSProperties | undefined;
 }
 
-/** From this many steps on a drag feels continuous. With fewer the thumb glides from one to the next. */
-const CONTINUOUS = 24;
-
 /** `ref` is the part that is pressed and dragged. */
 export const Slider = forwardRef(function Slider(
   { className, style, showValue, marks, ...props }: SliderProps<SliderValue>,
@@ -89,9 +86,10 @@ export const Slider = forwardRef(function Slider(
   const [given, setCurrent] = useFieldValue<SliderValue>(value, defaultValue ?? min, node);
   const range = Array.isArray(given);
   const current = !empty ? given : range ? ([min, min] as const) : min;
-  const stepped = (max - min) / step <= CONTINUOUS;
   const values = Array.isArray(current) ? (current as readonly number[]) : [current as number];
-  const [drops, letGo] = useSliderDrops(values.map((value) => Math.min(1, Math.max(0, (value - min) / (max - min)))), stepped);
+  const shares = values.map((value) => Math.min(1, Math.max(0, (value - min) / (max - min))));
+  const share = step / (max - min);
+  const [drawn, drops] = useSliderDrops({ values: shares, step: share, apart: share * (rest.minStepsBetweenValues ?? 0) });
   const { ref: touch, ...told } = useSliderTouch({
     value: current,
     change(next, details) {
@@ -99,8 +97,9 @@ export const Slider = forwardRef(function Slider(
       if (!details.isCanceled) setCurrent(next as SliderValue);
     },
     commit: onValueCommitted as BaseSlider.Root.Props["onValueCommitted"],
-    letGo,
+    drops,
   });
+  const pressed = useMergedRefs<HTMLDivElement>(node, ref, touch, drawn);
   const name = ariaLabel ?? (typeof label === "string" ? label : undefined);
   const at = (value: number) => `${((value - min) / (max - min)) * 100}%`;
   const readOut = (written: string, value: number) => {
@@ -112,8 +111,20 @@ export const Slider = forwardRef(function Slider(
     getAriaValueText: readOut,
     "aria-describedby": describedBy,
     "data-drop": "",
-    children: <span className={classes.lens} />,
-  };
+    // A sheet around it leaves a finger alone that goes to the side.
+    "data-base-ui-swipe-ignore": "x",
+    onPointerDown(event) {
+      if (!grabs(event, event.currentTarget)) event.preventBaseUIHandler();
+    },
+    children: (
+      <>
+        <span className={classes.lens} />
+        <span className={classes.reach} />
+      </>
+    ),
+  } satisfies ComponentProps<typeof BaseSlider.Thumb> & Record<`data-${string}`, string>;
+  /** How far the thumbs are from each other. What the upper one can be taken by lies over that of the lower, and ends in the middle. */
+  const between = { "--mulbit-slider-between": shares[1]! - shares[0]! || 1 } as CSSProperties;
   return (
     <Field {...fieldProps} className={cx(classes.field, className)} style={style} group>
       <BaseSlider.Root
@@ -131,37 +142,43 @@ export const Slider = forwardRef(function Slider(
             {(written, values) => written.map((each, index) => readOut(each, values[index]!)).join(" – ")}
           </BaseSlider.Value>
         )}
-        {/* A sheet around it leaves a finger that goes to the side alone. */}
-        <BaseSlider.Control ref={useMergedRefs<HTMLDivElement>(node, ref, drops, touch)} className={classes.control} data-base-ui-swipe-ignore="x">
-          <BaseSlider.Track className={classes.track}>
-            {/* Under the coloured part, which covers those that are reached. */}
-            {marks?.map((mark) => (
-              <span key={mark.value} className={classes.mark} style={{ insetInlineStart: at(mark.value) }} />
-            ))}
-            <BaseSlider.Indicator className={classes.range} data-range={range ? "" : undefined} data-slider-range="" />
-            {range ? (
-              [labels.minimum, labels.maximum].map((end, index) => (
-                <BaseSlider.Thumb key={end} {...thumb} index={index} aria-label={name ? `${name} ${end}` : end} />
-              ))
-            ) : (
-              <BaseSlider.Thumb {...thumb} aria-label={ariaLabel} />
-            )}
-          </BaseSlider.Track>
-          {marks?.some((mark) => mark.label) && (
-            <div className={classes.markLabels} aria-hidden>
-              {marks.map((mark) => (
-                <span
-                  key={mark.value}
-                  className={classes.markLabel}
-                  data-edge={mark.value <= min ? "start" : mark.value >= max ? "end" : undefined}
-                  style={mark.value > min && mark.value < max ? { insetInlineStart: at(mark.value) } : undefined}
-                >
-                  {mark.label}
-                </span>
-              ))}
+        <BaseSlider.Control
+          className={classes.control}
+          // Base UI must not hear of a finger beside the thumbs. It also listens to what it is given as the control, and
+          // that is the track: nothing of it but the thumbs can be touched.
+          render={({ ref: base, onPointerDown: press, ...control }) => (
+            <div {...control} ref={pressed} onPointerDown={(event) => isBeside(event) || press?.(event)}>
+              <BaseSlider.Track ref={base as Ref<HTMLDivElement>} className={classes.track}>
+                {/* Under the coloured part, which covers those that are reached. */}
+                {marks?.map((mark) => (
+                  <span key={mark.value} className={classes.mark} style={{ insetInlineStart: at(mark.value) }} />
+                ))}
+                <BaseSlider.Indicator className={classes.range} data-range={range ? "" : undefined} data-slider-range="" />
+                {range ? (
+                  [labels.minimum, labels.maximum].map((end, index) => (
+                    <BaseSlider.Thumb key={end} {...thumb} index={index} aria-label={name ? `${name} ${end}` : end} style={index ? between : undefined} />
+                  ))
+                ) : (
+                  <BaseSlider.Thumb {...thumb} aria-label={ariaLabel} />
+                )}
+              </BaseSlider.Track>
+              {marks?.some((mark) => mark.label) && (
+                <div className={classes.markLabels} aria-hidden>
+                  {marks.map((mark) => (
+                    <span
+                      key={mark.value}
+                      className={classes.markLabel}
+                      data-edge={mark.value <= min ? "start" : mark.value >= max ? "end" : undefined}
+                      style={mark.value > min && mark.value < max ? { insetInlineStart: at(mark.value) } : undefined}
+                    >
+                      {mark.label}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           )}
-        </BaseSlider.Control>
+        />
       </BaseSlider.Root>
     </Field>
   );

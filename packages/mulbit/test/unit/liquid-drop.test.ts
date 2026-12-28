@@ -56,6 +56,28 @@ it("swims to another place as a lens, a little past it, and comes to rest", () =
   expect(Math.min(...moved().map((frame) => frame.wide))).toBeLessThan(1);
 });
 
+it("goes on at its speed when it is let go with it, and no further than where it is put", () => {
+  const { drop, seen, moved } = dropped();
+  drop.place(0, false);
+  drop.hold();
+  for (let x = 8; x <= 80; x += 8) {
+    drop.place(x, false);
+    frames(1);
+  }
+  const from = moved().length;
+  drop.letGo(true);
+  drop.place(130, true);
+  // The page has it there already, and it is not seen there for a moment.
+  expect(moved().at(-1)!.x).toBeCloseTo(80);
+  frames();
+  const xs = moved().slice(from).map((frame) => frame.x);
+  expect(xs[1]! - xs[0]!).toBeGreaterThan(5);
+  expect(xs.every((x, i) => i === 0 || x >= xs[i - 1]!)).toBe(true);
+  expect(xs.at(-1)).toBeLessThanOrEqual(130);
+  expect(xs[24]).toBeGreaterThan(127);
+  expect(seen.at(-1)).toBeNull();
+});
+
 it("stays lifted while it is held, and asks for no frames while nothing moves", () => {
   const { drop, seen } = dropped();
   drop.place(0, false);

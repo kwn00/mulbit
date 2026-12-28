@@ -16,6 +16,8 @@ interface Spring {
 
 /** Of its own accord, to another place. */
 const TRAVEL: Spring = { speed: 15.5, damping: 0.8 };
+/** Let go with speed, to where that takes it. */
+const COAST: Spring = { speed: 15.5, damping: 1 };
 /** To the finger that has taken hold of it somewhere else. */
 const CATCH: Spring = { speed: 32, damping: 1 };
 const LIFT: Spring = { speed: 30, damping: 0.86 };
@@ -82,7 +84,8 @@ export interface Drop {
   follow(x: number): void;
   /** The finger is this far past an end, in px: below 0 on the left. */
   push(beyond: number): void;
-  letGo(): void;
+  /** With `coast` it swims to where it is put next at the speed it has, without swinging over. */
+  letGo(coast?: boolean): void;
   readonly held: boolean;
   /** Where the page has put it. */
   readonly home: number;
@@ -110,7 +113,8 @@ function join(move: (time: number) => void): void {
   requestAnimationFrame(beat);
 }
 
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Whether the reader wants less motion. */
+export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function createDrop({ paint, stretch: most, pace }: DropOptions): Drop {
   let home = 0;
@@ -121,6 +125,7 @@ export function createDrop({ paint, stretch: most, pace }: DropOptions): Drop {
   let way = 0;
   let beyond = 0;
   let elastic = true;
+  let travel = TRAVEL;
   /** How far it is seen from its goal. */
   const off: Pair = [0, 0];
   const lift: Pair = [0, 0];
@@ -138,6 +143,7 @@ export function createDrop({ paint, stretch: most, pace }: DropOptions): Drop {
     span[1] = 0;
     held = following = false;
     speed = beyond = 0;
+    travel = TRAVEL;
     goal = home;
     paint(null);
   };
@@ -147,7 +153,7 @@ export function createDrop({ paint, stretch: most, pace }: DropOptions): Drop {
     join(move);
   };
   function move(time: number): void {
-    if (elastic) swing(off, 0, following ? CATCH : TRAVEL, time);
+    if (elastic) swing(off, 0, following ? CATCH : travel, time);
     else off[0] = off[1] = 0;
     const x = goal + off[0];
     if (time > 0) speed += ((x - seen) / time - speed) * 0.6;
@@ -198,14 +204,19 @@ export function createDrop({ paint, stretch: most, pace }: DropOptions): Drop {
       if (glide) {
         off[0] += goal - x;
         way = Math.abs(off[0]);
+        // Any faster, and it would go past it.
+        if (travel === COAST) off[1] = Math.max(-COAST.speed * way, Math.min(COAST.speed * way, speed));
         span[0] *= was;
         span[1] *= was;
       }
       goal = x;
       start();
+      // The page has it there already, and it must not be seen there before it has swum.
+      if (glide) move(0);
     },
     hold() {
       held = true;
+      travel = TRAVEL;
       start();
     },
     follow(x) {
@@ -223,9 +234,10 @@ export function createDrop({ paint, stretch: most, pace }: DropOptions): Drop {
       beyond = past;
       start();
     },
-    letGo() {
+    letGo(coast) {
       if (!held) return;
       held = false;
+      if (coast) travel = COAST;
       beyond = 0;
       if (following) {
         following = false;

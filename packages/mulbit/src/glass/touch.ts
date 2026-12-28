@@ -61,7 +61,7 @@ const SPRINGS = {
 const PRESSABLE = "button,summary,a[href],[role=button],[role=link],[role=tab],[role=switch],[role=checkbox],[role=radio],[role^=menuitem],[role=option]";
 const DISABLED = ":disabled,[data-disabled],[aria-disabled=true]";
 /** What is dragged or written in keeps still under the finger. */
-const OCCUPIED = "input:not([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio]),textarea,select,[contenteditable=true],[role=slider],[draggable=true]";
+const OCCUPIED = "input:not([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio]),textarea,select,[contenteditable=true],[role=slider],[draggable=true],.mulbit-slider__control";
 
 const within = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
