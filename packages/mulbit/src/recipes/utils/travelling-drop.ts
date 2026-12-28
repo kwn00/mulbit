@@ -25,6 +25,8 @@ export const travellingDrop: StyleObject = {
   "[data-mark] > &": { visibility: "inherit" },
 };
 
+const SHADE = `${DROP_COLOR}, box-shadow ${duration.d4} ${easing.standard}`;
+
 /** The mark as something raised from its row. As it is lifted it fades, and the lens above the row takes its place. */
 export const raisedDrop: StyleObject = {
   ...travellingDrop,
@@ -33,19 +35,26 @@ export const raisedDrop: StyleObject = {
   background: "var(--mulbit-mark-fill)",
   boxShadow: drop.markRim,
   opacity: "var(--mulbit-drop-veil, 1)",
-  transition: DROP_COLOR,
+  transition: SHADE,
   "[data-disabled] > &": { boxShadow: shadow.none },
   _forcedColors: { background: "Highlight", "[data-disabled] > &": { background: "none", outline: "1px solid GrayText" } },
 };
 
+/** The line round a mark. Where there is none it is one that cannot be seen, or it could not fade in. */
+export const markEdge = (colour: string = drop.markEdge): string => `inset 0 0 0 1px ${colour}`;
+export const NO_EDGE = markEdge(color.bg.transparent);
+
 /**
  * For a mark on a pane of glass. The pane is bright already, so the mark is a shade of grey in it, and flat. What is
- * written there can be read on that grey as well as on the glass, so it can be read on any mixture of the two.
+ * written there can be read on that grey as well as on the glass, so it can be read on any mixture of the two. But some
+ * glass is that grey itself: dark glass over a white card, light glass over a dark picture. There a fine line shows where
+ * the mark is. On a page like any other there is none.
  */
 export const raisedFromPane: StyleObject = {
   "--mulbit-mark-fill": drop.markOnPane,
   _onGlass: { "--mulbit-mark-fill": drop.markOnPane },
-  boxShadow: shadow.none,
+  boxShadow: NO_EDGE,
+  "[data-against] &": { boxShadow: markEdge() },
   "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": { "--mulbit-mark-fill": color.bg.onGlassWeakPressed },
   [`${PLAIN_SETTING} &`]: { "--mulbit-mark-fill": color.bg.onGlassWeakPressed },
 };

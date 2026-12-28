@@ -11,7 +11,7 @@
  * on adaptive, that glass turns dark over dark content and back, also without a lens, on behind, that it sees grounds
  * that are hard to see, what comes behind it and what it comes to, and looks at nothing else, on sidebar and
  * bottom-navigation-phone, that the bars leave room for each other, for the keyboard and for what can be read on them, on
- * snackbar, that the
+ * top-navigation-tabs, that the mark of the chosen one can be told from the glass around it, on snackbar, that the
  * distances in the docs keep it clear of a button,
  * and, on glass-surface, that the lens is there, bends what is behind it, and goes when it is switched off. There and
  * on glass-group, that a pane which the window cuts off looks like the rest of it, on a screen with a device ratio of 2.
@@ -693,6 +693,44 @@ async function checkAboveButton() {
   }
 }
 
+/** How bright a colour is, and then each pixel in a part of the page, from 0.05 to 1.05. */
+async function brightnessOf(page, clip, colour) {
+  const picture = `data:image/png;base64,${(await page.screenshot({ clip })).toString("base64")}`;
+  return page.evaluate(async ([picture, colour]) => {
+    const image = await createImageBitmap(await (await fetch(picture)).blob());
+    const context = new OffscreenCanvas(image.width, image.height + 1).getContext("2d");
+    context.fillStyle = colour;
+    context.fillRect(0, 0, image.width, 1);
+    context.drawImage(image, 0, 1);
+    const { data } = context.getImageData(0, 0, image.width, image.height + 1);
+    const at = (i) => 0.05 + [0.2126, 0.7152, 0.0722].reduce((sum, share, k) => sum + share * ((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))(data[i + k] / 255), 0);
+    return [at(0), ...Array.from({ length: image.width * image.height }, (_, i) => at((image.width + i) * 4))];
+  }, [picture, colour]);
+}
+const ratio = (one, other) => Math.max(one, other) / Math.min(one, other);
+
+/** The mark of the chosen tab is a shade, which glass over a card can be just as bright as. It has an edge there, and none on the page. */
+async function checkMark(theme) {
+  const page = await open("top-navigation-tabs", { theme, bg: "plain" });
+  const mark = page.locator("[class*=__tabMark]").first();
+  const { x, y, width, height } = await mark.boundingBox();
+  await page.addStyleTag({ content: "[class*=__tabInner]{visibility:hidden}" });
+  const edge = () => mark.evaluate((node) => getComputedStyle(node).boxShadow);
+  const none = await edge();
+  await page.evaluate(([from, to, colour]) => {
+    document.querySelector("header").parentElement.style.background = `linear-gradient(90deg, #0000 ${from}px, ${colour} 0 ${to}px, #0000 0), var(--mulbit-color-bg-layer-default)`;
+  }, [x - 36, x + width + 4, theme === "dark" ? "#f6f7f8" : "#121316"]);
+  await page.waitForSelector("header [data-against]", { state: "attached", timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+  // From the mark out to the glass beside it.
+  const [, ...spots] = await brightnessOf(page, { x: x + width - 8, y: y + height / 2, width: 14, height: 1 }, "red");
+  const [shade, ...rest] = [spots[0], ...spots.slice(6, 10)].map((spot) => ratio(spots.at(-1), spot));
+  const seen = Math.max(...rest);
+  if (!(seen >= 1.4)) report(`top-navigation-tabs/${theme}: over a card the edge of the mark has ${seen.toFixed(2)}:1 with the glass beside it, and its shade ${shade.toFixed(2)}:1`);
+  if (!/, 0\) /.test(none)) report(`top-navigation-tabs/${theme}: on the page itself the mark has an edge: ${none}`);
+  await page.close();
+}
+
 /** A lamp in a picture of the night, right under the chosen item: its small label has 4.5:1 there. */
 async function checkLamp(tone) {
   const page = await open("bottom-navigation-phone", { theme: "dark", tone, trailing: "none", accessory: "none", value: "library" }, { width: 390, height: 700 });
@@ -705,21 +743,8 @@ async function checkLamp(tone) {
   if (await page.locator(".mulbit-bottom-navigation__dock[data-mulbit-theme=light]").count()) report("bottom-navigation-phone: glass over a dark picture has turned light for one lamp");
   const ink = await page.locator(label).evaluate((node) => getComputedStyle(node).color);
   await page.addStyleTag({ content: ".mulbit-bottom-navigation__label{visibility:hidden}" });
-  const picture = `data:image/png;base64,${(await page.screenshot({ clip: box })).toString("base64")}`;
-  const least = await page.evaluate(async ([picture, ink]) => {
-    const image = await createImageBitmap(await (await fetch(picture)).blob());
-    const context = new OffscreenCanvas(image.width, image.height).getContext("2d");
-    const read = () => context.getImageData(0, 0, image.width, image.height).data;
-    const bright = (data, i) => 0.05 + [0.2126, 0.7152, 0.0722].reduce((sum, share, k) => sum + share * ((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))(data[i + k] / 255), 0);
-    context.fillStyle = ink;
-    context.fillRect(0, 0, 1, 1);
-    const letters = bright(read(), 0);
-    context.drawImage(image, 0, 0);
-    const ground = read();
-    let least = 21;
-    for (let i = 0; i < ground.length; i += 4) least = Math.min(least, Math.max(letters, bright(ground, i)) / Math.min(letters, bright(ground, i)));
-    return least;
-  }, [picture, ink]);
+  const [letters, ...ground] = await brightnessOf(page, box, ink);
+  const least = Math.min(...ground.map((spot) => ratio(letters, spot)));
   if (!(least >= 4.5)) report(`bottom-navigation-phone: over a lamp the chosen label (${tone}) has only ${least.toFixed(2)}:1`);
   await page.close();
 }
@@ -753,6 +778,7 @@ try {
   if (scenes.includes("sidebar")) await checkSidebar();
   if (scenes.includes("bottom-navigation-phone")) await Promise.all([checkDock(), checkLamp("brand"), checkLamp("neutral")]);
   if (scenes.includes("snackbar")) await checkAboveButton();
+  if (scenes.includes("top-navigation-tabs")) await Promise.all([checkMark("light"), checkMark("dark")]);
   if (scenes.includes("adaptive")) await Promise.all([checkAdaptation("on"), checkAdaptation("off")]);
 } finally {
   await browser.close();

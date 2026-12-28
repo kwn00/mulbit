@@ -1,6 +1,7 @@
 import path from "node:path";
 import { expect, it } from "vitest";
 import { readTokens } from "../../scripts/lib/tokens.ts";
+import { DIMMER, LIGHTER, STRONGER } from "../../src/glass/adapt.ts";
 import { DARK, LIGHT } from "../../src/glass/ground.ts";
 import { clearerTone, type Tone, type ToneName, toneOf, TONES } from "../../src/glass/tones.ts";
 
@@ -122,6 +123,26 @@ it.each(WAYS)("%s, %s: the chosen segment of a row on thick glass is readable", 
 it.each(WAYS)("%s, %s: the chosen item of a bar is readable on its mark, whatever lies under the bar", (path, theme) => {
   for (const mark of ["material.drop.mark-on-pane", "color.bg.on-glass-selected"]) {
     expect(least(read("color.fg.on-glass", theme).rgb, (page) => over(read(mark, theme), PATHS[path]("regular", theme, page)))).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+/** The bars, and the sidebar. */
+const MARKS = [
+  ["regular", "material.drop.mark-on-pane", "material.drop.mark-edge"],
+  ["regular", "color.bg.on-glass-selected", "material.drop.mark-edge"],
+  ["thick", "color.bg.on-glass-selected", "color.stroke.on-glass-selected"],
+] as const;
+it.each(WAYS.flatMap((way) => MARKS.map((mark) => [...way, ...mark] as const)))("%s, %s: on %s glass the edge of %s is seen, whatever lies under the bar", (path, theme, material, fill, edge) => {
+  for (const page of PAGE) {
+    const glass = PATHS[path](material, theme, page);
+    const mark = over(read(fill, theme), glass);
+    const brightness = (0.2126 * page[0] + 0.7152 * page[1] + 0.0722 * page[2]) / 255;
+    const vivid = (Math.max(...page) - Math.min(...page)) / 255;
+    // On the strongest colours there are, the grey is seen by not being one as well.
+    expect(ratio(over(read(edge, theme), mark), glass)).toBeGreaterThanOrEqual(vivid > 0.8 ? 1.3 : 1.4);
+    // Where it has none, over a page like any other, the shade alone is enough, and quiet.
+    if (theme === "light" && brightness >= DIMMER[0]) expect(ratio(mark, glass)).toBeGreaterThanOrEqual(1.12);
+    if (theme === "dark" && brightness <= LIGHTER[0] && vivid <= STRONGER[0]) expect(ratio(mark, glass)).toBeGreaterThanOrEqual(1.25);
   }
 });
 

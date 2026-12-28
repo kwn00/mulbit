@@ -94,4 +94,5 @@ tokens:
   color.stroke.warning-weak: { light: $color.palette.yellow-400, dark: $color.palette.yellow-400 }
   color.stroke.critical-solid: { light: $color.palette.red-700, dark: $color.palette.red-700 }
   color.stroke.critical-weak: { light: $color.palette.red-400, dark: $color.palette.red-400 }
+  color.stroke.on-glass-selected: { light: "#0000002e", dark: "#ffffff2e", description: "큰 유리 위에서 선택된 줄의 가는 테두리. 뒤가 테마와 맞지 않을 때(`data-against`)만 있다" }
   color.stroke.focus-ring: { light: $color.palette.blue-700, dark: $color.palette.blue-700, description: "키보드 초점" }

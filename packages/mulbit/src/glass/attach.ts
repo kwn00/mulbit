@@ -58,7 +58,7 @@ export interface PaneOptions extends LensOptions {
 }
 
 /** What glass says about itself while it fits to what lies behind it. None of it is about its corners. */
-const OURS = new Set([LENS_ATTRIBUTE, "data-lit", "data-over", "data-calm", "data-mulbit-theme"]);
+const OURS = new Set([LENS_ATTRIBUTE, "data-lit", "data-over", "data-calm", "data-against", "data-coloured", "data-mulbit-theme"]);
 /** Milliseconds without a new size after which a pane has come to rest. */
 const SETTLE = 140;
 /** A pane thinner than this has no room for a rim. */

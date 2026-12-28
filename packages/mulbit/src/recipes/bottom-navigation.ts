@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe, type StyleObject } from "../recipe/define.ts";
-import { FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, magnified, merge, onHighlight, PLAIN_SETTING, raisedDrop, raisedFromPane, resetButton, text, truncate, underLens, unmarked } from "./utils/index.ts";
+import { FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, magnified, merge, NO_EDGE, onHighlight, PLAIN_SETTING, raisedDrop, raisedFromPane, resetButton, text, truncate, underLens, unmarked } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, material, radius, zIndex } = vars;
 
@@ -145,8 +145,8 @@ export default defineSlotRecipe({
     },
     // A shade in the glass, as high as the dock but for a hair all round. It comes back when there is glass under it.
     indicator: merge(raisedDrop, raisedFromPane, {
-      transition: `background-color ${duration.d4} ${easing.standard} ${duration.d3}`,
-      [DRAWN_IN]: { background: color.bg.transparent, transition: "none", _forcedColors: { background: "none" } },
+      transition: ["background-color", "box-shadow"].map((each) => `${each} ${duration.d4} ${easing.standard} ${duration.d3}`).join(", "),
+      [DRAWN_IN]: { background: color.bg.transparent, boxShadow: NO_EDGE, transition: "none", _forcedColors: { background: "none" } },
     }),
     item: {
       ...resetButton,
