@@ -31,6 +31,8 @@ export const Switch = forwardRef<HTMLElement, SwitchProps>(function Switch(
       // Its own label comes before that of a field around it, and the description is no part of the name.
       aria-labelledby={label && !rest["aria-label"] ? `${id}-label` : undefined}
       aria-describedby={description ? `${id}-description` : undefined}
+      // A sheet around it leaves a finger that goes to the side alone.
+      data-base-ui-swipe-ignore="x"
       {...rest}
       {...checked}
       ref={useMergedRefs<HTMLElement>(ref, useSwitchDrop())}

@@ -50,6 +50,8 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
       <div className={cx(classes.bar, className)} style={style} {...(pill ? { [ROOM]: "" } : {})}>
         {pill && <span ref={pane.ref} className={cx(pane.className, classes.pane)} aria-hidden />}
         <BaseTabs.List
+          // A sheet around it leaves a finger that drags the pill to the side alone.
+          data-base-ui-swipe-ignore={pill ? "x" : undefined}
           {...rest}
           ref={useMergedRefs<HTMLDivElement>(ref, mark, useOverflowFade())}
           activateOnFocus={activateOnFocus}

@@ -11,6 +11,8 @@
  * on adaptive, that glass turns dark over dark content and back, also without a lens,
  * and, on glass-surface, that the lens is there, bends what is behind it, and goes when it is switched off. There and
  * on glass-group, that a pane which the window cuts off looks like the rest of it, on a screen with a device ratio of 2.
+ * On slider, that a finger which scrolls the page over it changes nothing, and on bottom-sheet, that the sheet stays
+ * where it is while something in it is dragged to the side. On slider and switch, that more contrast draws their edges.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -39,8 +41,8 @@ function report(problem) {
   problems.add(problem);
 }
 
-async function open(scene, options = {}, size = { width: 1000, height: 800 }) {
-  const page = await browser.newPage({ viewport: size });
+async function open(scene, options = {}, size = { width: 1000, height: 800 }, device = {}) {
+  const page = await browser.newPage({ viewport: size, ...device });
   page.setDefaultTimeout(20_000);
   page.on("pageerror", (error) => report(`${scene}: ${error.message.split("\n")[0]}`));
   page.on("console", (message) => {
@@ -337,6 +339,81 @@ async function checkAdaptation(refraction) {
   await page.close();
 }
 
+/** A page on a phone, and a finger that goes from one place by so many px and calls `look` on its way. */
+async function openOnPhone(scene, options) {
+  const page = await open(scene, options, { width: 390, height: 700 }, { hasTouch: true, isMobile: true });
+  const input = await page.context().newCDPSession(page);
+  const send = (type, ...touchPoints) => input.send("Input.dispatchTouchEvent", { type, touchPoints });
+  const drag = async ({ x, y }, [aside, along], look = () => {}) => {
+    await send("touchStart", { x, y });
+    await page.waitForTimeout(60);
+    for (let i = 1; i <= 20; i++) {
+      await send("touchMove", { x: x + (aside * i) / 20, y: y + (along * i) / 20 });
+      await page.waitForTimeout(16);
+      if (i > 5) await look();
+    }
+    await send("touchEnd");
+    await page.waitForTimeout(500);
+  };
+  return { page, drag };
+}
+const middleOf = async (part, share = 0.5) => {
+  const { x, y, width, height } = await part.boundingBox();
+  return { x: x + width * share, y: y + height / 2 };
+};
+
+async function checkScrollingOverSlider() {
+  const { page, drag } = await openOnPhone("slider");
+  const control = page.locator(".mulbit-slider__control", { has: page.getByRole("slider", { name: "이름 없는 슬라이더" }) });
+  const value = () => control.locator("input").inputValue();
+  await control.evaluate((node) => scrollTo(0, node.getBoundingClientRect().top + scrollY - 400));
+  const [before, from] = [await value(), await page.evaluate(() => scrollY)];
+  let lifted = 0;
+  await drag(await middleOf(control, 0.2), [6, -200], async () => (lifted = await page.locator("[data-lifted=up]").count()));
+  if ((await page.evaluate(() => scrollY)) - from < 100) report("slider: a finger on it does not scroll the page");
+  if ((await value()) !== before) report(`slider: scrolling the page over it has changed ${before} to ${await value()}`);
+  if (lifted) report("slider: its thumb is still held by a finger that scrolls the page");
+  await drag(await middleOf(control, 0.2), [-30, 10]);
+  if ((await value()) === before) report("slider: a finger that goes to the side does not move it");
+  await page.close();
+}
+
+async function checkDragsInSheet() {
+  for (const [part, turned] of [
+    [".mulbit-slider__thumb", "input[type=range]:not([value='30'])"],
+    [".mulbit-switch__control", ".mulbit-switch__control[data-checked]"],
+    ["[role=radio][data-checked]", "[role=radio]:not(:first-of-type)[data-checked]"],
+    ["[role=tab][data-active]", "[role=tab]:not(:first-of-type)[data-active]"],
+  ]) {
+    const { page, drag } = await openOnPhone("bottom-sheet", { open: "controls" });
+    const sheet = page.getByRole("dialog");
+    await page.waitForTimeout(600);
+    const top = async () => (await sheet.boundingBox())?.y ?? Infinity;
+    const place = await top();
+    let moved = 0;
+    const look = async () => (moved = Math.max(moved, Math.abs((await top()) - place)));
+    await drag(await middleOf(sheet.locator(part).first()), [130, 60], look);
+    if (moved > 1) report(`bottom-sheet: it goes ${Math.round(moved)}px along with a drag to the side on ${part}`);
+    if (!(await sheet.locator(turned).count())) report(`bottom-sheet: a drag to the side does nothing on ${part}`);
+    moved = 0;
+    await drag(await middleOf(sheet.locator(part).first()), [0, 60], look);
+    if (moved < 20) report(`bottom-sheet: it cannot be pulled down on ${part}`);
+    await page.close();
+  }
+}
+
+/** Readers who want more contrast see where a track and its thumb end, whichever way they say so. */
+async function checkEdges(scene, ...parts) {
+  for (const [options, device] of [[{ contrast: "more" }, {}], [{}, { contrast: "more" }]]) {
+    const page = await open(scene, options, undefined, device);
+    for (const [part, pseudo] of parts) {
+      const shadow = await page.locator(part).first().evaluate((node, pseudo) => getComputedStyle(node, pseudo).boxShadow, pseudo);
+      if (!/^rgb\(0, 0, 0\) 0px 0px 0px 1px inset/.test(shadow)) report(`${scene}: ${part} has no edge with more contrast: ${shadow}`);
+    }
+    await page.close();
+  }
+}
+
 /** What only a page that is laid out can tell of the calendar. */
 async function checkCalendar() {
   const start = async (size, letters) => {
@@ -395,6 +472,12 @@ try {
   }
   if (scenes.includes("glass-group")) await checkCut("glass-group", ".mulbit-glass-group__pane");
   if (scenes.includes("calendar")) await checkCalendar();
+  if (scenes.includes("slider")) {
+    await checkScrollingOverSlider();
+    await checkEdges("slider", [".mulbit-slider__track", "::before"], [".mulbit-slider__range", "::before"], [".mulbit-slider__thumb", "::after"]);
+  }
+  if (scenes.includes("switch")) await checkEdges("switch", [".mulbit-switch__track", "::before"], [".mulbit-switch__thumb", "::after"]);
+  if (scenes.includes("bottom-sheet")) await checkDragsInSheet();
   if (scenes.includes("adaptive")) await Promise.all([checkAdaptation("on"), checkAdaptation("off")]);
 } finally {
   await browser.close();
