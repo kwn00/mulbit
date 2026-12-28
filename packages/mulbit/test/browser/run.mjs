@@ -46,9 +46,10 @@ async function open(scene, options = {}, size = { width: 1000, height: 800 }) {
   page.on("console", (message) => {
     if (message.type() === "error" && !/Failed to load resource/.test(message.text())) report(`${scene}: ${message.text().slice(0, 300)}`);
   });
-  // Observers of sizes that chase each other are heard by the page alone.
+  // Observers of sizes that chase each other are heard by the page alone. Not while the sheets are changed, which gives
+  // everything another size at once.
   await page.exposeFunction("__heard", (message) => /ResizeObserver/.test(message) && report(`${scene}: ${message}`));
-  await page.addInitScript(() => addEventListener("error", ({ message }) => window.__heard(message)));
+  await page.addInitScript(() => addEventListener("error", ({ message }) => window.__swapped || window.__heard(message)));
   await page.goto(`http://127.0.0.1:${port}/?${new URLSearchParams({ scene, ...options })}`);
   await page.waitForSelector("html[data-ready]");
   await page.waitForTimeout(350);
@@ -61,6 +62,7 @@ const sheets = ["styles.css", "styles.unlayered.css"].map((name) => readFileSync
 /** Without layers it is the weight of the selectors that decides, and a rule for glass must not win over one for a component. */
 const compareSheets = (page) =>
   page.evaluate(([layered, unlayered]) => {
+    window.__swapped = true;
     const sheet = [...document.querySelectorAll("style")].find((style) => style.textContent.includes("@layer mulbit"));
     const still = document.head.appendChild(document.createElement("style"));
     still.textContent = "*,*::before,*::after{transition:none!important;animation:none!important}";
