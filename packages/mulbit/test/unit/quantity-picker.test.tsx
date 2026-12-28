@@ -74,12 +74,16 @@ it("is part of a form and goes back to its first number", async () => {
   expect(input()).toHaveValue("2");
 });
 
-it("keeps room for its longest number", () => {
-  const { container, rerender } = render(<QuantityPicker label="수량" max={9999} locale="ko-KR" />);
-  const digits = () => container.querySelector<HTMLElement>(".mulbit-quantity-picker__root")!.style.getPropertyValue("--mulbit-quantity-picker-digits");
-  expect(digits()).toBe("5");
-  rerender(<QuantityPicker label="수량" max={9} />);
-  expect(digits()).toBe("2");
+it("keeps room for its longest number, and knows how long the one is that is there", async () => {
+  const { container, rerender } = render(<QuantityPicker label="수량" max={9999} defaultValue={999} locale="ko-KR" style={{ marginTop: 3 }} />);
+  const field = container.querySelector<HTMLElement>(".mulbit-quantity-picker__field")!;
+  const digits = () => ["longest", "written"].map((which) => field.style.getPropertyValue(`--mulbit-quantity-picker-${which}`));
+  expect(digits()).toEqual(["5", "3"]);
+  expect(field).toHaveStyle({ marginTop: "3px" });
+  await userEvent.click(more());
+  expect(digits()).toEqual(["5", "5"]);
+  rerender(<QuantityPicker label="수량" max={9} value={3} />);
+  expect(digits()).toEqual(["2", "1"]);
 });
 
 it("passes on its ref, name and class name, and can be disabled", async () => {
