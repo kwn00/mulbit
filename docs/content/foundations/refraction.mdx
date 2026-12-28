@@ -104,13 +104,22 @@ function Loupe() {
 
 ### In screenshots
 
-그래픽 카드가 없는 헤드리스 Chromium에서 `deviceScaleFactor`를 흉내 내면, 창 밖으로 잘렸거나 작아지거나 돌아간 유리가 잘못 그려집니다. 화면을 찍어 비교하는 테스트에서는 브라우저를 같은 배율로 띄우세요.
+그래픽 카드를 쓰지 않는 Chromium은 유리 뒤의 화면을 엉뚱한 자리에서 가져올 때가 있습니다. 창을 띄우지 않는 헤드리스가 늘 그렇습니다. 사용자의 화면에서는 생기지 않는 일이므로 유리를 고치지 말고, 화면을 찍는 방법을 바꾸세요.
+
+| 잘못 그려지는 유리 | 찍는 방법 |
+| --- | --- |
+| `deviceScaleFactor`를 흉내 낸 화면에서 창 밖으로 잘린 유리 | 브라우저를 같은 배율로 띄웁니다 |
+| 작아지거나 돌아간 유리 | 배율을 맞춰도 렌즈가 어긋나거나 모서리가 잘립니다. 창을 띄우거나 [굴절을 끕니다](#browser-support--turning-it-off) |
+
+창을 띄워도 그래픽 카드가 없는 컴퓨터에서는 `--ignore-gpu-blocklist`를 함께 넘겨야 바르게 그립니다. 화면이 없는 서버에서는 `xvfb-run`으로 실행하세요.
 
 ```ts title="playwright.config.ts"
 export default {
   use: {
     deviceScaleFactor: 2,
-    launchOptions: { args: ["--force-device-scale-factor=2"] },
+    // 작아지거나 돌아간 유리를 찍을 때만 필요합니다.
+    headless: false,
+    launchOptions: { args: ["--force-device-scale-factor=2", "--ignore-gpu-blocklist"] },
   },
 };
 ```

@@ -6,9 +6,10 @@
  *
  * Without a graphics card, and so without `--headed`, Chromium draws in software. Then it finds what lies behind a
  * bent pane in the wrong place when the layout and the screen are not of the same scale: under a `deviceScaleFactor`
- * that is only emulated, when the window cuts the pane off, and under a transform that makes it smaller or turns it.
- * So the browser is told of `--dpr` here, as a real screen would tell it. Do the same in pictures of your own, and
- * don't mend the glass for what only they show.
+ * that is only emulated, and when the window cuts the pane off. So the browser is told of `--dpr` here, as a real
+ * screen would tell it. That does not help a pane which a transform makes smaller or turns: its lens is out of place,
+ * and its corners are cut off. Only `--headed` draws it right, on a server under `xvfb-run -a`. Do the same in pictures
+ * of your own, and don't mend the glass for what only they show.
  */
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -28,7 +29,8 @@ const dpr = Number(opt("dpr", "1"));
 const headed = args.includes("--headed");
 const browser = await chromium.launch({
   ...(headed ? { headless: false, channel: "chromium" } : {}),
-  args: [`--force-device-scale-factor=${dpr}`],
+  // In a window Chromium draws as on a graphics card, also where there is none, once it is told not to mind.
+  args: [`--force-device-scale-factor=${dpr}`, ...(headed ? ["--ignore-gpu-blocklist"] : [])],
 });
 try {
   for (const scene of args[0].split(",")) {
