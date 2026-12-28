@@ -22,6 +22,7 @@ import { useLabels } from "../../labels.tsx";
 import { cx } from "../../utils/class-name.ts";
 import { addDays, addMonths, clamp, dayFormat, isDay, lastOf, monthOf, today, weekdayOf, weeksOf } from "../../utils/days.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { useSoftEdges } from "../../utils/use-soft-edges.ts";
 import { useFieldValue } from "../field/use-field-value.ts";
 import { MonthWheel } from "./month-wheel.tsx";
 
@@ -223,6 +224,8 @@ export const Calendar = forwardRef(function Calendar(
       {icon}
     </button>
   );
+  // What a calendar is in can let the weeks scroll, as the popup of a `DateField` does.
+  const edges = useSoftEdges();
   const title = month ? format.month.of(`${month}-01`) : "\u00a0";
 
   return (
@@ -255,7 +258,7 @@ export const Calendar = forwardRef(function Calendar(
         {picksMonth && month ? (
           <MonthWheel month={month} now={now} min={min} max={max} locale={locale} onMonthChange={show} />
         ) : (
-          <div role="grid" aria-labelledby={id} aria-multiselectable={range || undefined} aria-readonly={readOnly || undefined} aria-disabled={disabled || undefined}>
+          <div role="grid" className={classes.grid} aria-labelledby={id} aria-multiselectable={range || undefined} aria-readonly={readOnly || undefined} aria-disabled={disabled || undefined}>
             <div role="row" className={classes.week}>
               {Array.from({ length: 7 }, (_, i) => {
                 // The 4th of January 1970 was a Sunday.
@@ -269,6 +272,7 @@ export const Calendar = forwardRef(function Calendar(
             </div>
             <div
               key={month}
+              ref={edges}
               role="rowgroup"
               className={classes.weeks}
               data-turned={turned ? "" : undefined}

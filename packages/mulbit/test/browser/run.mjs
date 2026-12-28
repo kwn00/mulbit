@@ -391,6 +391,51 @@ async function checkCalendar() {
   }
   if (!(await page.locator('[role=dialog] [data-day="2026-07-01"]').count())) report("calendar: pressing the arrow four times does not go four months on");
   await page.close();
+  // With little room above and below the field only the weeks scroll, to the day that is chosen.
+  for (const [name, letters] of [["day", "16px"], ["glass", "32px"]]) {
+    const page = await start({ width: 390, height: 664 }, letters);
+    await page.getByTestId("calendar").locator('[data-day="2026-03-28"]').click();
+    await page.evaluate(() => scrollTo(0, 0));
+    const field = page.getByTestId(name);
+    await field.evaluate((node) => (document.getElementById("root").style.marginTop = `${300 - node.getBoundingClientRect().top}px`));
+    await field.click();
+    await page.waitForTimeout(800);
+    const hidden = await page.evaluate(() =>
+      ["[aria-expanded]", "[aria-label='다음 달']", "[role=columnheader]", "[data-selected]:focus"].filter((each) => {
+        const node = document.querySelector(`[role=dialog] ${each}`);
+        if (!node) return true;
+        const { left, top, width, height } = node.getBoundingClientRect();
+        return !node.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+      }),
+    );
+    if (hidden.length) report(`calendar: in a low window with letters of ${letters} one does not see ${hidden}`);
+    await page.close();
+  }
+}
+
+/** What is chosen is filled there in a colour of the reader, and needs the letters that go with it, also under the pointer. */
+async function checkChosenDay() {
+  for (const colorScheme of ["light", "dark"]) {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 1000 }, forcedColors: "active", colorScheme });
+    page.setDefaultTimeout(20_000);
+    await page.goto(`http://127.0.0.1:${port}/?${new URLSearchParams({ scene: "calendar", theme: colorScheme })}`);
+    await page.waitForSelector("html[data-ready]");
+    const day = page.getByTestId("calendar").locator("[data-selected]");
+    const colours = () => day.evaluate((node) => {
+      const probe = document.body.appendChild(document.createElement("i"));
+      probe.style.cssText = "forced-color-adjust:none;color:HighlightText;background:Highlight";
+      const [is, should] = [node, probe].map((each) => `${getComputedStyle(each).color} on ${getComputedStyle(each).backgroundColor}`);
+      probe.remove();
+      return is === should ? undefined : `${is} is not ${should}`;
+    });
+    await page.waitForTimeout(400);
+    const wrong = [await colours()];
+    await day.hover();
+    await page.waitForTimeout(400);
+    wrong.push(await colours());
+    for (const each of wrong) if (each) report(`calendar/${colorScheme}: the chosen day with forced colours: ${each}`);
+    await page.close();
+  }
 }
 
 try {
@@ -404,7 +449,10 @@ try {
     await checkCut("glass-surface", ".mulbit-glass--material_clear");
   }
   if (scenes.includes("glass-group")) await checkCut("glass-group", ".mulbit-glass-group__pane");
-  if (scenes.includes("calendar")) await checkCalendar();
+  if (scenes.includes("calendar")) {
+    await checkCalendar();
+    await checkChosenDay();
+  }
   if (scenes.includes("adaptive")) await Promise.all([checkAdaptation("on"), checkAdaptation("off")]);
 } finally {
   await browser.close();

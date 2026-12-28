@@ -16,7 +16,7 @@ const round = (side: "Start" | "End") => ({ [`borderStart${side}Radius`]: radius
 export default defineSlotRecipe({
   name: "calendar",
   description: "한 달을 펼쳐 날짜 하나나 기간을 고릅니다.",
-  slots: ["root", "header", "title", "titleIcon", "turns", "turn", "body", "week", "weekday", "weeks", "cell", "day", "wheels", "wheel", "option"],
+  slots: ["root", "header", "title", "titleIcon", "turns", "turn", "body", "grid", "week", "weekday", "weeks", "cell", "day", "wheels", "wheel", "option"],
   base: {
     root: {
       display: "flex",
@@ -79,6 +79,7 @@ export default defineSlotRecipe({
       transition: `height ${duration.morph} ${easing.standard}`,
       _reducedMotion: { transition: "none" },
     },
+    grid: {},
     week: { display: "grid", gridTemplateColumns: `repeat(7, minmax(0, ${DAY}))` },
     weekday: { display: "grid", placeItems: "center", height: HEAD, ...text("t3", "medium"), ...muted, "[data-disabled] &": { color: "inherit" } },
     // The next month comes from where the finger or the arrow points.
@@ -128,12 +129,12 @@ export default defineSlotRecipe({
       transition: `scale ${duration.press} ${easing.standard}, background-color ${duration.color} ${easing.standard}, color ${duration.color} ${easing.standard}, ${FOCUS_RING_TRANSITION}`,
       // All of the cell can be pressed.
       _after: { content: '""', position: "absolute", inset: 0 },
-      _hover: { background: color.bg.onGlassWeak },
+      _hover: { backgroundColor: color.bg.onGlassWeak },
       "&:active:not(:disabled,[aria-disabled])": { scale: scale.pressSink },
-      "&:is([aria-disabled],[data-beyond])": { color: color.fg.disabled, _onGlass: { color: color.fg.onGlassDisabled }, _forcedColors: { color: "GrayText" } },
       "&[aria-disabled]": { cursor: "not-allowed" },
+      "&:is([aria-disabled],[data-beyond]):not([data-selected])": { color: color.fg.disabled, _onGlass: { color: color.fg.onGlassDisabled }, _forcedColors: { color: "GrayText" } },
       // Today is told by its dot as well as by its colour.
-      "&[aria-current=date]:not([aria-disabled],[data-beyond],:disabled)": {
+      "&[aria-current=date]:not([aria-disabled],[data-beyond],[data-selected],:disabled)": {
         color: color.fg.brandContrast,
         fontWeight: vars.fontWeight.semibold,
       },
@@ -142,17 +143,23 @@ export default defineSlotRecipe({
         backgroundSize: "6px 6px",
         backgroundPosition: "50% calc(100% - 4px)",
         backgroundRepeat: "no-repeat",
+        // There such a picture is gone from all but the chosen day.
+        _forcedColors: { backgroundImage: "none", textDecoration: "underline 2px", textUnderlineOffset: "4px" },
       },
       "&[data-selected]": {
         color: color.fg.onBrandSolid,
         backgroundColor: color.bg.brandSolid,
         fontWeight: vars.fontWeight.semibold,
-        _hover: { backgroundColor: color.bg.brandSolidPressed },
-        "&:not([aria-disabled],:disabled)": { color: color.fg.onBrandSolid },
-        _forcedColors: { color: "HighlightText", backgroundColor: "Highlight", forcedColorAdjust: "none" },
+        _hover: { backgroundColor: color.bg.brandSolidPressed, _forcedColors: { backgroundColor: "Highlight" } },
+        // The ring of the focus has the same colour there, so it keeps away from it.
+        _forcedColors: { color: "HighlightText", backgroundColor: "Highlight", forcedColorAdjust: "none", outlineOffset: "2px" },
       },
       _disabled: { cursor: "not-allowed" },
-      "&:disabled[data-selected]": { color: color.fg.neutralInverted, backgroundColor: color.fg.disabled },
+      "&:disabled[data-selected]": {
+        color: color.fg.neutralInverted,
+        backgroundColor: color.fg.disabled,
+        _forcedColors: { color: "Canvas", backgroundColor: "GrayText" },
+      },
     },
     // The pill lies behind both lists, where what is chosen comes to stand.
     wheels: {
