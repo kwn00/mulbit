@@ -9,7 +9,7 @@
     "build": "node scripts/generate.ts && vite build && node scripts/check.ts",
     "build:slim": "node scripts/generate.ts && vite build --mode slim",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "node scripts/generate.ts && tsc --noEmit"
   },
   "dependencies": {
     "@mulbit/react": "workspace:^",
