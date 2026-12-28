@@ -60,7 +60,7 @@ export function readProps(packageRoot: string, orders: string[][] = []): Record<
     }
     // `multiple?: Multiple`, which tells the other props what to be, is `true` or `false` for whoever writes it.
     const plain = checker.getNonNullableType(type);
-    if (plain.flags & ts.TypeFlags.TypeVariable && /^(boolean|boolean \| undefined)$/.test(checker.typeToString(checker.getBaseConstraintOfType(plain) ?? plain))) return "boolean";
+    if (plain.flags & (ts.TypeFlags.TypeVariable | ts.TypeFlags.Intersection) && /^(boolean|boolean \| undefined)$/.test(checker.typeToString(checker.getBaseConstraintOfType(plain) ?? plain))) return "boolean";
     return checker
       .typeToString(checker.getNonNullableType(type) === type ? type : removeUndefined(type), node, flags)
       .replace(/import\("[^"]+"\)\./g, "")
