@@ -319,8 +319,8 @@ export interface SidebarItemProps extends Omit<RenderProps<"button">, "value"> {
   activeIcon?: ReactNode;
   /** At the end of the row: a count, or a `<NotificationBadge>`. */
   suffix?: ReactNode;
-  /** The label. */
-  children: ReactNode;
+  /** The label. Without one the icon stands in the middle, for a narrow rail, and the item needs an `aria-label`. */
+  children?: ReactNode;
 }
 
 /** A button, or a link with `render={<a href="/photos" />}`. */
@@ -331,6 +331,8 @@ export const SidebarItem = forwardRef<HTMLButtonElement, SidebarItemProps>(funct
   const { classes, value: current, choose } = useContext(SharedContext);
   const chosen = current === value;
   const picture = chosen && activeIcon ? activeIcon : icon;
+  const labelled = children !== undefined && children !== null && children !== false;
+  if (!labelled && !props["aria-label"] && !props["aria-labelledby"]) warnOnce("Sidebar.Item: an item with only an icon needs an `aria-label`.");
   const row = useRender({
     defaultTagName: "button",
     render,
@@ -358,7 +360,7 @@ export const SidebarItem = forwardRef<HTMLButtonElement, SidebarItemProps>(funct
               {picture}
             </span>
           )}
-          <span className={classes.label}>{children}</span>
+          {labelled && <span className={classes.label}>{children}</span>}
           {suffix !== undefined && suffix !== null && <span className={classes.suffix}>{suffix}</span>}
         </>
       ),

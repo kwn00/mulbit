@@ -152,6 +152,8 @@ export default defineSlotRecipe({
       // It fills its line in a list, and keeps its height where it stands in the sidebar by itself.
       "li > &": { flex: "1 1 0" },
       flexShrink: 0,
+      // An icon alone, in a sidebar that is only a rail. A label takes all the room there is.
+      justifyContent: "center",
       gap: dimension.x3,
       minWidth: 0,
       minHeight: dimension.touchTarget,

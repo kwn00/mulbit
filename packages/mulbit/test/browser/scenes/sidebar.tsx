@@ -45,7 +45,20 @@ function Shelf({ title, tall, from }: { title: string; tall: boolean; from: numb
   );
 }
 
-/** `&variant=docked`, `&side=end`, `&hero=1`, `&closed=1`, `&in=page` (in the window and not in a frame) and `&scroll=200` (the shelves). */
+/** Only the icons, for a page that has no room for more. */
+const Rail = () => (
+  <Sidebar.Content aria-label="음악">
+    <Sidebar.Body>
+      <Sidebar.Group>
+        {main.map(({ value, label, d }) => (
+          <Sidebar.Item key={value} value={value} icon={<Icon d={d} />} aria-label={label} />
+        ))}
+      </Sidebar.Group>
+    </Sidebar.Body>
+  </Sidebar.Content>
+);
+
+/** `&variant=docked`, `&side=end`, `&hero=1`, `&closed=1`, `&rail=1`, `&in=page` (in the window and not in a frame) and `&scroll=200` (the shelves). */
 export default function Scene() {
   const [page, setPage] = useState("home");
   const inPage = query.get("in") === "page";
@@ -58,9 +71,9 @@ export default function Scene() {
       defaultOpen={!query.has("closed")}
       value={page}
       onValueChange={(next) => setPage(next)}
-      style={{ height: inPage ? undefined : "100%" }}
+      style={{ height: inPage ? undefined : "100%", ...(query.has("rail") ? { "--mulbit-sidebar-width": "64px" } : {}) } as CSSProperties}
     >
-      <Sidebar.Content aria-label="음악">
+      {query.has("rail") ? <Rail /> : <Sidebar.Content aria-label="음악">
         <Sidebar.Header title="물결 음악">
           <Sidebar.Trigger />
         </Sidebar.Header>
@@ -85,7 +98,7 @@ export default function Scene() {
             김하늘
           </Sidebar.Item>
         </Sidebar.Footer>
-      </Sidebar.Content>
+      </Sidebar.Content>}
       <main style={{ [clear]: "var(--mulbit-sidebar-space)", height: inPage ? undefined : "100%", overflow: inPage ? undefined : "hidden auto", boxSizing: "border-box" } as CSSProperties}>
         <TopNavigation.Root
           title={hero ? undefined : "홈"}
