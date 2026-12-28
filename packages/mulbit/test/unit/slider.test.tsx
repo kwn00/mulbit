@@ -231,10 +231,10 @@ it("lets go of the thumb when it is disabled under the finger, and can be held a
   await waitFor(() => expect(thumb).not.toHaveAttribute("data-lifted"));
 });
 
-/** A finger on a slider that is 100px wide and has 40 at first. The slider hears of it twice, and of the second kind to the very end. */
-function touchOf(control: Element) {
+/** A finger or a pen on a slider that is 100px wide and has 40 at first. The slider hears of it twice, and of the second kind to the very end. */
+function touchOf(control: Element, pointerType: "touch" | "pen") {
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 24));
-  const at = (x: number, y: number) => ({ pointerId: 1, pointerType: "touch", button: 0, buttons: 1, clientX: x, clientY: y });
+  const at = (x: number, y: number) => ({ pointerId: 1, pointerType, button: 0, buttons: 1, clientX: x, clientY: y });
   const touches = (x: number, y: number) => ({ changedTouches: [{ identifier: 1, target: control, clientX: x, clientY: y } as unknown as Touch] });
   return {
     down(x: number, y: number) {
@@ -254,12 +254,12 @@ function touchOf(control: Element) {
     },
   };
 }
-function touched() {
+function touched(by: "touch" | "pen" = "touch") {
   const told: string[] = [];
   const { container } = render(
     <Slider aria-label="음량" defaultValue={40} onValueChange={(value) => told.push(`${value}`)} onValueCommitted={(value) => told.push(`saved ${value}`)} />,
   );
-  return { told, finger: touchOf(container.querySelector(".mulbit-slider__control")!) };
+  return { told, finger: touchOf(container.querySelector(".mulbit-slider__control")!, by) };
 }
 
 it("hears nothing of a finger that lands on it and scrolls the page", () => {
@@ -293,6 +293,42 @@ it("takes a tap when the finger is lifted, and a finger that goes to the side at
   finger.move(50, 40);
   finger.up(50, 40);
   expect(told).toEqual(["30", "50", "saved 50"]);
+});
+
+it("goes on with a pen that has gone up or down first, as it does not scroll everywhere", () => {
+  const { told, finger: pen } = touched("pen");
+  pen.down(40, 10);
+  pen.move(40, 0);
+  pen.move(41, -12);
+  expect(told).toEqual([]);
+  pen.move(50, -14);
+  pen.move(20, -14);
+  pen.up(20, -14);
+  expect(told.splice(0)).toEqual(["50", "20", "saved 20"]);
+  // Straight, and more down than to the side.
+  pen.down(20, 10);
+  pen.move(30, 22);
+  pen.move(40, 34);
+  pen.move(50, 46);
+  pen.up(50, 46);
+  expect(told).toEqual(["40", "50", "saved 50"]);
+});
+
+it.each([
+  ["at once", [[28, -40]]],
+  ["late", [[23, -20], [26, -50], [30, -80]]],
+])("hears nothing of a pen that the browser takes %s to scroll the page", (_, moves) => {
+  const { told, finger: pen } = touched("pen");
+  pen.down(20, 10);
+  for (const [x, y] of moves) pen.move(x!, y!);
+  pen.taken();
+  pen.drift(60, -90);
+  pen.up(60, -90);
+  // Nor of one that is lifted elsewhere: that was no tap.
+  pen.down(20, 10);
+  pen.move(21, -8);
+  pen.up(21, -8);
+  expect(told).toEqual([]);
 });
 
 it("goes back when the finger is taken away in the middle of it", () => {
