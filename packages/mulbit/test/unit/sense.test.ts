@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cellAt, copyOf, gradientAt, measure, shadeOf, split } from "../../src/glass/paint.ts";
+import { cellAt, copyOf, copyOfCanvas, gradientAt, measure, shadeOf, split } from "../../src/glass/paint.ts";
 import { forgetSurfaces, senseGround, startLook } from "../../src/glass/sense.ts";
 
 const box = (left: number, top: number, width: number, height: number) =>
@@ -33,10 +33,14 @@ beforeEach(() => {
   };
   document.elementsFromPoint = (x, y) => {
     const hit = [...document.querySelectorAll("body *")].reverse().filter((node) => {
-      const at = boxes.get(node);
-      return at && !node.closest("[style*='pointer-events: none']") && x >= at.left && x < at.right && y >= at.top && y < at.bottom;
+      const isIn = (each: Element | null) => {
+        const at = each && boxes.get(each);
+        return !!at && x >= at.left && x < at.right && y >= at.top && y < at.bottom;
+      };
+      const scroller = node.closest("[style*='overflow']");
+      return isIn(node) && (!scroller || isIn(scroller)) && !node.closest("[style*='pointer-events: none'],[inert]");
     });
-    return [...hit, document.body, document.documentElement];
+    return [...hit, ...(boxes.has(document.body) && !(y < boxes.get(document.body)!.bottom) ? [] : [document.body]), document.documentElement];
   };
 });
 afterEach(() => {
@@ -89,6 +93,46 @@ describe("what CSS paints", () => {
     expect(copy).toMatchObject({ columns: 24, rows: 12 });
     expect(cellAt(copy, 0, 0)).toEqual([1, 1]);
     expect(cellAt(copy, 1.5 / 24, 0)).toEqual([0, 1]);
+  });
+});
+
+describe("a canvas", () => {
+  /** What is read of it, and what it says when it is asked for the 2d context. */
+  const canvas = (context: unknown) => {
+    const node = document.createElement("canvas");
+    [node.width, node.height] = [24, 24];
+    const asked = vi.fn(() => context);
+    node.getContext = asked as never;
+    return { node, asked };
+  };
+  let pixel = [0, 0, 0, 0];
+  beforeEach(() => {
+    const brush = { clearRect() {}, drawImage() {}, getImageData: () => ({ data: Uint8ClampedArray.from({ length: 24 * 24 * 4 }, (_, i) => pixel[i % 4]!) }) };
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(brush as unknown as null);
+  });
+  const at = (node: HTMLCanvasElement) => {
+    const copy = copyOfCanvas(node);
+    return copy && cellAt(copy, 0.5, 0.5);
+  };
+
+  it("of the graphics card is what was read last while it is empty, and not black", () => {
+    const { node } = canvas(null);
+    pixel = [0, 0, 0, 255];
+    expect(at(node)).toBeNull();
+    pixel = [255, 255, 255, 255];
+    expect(at(node)).toEqual([1, 1]);
+    for (pixel of [[0, 0, 0, 255], [0, 0, 0, 0]]) expect(at(node)).toEqual([1, 1]);
+  });
+
+  it("in two dimensions is what it is, also black or wiped, and one nobody has drawn on is not asked", () => {
+    const { node, asked } = canvas({});
+    pixel = [0, 0, 0, 0];
+    expect(at(node)).toBeNull();
+    expect(asked).not.toHaveBeenCalled();
+    pixel = [0, 0, 0, 255];
+    expect(at(node)).toEqual([0, 1]);
+    pixel = [0, 0, 0, 0];
+    expect(at(node)).toEqual([0, 0]);
   });
 });
 
@@ -202,8 +246,34 @@ describe("senseGround", () => {
     expect(ground(pane)!.brightness).toBe(0);
     document.elementsFromPoint = () => [veil, document.documentElement];
     expect(ground(pane)).toBeUndefined();
+    // Nor does it take what lies over it for its ground, when it would not be found at any time.
     pane.style.pointerEvents = "none";
+    expect(ground(pane)).toBeUndefined();
+  });
+
+  it("leaves out the part of a pane that something has cut off, with what lies beside that", () => {
+    put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const row = put(document.body, "overflow: auto; background-color: rgb(0, 0, 0)", box(0, 90, 130, 80));
+    const pane = put(row, "", PANE);
+    expect(ground(pane)).toMatchObject({ brightness: 0, sure: 1, most: 0 });
+    pane.style.pointerEvents = "none";
+    expect(ground(pane)).toMatchObject({ brightness: 0, sure: 1, most: 0 });
+  });
+
+  it("tells what lies over a pane from what is behind it, also when the pointer goes through that", () => {
+    put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const header = put(document.body, "position: fixed; z-index: 2; background-color: rgb(0, 0, 0)", box(0, 0, 500, 500));
+    const pane = put(document.body, "pointer-events: none", PANE);
+    const scrim = put(document.body, "position: fixed; background-color: rgb(0, 0, 0)", box(0, 0, 500, 500));
+    document.elementsFromPoint = () => [header, scrim, document.body.firstElementChild!, document.body, document.documentElement];
     expect(ground(pane)!.brightness).toBeCloseTo(1);
+    // Raised above them, it has them behind it, and glass is drawn above what comes before it.
+    pane.style.cssText += "; position: relative; z-index: 3";
+    expect(ground(pane)!.brightness).toBe(0);
+    pane.style.cssText = "pointer-events: none; filter: blur(1px)";
+    header.style.zIndex = "";
+    scrim.style.cssText = "position: fixed; z-index: -1; background-color: rgb(255, 255, 255)";
+    expect(ground(pane)!.brightness).toBe(0);
   });
 
   it("finds what the pointer goes through", () => {
@@ -220,6 +290,73 @@ describe("senseGround", () => {
     const pane = put(bar, "", PANE);
     put(bar, "pointer-events: none; background-color: rgb(0, 0, 0)", box(0, 90, 500, 80));
     expect(ground(pane)!.brightness).toBeCloseTo(0.4);
+  });
+
+  it("finds what the pointer goes through in an element without a box, and in a page that is shorter than the window", () => {
+    const ghost = "pointer-events: none; position: absolute; background-color: rgb(0, 0, 0)";
+    const card = put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const picture = put(card, "", box(0, 0, 0, 0), {}, "picture");
+    const photo = put(picture, ghost, box(0, 0, 500, 500));
+    const pane = put(document.body, "", PANE);
+    expect(ground(pane)!.brightness).toBe(0);
+    card.remove();
+    boxes.set(document.body, box(0, 0, 500, 20));
+    const app = put(put(document.body, "", box(0, 0, 500, 20)), "", box(0, 0, 500, 20));
+    app.append(photo);
+    photo.style.zIndex = "-1";
+    expect(ground(pane)!.brightness).toBe(0);
+    // Farther down it is what the pane is in that has it.
+    const deep = [0, 1, 2].reduce((around) => put(around, "", box(0, 0, 500, 20)), app);
+    deep.append(photo, pane);
+    expect(ground(pane)!.brightness).toBe(0);
+    // An ornament that its section cuts off is not there, and neither is a drawer that is closed.
+    deep.style.overflow = "hidden";
+    document.body.append(pane);
+    app.append(put(document.body, "pointer-events: none", box(0, 0, 500, 500), { inert: "" }));
+    app.lastElementChild!.textContent = "메뉴";
+    expect(ground(pane)).toMatchObject({ brightness: 1, sure: 1 });
+    photo.style.position = "fixed";
+    expect(ground(pane)!.brightness).toBe(0);
+  });
+
+  it("sees two of them in the order they are drawn in, also at the ends of a long list", () => {
+    const card = put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    put(card, "pointer-events: none; position: absolute; background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    put(card, "pointer-events: none; position: absolute; background-color: rgba(0, 0, 0, 0.8)", box(0, 0, 500, 500));
+    const pane = put(card, "", PANE);
+    expect(ground(pane)!.brightness).toBeCloseTo(0.2);
+    for (let i = 0; i < 60; i++) put(card, "", box(0, 0, 10, 10));
+    expect(ground(pane)!.brightness).toBeCloseTo(0.2);
+  });
+
+  it("leaves out a gleam that lies over the pane, and not one the pane is raised above", () => {
+    put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const pane = put(document.body, "position: relative", PANE);
+    put(document.body, "pointer-events: none; position: absolute; background-color: rgb(0, 0, 0)", box(0, 0, 500, 500));
+    expect(ground(pane)!.brightness).toBeCloseTo(1);
+    pane.style.zIndex = "1";
+    expect(ground(pane)!.brightness).toBe(0);
+  });
+
+  it("believes what the page says about something that is inert, and does not know the rest of it", () => {
+    const main = put(document.body, "background-color: rgb(0, 0, 0)", box(0, 0, 500, 500), { inert: "" });
+    main.textContent = "본문";
+    const pane = put(document.body, "", PANE);
+    expect(ground(pane)!.sure).toBe(0);
+    main.setAttribute("data-mulbit-ground", "dark");
+    expect(ground(pane)).toMatchObject({ brightness: 0, sure: 1 });
+  });
+
+  it("asks the reader's system about a page that knows light and dark", () => {
+    const pane = put(document.body, "", PANE);
+    const system = vi.spyOn(window, "matchMedia");
+    const under = (scheme: string, dark: boolean) => {
+      document.documentElement.style.setProperty("color-scheme", scheme);
+      system.mockReturnValue({ matches: dark } as MediaQueryList);
+      return ground(pane)!.brightness;
+    };
+    expect([under("light dark", false), under("light dark", true), under("dark", false), under("light", true)].map((light) => light > 0.5)).toEqual([true, false, false, true]);
+    document.documentElement.style.removeProperty("color-scheme");
   });
 
   it("sees nothing where it is off the screen or has no size", () => {

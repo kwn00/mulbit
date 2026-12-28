@@ -8,7 +8,8 @@
  *     seen through is frosted. This holds for panes, scroll edges, what is held and what is open
  *   - with forced colours one can see what has the focus
  *   - `styles.unlayered.css` makes the same of it as `styles.css`
- * on adaptive, that glass turns dark over dark content and back, also without a lens,
+ * on adaptive, that glass turns dark over dark content and back, also without a lens, on behind, that it sees grounds
+ * that are hard to see,
  * and, on glass-surface, that the lens is there, bends what is behind it, and goes when it is switched off. There and
  * on glass-group, that a pane which the window cuts off looks like the rest of it, on a screen with a device ratio of 2.
  */
@@ -93,7 +94,7 @@ const askAxe = (page) =>
     /** The pane a text lies on: around it, or a layer of its component. */
     const paneOf = (node) => {
       for (let at = node; at; at = at.parentElement) {
-        const pane = at.matches(".mulbit-glass") ? at : at.querySelector(":scope > .mulbit-glass[aria-hidden]");
+        const pane = at.matches(".mulbit-glass") ? at : at.querySelector(":scope > .mulbit-glass[data-mulbit-layer]");
         if (pane) return pane;
       }
     };
@@ -337,6 +338,30 @@ async function checkAdaptation(refraction) {
   await page.close();
 }
 
+/** What only a page that is laid out and drawn can tell of what lies behind a pane. */
+async function checkBehind() {
+  for (const show of ["rows", "short", "modal"]) {
+    const page = await open("behind", { bg: "plain", show }, { width: 390, height: 700 });
+    // The first chip is cut off in half.
+    if (show === "rows") await page.evaluate(() => (document.querySelector("[data-behind]").scrollLeft = 30));
+    const wrong = () =>
+      page.evaluate(() => {
+        const themeOf = (node) => (getComputedStyle(node).getPropertyValue("--mulbit-material-tone-regular").includes("dark") ? "dark" : "light");
+        // What is written on a layer lies beside it, in the same theme.
+        return [...document.querySelectorAll("[data-behind] .mulbit-glass")].flatMap((node) => {
+          const { behind } = node.closest("[data-behind]").dataset;
+          const around = node.closest("[data-behind='light'] .mulbit-card__root");
+          return themeOf(node) === behind && (!around || themeOf(around) === "light") ? [] : `${node.parentElement.textContent} is not ${behind}`;
+        });
+      });
+    // A busy machine turns them later.
+    for (let i = 0; i < 12 && (i < 3 || (await wrong()).length); i++) await page.waitForTimeout(500);
+    for (const each of await wrong()) report(`behind/${show}: ${each}`);
+    if (show === "modal" && (await page.locator("[data-calm]").count())) report("behind/modal: calm, though nobody can tell what is behind the backdrop");
+    await page.close();
+  }
+}
+
 /** What only a page that is laid out can tell of the calendar. */
 async function checkCalendar() {
   const start = async (size, letters) => {
@@ -395,6 +420,7 @@ try {
   }
   if (scenes.includes("glass-group")) await checkCut("glass-group", ".mulbit-glass-group__pane");
   if (scenes.includes("calendar")) await checkCalendar();
+  if (scenes.includes("behind")) await checkBehind();
   if (scenes.includes("adaptive")) await Promise.all([checkAdaptation("on"), checkAdaptation("off")]);
 } finally {
   await browser.close();

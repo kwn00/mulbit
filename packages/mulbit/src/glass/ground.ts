@@ -201,7 +201,7 @@ function start(): () => void {
   document.addEventListener("scroll", scrolled, quiet);
   window.addEventListener("resize", changed, quiet);
   // Pictures and style sheets, and what has arrived somewhere.
-  for (const type of ["load", "loadeddata", "play", "seeked", "transitionend", "animationend"]) document.addEventListener(type, changed, quiet);
+  for (const type of ["load", "loadeddata", "play", "seeked", "transitionend", "animationend", "fullscreenchange"]) document.addEventListener(type, changed, quiet);
   document.addEventListener("visibilitychange", changed);
   for (const wish of wishes) wish.addEventListener?.("change", startAnew);
   const forget = onRefresh(refreshGround);
@@ -213,7 +213,7 @@ function start(): () => void {
     mutations.disconnect();
     document.removeEventListener("scroll", scrolled, quiet);
     window.removeEventListener("resize", changed, quiet);
-    for (const type of ["load", "loadeddata", "play", "seeked", "transitionend", "animationend"]) document.removeEventListener(type, changed, quiet);
+    for (const type of ["load", "loadeddata", "play", "seeked", "transitionend", "animationend", "fullscreenchange"]) document.removeEventListener(type, changed, quiet);
     document.removeEventListener("visibilitychange", changed);
     for (const wish of wishes) wish.removeEventListener?.("change", startAnew);
     forget();

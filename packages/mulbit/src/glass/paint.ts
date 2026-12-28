@@ -211,18 +211,44 @@ export function copyOf(source: Source, width: number, height: number): Picture |
     brush.drawImage(source, 0, 0, columns, rows);
     const { data } = brush.getImageData(0, 0, columns, rows);
     const cells = new Uint8ClampedArray(columns * rows * 2);
-    let seen = 0;
     for (let i = 0; i < columns * rows; i++) {
       cells[i * 2] = lightOf(data[i * 4]!, data[i * 4 + 1]!, data[i * 4 + 2]!);
-      seen += cells[i * 2 + 1] = data[i * 4 + 3]!;
+      cells[i * 2 + 1] = data[i * 4 + 3]!;
     }
-    // A canvas that is drawn on by the graphics card often gives back nothing.
-    return seen || source instanceof HTMLImageElement ? { width, height, columns, rows, cells } : null;
+    // Of a video there may be nothing to see yet.
+    if (source instanceof HTMLVideoElement && cells.every((value, i) => i % 2 === 0 || !value)) return null;
+    return { width, height, columns, rows, cells };
   } catch {
     // It comes from another site. The canvas is spoilt for reading.
     delete brushes[source instanceof HTMLImageElement ? "read" : "shrink"];
     return null;
   }
+}
+
+/** Whether it is drawn on in two dimensions. Asked of a canvas nobody has drawn on yet, it would be so from then on. */
+function isFlat(canvas: HTMLCanvasElement): boolean {
+  try {
+    return canvas.getContext("2d") !== null;
+  } catch {
+    // Something else draws on it, such as a worker.
+    return false;
+  }
+}
+
+const drawn = new WeakMap<HTMLCanvasElement, Picture>();
+/**
+ * What is on a canvas. One that the graphics card draws on is emptied once it has been shown, and can only be read in
+ * the frame it was drawn in. Then it is clear, or black if it has no alpha, and what was read last still holds.
+ */
+export function copyOfCanvas(canvas: HTMLCanvasElement): Picture | null {
+  const copy = copyOf(canvas, canvas.width, canvas.height);
+  if (!copy) return null;
+  const last = drawn.get(canvas);
+  const { cells } = copy;
+  const isEmpty = cells.every((value, i) => value === (i % 2 ? cells[1] : 0));
+  if (isEmpty && !((cells[1] || last) && isFlat(canvas))) return last ?? null;
+  drawn.set(canvas, copy);
+  return copy;
 }
 
 /** The cell of a picture at a share of its width and height. */

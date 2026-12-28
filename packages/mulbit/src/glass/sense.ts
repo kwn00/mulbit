@@ -1,4 +1,4 @@
-import { cellAt, type Copy, copyOf, copyOfImage, copyOfUrl, gradientAt, measure, type Picture, type Shade, shadeOf, split } from "./paint.ts";
+import { cellAt, type Copy, copyOf, copyOfCanvas, copyOfImage, copyOfUrl, gradientAt, measure, type Picture, type Shade, shadeOf, split } from "./paint.ts";
 import { childrenOf } from "../utils/children.ts";
 
 /**
@@ -59,10 +59,9 @@ interface Surface {
   veil: Surface | undefined;
   /** The pointer goes through that, so no hit test says that it lies over the children. */
   veiled: boolean;
-  /** Children the pointer goes through. No hit test finds them. */
-  ghosts: readonly Ghost[] | undefined;
 }
 
+/** What the pointer goes through. No hit test finds it. */
 interface Ghost {
   node: Element;
   /** Whether it lies under its brothers. */
@@ -73,8 +72,12 @@ interface Ghost {
 
 /** Beneath this what is left to see is not worth looking for. */
 const COVERED = 0.03;
-/** More children than this are not searched for ghosts, and more letters than this not for their lines. */
+/** Of more children than this only so many at either end are searched for ghosts, where a background and a shade are. */
 const MANY = 32;
+const ENDS = 4;
+/** Elements that are searched for ghosts beside those that are hit, at most. */
+const REACH = 64;
+/** More letters than this are not searched for their lines. */
 const LONG = 1200;
 /** Px of letters from which on they count in full. Smaller ones blur into a pale grey under glass. */
 const BODY = 16;
@@ -82,6 +85,9 @@ const BODY = 16;
 const LINES = 0.75;
 
 let surfaces = new WeakMap<Element, Surface | null>();
+/** What the pointer goes through in an element, from the back to the front. */
+let ghosts = new WeakMap<Element, readonly Ghost[]>();
+let styles = new WeakMap<Element, CSSStyleDeclaration>();
 let read = 0;
 /** Milliseconds a surface is believed without an event that says otherwise, such as a colour on hover. */
 const BELIEVED = 1500;
@@ -89,17 +95,29 @@ const BELIEVED = 1500;
 /** Everything is read anew in the next look. */
 export function forgetSurfaces(): void {
   surfaces = new WeakMap();
+  ghosts = new WeakMap();
+  styles = new WeakMap();
+  standings = new WeakMap();
+  raised = new WeakMap();
   boxes = new Map();
-  met = canvas = undefined;
+  met = canvas = outer = undefined;
   read = performance.now();
 }
 
 /** What is measured once in a look. */
 let boxes = new Map<Element, DOMRect>();
+/** The outer parts of the page, and where they are. */
+let outer: ReadonlyArray<readonly [node: Element, box: DOMRect]> | undefined;
 /** Before a round of looks: places have changed, colours only now and then. */
 export function startLook(): void {
   boxes = new Map();
+  outer = undefined;
   if (performance.now() - read > BELIEVED) forgetSurfaces();
+}
+function styleOf(node: Element): CSSStyleDeclaration {
+  let style = styles.get(node);
+  if (!style) styles.set(node, (style = getComputedStyle(node)));
+  return style;
 }
 function boxOf(node: Element): DOMRect {
   let box = boxes.get(node);
@@ -184,7 +202,6 @@ const paint = (style: CSSStyleDeclaration, fade: number, filter?: Surface["filte
   text: undefined,
   veil: undefined,
   veiled: false,
-  ghosts: undefined,
 });
 
 function veilOf(node: Element, name: "::before" | "::after", box: CSSStyleDeclaration): Surface | undefined {
@@ -200,6 +217,17 @@ function veilOf(node: Element, name: "::before" | "::after", box: CSSStyleDeclar
 
 const MEDIA: Record<string, Surface["media"]> = { IMG: "image", VIDEO: "video", CANVAS: "canvas", IFRAME: "blank", OBJECT: "blank", EMBED: "blank" };
 
+const PLACES: Record<string, string> = { Min: "0%", Mid: "50%", Max: "100%" };
+/** An `<image>` in a drawing, as a layer that fills the box it has on the screen. */
+function pictureIn(node: SVGImageElement): Layer[] | undefined {
+  const url = node.href?.baseVal;
+  if (!url) return;
+  const ratio = node.getAttribute("preserveAspectRatio") ?? "";
+  const [, x = "Mid", y = "Mid"] = /x(M..)Y(M..)/.exec(ratio) ?? [];
+  const size = ratio.includes("none") ? "fill" : ratio.includes("slice") ? "cover" : "contain";
+  return [{ css: "", url, size, position: `${PLACES[x]} ${PLACES[y]}`, repeat: "no-repeat", fixed: false }];
+}
+
 /** `null` for glass: it lets through what is behind it. */
 function surfaceOf(node: Element): Surface | null {
   const known = surfaces.get(node);
@@ -208,7 +236,7 @@ function surfaceOf(node: Element): Surface | null {
   const around = parent ? surfaceOf(parent) : undefined;
   let surface: Surface | null = null;
   if (around !== null && !node.classList.contains("mulbit-glass")) {
-    const style = getComputedStyle(node);
+    const style = styleOf(node);
     const opacity = style.opacity === "" ? 1 : +style.opacity;
     surface = paint(style, (around?.fade ?? 1) * opacity, around?.filter);
     const said = node.getAttribute(GROUND_ATTRIBUTE);
@@ -216,8 +244,13 @@ function surfaceOf(node: Element): Surface | null {
     if (node instanceof SVGElement) {
       // A shape is hit where it is filled. A gradient or a pattern in it is not looked up.
       const fill = node instanceof SVGGraphicsElement && !(node instanceof SVGSVGElement) ? style.fill : "none";
-      if (fill.startsWith("url(")) surface.media = "blank";
-      else if (fill !== "none" && fill) surface.colour = seen(shadeOf(fill));
+      // A picture says of itself that it is filled with black.
+      if (node.localName === "image") surface.layers = pictureIn(node as SVGImageElement);
+      else if (fill.startsWith("url(")) surface.media = "blank";
+      else if (fill !== "none" && fill) {
+        const [light, alpha] = shadeOf(fill) ?? [0, 0];
+        surface.colour = seen([light, alpha * +(style.fillOpacity || 1)]);
+      }
     } else {
       surface.media = MEDIA[node.tagName];
       if (surface.media) surface.fit = [style.objectFit || "fill", style.objectPosition || "50% 50%"];
@@ -228,30 +261,59 @@ function surfaceOf(node: Element): Surface | null {
         break;
       }
       surface.veil = veilOf(node, "::after", style) ?? veilOf(node, "::before", style);
-      surface.ghosts = ghostsIn(node);
     }
   }
   surfaces.set(node, surface);
   return surface;
 }
 
-function ghostsIn(node: Element): Surface["ghosts"] {
-  if (!node.childElementCount || node.childElementCount > MANY) return;
-  let ghosts: Ghost[] | undefined;
-  let before = true;
-  for (const child of childrenOf(node)) {
-    if (child.classList.contains("mulbit-glass") || child.hasAttribute("data-mulbit-lenses")) continue;
-    const style = getComputedStyle(child);
-    if (style.pointerEvents !== "none" && !child.hasAttribute("inert")) {
-      before = false;
-      continue;
-    }
-    if (style.visibility === "hidden" || style.display === "none") continue;
-    // Behind the others when it says so or comes first. A positioned one that comes later lies over them.
-    const level = parseInt(style.zIndex, 10) || 0;
-    (ghosts ??= []).push({ node: child, level, under: level < 0 || (level === 0 && (before || style.position === "static")) });
+/** All the children, or those at either end of a long list. */
+function* endsOf(node: Element): Generator<Element> {
+  const count = node.childElementCount;
+  if (count <= MANY) return yield* childrenOf(node);
+  for (const step of ["nextElementSibling", "previousElementSibling"] as const) {
+    let child = step === "nextElementSibling" ? node.firstElementChild : node.lastElementChild;
+    for (let i = 0; child && i < ENDS; i++, child = child[step]) yield child;
   }
-  return ghosts;
+}
+
+/** Its `z-index` where the pointer goes through an element and something of it can be seen. */
+function levelOf(node: Element): number | undefined {
+  const { pointerEvents, visibility, display, zIndex } = styleOf(node);
+  if ((pointerEvents !== "none" && !node.hasAttribute("inert")) || visibility === "hidden" || display === "none") return;
+  return parseInt(zIndex, 10) || 0;
+}
+const isPane = (node: Element) => node.classList.contains("mulbit-glass") || node.hasAttribute("data-mulbit-lenses");
+
+/**
+ * What no hit test finds in an element that has been hit. What has no box of its own, such as a `<picture>` around a
+ * photo that lies elsewhere, is never hit either, and is looked into.
+ */
+function ghostsIn(node: Element): readonly Ghost[] {
+  let found = ghosts.get(node) as Ghost[] | undefined;
+  if (found) return found;
+  ghosts.set(node, (found = []));
+  if (node instanceof SVGElement) return found;
+  let before = true;
+  let room = MANY;
+  const search = (around: Element) => {
+    for (const child of endsOf(around)) {
+      if (isPane(child)) continue;
+      if (around !== node && --room < 0) return;
+      const style = styleOf(child);
+      if (style.display === "none") continue;
+      const level = levelOf(child);
+      if (level === undefined && style.visibility === "hidden") continue;
+      // Behind the others when it says so or comes first. A positioned one that comes later lies over them.
+      if (level !== undefined) found.push({ node: child, level, under: level < 0 || (level === 0 && (before || style.position === "static")) });
+      else if (child.firstElementChild && (style.display === "contents" || !boxOf(child).width || !boxOf(child).height)) search(child);
+      else before = false;
+    }
+  };
+  search(node);
+  // Those that are alike stay in the order they are in.
+  found.sort((one, other) => one.level - other.level);
+  return found;
 }
 
 /** Where on the picture a point falls, or nothing when it is beside it. */
@@ -292,8 +354,7 @@ function filmOf(node: HTMLVideoElement | HTMLCanvasElement): Copy {
     if (node.poster && (node.readyState < 2 || (node.paused && !node.currentTime))) return copyOfUrl(node.poster);
     // Nothing is on its way unless it says that it is loading (2).
     picture = node.readyState >= 2 ? copyOf(node, node.videoWidth, node.videoHeight) : node.networkState === 2 ? undefined : null;
-  }
-  else picture = copyOf(node, node.width, node.height);
+  } else picture = copyOfCanvas(node);
   films.set(node, { at: now, picture });
   return picture;
 }
@@ -309,10 +370,12 @@ class Column {
   moving = false;
   /** The filter of what is being painted. */
   filter: Surface["filter"];
-  /** The element itself has been found here. */
+  /** The element itself can be seen here. */
   found = false;
   /** What is written there. */
   readonly texts: Element[] = [];
+  /** What the pointer goes through and has been looked at. */
+  readonly ghosts = new Set<Element>();
   readonly x: number;
   readonly y: number;
 
@@ -407,30 +470,74 @@ const say = (column: Column, shade: Shade): void => {
   column.add(shade, 1);
 };
 
+/** With any of these an element is drawn like a positioned one, and what is in it stays on its level. */
+const CLOSES = ["transform", "translate", "scale", "rotate", "filter", "backdropFilter", "webkitBackdropFilter", "perspective", "clipPath"] as const;
+interface Standing {
+  /** Its `z-index`, where it has one. */
+  level: number | undefined;
+  /** Drawn above what simply follows the text. */
+  placed: boolean;
+  closed: boolean;
+}
+let standings = new WeakMap<Element, Standing>();
+function standingOf(node: Element): Standing {
+  let standing = standings.get(node);
+  if (!standing) {
+    const style = styleOf(node) as CSSStyleDeclaration & { webkitBackdropFilter?: string };
+    const isPlaced = (style.position || "static") !== "static";
+    const closed = +(style.opacity || 1) < 1 || style.isolation === "isolate" || CLOSES.some((name) => (style[name] || "none") !== "none");
+    const level = isPlaced ? parseInt(style.zIndex, 10) : NaN;
+    standings.set(node, (standing = { level: Number.isNaN(level) ? undefined : level, placed: isPlaced || closed, closed }));
+  }
+  return standing;
+}
+/** How high something is drawn in what it is in: its level, and whether it is above the text there. */
+function heightOf(node: Element, around: Element): readonly [level: number, placed: number] {
+  const path: Element[] = [];
+  for (let each: Element | null = node; each && each !== around; each = each.parentElement) path.unshift(each);
+  let above = 0;
+  for (const each of path) {
+    const { level, placed, closed } = standingOf(each);
+    if (placed) above = 1;
+    if (level !== undefined || closed) return [level ?? 0, 1];
+  }
+  return [0, above];
+}
+/** Whether something is drawn over an element, where no hit test says so: the pointer goes through one of them. */
+function liesOver(node: Element, own: Element): boolean {
+  let around = own.parentElement;
+  while (around && !around.contains(node)) around = around.parentElement;
+  // It is in the other one, or in a shadow root of its own.
+  if (!around || around === node) return false;
+  const [[level, placed], [ownLevel, ownPlaced]] = [heightOf(node, around), heightOf(own, around)];
+  return (level - ownLevel || placed - ownPlaced || (own.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : -1)) > 0;
+}
 /** What no hit test finds, with what is in it. */
 function paintGhost(column: Column, node: Element, own: Element, depth = 0): void {
-  if (column.left < COVERED || own.contains(node) || node.closest(".mulbit-glass")) return;
+  if (column.left < COVERED || column.ghosts.has(node) || own.contains(node) || node.closest(".mulbit-glass")) return;
   const surface = surfaceOf(node);
   if (!surface) return;
+  column.ghosts.add(node);
+  // What comes before the element is mostly under it, and need not be asked.
+  const isLater = parseInt(styleOf(node).zIndex, 10) > 0 || (node.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_PRECEDING) !== 0;
+  if (isLater && liesOver(node, own)) return;
   met?.add(node);
   const inside = () => within(boxOf(node), column.x, column.y);
+  if (surface.said && !node.contains(own)) {
+    if (inside()) say(column, surface.said);
+    return;
+  }
   if (node.hasAttribute("inert")) {
     // No hit test tells what is in it. An empty layer hides nothing.
     if ((node.firstChild || surface.colour || surface.layers || surface.media) && inside()) column.hide(surface.fade);
     return;
   }
-  if (surface.said && !node.contains(own)) {
-    if (inside()) say(column, surface.said);
-    return;
-  }
-  // The bar the element is in: only what lies behind the element counts.
-  const around = node.contains(own);
-  const behind = ({ node: ghost, level }: Ghost) => !around || level < 0 || (ghost.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-  if (!around && surface.veil && inside()) layDown(column, lifts(surface), () => boxOf(node));
-  if (depth < 4) for (const ghost of [...(surface.ghosts ?? [])].reverse()) if (behind(ghost)) paintGhost(column, ghost.node, own, depth + 1);
+  if (!node.contains(own) && surface.veil && inside()) layDown(column, lifts(surface), () => boxOf(node));
+  if (depth < 4) for (const ghost of [...ghostsIn(node)].reverse()) paintGhost(column, ghost.node, own, depth + 1);
   if ((surface.colour || surface.layers || surface.media) && inside()) paintNode(column, node, surface);
 }
 
+type Point = readonly [x: number, y: number];
 /** Everything at a point, from the front to the back, and into open shadow roots. */
 function pile(scope: Document | ShadowRoot, x: number, y: number): Element[] {
   return scope.elementsFromPoint(x, y).flatMap((node) => {
@@ -440,16 +547,88 @@ function pile(scope: Document | ShadowRoot, x: number, y: number): Element[] {
   });
 }
 
+/**
+ * What lies there, and the pointer goes through it, in an element that ends before this point: the fixed background of
+ * a page that is shorter than the window. Looked for in the outer parts of the page and in what the pane itself is in.
+ */
+function paintStrays(column: Column, own: Element, list: readonly Element[]): void {
+  if (!outer) {
+    const parts: Element[] = [document.body];
+    for (let i = 0; i < parts.length && parts.length < REACH; i++) {
+      if (!(parts[i] instanceof SVGElement) && !isPane(parts[i]!)) parts.push(...endsOf(parts[i]!));
+    }
+    outer = parts.slice(1, REACH).map((node) => [node, boxOf(node)] as const);
+  }
+  const near: Element[] = [];
+  for (let around = own.parentElement; around && around !== document.body && !list.includes(around); around = around.parentElement) near.unshift(...endsOf(around));
+  const strays = new Map<Element, number>();
+  // What has the point in its box, and no hit test finds it.
+  const meet = (node: Element, box: DOMRect) => {
+    if (!within(box, column.x, column.y) || column.ghosts.has(node) || list.includes(node)) return;
+    const level = levelOf(node);
+    if (level === undefined || isCutOff(node, list, column.x, column.y)) return;
+    const surface = surfaceOf(node);
+    // Of what is inert only its own background is there for sure. It may be a drawer that is closed.
+    if (surface && (!node.hasAttribute("inert") || surface.said || surface.colour || surface.layers)) strays.set(node, level);
+  };
+  for (const [node, box] of outer) meet(node, box);
+  for (const node of near) meet(node, boxOf(node));
+  const fromBack = [...strays].sort(([one, low], [other, high]) => low - high || (one.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  for (const [node] of fromBack.reverse()) paintGhost(column, node, own);
+}
+
 /** What lies at the very back, as large as the page. */
 let canvas: number | undefined;
 function bottom(column: Column): void {
   const node = pageNode();
   if (node) layDown(column, surfaceOf(node)!, () => boxOf(document.documentElement));
-  canvas ??= getComputedStyle(document.documentElement).colorScheme.includes("dark") ? 0.07 : 1;
+  if (canvas === undefined) {
+    const { colorScheme } = getComputedStyle(document.documentElement);
+    // Of a page that knows both, the reader's system chooses one.
+    const dark = colorScheme.includes("dark") && (!colorScheme.includes("light") || matchMedia("(prefers-color-scheme: dark)").matches);
+    canvas = dark ? 0.07 : 1;
+  }
   say(column, [canvas, 1]);
 }
 
-function look(x: number, y: number, own: Element, scope: Document | ShadowRoot): Column {
+/** What the browser draws over all of the page, with a backdrop of its own. */
+const RAISED = ":is(:modal,:fullscreen,:popover-open)";
+interface Raised {
+  node: Element;
+  backdrop: Surface | undefined;
+  /** The page is out of reach meanwhile, and nobody can tell what is behind the backdrop. */
+  modal: boolean;
+}
+let raised = new WeakMap<Element, Raised>();
+/** All of these that the element is in, from the inside to the outside. */
+function raisedAround(own: Element): Raised[] {
+  const found: Raised[] = [];
+  for (let node = own.closest(RAISED); node; node = node.parentElement?.closest(RAISED) ?? null) {
+    let each = raised.get(node);
+    if (!each) {
+      const style = getComputedStyle(node, "::backdrop");
+      raised.set(node, (each = { node, backdrop: style.display === "none" ? undefined : paint(style, style.opacity === "" ? 1 : +style.opacity), modal: node.matches(":modal") }));
+    }
+    found.push(each);
+  }
+  return found;
+}
+
+/**
+ * Whether an element that the pointer goes through is cut off at a point, or out of reach: what it lies in is there and
+ * has not been found either, or it scrolls and ends before that.
+ */
+function isCutOff(own: Element, list: readonly Element[], x: number, y: number): boolean {
+  let fixed = false;
+  for (let node = own, around = own.parentElement; around && !list.includes(around); node = around, around = around.parentElement) {
+    fixed ||= styleOf(node).position === "fixed";
+    const { pointerEvents, overflowX } = styleOf(around);
+    if (within(boxOf(around), x, y) ? pointerEvents !== "none" : !fixed && (overflowX || "visible") !== "visible") return true;
+  }
+  return false;
+}
+
+function look([x, y]: Point, own: Element, scope: Document | ShadowRoot, tops: readonly Raised[]): Column {
   const column = new Column(x, y);
   const list = pile(scope, x, y);
   // What is in the element and what lies over it does not count.
@@ -460,6 +639,10 @@ function look(x: number, y: number, own: Element, scope: Document | ShadowRoot):
     start = i + 1;
     break;
   }
+  if (!column.found && styleOf(own).pointerEvents === "none" && !isCutOff(own, list, x, y)) {
+    column.found = true;
+    while (start < list.length && liesOver(list[start]!, own)) start++;
+  }
   // What is painted before and after the element at a place in the list, although it is not in it.
   const over = new Map<number, Array<() => void>>();
   const under = new Map<number, Array<() => void>>();
@@ -468,15 +651,21 @@ function look(x: number, y: number, own: Element, scope: Document | ShadowRoot):
     const node = list[i]!;
     if (list.indexOf(node, i + 1) > 0) continue;
     const surface = surfaceOf(node);
-    const first = surface?.veil?.veiled || surface?.ghosts ? list.findIndex((each, j) => j >= start && node.contains(each)) : i;
-    if (surface?.veil?.veiled) put(over, first, () => layDown(column, lifts(surface), () => boxOf(node)));
-    for (const ghost of surface?.ghosts ?? []) put(...(ghost.under ? [under, i] as const : [over, first] as const), () => paintGhost(column, ghost.node, own));
+    if (!surface) continue;
+    const unseen = ghostsIn(node);
+    const first = surface.veil?.veiled || unseen.length ? list.findIndex((each, j) => j >= start && node.contains(each)) : i;
+    if (surface.veil?.veiled) put(over, first, () => layDown(column, lifts(surface), () => boxOf(node)));
+    for (const ghost of [...unseen].reverse()) put(...(ghost.under ? [under, i] as const : [over, first] as const), () => paintGhost(column, ghost.node, own));
   }
-  const waiting = new Map<number, Element[]>();
-  const settle = (node: Element) => {
-    const surface = surfaceOf(node);
-    if (surface) paintNode(column, node, surface);
-  };
+  const waiting = new Map<number, Array<() => void>>();
+  // Behind all that is in one of them comes its backdrop.
+  for (const { node, backdrop, modal } of tops) {
+    put(waiting, Math.max(start - 1, list.findLastIndex((each) => node.contains(each))), () => {
+      if (backdrop) layDown(column, backdrop, () => new DOMRect(0, 0, innerWidth, innerHeight));
+      if (modal) column.hide(1);
+    });
+  }
+  waiting.get(start - 1)?.forEach((each) => each());
   for (let i = start; i < list.length && column.left > COVERED; i++) {
     const node = list[i]!;
     const surface = surfaceOf(node);
@@ -498,11 +687,12 @@ function look(x: number, y: number, own: Element, scope: Document | ShadowRoot):
         let last = i;
         for (let j = i + 1; j < list.length; j++) if (node.contains(list[j]!)) last = j;
         if (last === i) paintNode(column, node, surface);
-        else put(waiting, last, node);
+        else put(waiting, last, () => paintNode(column, node, surface));
       }
     }
-    waiting.get(i)?.forEach(settle);
+    waiting.get(i)?.forEach((each) => each());
   }
+  if (column.left > COVERED) paintStrays(column, own, list);
   if (column.left > COVERED) bottom(column);
   return column;
 }
@@ -542,29 +732,32 @@ export function senseGround(node: Element, own: Element = node, hasty = false): 
   if (!("elementsFromPoint" in root)) return;
   const spots = Math.max(box.width, box.height) > Math.min(box.width, box.height) * 2 ? SOME : FEW;
   const flip = box.height > box.width;
-  const columns: Column[] = [];
   const last = trails.get(node);
   const goesOn = hasty && last?.own === own && last.of === surfaces && last.columns.length === spots.length && last.box.left === box.left && last.box.top === box.top && last.box.width === box.width && last.box.height === box.height;
   const left = goesOn ? (last.left === 0 ? 1 : 0) : undefined;
-  met = new Set();
+  const points = new Map<number, Point>();
   for (const [i, [u, v]] of spots.entries()) {
-    if (goesOn && i % 2 === left) {
-      columns.push(last.columns[i]!);
-      continue;
-    }
     const x = box.left + box.width * (flip ? v : u);
     const y = box.top + box.height * (flip ? u : v);
-    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
-    columns.push(look(x, y, own, root as Document | ShadowRoot));
+    if ((goesOn && i % 2 === left) || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+    points.set(i, [x, y]);
   }
-  if (!columns.length) return;
-  // Out of reach, as when all of the page is under a modal dialog, neither it nor what it lies on is found.
-  if (!columns.some((column) => column.found) && getComputedStyle(own).pointerEvents !== "none") return;
+  if (!points.size) return;
+  const around = raisedAround(own);
+  met = new Set();
+  const columns = spots.flatMap((_, i) => {
+    const point = points.get(i);
+    return point ? look(point, own, root as Document | ShadowRoot, around) : goesOn ? last.columns[i]! : [];
+  });
+  // Something that scrolls has cut it off at the others, and beside that lies what is not behind it. Found nowhere it is
+  // out of reach, as when all of the page is under a modal dialog.
+  const shown = columns.filter((column) => column.found);
+  if (!shown.length) return;
   let known = 0;
   let light = 0;
   let least = 1;
   let most = 0;
-  for (const column of columns) {
+  for (const column of shown) {
     const share = 1 - column.blank;
     known += share;
     light += column.light;
@@ -574,20 +767,20 @@ export function senseGround(node: Element, own: Element = node, hasty = false): 
   }
   const brightness = known ? Math.min(1, light / known) : 0.5;
   let text = 0;
-  for (const node of new Set(columns.flatMap((column) => column.texts))) {
+  for (const node of new Set(shown.flatMap((column) => column.texts))) {
     const { ink, size } = surfaceOf(node)!.text!;
     // Black on white is all of it, and the grey of a caption about half.
     text += overlap(node, box) * size * Math.min(1, ink[1] * Math.abs(ink[0] - brightness) * 1.1);
   }
   const ground: Ground = {
     brightness,
-    sure: known / columns.length,
+    sure: known / shown.length,
     least: Math.min(least, most),
     most,
     text: Math.min(1, text),
     even: known > 0 && most - least < 0.06,
-    pending: columns.some((column) => column.pending),
-    moving: columns.some((column) => column.moving),
+    pending: shown.some((column) => column.pending),
+    moving: shown.some((column) => column.moving),
   };
   if (met && isWhole(box) && !ground.pending && !ground.moving) trails.set(node, { own, of: surfaces, box, columns, left, places: Array.from(met, (each) => [each, ...placeOf(each, box)] as const), ground });
   else trails.delete(node);
