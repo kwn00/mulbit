@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { disabledText, DROP_COLOR, dropFill, dropLens, FOCUS_RING_TRANSITION, focusRing, lensSize, sunkenTrack, text, touchTarget } from "./utils/index.ts";
+import { disabledText, DROP_COLOR, dropFill, dropLens, edged, FOCUS_RING_TRANSITION, focusRing, lensSize, sunkenTrack, text, touchTarget } from "./utils/index.ts";
 
 const { color, dimension, radius } = vars;
 
@@ -59,7 +59,7 @@ export default defineSlotRecipe({
         [ON]: { "--mulbit-switch-track": "Highlight", borderColor: "Highlight", [`&${HELD}`]: { "--mulbit-switch-track": "Highlight" } },
       },
     },
-    track: { ...sunkenTrack({ background: "var(--mulbit-switch-track)", transition: DROP_COLOR, _forcedColors: { forcedColorAdjust: "none" } }), zIndex: "auto" },
+    track: { ...sunkenTrack({ background: "var(--mulbit-switch-track)", transition: DROP_COLOR, ...edged, _forcedColors: { forcedColorAdjust: "none", boxShadow: "none" } }), zIndex: "auto" },
     thumb: {
       position: "relative",
       display: "block",

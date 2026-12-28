@@ -11,3 +11,9 @@ export const whenPlain = (style: StyleObject): StyleObject => ({
   "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": style,
   [`:where(${PLAIN_SETTINGS}) &`]: style,
 });
+
+/** The same where they want more contrast, and not only less transparency: for what is too pale at its edge. */
+export const whenContrast = (style: StyleObject): StyleObject => ({
+  "@media (prefers-contrast: more)": style,
+  ':where([data-mulbit-contrast="more"]) &': style,
+});

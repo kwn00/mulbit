@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { disabledText, DROP_COLOR, dropFill, dropLens, FOCUS_RING_TRANSITION, lensSize, text, truncate } from "./utils/index.ts";
+import { disabledText, DROP_COLOR, dropFill, dropLens, edged, FOCUS_RING_TRANSITION, lensSize, text, truncate, whenContrast } from "./utils/index.ts";
 
 const { color, dimension, radius } = vars;
 
@@ -79,6 +79,7 @@ export default defineSlotRecipe({
         borderRadius: radius.full,
         background: color.bg.onGlassWeakPressed,
         ...bent("rail"),
+        ...edged,
         _forcedColors: { background: "GrayText" },
       },
     },
@@ -93,6 +94,7 @@ export default defineSlotRecipe({
         borderRadius: radius.full,
         background: "var(--mulbit-slider-fill)",
         ...bent("range"),
+        ...edged,
         transition: DROP_COLOR,
         ":has(> [data-lifted=up]) > &": { background: "var(--mulbit-slider-fill-pressed)" },
         _forcedColors: { "&, :has(> [data-lifted=up]) > &": { background: "Highlight" } },
@@ -127,6 +129,7 @@ export default defineSlotRecipe({
       margin: "-2px",
       borderRadius: radius.full,
       background: color.fg.neutralSubtle,
+      ...whenContrast({ background: color.fg.onGlass }),
       _forcedColors: { background: "CanvasText" },
     },
     markLabels: { position: "relative", height: vars.lineHeight.t3, marginTop: dimension.x2 },
