@@ -163,7 +163,7 @@ export const TopNavigationTabs = forwardRef<HTMLElement, TopNavigationTabsProps>
     <ChoiceContext.Provider value={{ value: current, choose }}>
       {/* The lens lies over the list and not in it, where it would be cut off. */}
       <nav {...props} ref={ref} className={cx(classes.tabs, className)} {...{ [ROOM]: "" }}>
-        <span ref={pane.ref} className={cx(pane.className, classes.tabsPane)} aria-hidden />
+        <span ref={pane.ref} className={cx(pane.className, classes.tabsPane)} data-mulbit-layer="" aria-hidden />
         <div ref={list} className={classes.tabList} data-marked="">
           <span className={classes.tabMark} aria-hidden />
           {children}

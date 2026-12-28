@@ -133,10 +133,10 @@ it("moves a button on a pane that does not answer itself, which only gets some o
   expect(Number(read(dialog, "lit"))).toBeLessThan(0.4);
 });
 
-it("answers for the element a hidden pane is a layer in", () => {
+it("answers for the element a pane is a layer in", () => {
   const dock = put({ x: 0, y: 0, width: 300, height: 60 }, "div");
   const layer = put({ x: 0, y: 0, width: 300, height: 60 }, "span", dock);
-  layer.setAttribute("aria-hidden", "true");
+  layer.setAttribute("data-mulbit-layer", "");
   undo.push(attachTouch(layer));
   const item = put({ x: 100, y: 0, width: 60, height: 60 }, "button", dock);
   fireEvent.pointerDown(item, { clientX: 120, clientY: 30 });

@@ -24,7 +24,7 @@ export function useAmbientGlass({ shape = "none", ...options }: Omit<UseGlassOpt
     layers: (
       <>
         <span className={classes.light} aria-hidden />
-        <span ref={pane.ref} className={cx(pane.className, classes.pane)} aria-hidden />
+        <span ref={pane.ref} className={cx(pane.className, classes.pane)} data-mulbit-layer="" aria-hidden />
       </>
     ),
   };

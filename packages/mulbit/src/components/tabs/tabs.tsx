@@ -48,7 +48,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
     <Classes.Provider value={classes}>
       {/* The lens lies over the list and not in it, where it would be cut off. */}
       <div className={cx(classes.bar, className)} style={style} {...(pill ? { [ROOM]: "" } : {})}>
-        {pill && <span ref={pane.ref} className={cx(pane.className, classes.pane)} aria-hidden />}
+        {pill && <span ref={pane.ref} className={cx(pane.className, classes.pane)} data-mulbit-layer="" aria-hidden />}
         <BaseTabs.List
           {...rest}
           ref={useMergedRefs<HTMLDivElement>(ref, mark, useOverflowFade())}

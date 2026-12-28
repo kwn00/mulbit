@@ -50,7 +50,7 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
         data-marked=""
       >
         {glass ? (
-          <span ref={pane.ref} className={cx(pane.className, classes.pane)} aria-hidden />
+          <span ref={pane.ref} className={cx(pane.className, classes.pane)} data-mulbit-layer="" aria-hidden />
         ) : (
           <span className={classes.track} {...{ [TRACK]: "" }} aria-hidden />
         )}

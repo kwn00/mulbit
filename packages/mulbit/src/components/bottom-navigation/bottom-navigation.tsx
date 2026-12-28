@@ -209,7 +209,7 @@ export const BottomNavigationRoot = forwardRef<HTMLElement, BottomNavigationRoot
               if (drawnIn && event.target.matches(":focus-visible:not([data-stays])")) minimize(false, event.nativeEvent);
             }}
           >
-            <span ref={pane.ref} className={cx(pane.className, classes.pane)} aria-hidden />
+            <span ref={pane.ref} className={cx(pane.className, classes.pane)} data-mulbit-layer="" aria-hidden />
             <span className={classes.indicator} aria-hidden />
             {children}
             <span className={classes.lens} {...{ [LENS]: "" }} aria-hidden />

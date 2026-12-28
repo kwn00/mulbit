@@ -9,6 +9,7 @@
 
 import { type Edges, restsAt } from "./at-rest.ts";
 import { type Shape, shapeOf, type Spring, springAt } from "./flex.ts";
+import { bodyOf } from "./support.ts";
 
 export interface TouchOptions {
   /** Whether it answers a press itself. If not, it only catches the light of glass beside it. @default true */
@@ -264,8 +265,8 @@ function press(panes: Iterable<Pane>, pane: Pane, path: ReadonlySet<EventTarget>
   const lit = Array.from(panes, (each) => {
     const pressed = path.has(each.body) && (each.gives || body.contains(each.body));
     const around = !pressed && each.body.contains(body);
-    // What a dialog has put out of reach stays dark.
-    if (!pressed && !around && each.body.closest("[inert],[aria-hidden=true]")) return;
+    // What a dialog has put out of reach stays dark. A pane that is hidden itself is there to be looked at.
+    if (!pressed && !around && each.body.parentElement?.closest("[inert],[aria-hidden=true]")) return;
     const rest = restOf(each.node);
     if (rest.box.right <= rest.box.left || (!pressed && !around && cast(rest.box)[1] === 0)) return;
     return { node: each.node, ...rest, share: pressed ? 1 : around ? AROUND : undefined };
@@ -445,13 +446,12 @@ const stages = new WeakMap<Document, ReturnType<typeof createStage>>();
 
 /**
  * Lets a pane answer a touch: light under the finger, and a shape that gives way. With `gives: false` it only
- * catches light from glass beside it. A pane that is `aria-hidden` is a layer behind its content, and answers
- * for the element it lies in. Returns a function that ends it.
+ * catches light from glass beside it. A pane that is a layer behind its content answers for the element it lies
+ * in. Returns a function that ends it.
  */
 export function attachTouch(node: HTMLElement, { gives = true }: TouchOptions = {}): () => void {
   const page = node.ownerDocument;
-  const body = (node.getAttribute("aria-hidden") === "true" && node.parentElement) || node;
-  const pane: Pane = { node, body, gives };
+  const pane: Pane = { node, body: bodyOf(node), gives };
   let stage = stages.get(page);
   if (!stage) stages.set(page, (stage = createStage(page)));
   stage.add(pane);

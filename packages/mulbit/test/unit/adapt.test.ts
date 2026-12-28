@@ -118,6 +118,31 @@ describe("a small pane", () => {
     expect(theme(inScope)).toBe("dark");
   });
 
+  it("goes by its ground on a card or in a row with a theme, and keeps that of a component it is a part of or a bar it lies in", async () => {
+    sense.ground = LIGHT;
+    document.documentElement.style.setProperty("--mulbit-material-tone-regular", "dark");
+    const paneIn = (around: string, own = "mulbit-action-button__root") => {
+      const node = document.body.appendChild(document.createElement("div"));
+      node.className = around;
+      node.setAttribute("data-mulbit-theme", "dark");
+      return pane({ parent: node, className: `mulbit-glass ${own}` });
+    };
+    const free = ["mulbit-card__root", "mulbit-stack mulbit-stack--direction_row", "mulbit-tabs__root"].map((each) => paneIn(each));
+    const kept = ["mulbit-top-navigation__root", "mulbit-bottom-navigation__root", "mulbit-button-group__bar", "mulbit-glass-group__root"].map((each) => paneIn(each));
+    kept.push(paneIn("mulbit-tabs__root", "mulbit-tabs__pane"), paneIn("mulbit-chip__group", "mulbit-chip__root"));
+    await later();
+    expect(free.map(theme)).toEqual(free.map(() => "light"));
+    expect(kept.map(theme)).toEqual(kept.map(() => null));
+  });
+
+  it("is not taken for a layer because it is hidden from screen readers", async () => {
+    sense.ground = DARK;
+    const card = document.body.appendChild(document.createElement("div"));
+    const node = pane({ parent: card, "aria-hidden": "true" } as object);
+    await later();
+    expect([theme(node), theme(card)]).toEqual(["dark", null]);
+  });
+
   it("leaves a theme alone that the page puts there later", async () => {
     sense.ground = DARK;
     const node = pane();
@@ -327,7 +352,7 @@ describe("other panes", () => {
   it("turn with what lies beside them when they are only a layer", async () => {
     sense.ground = DARK;
     const dock = document.body.appendChild(document.createElement("div"));
-    const layer = pane({ parent: dock, "aria-hidden": "true" } as object);
+    const layer = pane({ parent: dock, "data-mulbit-layer": "" } as object);
     await later();
     expect(theme(layer)).toBeNull();
     expect(theme(dock)).toBe("dark");
@@ -371,7 +396,7 @@ describe("a calm ground", () => {
   it("is bright all over under light glass and dark all over under dark glass", async () => {
     sense.ground = { ...LIGHT, least: 0.9, most: 1 };
     const dock = document.body.appendChild(document.createElement("div"));
-    const layer = pane({ parent: dock, "aria-hidden": "true" } as object);
+    const layer = pane({ parent: dock, "data-mulbit-layer": "" } as object);
     await later();
     expect(dock).toHaveAttribute("data-calm");
     expect(layer).toHaveAttribute("data-calm");

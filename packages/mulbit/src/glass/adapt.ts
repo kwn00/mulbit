@@ -1,7 +1,7 @@
 import { STEP_PROPERTY } from "./attach.ts";
 import { DARK, type GroundView, LIGHT, lookAgain, watchGround } from "./ground.ts";
 import { putFilter } from "./lens.ts";
-import { liesOnGlass, wantsPlain } from "./support.ts";
+import { bodyOf, liesOnGlass, wantsPlain } from "./support.ts";
 import { isNear } from "./together.ts";
 import { betweenId, type Clearable, clearnessOf, type Scheme, TINTING, TONE_STEPS, toneBetween } from "./tones.ts";
 
@@ -108,11 +108,21 @@ function judge(band: Band): Pick<GroundView, "dark" | "known"> {
   return { dark: room > 0 ? band.dark : undefined, known: room > 0 };
 }
 
-/** Whether the page has said which theme it is to have: on the pane, or on the component it belongs to. */
-function isChosen({ host, put }: Pane): boolean {
+/** Bars that are of one theme with the glass a page puts into them. */
+const BARS = ":is(.mulbit-top-navigation__root,.mulbit-bottom-navigation__root,.mulbit-button-group__bar,.mulbit-glass-group__root)";
+/** The components an element is a part of: `tabs` for `mulbit-tabs__pane`. */
+const partsOf = (node: Element) => Array.from((node.getAttribute("class") ?? "").matchAll(/(?:^|\s)mulbit-([a-z-]+)__/g), ([, name]) => name);
+
+/**
+ * Whether the page has said which theme it is to have: on the pane, on the component it is a part of, or on the bar it
+ * lies in. Around it, on a card or a row, that is the theme of a part of the page, and the pane goes by its ground there.
+ */
+function isChosen({ node, host, put }: Pane): boolean {
   const at = host.closest(`[${THEME}]`);
   if (!at || at === document.documentElement) return false;
-  return at === host ? at.getAttribute(THEME) !== put : /(^|\s)mulbit-/.test(at.getAttribute("class") ?? "");
+  if (at === host) return at.getAttribute(THEME) !== put;
+  const names = partsOf(node);
+  return at.matches(BARS) || partsOf(at).some((name) => names.includes(name));
 }
 
 const themeOf = (node: Element): Scheme => (getComputedStyle(node).getPropertyValue("--mulbit-material-tone-regular").includes("dark") ? "dark" : "light");
@@ -340,8 +350,8 @@ function settle(): void {
  */
 export function attachAdaptation(node: HTMLElement, { flip, host: given, size, seen: late = false }: AdaptOptions): () => void {
   const seen = late && isNear(node, 0);
-  // A pane that is hidden from screen readers is only a layer. What is written on it lies beside it.
-  const host = given ?? (node.getAttribute("aria-hidden") === "true" ? (node.parentElement ?? node) : node);
+  // What is written on a pane that is only a layer lies beside it.
+  const host = given ?? bodyOf(node);
   const pane: Pane = {
     node,
     host,

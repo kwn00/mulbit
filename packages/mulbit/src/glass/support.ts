@@ -18,14 +18,16 @@ export function wantsPlain(node: Element): boolean {
   return queries.some((list) => list.matches) || node.closest(PLAIN_SETTINGS) !== null;
 }
 
+/** On a pane that is only a layer in a component. It says so itself: `aria-hidden` is for the page to give, to any pane. */
+const LAYER = "data-mulbit-layer";
+/** What a pane stands for: itself, or the element it is a layer in, with all that lies beside it there. */
+export const bodyOf = <Pane extends Element>(pane: Pane): Pane | HTMLElement => (pane.hasAttribute(LAYER) && pane.parentElement) || pane;
+
 /**
  * Whether a pane lies on another one, where there is no page to bend. What lies on a pane that is a layer is beside it,
- * in an element with `mulbit-on-glass`. Such a layer is `aria-hidden`, and stands for the element it lies in.
+ * in an element with `mulbit-on-glass`.
  */
-export function liesOnGlass(pane: Element): boolean {
-  const body = (pane.getAttribute("aria-hidden") === "true" && pane.parentElement) || pane;
-  return !!body.parentElement?.closest(".mulbit-glass,.mulbit-on-glass");
-}
+export const liesOnGlass = (pane: Element): boolean => !!bodyOf(pane).parentElement?.closest(".mulbit-glass,.mulbit-on-glass");
 
 let engine: boolean | undefined;
 
