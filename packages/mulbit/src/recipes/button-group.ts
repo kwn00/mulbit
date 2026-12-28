@@ -4,11 +4,19 @@ import { FOCUS_RING_TRANSITION, focusRing, iconSlot, lineBox, text } from "./uti
 
 const { color, dimension, duration, easing, scale } = vars;
 
-/** `wide` is what an icon alone has: more room to the sides than above it, so that icons do not run together. */
-const size = (item: string, wide: string, space: string, gap: string, step: "t3" | "t4" | "t5", icon: string) => ({
-  root: { "--mulbit-button-group-item": lineBox(item, step), "--mulbit-button-group-wide": `max(${wide}, ${lineBox(item, step)})` },
+/**
+ * `wide` is what an icon alone has: more room to the sides than above it, so that icons do not run together. It gives
+ * way until it is as wide as `item`, which does not grow with the letters, as an icon does not either.
+ */
+const size = (item: string, wide: string, space: string, gap: string, step: "t3" | "t4" | "t5", icon: string, button: string) => ({
+  root: {
+    "--mulbit-button-group-item": lineBox(item, step),
+    "--mulbit-button-group-wide": `max(${wide}, ${lineBox(item, step)})`,
+    "--mulbit-button-group-least": item,
+  },
   item: { ...text(step, "semibold"), _before: { width: space }, _after: { width: space } },
   icon: { ...iconSlot(icon), "&:not(:last-child)": { marginInlineEnd: gap, marginInlineStart: "-2px" } },
+  button: { "--mulbit-button-group-button": button },
 });
 
 /** Part of the space around a label. Where there is little room it is given up before the label is cut. */
@@ -27,7 +35,7 @@ const reach = {
 export default defineSlotRecipe({
   name: "button-group",
   description: "서로 관련 있는 버튼을 유리판 하나에 모읍니다.",
-  slots: ["root", "item", "icon", "text", "separator", "bar", "spacer"],
+  slots: ["root", "item", "icon", "text", "separator", "bar", "button", "spacer"],
   base: {
     root: {
       display: "inline-flex",
@@ -72,8 +80,9 @@ export default defineSlotRecipe({
       _disabled: { color: color.fg.onGlassDisabled, cursor: "not-allowed", _forcedColors: { color: "GrayText" } },
     },
     icon: reach,
-    // One line that is cut, as with `truncate`. That would ask for the whole label as the least width of the group.
-    text: { minWidth: 0, display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: "1", overflow: "hidden", wordBreak: "break-all", ...reach },
+    // One line that is cut, as with `truncate`. That would ask for the whole label as the least width of the group. In
+    // the middle of its box the line would lose the end of its dots.
+    text: { minWidth: 0, display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: "1", overflow: "hidden", textAlign: "start", wordBreak: "break-all", ...reach },
     separator: {
       flexShrink: 0,
       background: color.stroke.neutralWeak,
@@ -89,32 +98,43 @@ export default defineSlotRecipe({
       minWidth: 0,
       pointerEvents: "none",
       "& > *": { pointerEvents: "auto" },
-      // A group gives way before a button of its own does. Without one the buttons have to.
-      "&:not(:has(> [role=group])) > *": { flexShrink: 1 },
+      // At its end is the button that matters most, which has to stay in the window. So the groups give way first, until
+      // their icons are as narrow as one can still aim at, and then the buttons.
+      "& > :not([role=group])": { flexShrink: 1 },
+      "& > [role=group]": { flexShrink: 9999, "--mulbit-button-group-least": dimension.x6 },
       _vertical: { flexDirection: "column" },
     },
-    spacer: { flex: "1 1 0", alignSelf: "stretch", minWidth: dimension.x2, minHeight: dimension.x2, "&&": { pointerEvents: "none" } },
+    // How narrow a button of a bar can get. Beside groups that have given way already there is no other room to get than
+    // that of a label. Without any it keeps to what the button asks for, which is more with large letters.
+    button: {
+      "--mulbit-button-group-button": dimension.x8,
+      ":has(> [role=group]) > &": { minWidth: "var(--mulbit-button-group-button)" },
+    },
+    spacer: { flex: "1 1 0", alignSelf: "stretch", minHeight: dimension.x2, "&&": { pointerEvents: "none" } },
   },
   variants: {
     size: {
-      small: size(dimension.x7, dimension.x10, dimension.x1, dimension.x1, "t3", dimension.x4),
-      medium: size(dimension.x9, dimension.x12, dimension.x2, dimension.x1_5, "t4", dimension.x5),
-      large: size(dimension.x11, dimension.x14, dimension.x3, dimension.x1_5, "t5", dimension.x6),
+      small: size(dimension.x7, dimension.x10, dimension.x1, dimension.x1, "t3", dimension.x4, dimension.x9),
+      medium: size(dimension.x9, dimension.x12, dimension.x2, dimension.x1_5, "t4", dimension.x5, dimension.x11),
+      large: size(dimension.x11, dimension.x14, dimension.x3, dimension.x1_5, "t5", dimension.x6, dimension.x11),
     },
     layout: {
       withText: { item: { _vertical: { justifyContent: "flex-start" } } },
       iconOnly: {
         item: {
-          // Asks for the wider one, and says that the other will do. A `width` would be the least there is.
+          // Asks for the wider one, and says that less will do. A `width` would be the least there is.
           display: "inline-grid",
           justifyItems: "center",
-          gridTemplateColumns: "minmax(var(--mulbit-button-group-item), var(--mulbit-button-group-wide))",
+          minWidth: "var(--mulbit-button-group-least)",
+          gridTemplateColumns: "minmax(0, var(--mulbit-button-group-wide))",
           paddingInline: 0,
           "&::before, &::after": { content: "none" },
           // Alone on its pane it makes it round.
-          "&:only-child": { gridTemplateColumns: "var(--mulbit-button-group-item)" },
-          _vertical: { gridTemplateColumns: "auto" },
+          "&:only-child": { gridTemplateColumns: "minmax(0, var(--mulbit-button-group-item))" },
+          _vertical: { minWidth: "var(--mulbit-button-group-item)", gridTemplateColumns: "auto" },
         },
+        // It need not be round where the letters are large and there is little room, as its icon is no larger.
+        button: { "&&": { minWidth: "var(--mulbit-button-group-button)" } },
       },
     },
   },

@@ -5,25 +5,44 @@ import { disabledText, iconSlot, lineBox, resetButton, text, touchTarget } from 
 
 const { color, dimension, duration, easing, radius } = vars;
 
-const size = (height: string, icon: string, step: Parameters<typeof text>[0]) => ({
-  root: { height: lineBox(height, step), ...text(step, "semibold") },
-  icon: iconSlot(icon),
-});
+const { x1, x2 } = dimension;
+const digits = (which: "longest" | "written") => `var(--mulbit-quantity-picker-${which}) * 1ch`;
+
+/**
+ * As wide as the longest number, so that nothing moves from 9 to 10, and it keeps that beside a long text. Only where it
+ * would take more than half of the row, so that a second one had no room, the number has no more than it needs just
+ * now. So have the buttons: they are round, and with large letters larger than a finger needs.
+ */
+const size = (height: string, icon: string, step: Parameters<typeof text>[0]) => {
+  const grown = lineBox(height, step);
+  const button = `minmax(calc(${height} - 2 * ${x1}), calc(${grown} - 2 * ${x1}))`;
+  return {
+    field: {
+      ...text(step, "semibold"),
+      "&&": { minWidth: `max(calc(2 * ${height} - ${x1} + ${digits("written")}), min(calc(2 * ${grown} + ${x2} + ${digits("longest")}), 50% - ${x2}))` },
+    },
+    root: {
+      height: grown,
+      gridTemplateColumns: `${button} minmax(calc(${x1} + ${digits("written")}), var(--mulbit-quantity-picker-most)) ${button}`,
+    },
+    icon: iconSlot(icon),
+  };
+};
 
 export default defineSlotRecipe({
   name: "quantity-picker",
   description: "작은 수를 하나씩 늘리고 줄입니다.",
   slots: ["field", "root", "button", "icon", "input"],
   base: {
-    // No wider than it has to be, unlike the other fields. Nor less: beside a long text the number would be gone first.
-    field: { "&&": { width: "auto", minWidth: "min-content", maxWidth: "100%" } },
+    // No wider than it has to be, unlike the other fields.
+    field: { "&&": { width: "auto", maxWidth: "100%" } },
     root: {
       ...fieldBox("&:has(input:focus)"),
-      display: "inline-flex",
+      "--mulbit-quantity-picker-most": `calc(2 * ${x2} + ${digits("longest")})`,
+      display: "inline-grid",
       alignSelf: "flex-start",
       maxWidth: "100%",
-      alignItems: "center",
-      padding: dimension.x1,
+      padding: x1,
       borderRadius: radius.full,
     },
     button: {
@@ -32,9 +51,6 @@ export default defineSlotRecipe({
       position: "relative",
       display: "grid",
       placeItems: "center",
-      flexShrink: 0,
-      height: "100%",
-      aspectRatio: "1",
       borderRadius: radius.full,
       userSelect: "none",
       touchAction: "manipulation",
@@ -49,12 +65,8 @@ export default defineSlotRecipe({
     icon: {},
     input: {
       ...fieldInput,
-      flex: "1 1 auto",
-      // As wide as the longest number, so that nothing moves from 9 to 10.
-      width: `calc(var(--mulbit-quantity-picker-digits) * 1ch + 2 * ${dimension.x2})`,
-      minWidth: 0,
+      width: "100%",
       alignSelf: "stretch",
-      paddingInline: dimension.x2,
       textAlign: "center",
       fontVariantNumeric: "tabular-nums",
       cursor: "text",
@@ -71,7 +83,7 @@ export default defineSlotRecipe({
       medium: size(dimension.x11, dimension.x4_5, "t5"),
       large: size(dimension.x13, dimension.x5, "t6"),
     },
-    fullWidth: { true: { field: { "&&": { width: "100%" } }, root: { display: "flex", width: "100%" } } },
+    fullWidth: { true: { field: { "&&": { width: "100%" } }, root: { "--mulbit-quantity-picker-most": "1fr", display: "grid", width: "100%" } } },
   },
   defaultVariants: { variant: "filled", size: "medium" },
 });

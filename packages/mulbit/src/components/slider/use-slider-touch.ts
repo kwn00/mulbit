@@ -14,14 +14,17 @@ const AWAY = 10;
 
 interface Touch {
   readonly pointer: number;
-  readonly x: number;
-  readonly y: number;
+  /** Where it came down. For a pen that has gone up or down since then, where that was last seen. */
+  x: number;
+  y: number;
+  /** It is a pen that has gone up or down, and it is not known yet whether it scrolls. */
+  strayed?: boolean;
   /** The value when it came down. */
   readonly before: Value;
   /** What it is about, once that is known. */
   does?: "slide" | "scroll";
   /** What the slider makes of the press alone. */
-  press?: Parameters<Change>;
+  press?: Parameters<Change> | undefined;
   /** The page has heard of a value. */
   told: boolean;
 }
@@ -38,6 +41,8 @@ interface SliderTouch {
  * A finger that comes down on a slider may only want to scroll the page. Base UI takes the value at once, and goes on
  * after the browser has taken the finger away. Here nothing is told until it is known: a finger that goes to the
  * side slides, one that is lifted where it came down has tapped, and of any other the page hears nothing.
+ * A pen scrolls on some devices, and on others it is a mouse. Only the browser knows, and it takes away the one that
+ * scrolls. So one that has gone up or down is not given up for that: it slides once it goes to the side from there.
  * A mouse and the keyboard are not held up. `ref` is for the part that is pressed.
  */
 export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLElement>; onValueChange: Change; onValueCommitted: Commit } {
@@ -79,9 +84,14 @@ export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLEleme
     const onMove = (event: PointerEvent) => {
       const now = touch.current;
       if (event.pointerId !== now?.pointer || now.does) return;
-      const [aside, away] = [Math.abs(event.clientX - now.x), Math.abs(event.clientY - now.y)];
-      if (aside >= ASIDE && aside > away) now.does = "slide";
-      else if (away >= AWAY) scrolls(now);
+      const { clientX: x, clientY: y, pointerType } = event;
+      const [aside, away] = [Math.abs(x - now.x), Math.abs(y - now.y)];
+      // What scrolls has been taken away before it is this far, or goes on straight.
+      if (aside >= ASIDE && aside > (now.strayed ? away / 2 : away)) now.does = "slide";
+      else if (away < AWAY) return;
+      else if (pointerType !== "pen") scrolls(now);
+      // No tap any more. The browser takes it away right after this move, or it does not scroll.
+      else Object.assign(now, { x, y, strayed: true, press: undefined });
     };
     const onCancel = (event: PointerEvent) => {
       const now = touch.current;

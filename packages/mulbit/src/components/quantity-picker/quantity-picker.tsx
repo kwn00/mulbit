@@ -64,17 +64,19 @@ export const QuantityPicker = forwardRef<HTMLInputElement, QuantityPickerProps>(
   const whole = [number, min, step].every(Number.isInteger) && format?.minimumFractionDigits === undefined;
   const writing = whole ? { maximumFractionDigits: 0, ...format } : format;
   const written = (each: number) => each.toLocaleString(rest.locale, writing).length;
-  const digits = Math.max(2, written(number), written(min), max === undefined ? 0 : written(max));
+  const digits = {
+    "--mulbit-quantity-picker-longest": Math.max(2, written(number), written(min), max === undefined ? 0 : written(max)),
+    "--mulbit-quantity-picker-written": written(number),
+  } as CSSProperties;
   const slot = (name: QuantityPickerSlot) => cx(classes[name], classNames?.[name]);
 
   return (
-    <Field {...fieldProps} className={cx(slot("field"), className)} style={style}>
+    <Field {...fieldProps} className={cx(slot("field"), className)} style={{ ...digits, ...style }}>
       <NumberField.Root
         {...(step === "any" ? {} : { smallStep: step, largeStep: tenSteps(step, max === undefined ? undefined : max - min) })}
         {...rest}
         ref={pane.ref}
         className={cx(pane.className, slot("root"))}
-        style={{ "--mulbit-quantity-picker-digits": digits } as CSSProperties}
         required={fieldProps.required}
         min={min}
         max={max}

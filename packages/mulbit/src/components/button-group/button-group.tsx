@@ -78,12 +78,15 @@ export interface ToolbarButtonProps extends ActionButtonProps {
 
 /** An `ActionButton` in a `<Toolbar>`, on glass of its own. */
 export const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(function ToolbarButton(
-  { variant = "glass", disabled: own = false, ...props },
+  { variant = "glass", disabled: own = false, size, className, ...props },
   ref,
 ) {
-  const size = useContext(Size);
+  const around = useContext(Size);
+  const sized = size ?? around;
   const disabled = own || useContext(Off);
-  const button = <ActionButton size={size} {...props} variant={variant} disabled={disabled} />;
+  // There is one size less for a group, `xsmall`, and what is written for all of them suits that.
+  const classes = buttonGroup({ size: sized as ButtonGroupVariants["size"], layout: props.icon ? "iconOnly" : "withText" });
+  const button = <ActionButton {...props} size={sized} variant={variant} disabled={disabled} className={cx(classes.button, className)} />;
   if (isLink(props.render)) return <Base.Link ref={ref as Ref<HTMLElement> as Ref<HTMLAnchorElement>} render={button} />;
   return <Base.Button ref={ref} disabled={disabled} focusableWhenDisabled={false} render={button} />;
 });
