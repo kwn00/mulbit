@@ -22,7 +22,7 @@ export default function Position() {
 
   return (
     <div style={{ position: "relative", width: "min(100%, 340px)", height: 480, borderRadius: 40, overflow: "hidden", background: "var(--mulbit-color-bg-layer-basement)" }}>
-      <div style={{ height: "100%", overflowY: "auto", padding: "20px 16px 164px" }}>
+      <div tabIndex={0} style={{ height: "100%", overflowY: "auto", padding: "20px 16px 164px" }}>
         <List variant="inset">
           {tides.map(([day, time]) => (
             <ListItem key={day} title={day} suffix={time} />

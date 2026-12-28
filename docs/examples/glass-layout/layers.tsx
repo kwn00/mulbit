@@ -16,7 +16,7 @@ export default function Layers() {
   const [tab, setTab] = useState("home");
   return (
     <div style={{ position: "relative", width: "min(100%, 360px)", height: 500, borderRadius: 40, overflow: "hidden", background: "var(--mulbit-color-bg-layer-basement)" }}>
-      <div style={{ height: "100%", overflowY: "auto", padding: "20px 16px 104px", display: "grid", gap: 12, alignContent: "start" }}>
+      <div tabIndex={0} style={{ height: "100%", overflowY: "auto", padding: "20px 16px 104px", display: "grid", gap: 12, alignContent: "start" }}>
         {posts.concat(posts).map(([title, body], i) => (
           <Card key={i}>
             <CardHeader title={title} />

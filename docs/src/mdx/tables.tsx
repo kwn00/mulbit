@@ -3,6 +3,7 @@ import allProps from "../../.generated/props.json";
 import recipes from "../../../packages/mulbit/css/recipes.json";
 import tokenFiles from "../../../packages/mulbit/css/tokens.json";
 import { CopyButton } from "./copy.tsx";
+import { Wide } from "./wide.tsx";
 
 interface Prop {
   name: string;
@@ -70,7 +71,7 @@ export function Spec({ recipe: name }: { recipe: string }) {
   return (
     <>
       {axes.length > 0 && (
-        <div className="table">
+        <Wide>
           <table>
             <thead>
               <tr>
@@ -97,7 +98,7 @@ export function Spec({ recipe: name }: { recipe: string }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </Wide>
       )}
       <p className="slots">
         클래스 이름{" "}
@@ -136,7 +137,7 @@ export function Tokens({ prefix, except }: { prefix: string; except?: string }) 
   const themed = list.some((token) => token.collection === "color");
   const modes = themed ? ["light", "dark"] : ["default"];
   return (
-    <div className="table tokens">
+    <Wide className="tokens">
       <table>
         <thead>
           <tr>
@@ -168,7 +169,7 @@ export function Tokens({ prefix, except }: { prefix: string; except?: string }) 
           ))}
         </tbody>
       </table>
-    </div>
+    </Wide>
   );
 }
 

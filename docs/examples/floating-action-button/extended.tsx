@@ -28,7 +28,7 @@ export default function Extended() {
 
   return (
     <div style={{ position: "relative", width: "min(100%, 340px)", height: 460, borderRadius: 40, overflow: "hidden", background: "var(--mulbit-color-bg-layer-basement)" }}>
-      <div onScroll={follow} style={{ height: "100%", overflowY: "auto", padding: "20px 16px 96px", display: "grid", gap: 12 }}>
+      <div tabIndex={0} onScroll={follow} style={{ height: "100%", overflowY: "auto", padding: "20px 16px 96px", display: "grid", gap: 12 }}>
         {notes.map(([title, body]) => (
           <Card key={title}>
             <CardHeader title={title} />

@@ -9,6 +9,7 @@ import { Example, exampleOf, useNear } from "./example.tsx";
 import { Install, Run } from "./install.tsx";
 import { Stage } from "./stage.tsx";
 import { Palette, Props, Prose, Spec, Tokens } from "./tables.tsx";
+import { Wide } from "./wide.tsx";
 
 /** `title="vite.config.ts"` after the language of a code block names its file. */
 function Pre({ title, ...props }: HTMLAttributes<HTMLPreElement>) {
@@ -32,9 +33,9 @@ function Code({ children, className, ...props }: HTMLAttributes<HTMLElement>) {
 }
 
 const Table = (props: HTMLAttributes<HTMLTableElement>) => (
-  <div className="table">
+  <Wide>
     <table {...props} />
-  </div>
+  </Wide>
 );
 
 /** Links to other pages are written as `#slug` in the text, which the router understands as it is. */

@@ -17,7 +17,7 @@ const walks = [
 export default function Preview() {
   return (
     <div style={{ position: "relative", width: "min(100%, 340px)", height: 460, borderRadius: 40, overflow: "hidden", background: "var(--mulbit-color-bg-layer-basement)" }}>
-      <div style={{ height: "100%", overflowY: "auto", padding: "28px 16px 96px" }}>
+      <div tabIndex={0} style={{ height: "100%", overflowY: "auto", padding: "28px 16px 96px" }}>
         <Text as="h3" textStyle="sectionTitle" style={{ padding: "0 8px 16px" }}>
           산책 기록
         </Text>
