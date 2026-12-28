@@ -61,16 +61,16 @@ export interface LooseLens extends Pick<Lens, "filter" | "rim" | "release"> {
 /** What a very large pane gets. It has the tone of the others, and is as clear as they are. */
 const NONE: Lens = { filter: "", rim: "", release() {}, loosen: () => ({ filter: "", rim: "", set() {}, release() {} }) };
 
-interface Entry {
+export interface Entry {
   readonly id: string;
   readonly nodes: readonly SVGFilterElement[];
   uses: number;
 }
 
 /** What a `url(#…)` is looked up in: an element finds only the filters of its own document or shadow root. */
-type Scope = Document | ShadowRoot;
+export type Scope = Document | ShadowRoot;
 
-interface Shelf {
+export interface Shelf {
   readonly defs: SVGSVGElement;
   readonly entries: Map<string, Entry>;
 }
@@ -79,7 +79,7 @@ const shelves = new WeakMap<Scope, Shelf>();
 let canvas: HTMLCanvasElement | undefined;
 let count = 0;
 
-function shelfOf(scope: Scope): Shelf {
+export function shelfOf(scope: Scope): Shelf {
   let shelf = shelves.get(scope);
   if (!shelf) {
     const defs = document.createElementNS(SVG, "svg");
@@ -102,7 +102,7 @@ function shelfOf(scope: Scope): Shelf {
 /** Writes a map into RGBA pixels, `columns` wide. */
 export type MapWriter = (pixels: Uint8ClampedArray, columns: number, rows: number) => void;
 
-function drawMap(width: number, height: number, share: number, writer: MapWriter): string | null {
+export function drawMap(width: number, height: number, share: number, writer: MapWriter): string | null {
   canvas ??= document.createElement("canvas");
   // Kept in memory: it is read right after it is written, which is slow from a graphics card.
   const context = canvas.getContext("2d", { willReadFrequently: true });
@@ -117,7 +117,7 @@ function drawMap(width: number, height: number, share: number, writer: MapWriter
   return canvas.toDataURL("image/png");
 }
 
-function element(name: string, attributes: Readonly<Record<string, string | number>>): SVGElement {
+export function element(name: string, attributes: Readonly<Record<string, string | number>>): SVGElement {
   const node = document.createElementNS(SVG, name);
   for (const key in attributes) node.setAttribute(key, String(attributes[key]));
   return node;
@@ -130,7 +130,7 @@ function draw([name, attributes, ...children]: Shape): SVGElement {
 }
 
 /** Keeps one colour channel (0 red, 1 green, 2 blue) and the alpha. */
-const only = (channel: number) =>
+export const only = (channel: number) =>
   [0, 1, 2]
     .map((row) => [0, 1, 2].map((column) => (row === channel && column === channel ? 1 : 0)).join(" ") + " 0 0")
     .join(" ") + " 0 0 0 1 0";
@@ -243,7 +243,7 @@ function sweep({ entries }: Shelf): void {
   }
 }
 
-function freshId(scope: Scope): string {
+export function freshId(scope: Scope): string {
   let id: string;
   // Another copy of this module may have been here before.
   do id = `mulbit-lens-${++count}`;

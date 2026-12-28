@@ -1,8 +1,8 @@
 import { type Appearance, appear } from "./appear.ts";
-import { withLife } from "./later.ts";
+import { withLife, withOwnLens } from "./later.ts";
 import { createLens, type Lens, type LooseLens, putFilter } from "./lens.ts";
 import { type Corners, type Curves, ROUND } from "./optics.ts";
-import { liesOnGlass, PLAIN_QUERIES, supportsLens, wantsPlain } from "./support.ts";
+import { bendsItself, liesOnGlass, PLAIN_QUERIES, supportsLens, wantsPlain } from "./support.ts";
 import { changeAfter, isNear, sights, sizes } from "./together.ts";
 import { type Clearable, clearerTones, clearnessOf, pickClearer, TINTING } from "./tones.ts";
 
@@ -42,6 +42,12 @@ export interface LensOptions {
    * `data-starting-style` and `data-ending-style`. Not with reduced motion. @default false
    */
   materialize?: boolean;
+  /**
+   * For Safari, which cannot bend the page behind a pane: an element in the pane that shows the same as what lies behind
+   * it, in the same place. It is bent there instead, and stays `hidden` everywhere else. Cut it off with
+   * `overflow: hidden`, and move what is in it with `left` and `top`, not with `transform`.
+   */
+  copy?: HTMLElement | null | undefined;
 }
 
 export interface PaneOptions extends LensOptions {
@@ -166,7 +172,9 @@ const sameList = (one: readonly number[], other: readonly number[]) => one.every
  */
 export function attachLens(node: HTMLElement, options: LensOptions = {}): () => void {
   if (typeof window === "undefined") return () => {};
+  const { copy } = options;
   const undo = [attachPane(node, options), withLife(({ watchWindow }) => watchWindow(node))];
+  if (copy && bendsItself()) undo.push(withOwnLens(({ attachCopy }) => attachCopy(node, copy, options)));
   return () => undo.forEach((each) => each());
 }
 

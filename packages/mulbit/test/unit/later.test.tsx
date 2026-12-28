@@ -141,6 +141,8 @@ describe("the first script", () => {
     expect(all).toContain("components/menu/menu.tsx");
     for (const name of ["life", "sense", "paint", "ground", "adapt", "touch", "recede"]) expect(all).not.toContain(`glass/${name}.ts`);
     expect(all).not.toContain("utils/pop-out.ts");
+    // Only WebKit ever asks for this one.
+    expect(all).not.toContain("glass/own.ts");
   });
 
   it("has no lens in it for a component that is not made of glass", () => {

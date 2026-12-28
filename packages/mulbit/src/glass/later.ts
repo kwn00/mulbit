@@ -46,6 +46,9 @@ export function later<Part>(fetch: () => Promise<Part>): Later<Part> {
   return ask;
 }
 
+/** What takes the place of a lens in WebKit (`own.ts`). Nobody else ever loads it. */
+export const withOwnLens = /* @__PURE__ */ later(() => import("./own.ts"));
+
 /**
  * What glass does besides being there (`life.ts`). What it looks like is in the first script of a page, so it is
  * the same before and after.

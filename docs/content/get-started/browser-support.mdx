@@ -4,7 +4,7 @@ description: 브라우저마다 유리가 어떻게 보이는지, 무엇이 대�
 keywords: ["브라우저", "지원", "Safari", "사파리", "Firefox", "Chrome", "호환성", "아이폰"]
 ---
 
-가장자리에서 뒤가 접혀 보이는 굴절은 Chromium 계열 브라우저만 그릴 수 있습니다. 나머지 브라우저에서는 가장자리가 빛나는 흐린 유리로 보입니다. 레이아웃과 동작, 글자의 대비 기준은 어디서나 같습니다.
+페이지 위에 떠 있는 유리의 가장자리에서 뒤가 접혀 보이는 굴절은 Chromium 계열 브라우저만 그릴 수 있습니다. 나머지 브라우저에서는 가장자리가 빛나는 흐린 유리로 보입니다. 손에 들린 손잡이와 옮겨 가는 물방울은 Safari에서도 아래의 글자를 휘게 합니다. 레이아웃과 동작, 글자의 대비 기준은 어디서나 같습니다.
 
 | 유리의 모습 | Chromium 109 이상 | Safari 18 이상 | Safari 16.4 이상 | Firefox 121 이상 |
 | --- | --- | --- | --- | --- |
@@ -12,7 +12,7 @@ keywords: ["브라우저", "지원", "Safari", "사파리", "Firefox", "Chrome",
 | 테두리에 맺힌 빛 | <Yes /> | <Yes /> | <Yes /> | <Yes /> |
 | 테두리의 굴절 | <Yes /> | | | |
 | 뒤가 어두우면 어두워지기 | <Yes /> | <Yes /> | | <Yes /> |
-| 들린 손잡이의 렌즈 | <Yes /> | 빛과 색만 | 빛과 색만 | 빛과 색만 |
+| 들린 손잡이와 물방울의 렌즈 | <Yes /> | <Yes /> | <Yes /> | 빛과 색만 |
 
 Chrome, Edge, 삼성 인터넷이 Chromium 계열입니다. iPhone과 iPad에서는 이름이 Chrome인 브라우저도 Safari와 같은 엔진을 쓰므로 Safari 열을 보세요.
 
@@ -22,11 +22,12 @@ Chrome, Edge, 삼성 인터넷이 Chromium 계열입니다. iPhone과 iPad에서
 
 - **Chromium**에서는 필터가 뒤의 밝기마다 다르게 밝히거나 어둡게 합니다. 뒤의 색이 또렷하게 남고, 테두리에는 안쪽 풍경이 뒤집혀 비칩니다.
 - **Safari와 Firefox**에서는 뒤를 더 많이 흐리고 옅은 색을 덮습니다. 어두운 곳이 조금 더 뿌옇고, 테두리에는 굴절 대신 그려 넣은 빛과 옅은 그늘이 있습니다. 물방울처럼 움직이고, 모이고, 자라나는 동작은 똑같습니다.
+- **Safari의 렌즈**는 다른 방법으로 휩니다. 뒤의 화면을 휘지 못하는 대신, 렌즈 아래에 있는 탭과 트랙이 렌즈가 지나는 자리에서 스스로 휩니다. 그래서 글자와 트랙은 휘지만, 바의 테두리나 그 뒤의 사진은 휘지 않습니다.
 - **모서리**가 옆면으로 부드럽게 이어지는 모양은 `corner-shape`를 아는 Chrome과 Edge에서만 보입니다. 다른 곳에서는 보통의 둥근 모서리입니다. Safari 27은 이 속성을 알지만, 함께 쓰면 뒤를 흐린 층이 유리에서 밀려나 그려져서 둥근 모서리로 둡니다.
 - **Firefox 127 이하**에서는 멈추는 높이가 여럿인 Bottom Sheet가 높이 사이를 미끄러지지 않고 건너뜁니다. 사이드바를 여닫을 때 페이지도 한 번에 자리를 옮깁니다.
 
 <Note title="확인한 범위">
-  자동 테스트는 Chromium에서 돌아갑니다. Safari와 Firefox의 모습은 Chromium에서 굴절을 끄고, 오래된 버전이 모르는 CSS를 걷어 낸 채로 확인했습니다. 실제 Safari와 Firefox, 휴대폰에서는 아직 확인하지 못했습니다. 출시 전에 대상 기기에서 확인해 주세요. 헤드리스 브라우저로 화면을 찍을 때 주의할 점은 [Refraction](#refraction--in-screenshots)에 있습니다.
+  자동 테스트는 Chromium에서 돌아갑니다. Safari의 모습과 렌즈는 같은 엔진을 쓰는 리눅스용 WebKit에서 확인했습니다. Firefox의 모습은 Chromium에서 굴절을 끄고, 오래된 버전이 모르는 CSS를 걷어 낸 채로 확인했습니다. 렌즈의 굴절은 오래된 Safari에서, 전체 모습은 실제 Firefox에서 아직 확인하지 못했습니다. 출시 전에 대상 기기에서 확인해 주세요. 헤드리스 브라우저로 화면을 찍을 때 주의할 점은 [Refraction](#refraction--in-screenshots)에 있습니다.
 </Note>
 
 ## Fallbacks
@@ -51,7 +52,7 @@ Chrome, Edge, 삼성 인터넷이 Chromium 계열입니다. iPhone과 iPad에서
 
 | 속성 | 유리의 모습 |
 | --- | --- |
-| `data-mulbit-refraction="off"` | 굴절만 끈 흐린 유리. Safari와 Firefox에서 보이는 모습입니다 |
+| `data-mulbit-refraction="off"` | 굴절만 끈 흐린 유리. Firefox에서 보이는 모습이고, Safari에서는 들린 손잡이의 렌즈까지 꺼집니다 |
 | `data-mulbit-transparency="reduced"` | 서리 낀 유리 |
 | `data-mulbit-transparency="none"` | 불투명한 면 |
 | `data-mulbit-contrast="more"` | 대비를 높인 면과 테두리 |

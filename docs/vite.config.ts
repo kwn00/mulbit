@@ -74,7 +74,7 @@ export default defineConfig(({ mode }) => ({
         codeSplitting: {
           groups: [
             // Named before the pages, or the first page that uses a component would keep it for itself.
-            { name: "mulbit", test: /packages[\\/]mulbit[\\/]src[\\/](?!glass[\\/](life|adapt|sense|paint|ground|touch|recede)|utils[\\/]pop-out)|node_modules[\\/].*(@base-ui|@floating-ui|clsx|reselect)/, priority: 4 },
+            { name: "mulbit", test: /packages[\\/]mulbit[\\/]src[\\/](?!glass[\\/](life|own|adapt|sense|paint|ground|touch|recede)|utils[\\/]pop-out)|node_modules[\\/].*(@base-ui|@floating-ui|clsx|reselect)/, priority: 4 },
             { name: "react", test: /node_modules[\\/].*(react|react-dom|scheduler)[\\/]/, priority: 3 },
             { name: "thumbnails", test: /examples[\\/][\w-]+[\\/]thumbnail\.tsx$/, priority: 2 },
             {

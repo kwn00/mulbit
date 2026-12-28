@@ -17,6 +17,16 @@ const size = (thumb: number, height: number, rail: number, lens: readonly [numbe
 /** How far a thumb is seen from where its value puts it, along the line. The coloured part ends in its middle. */
 const lag = (end: "start" | "end") => `var(--mulbit-slider-lag-${end}, 0px)`;
 
+/** For WebKit: what lies under the lens of the one thumb or the other bends itself (`own.ts`). Nothing sets these elsewhere. */
+const bent = (what: "rail" | "range") => {
+  const of = (name: string, index: number, otherwise = "") => `var(--mulbit-slider-${name}-${index},${otherwise})`;
+  return {
+    filter: `${of(what, 0)} ${of(what, 1)}`,
+    boxShadow: of("room", 0, ` ${of("room", 1, " none")}`),
+    willChange: of("change", 0, ` ${of("change", 1, " auto")}`),
+  };
+};
+
 export default defineSlotRecipe({
   name: "slider",
   description: "정해진 범위에서 대략의 값이나 구간을 밀어서 고릅니다.",
@@ -68,6 +78,7 @@ export default defineSlotRecipe({
         insetInline: `calc(${HALF} * -1)`,
         borderRadius: radius.full,
         background: color.bg.onGlassWeakPressed,
+        ...bent("rail"),
         _forcedColors: { background: "GrayText" },
       },
     },
@@ -81,6 +92,7 @@ export default defineSlotRecipe({
         // Round at the end as well, where the lens shows it.
         borderRadius: radius.full,
         background: "var(--mulbit-slider-fill)",
+        ...bent("range"),
         transition: DROP_COLOR,
         ":has(> [data-lifted=up]) > &": { background: "var(--mulbit-slider-fill-pressed)" },
         _forcedColors: { "&, :has(> [data-lifted=up]) > &": { background: "Highlight" } },

@@ -127,8 +127,8 @@ export default function Landing() {
           </article>
           <article>
             <strong>0</strong>
-            <h3>WebGL도, 배경 복사도 없이</h3>
-            <p>브라우저의 배경 필터만 씁니다. 굴절은 Chromium 계열에서 보이고, Safari와 Firefox에서는 흐린 유리로 보입니다.</p>
+            <h3>WebGL도, 화면 캡처도 없이</h3>
+            <p>브라우저의 필터만 씁니다. 손잡이와 물방울은 Safari에서도 휘고, 떠 있는 바와 메뉴는 Chromium 계열에서 휘어 보입니다.</p>
           </article>
           <article>
             <strong>1</strong>

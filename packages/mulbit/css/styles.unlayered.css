@@ -10537,6 +10537,9 @@ label:has([data-disabled]) .mulbit-switch__description {
   inset-inline: calc(calc(var(--mulbit-slider-thumb) / 2) * -1);
   border-radius: var(--mulbit-radius-full);
   background: var(--mulbit-color-bg-on-glass-weak-pressed);
+  filter: var(--mulbit-slider-rail-0, ) var(--mulbit-slider-rail-1, );
+  box-shadow: var(--mulbit-slider-room-0, var(--mulbit-slider-room-1, none));
+  will-change: var(--mulbit-slider-change-0, var(--mulbit-slider-change-1, auto));
   position: absolute;
 }
 
@@ -10550,6 +10553,9 @@ label:has([data-disabled]) .mulbit-switch__description {
   content: "";
   border-radius: var(--mulbit-radius-full);
   background: var(--mulbit-slider-fill);
+  filter: var(--mulbit-slider-range-0, ) var(--mulbit-slider-range-1, );
+  box-shadow: var(--mulbit-slider-room-0, var(--mulbit-slider-room-1, none));
+  will-change: var(--mulbit-slider-change-0, var(--mulbit-slider-change-1, auto));
   transition: background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard);
   position: absolute;
   inset-block: 0;

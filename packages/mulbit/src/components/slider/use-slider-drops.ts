@@ -2,6 +2,7 @@
 
 import { type RefCallback, useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { attachDropLens, type DropBody, paintDrop } from "../../utils/drop-body.ts";
+import type { Part } from "../../glass/own.ts";
 import { createDrop, type Drop } from "../../utils/liquid-drop.ts";
 
 const useIsoLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
@@ -25,6 +26,26 @@ function attachDrops(control: HTMLElement, first: readonly number[], stepped: ()
   let width = 0;
   const placeOf = (value: number) => (flipped ? 1 - value : value) * width;
 
+  /** The rail and what is coloured of it are drawn by a `::before`, which reaches out over the ends and goes along with the thumbs. */
+  const range = track.querySelector<HTMLElement>("[data-slider-range]");
+  const beyond = (node: HTMLElement, what: "rail" | "range", index: number, reach: () => readonly [start: number, end: number]): Part => ({
+    node,
+    // Each thumb has its own: both may be on their way at once.
+    before: [`--mulbit-slider-${what}-${index}`, `--mulbit-slider-room-${index}`, `--mulbit-slider-change-${index}`],
+    box() {
+      const { left, top, width: wide, height } = node.getBoundingClientRect();
+      const unit = track.getBoundingClientRect().width / track.offsetWidth || 1;
+      const [start, end] = reach().map((px) => px * unit) as [number, number];
+      return { left: left - (flipped ? end : start), top, width: wide + start + end, height };
+    },
+  });
+  const lagOf = (end: "start" | "end") => parseFloat(control.style.getPropertyValue(`--mulbit-slider-lag-${end}`)) || 0;
+  const half = () => thumbs[0]!.offsetWidth / 2;
+  const underLens = (index: number) => [
+    beyond(track, "rail", index, () => [half(), half()]),
+    ...(range ? [beyond(range, "range", index, () => [thumbs.length > 1 ? -lagOf("start") : half(), lagOf("end")])] : []),
+  ];
+
   const parts = thumbs.map((host, index) => {
     const lens = host.children[0] as HTMLElement;
     const body: DropBody = { host, rest: [0, 0], lens: [0, 0] };
@@ -33,16 +54,16 @@ function attachDrops(control: HTMLElement, first: readonly number[], stepped: ()
       stretch: 0.14,
       pace: 900,
       paint(frame) {
-        paintDrop(body, frame);
         if (frame) control.style.setProperty(lag, `${(flipped ? -frame.offset : frame.offset).toFixed(2)}px`);
         else control.style.removeProperty(lag);
+        paintDrop(body, frame);
       },
     });
     const look = () => {
       body.rest = [host.offsetWidth, host.offsetHeight];
       body.lens = [lens.offsetWidth, lens.offsetHeight];
     };
-    const [ready, unlens] = attachDropLens(host, lens, "plain");
+    const [ready, unlens] = attachDropLens(body, lens, "plain", () => underLens(index));
     return { drop, look, ready, unlens };
   });
   /** The slider may have been shown, or have got another width, since the last time. Its thumbs did not swim there. */

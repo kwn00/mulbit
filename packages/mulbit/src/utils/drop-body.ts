@@ -1,8 +1,11 @@
-import { later } from "../glass/later.ts";
+import { later, withOwnLens } from "../glass/later.ts";
+import type { OwnLens, Part } from "../glass/own.ts";
+import { bendsItself } from "../glass/support.ts";
 import type { DropFrame } from "./liquid-drop.ts";
 
 /** On a page without any pane of glass, a script that only a finger needs. */
 const withLens = /* @__PURE__ */ later(() => import("../glass/attach.ts"));
+
 
 /** There while a drop is not at rest: on the element whose custom properties the recipe reads. It is `up` until the drop starts to settle, and `down` then. */
 export const LIFTED = "data-lifted";
@@ -31,6 +34,8 @@ export interface DropBody {
   lens: readonly [width: number, height: number];
   /** The track, when it is drawn anew inside the lens: its size, and how much smaller it is seen there on each side. */
   track?: { width: number; height: number; sunk: readonly [x: number, y: number] } | undefined;
+  /** Told in every frame how much of the lens is there, and at rest that it is gone. */
+  own?: OwnLens | undefined;
 }
 
 const PROPERTIES = ["fill", "lens", "veil", "lift", "out", "in", "sunk"].map((name) => `--mulbit-drop-${name}`);
@@ -56,11 +61,12 @@ function pill(cx: number, cy: number, width: number, height: number, round: read
  * - `--mulbit-drop-lift`: from 0 at rest to 1 as a lens, `-veil`: the other way round
  * - `--mulbit-drop-out`, `-in`, `-sunk`: clips the track to what is outside the lens, and its smaller picture to what is inside
  */
-export function paintDrop({ axis = "x", host, rest, lens, track }: DropBody, frame: DropFrame | null): void {
+export function paintDrop({ axis = "x", host, rest, lens, track, own }: DropBody, frame: DropFrame | null): void {
   const { style } = host;
   if (!frame) {
     for (const name of PROPERTIES) style.removeProperty(name);
     host.removeAttribute(LIFTED);
+    own?.(0);
     return;
   }
   const { lift, offset, wide } = frame;
@@ -88,25 +94,37 @@ export function paintDrop({ axis = "x", host, rest, lens, track }: DropBody, fra
     }
   }
   host.setAttribute(LIFTED, frame.up ? "up" : "down");
+  // As the lens is seen, which fades in and out.
+  own?.(clear(lens) ? Math.min(1, share * 3) : 0);
 }
 
 /**
  * Bends what lies under the lens of a drop, where the browser can. The filter is made when something is about
- * to happen to `host`, as most drops on a page are never touched. What makes it is loaded before that. Returns
- * the function that says so itself, and the one that ends it.
+ * to happen to the drop, as most of them on a page are never touched. What makes it is loaded before that. Returns
+ * the function that says so itself, and the one that ends it. `parts` are what can lie under the lens, for WebKit.
  */
-export function attachDropLens(host: HTMLElement, node: HTMLElement, rim: keyof typeof RIMS): readonly [ready: () => void, off: () => void] {
+export function attachDropLens(body: DropBody, node: HTMLElement, rim: keyof typeof RIMS, parts: () => readonly Part[]): readonly [ready: () => void, off: () => void] {
+  const { host } = body;
+  const own = bendsItself();
   let undo: (() => void) | undefined;
   const ready = () => {
     if (undo) return;
-    undo = withLens(({ attachPane }) => attachPane(node, RIMS[rim]));
+    undo = own
+      ? withOwnLens(({ createOwnLens }) => {
+          const lens = (body.own = createOwnLens(node, RIMS[rim], parts));
+          return () => {
+            body.own = undefined;
+            lens.end();
+          };
+        })
+      : withLens(({ attachPane }) => attachPane(node, RIMS[rim]));
     listen(false);
   };
   const listen = (on: boolean) => {
     for (const name of ["pointerover", "pointerdown", "focusin"]) host[on ? "addEventListener" : "removeEventListener"](name, ready);
   };
   listen(true);
-  void withLens.load();
+  void (own ? withOwnLens : withLens).load();
   return [
     ready,
     () => {

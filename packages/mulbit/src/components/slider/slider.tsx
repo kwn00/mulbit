@@ -131,7 +131,7 @@ export const Slider = forwardRef(function Slider(
             {marks?.map((mark) => (
               <span key={mark.value} className={classes.mark} style={{ insetInlineStart: at(mark.value) }} />
             ))}
-            <BaseSlider.Indicator className={classes.range} data-range={range ? "" : undefined} />
+            <BaseSlider.Indicator className={classes.range} data-range={range ? "" : undefined} data-slider-range="" />
             {range ? (
               [labels.minimum, labels.maximum].map((end, index) => (
                 <BaseSlider.Thumb key={end} {...thumb} index={index} aria-label={name ? `${name} ${end}` : end} />

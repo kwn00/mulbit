@@ -42,7 +42,7 @@ export function useSwitchDrop(): RefCallback<HTMLElement> {
 
     measure();
     drop.place(place(), false);
-    const [ready, unlens] = attachDropLens(control, lens, "prism");
+    const [ready, unlens] = attachDropLens(body, lens, "prism", () => [{ node: track }]);
     const changes = new MutationObserver(() => {
       if (!drop.held) {
         measure();

@@ -30,6 +30,17 @@ export function liesOnGlass(pane: Element): boolean {
 let engine: boolean | undefined;
 
 /**
+ * Whether this is WebKit: Safari, and every browser on an iPhone. It bends no backdrop, but it knows filters on an
+ * element itself (`own.ts`). Chromium and what only imitates a browser say that they are WebKit 537, but Chromium that
+ * is told to pass for an iPhone, as in its developer tools, gives itself away by who has made it.
+ */
+export function bendsItself(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const { userAgent, vendor } = navigator;
+  return vendor.startsWith("Apple") && /AppleWebKit\/(?!537)/.test(userAgent) && !/Chrom(?:e|ium)\//.test(userAgent);
+}
+
+/**
  * Whether this browser runs SVG filters inside `backdrop-filter`.
  *
  * Only Chromium does. Safari and Firefox accept the same declaration and then paint nothing,

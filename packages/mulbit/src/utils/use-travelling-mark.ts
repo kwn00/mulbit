@@ -129,7 +129,13 @@ export function useTravellingMark({ chosen, items, axis = "x", reveal = false }:
           if (!frame && container.hasAttribute("data-mark")) container.setAttribute("data-mark", "still");
         },
       });
-      const [ready, unlens] = lens ? attachDropLens(host, lens, "wide") : [() => {}, () => {}];
+      /** What the lens passes over. */
+      const underLens = () => {
+        const track = container.querySelector<HTMLElement>(`:scope > [${TRACK}]`);
+        const labels = Array.from(container.querySelectorAll<HTMLElement>(items ?? chosen), (node) => ({ node }));
+        return track ? [{ node: track }, ...labels] : labels;
+      };
+      const [ready, unlens] = lens ? attachDropLens(body, lens, "wide", underLens) : [() => {}, () => {}];
 
       /** How wide the row was when it was measured last, and whether all of the chosen one could be seen then. */
       let room = 0;

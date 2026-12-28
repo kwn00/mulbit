@@ -68,4 +68,4 @@ This skill may be newer than the package. When something named here is missing f
 
 - Look at it in light and dark, over a bright and a dark background.
 - Set `data-mulbit-transparency="reduced"` on `<html>` (frosted), then `"none"` (solid): everything must still be readable and usable.
-- Set `data-mulbit-refraction="off"`: this is what Safari and Firefox show.
+- Set `data-mulbit-refraction="off"`: this is what Firefox shows, and Safari but for the drops of controls and tabs, which bend what is under them there too.
