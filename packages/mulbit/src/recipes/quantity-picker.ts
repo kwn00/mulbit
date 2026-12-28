@@ -15,8 +15,8 @@ export default defineSlotRecipe({
   description: "작은 수를 하나씩 늘리고 줄입니다.",
   slots: ["field", "root", "button", "icon", "input"],
   base: {
-    // No wider than it has to be, unlike the other fields.
-    field: { "&&": { width: "auto", maxWidth: "100%" } },
+    // No wider than it has to be, unlike the other fields. Nor less: beside a long text the number would be gone first.
+    field: { "&&": { width: "auto", minWidth: "min-content", maxWidth: "100%" } },
     root: {
       ...fieldBox("&:has(input:focus)"),
       display: "inline-flex",

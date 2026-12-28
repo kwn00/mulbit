@@ -2,7 +2,7 @@
  * Checks every scene in a real browser:  node test/browser/run.mjs [scene,…] [--port 5230] [--shard 1/4]
  *   - it runs without an error, in both themes
  *   - axe finds nothing wrong, also with its first menu, list or dialog open
- *   - it fits a screen of 320px
+ *   - it fits a screen of 320px, and so do the buttons in their panes
  *   - a drop that is held is a lens, and nothing is seen through anything where the reader wants no transparency:
  *     no filter is left and every pane has a background. With less of it, or with more contrast, everything that is
  *     seen through is frosted. This holds for panes, scroll edges, what is held and what is open
@@ -190,6 +190,15 @@ const WISHES = [
   ["contrast", { contrast: "more" }, "more contrast"],
 ];
 
+/** Runs in the page. The panes that are narrower than the buttons in them. */
+function sticksOut() {
+  return [...document.querySelectorAll(".mulbit-quantity-picker__root,.mulbit-button-group__root")].flatMap((pane) => {
+    const { left, right } = pane.getBoundingClientRect();
+    const out = Math.max(...[...pane.querySelectorAll("button")].map((button) => button.getBoundingClientRect()).flatMap((box) => [left - box.left, box.right - right]));
+    return out > 1 ? [`${Math.round(out)}px of a button stick out of "${pane.getAttribute("aria-label") ?? pane.querySelector("input").ariaLabel}"`] : [];
+  });
+}
+
 async function check(scene) {
   for (const theme of ["light", "dark"]) {
     const page = await open(scene, { theme, bg: "plain" });
@@ -209,6 +218,7 @@ async function check(scene) {
   const narrow = await open(scene, {}, { width: 320, height: 720 });
   const wide = await narrow.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   if (wide > 0) report(`${scene}: ${wide}px too wide for a screen of 320px`);
+  for (const each of await narrow.evaluate(sticksOut)) report(`${scene}: on a screen of 320px ${each}`);
   await narrow.close();
   for (const [wish, options, words] of WISHES) {
     const page = await open(scene, options);

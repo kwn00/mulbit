@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { FOCUS_RING_TRANSITION, focusRing, iconSlot, lineBox, text, truncate } from "./utils/index.ts";
+import { FOCUS_RING_TRANSITION, focusRing, iconSlot, lineBox, text } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, scale } = vars;
 
@@ -33,8 +33,8 @@ export default defineSlotRecipe({
       display: "inline-flex",
       alignItems: "center",
       gap: dimension.x0_5,
-      // In a row that is too narrow its labels are cut, and the row does not run out of the page.
-      minWidth: 0,
+      // Beside a long text it gives way until its items are as small as they get, and never less than they need.
+      minWidth: "min-content",
       maxWidth: "100%",
       padding: dimension.x1,
       // Up and down scrolls the page, and to the side draws the glass along.
@@ -72,7 +72,8 @@ export default defineSlotRecipe({
       _disabled: { color: color.fg.onGlassDisabled, cursor: "not-allowed", _forcedColors: { color: "GrayText" } },
     },
     icon: reach,
-    text: { minWidth: 0, ...truncate, ...reach },
+    // One line that is cut, as with `truncate`. That would ask for the whole label as the least width of the group.
+    text: { minWidth: 0, display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: "1", overflow: "hidden", wordBreak: "break-all", ...reach },
     separator: {
       flexShrink: 0,
       background: color.stroke.neutralWeak,
@@ -104,12 +105,15 @@ export default defineSlotRecipe({
       withText: { item: { _vertical: { justifyContent: "flex-start" } } },
       iconOnly: {
         item: {
-          width: "var(--mulbit-button-group-wide)",
+          // Asks for the wider one, and says that the other will do. A `width` would be the least there is.
+          display: "inline-grid",
+          justifyItems: "center",
+          gridTemplateColumns: "minmax(var(--mulbit-button-group-item), var(--mulbit-button-group-wide))",
           paddingInline: 0,
           "&::before, &::after": { content: "none" },
           // Alone on its pane it makes it round.
-          "&:only-child": { width: "var(--mulbit-button-group-item)" },
-          _vertical: { width: "auto" },
+          "&:only-child": { gridTemplateColumns: "var(--mulbit-button-group-item)" },
+          _vertical: { gridTemplateColumns: "auto" },
         },
       },
     },
