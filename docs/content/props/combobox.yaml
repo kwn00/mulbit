@@ -1,0 +1,69 @@
+ComboboxFieldProps:
+  options: 고를 수 있는 보기. 모양은 아래 ComboboxFieldOption에 있습니다.
+  multiple: 여러 개를 고릅니다. 고른 것이 칩으로 쌓이고 값이 배열이 됩니다.
+  value: 고른 보기의 값. `""`는 고르지 않은 상태입니다. `multiple`이면 배열입니다.
+  defaultValue: 처음에 골라둘 보기의 값
+  onValueChange: 고르거나 비울 때 불립니다. 고른 값이 첫 번째 인자입니다.
+  filter: 적은 글자에 맞는 보기인지 정하는 함수. 지정하지 않으면 이름과 `keywords`에서 찾고 초성도 압니다. `null`이면 거르지 않고 `options`를 그대로 보여줍니다.
+  onQueryChange: 찾는 글자가 바뀔 때마다 불립니다. 한글을 조합하는 중에도 불리고, 다 고르면 `""`로 불립니다.
+  loading: 보기를 불러오는 중. `empty` 대신 "불러오는 중"이 보입니다.
+  empty: 찾은 것이 없을 때 보이는 말
+  placeholder: 비어 있을 때 보이는 말. `label`을 대신하지 못합니다.
+  prefixIcon: 글자 앞의 아이콘
+  clearable: 고른 것을 비우는 버튼을 보여줍니다.
+  readOnly: 펼쳐볼 수 있고 폼에도 담기지만 바꿀 수 없습니다.
+  form: 폼 밖에 있을 때 연결할 `<form>`의 `id`
+  variant: 칸이 옅은 면(`filled`)인지 유리(`glass`)인지
+ComboboxRootProps:
+  children: '`Combobox.Input`과 `Combobox.Content`'
+  items: '고를 수 있는 보기. `[{ value, label, keywords }]` 모양이고 다른 정보를 더 담아도 됩니다. `[{ label, items }]`로 묶을 수도 있습니다.'
+  value: 고른 보기의 `value`. `multiple`이면 배열이고, `null`은 고르지 않은 상태입니다.
+  multiple: 여러 개를 고릅니다. 값이 배열이 됩니다.
+  filter: 적은 글자에 맞는 보기인지 정하는 함수. 지정하지 않으면 이름과 `keywords`에서 찾고 초성도 압니다. `null`이면 거르지 않습니다.
+  onQueryChange: 찾는 글자가 바뀔 때마다 불립니다. 한글을 조합하는 중에도 불리고, 닫히면 `""`로 불립니다.
+  autoHighlight: 글자를 적는 동안 첫 번째 보기를 강조해 Enter로 고를 수 있게 합니다. `"always"`면 적기 전에도 강조합니다.
+  inputValue: 칸에 적힌 글자. 직접 관리할 때 씁니다.
+  defaultInputValue: 처음에 적혀 있을 글자
+  onInputValueChange: 칸에 적힌 글자가 바뀔 때 불립니다. 고른 보기의 이름이 적힐 때도 불리므로 찾는 일에는 `onQueryChange`를 쓰세요.
+  open: 목록이 열려 있는지. 직접 관리할 때 씁니다.
+  defaultOpen: 처음부터 열어둘지
+  onOpenChange: 목록이 열리거나 닫힐 때 불립니다.
+  onOpenChangeComplete: 열리거나 닫히는 애니메이션이 끝난 뒤 불립니다.
+  openOnInputClick: 칸을 누르면 목록을 펼칠지. `false`면 글자를 적거나 화살표를 눌러야 펼쳐집니다.
+  limit: 한 번에 보여줄 보기의 최대 개수. `-1`은 모두입니다.
+  modal: 열려 있는 동안 화면이 스크롤되지 않고 바깥을 누를 수 없습니다.
+  readOnly: 펼쳐볼 수는 있지만 바꿀 수 없습니다.
+  name: 폼에서 값을 구분하는 이름
+  form: 폼 밖에 있을 때 연결할 `<form>`의 `id`
+  autoComplete: 브라우저가 저장된 값을 채울 때 쓰는 단서
+  id: 글자를 적는 칸의 `id`
+  inputRef: 폼에 값을 담는 숨은 `<input>`의 ref
+  loopFocus: 목록의 끝에서 화살표를 누르면 처음으로 돌아갈지
+  highlightItemOnHover: 포인터를 올린 보기를 강조할지
+  onItemHighlighted: 강조된 보기가 바뀔 때 불립니다.
+  locale: 글자를 견줄 때 따를 언어
+  actionsRef: '목록을 밖에서 닫는 `close`와, 닫힌 뒤 직접 없애는 `unmount`를 담을 ref'
+ComboboxInputProps:
+  placeholder: 비어 있을 때 보이는 말. 이름을 대신하지 못합니다.
+  prefixIcon: 글자 앞의 아이콘
+  clearable: 고른 것을 비우는 버튼을 보여줍니다.
+  variant: 옅은 면(`filled`)인지 유리(`glass`)인지
+ComboboxContentProps:
+  children: '보기 하나를 그리는 함수. `(item) => <Combobox.Item … />`. 묶어 넘겼다면 묶음을 받습니다.'
+  empty: 찾은 것이 없을 때 보이는 말
+  loading: 보기를 불러오는 중. `empty` 대신 "불러오는 중"이 보입니다.
+  side: 칸의 어느 쪽에 펼칠지. 자리가 모자라면 반대쪽에 펼쳐집니다.
+  align: 칸의 어느 끝에 맞출지
+  sideOffset: 칸과의 간격(px)
+  initialFocus: 펼친 뒤 초점을 받을 요소. 지정하지 않으면 글자를 적는 칸에 남습니다.
+  finalFocus: 닫힌 뒤 초점을 받을 요소. 지정하지 않으면 글자를 적는 칸입니다.
+ComboboxGroupProps:
+  label: 묶음의 제목
+  items: 묶음에 든 보기. `Combobox.Content`의 함수가 받은 묶음의 `items`를 넘깁니다.
+  children: 보기 하나를 그리는 함수
+ComboboxItemProps:
+  children: 보기의 이름
+  value: 보기의 `value`
+  description: 이름 아래의 한 줄 설명. 칸에는 보이지 않습니다.
+  prefixIcon: 이름 앞의 아이콘
+  disabled: 보이지만 고를 수 없습니다.

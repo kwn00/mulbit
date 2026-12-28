@@ -58,6 +58,9 @@ export function readProps(packageRoot: string, orders: string[][] = []): Record<
         return words.sort(order ? (a, b) => order.indexOf(a.replaceAll('"', "")) - order.indexOf(b.replaceAll('"', "")) : byNumber).join(" | ");
       }
     }
+    // `multiple?: Multiple`, which tells the other props what to be, is `true` or `false` for whoever writes it.
+    const plain = checker.getNonNullableType(type);
+    if (plain.flags & ts.TypeFlags.TypeVariable && /^(boolean|boolean \| undefined)$/.test(checker.typeToString(checker.getBaseConstraintOfType(plain) ?? plain))) return "boolean";
     return checker
       .typeToString(checker.getNonNullableType(type) === type ? type : removeUndefined(type), node, flags)
       .replace(/import\("[^"]+"\)\./g, "")

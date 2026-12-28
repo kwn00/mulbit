@@ -15,3 +15,4 @@ the weight that belongs to `textStyle`: '`textStyle`에 정해진 굵기'
 the nearest element around it that scrolls: 둘레에서 스크롤되는 가장 가까운 요소
 a magnifier: 돋보기
 '"over" for a trigger that is a pane of glass itself, otherwise 8': '트리거가 유리판이면 `"over"`, 아니면 8'
+by label and keywords: 이름과 `keywords`에서 찾기

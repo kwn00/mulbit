@@ -17,21 +17,18 @@ export interface ComboboxFieldOption extends ComboboxOption {
   group?: string | undefined;
 }
 
-type Given<Multiple> = Multiple extends true ? readonly string[] : string;
-type Reported<Multiple> = Multiple extends true ? string[] : string;
-
 export interface ComboboxFieldProps<Multiple extends boolean = false>
   extends Omit<ComboboxInputProps, "value" | "defaultValue" | "onChange" | "children" | "readOnly" | "multiple" | "list" | "form" | keyof FieldProps>,
     FieldProps {
   options: readonly ComboboxFieldOption[];
-  /** Several can be chosen. Each is a chip in the field, and `value` is a list. */
+  /** Several can be chosen. Each is a chip in the field, and `value` is a list. @default false */
   multiple?: Multiple | undefined;
   /** The value of the chosen option. `""` is none. With `multiple` a list of them. */
-  value?: Given<Multiple> | undefined;
-  defaultValue?: Given<Multiple> | undefined;
+  value?: (Multiple extends true ? readonly string[] : string) | undefined;
+  defaultValue?: (Multiple extends true ? readonly string[] : string) | undefined;
   /** Called with the value of the option that was chosen, or with all of them. */
-  onValueChange?: ((value: Reported<Multiple>, details: BaseCombobox.Root.ChangeEventDetails) => void) | undefined;
-  /** Whether an option belongs in the list for what was typed. `null` shows all `options`, as they come from a server that has searched already. @default by its label and keywords, also by initial consonants */
+  onValueChange?: ((value: Multiple extends true ? string[] : string, details: BaseCombobox.Root.ChangeEventDetails) => void) | undefined;
+  /** Whether an option belongs in the list for what was typed. `null` shows all `options`, as they come from a server that has searched already. @default by label and keywords */
   filter?: ((option: ComboboxFieldOption, query: string) => boolean) | null | undefined;
   /** Called with what is typed at every key, also within a Korean syllable, and with `""` when the search is over. */
   onQueryChange?: ((query: string) => void) | undefined;

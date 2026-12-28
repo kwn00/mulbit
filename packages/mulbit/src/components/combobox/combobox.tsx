@@ -26,21 +26,19 @@ export interface ComboboxOptionGroup<Option> {
   items: readonly Option[];
 }
 
-type Options<Option> = readonly Option[] | ReadonlyArray<ComboboxOptionGroup<Option>>;
-/** A value, or with `multiple` a list of them. */
-type Chosen<Multiple> = Multiple extends true ? readonly string[] : string | null;
-
 export interface ComboboxRootProps<Option extends ComboboxOption = ComboboxOption, Multiple extends boolean | undefined = false>
   extends Omit<
     BaseCombobox.Root.Props<string, Multiple, Option>,
-    "items" | "filteredItems" | "filter" | "value" | "defaultValue" | "itemToStringLabel" | "itemToStringValue" | "isItemEqualToValue" | "inline" | "virtualized" | "grid"
+    "items" | "multiple" | "filteredItems" | "filter" | "value" | "defaultValue" | "itemToStringLabel" | "itemToStringValue" | "isItemEqualToValue" | "inline" | "virtualized" | "grid"
   > {
   /** What there is to choose from, or groups of it as `[{ label, items }]`. Keep it the same between renders where you can. */
-  items: Options<Option>;
+  items: readonly Option[] | ReadonlyArray<ComboboxOptionGroup<Option>>;
+  /** Several can be chosen, and `value` is a list. @default false */
+  multiple?: Multiple | undefined;
   /** The `value` of the chosen option, or `null`. With `multiple` it is a list. */
-  value?: Chosen<Multiple> | undefined;
-  defaultValue?: Chosen<Multiple> | undefined;
-  /** Whether an option belongs in the list for what was typed. `null` shows all of `items`, as they come from a server that has searched already. @default by its label and keywords, also by initial consonants */
+  value?: (Multiple extends true ? readonly string[] : string) | null | undefined;
+  defaultValue?: (Multiple extends true ? readonly string[] : string) | null | undefined;
+  /** Whether an option belongs in the list for what was typed. `null` shows all of `items`, as they come from a server that has searched already. @default by label and keywords */
   filter?: ((option: Option, query: string) => boolean) | null | undefined;
   /** Called with what the list is to be narrowed by: at every key, also within a Korean syllable, and with `""` when that is over. The time to ask a server. */
   onQueryChange?: ((query: string) => void) | undefined;
@@ -111,6 +109,8 @@ export function ComboboxRoot<Option extends ComboboxOption = ComboboxOption, Mul
 }
 
 export interface ComboboxInputProps extends Omit<BaseCombobox.Input.Props, "size" | "prefix" | "className" | "style" | "render">, ComboboxVariants {
+  /** Seen while it is empty. It cannot stand in for a label. */
+  placeholder?: string | undefined;
   prefixIcon?: ReactNode;
   /** A button that takes back what was chosen. */
   clearable?: boolean | undefined;

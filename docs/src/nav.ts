@@ -36,7 +36,7 @@ export const NAV: NavSection[] = [
       { title: "Actions", pages: ["action-button", "toggle-button", "floating-action-button", "chip", "button-group"] },
       {
         title: "Inputs",
-        pages: ["field", "text-field", "text-area", "search-field", "checkbox", "radio-group", "switch", "slider", "segmented-control", "select", "quantity-picker"],
+        pages: ["field", "text-field", "text-area", "search-field", "checkbox", "radio-group", "switch", "slider", "segmented-control", "select", "combobox", "quantity-picker"],
       },
       { title: "Navigation", pages: ["tabs", "bottom-navigation", "top-navigation", "toolbar", "sidebar", "scroll-edge", "pagination"] },
       { title: "Overlays", pages: ["dialog", "alert-dialog", "bottom-sheet", "menu", "popover", "tooltip", "snackbar"] },

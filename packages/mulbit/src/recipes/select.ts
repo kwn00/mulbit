@@ -1,7 +1,7 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe, type StyleObject } from "../recipe/define.ts";
 import { fieldBox, forcedEdge, glassBox } from "./text-field.ts";
-import { corners, focusRing, iconSlot, lineBox, popOut, presence, resetButton, shield, text, truncate, whenPlain } from "./utils/index.ts";
+import { corners, focusRing, iconSlot, lineBox, popOut, presence, rowCorners, resetButton, shield, text, truncate, whenPlain } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, radius, scale, zIndex } = vars;
 
@@ -9,8 +9,10 @@ const { color, dimension, duration, easing, radius, scale, zIndex } = vars;
 const { background: _, ...bareButton } = resetButton;
 const thinEdge = { _after: { boxShadow: `inset 0 0 0 1px ${color.stroke.neutralWeak}` } };
 const muted = { color: color.fg.neutralMuted, _onGlass: { color: color.fg.onGlassMuted } };
-/** The corners of the list, as those of a menu. */
-const CORNER = `(${radius.r8} + ${dimension.x2})`;
+/** A row of a finger's width, and what is around all of them, as in a menu. */
+const ROW = "42px";
+const PADDING = dimension.x2_5;
+const CORNERS = rowCorners(PADDING, ROW);
 
 /** The pane that opens under what is `--anchor-width` wide, as those of a menu. It scrolls inside. */
 export const optionPane = {
@@ -20,20 +22,20 @@ export const optionPane = {
     minWidth: "var(--anchor-width)",
     // Beside a narrow trigger it takes the room it needs. Under a wide one the two are one column.
     maxWidth: "max(var(--anchor-width), min(var(--available-width), 250px))",
-    ...corners(`calc${CORNER}`),
+    ...CORNERS.pane,
     _focusVisible: { outlineStyle: "none" },
     ...text("t5"),
   },
   // It scrolls itself, up to the round corners of the glass, which stays where it is.
   list: {
     // Half a row at the end tells that there are more.
-    maxHeight: `min(var(--available-height), ${dimension.x2_5} + 8.5 * 42px)`,
-    padding: dimension.x2_5,
+    maxHeight: `min(var(--available-height), ${PADDING} + 8.5 * ${ROW})`,
+    padding: PADDING,
     borderRadius: "inherit",
     cornerShape: "inherit",
     overflowY: "auto",
     overscrollBehavior: "contain",
-    scrollPaddingBlock: dimension.x2_5,
+    scrollPaddingBlock: PADDING,
     scrollbarWidth: "thin",
     scrollbarColor: `${color.bg.onGlassWeakPressed} transparent`,
     outline: "none",
@@ -48,11 +50,11 @@ export const optionRows = {
     display: "flex",
     alignItems: "flex-start",
     gap: dimension.x2_5,
-    minHeight: "42px",
+    minHeight: ROW,
     paddingBlock: "9px",
     paddingInlineStart: dimension.x2,
     paddingInlineEnd: dimension.x3_5,
-    borderRadius: `calc(${CORNER} - ${dimension.x2_5})`,
+    ...CORNERS.row,
     color: color.fg.onGlass,
     outline: "none",
     cursor: "pointer",

@@ -51,6 +51,8 @@ This skill may be newer than the package. When something named here is missing f
 | One of 2 to 5, always visible, changes a view | `SegmentedControl` | `RadioGroup` |
 | One of a few in a form, with explanations | `RadioGroup` | `SegmentedControl` |
 | One of many | `SelectField` | `RadioGroup` |
+| One of more than about ten, found by typing, or on a server (`filter={null}`, `onQueryChange`) | `ComboboxField` | `SearchField` with a list of your own |
+| Several of many | `ComboboxField multiple` | `CheckboxGroup` |
 | Filters | `ChipGroup` | `SegmentedControl` |
 | Sections of one page | `Tabs` | `BottomNavigation`, `TopNavigation.Tabs` |
 | The roots of an app on a phone | `BottomNavigation`, with `BottomNavigation.Search` in `trailing` and what is playing in `accessory` | `Tabs` |

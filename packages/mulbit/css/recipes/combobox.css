@@ -424,9 +424,9 @@
       transform-origin: var(--transform-origin);
       min-width: var(--anchor-width);
       max-width: max(var(--anchor-width), min(var(--available-width), 250px));
-      --mulbit-corner: calc(var(--mulbit-radius-r8) + var(--mulbit-dimension-x2));
-      border-radius: calc(calc(var(--mulbit-radius-r8) + var(--mulbit-dimension-x2)) * var(--mulbit-corner-reach));
-      corner-shape: var(--mulbit-corner-shape);
+      --mulbit-corner: calc(var(--mulbit-dimension-x2_5) + 42px / 2);
+      border-radius: var(--mulbit-corner);
+      corner-shape: round;
       font-size: var(--mulbit-font-size-t5);
       line-height: var(--mulbit-line-height-t5);
       font-weight: var(--mulbit-font-weight-regular);
@@ -491,11 +491,11 @@
       align-items: flex-start;
       gap: var(--mulbit-dimension-x2_5);
       min-height: 42px;
-      border-radius: calc((var(--mulbit-radius-r8) + var(--mulbit-dimension-x2)) - var(--mulbit-dimension-x2_5));
       color: var(--mulbit-color-fg-on-glass);
       cursor: pointer;
       -webkit-user-select: none;
       user-select: none;
+      border-radius: 21px;
       outline: none;
       padding-block: 9px;
       padding-inline-start: var(--mulbit-dimension-x2);

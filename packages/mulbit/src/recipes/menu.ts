@@ -1,16 +1,13 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { corners, FOCUS_RING_TRANSITION, focusRing, iconSlot, popOut, presence, shield, text } from "./utils/index.ts";
+import { FOCUS_RING_TRANSITION, focusRing, iconSlot, popOut, presence, rowCorners, shield, text } from "./utils/index.ts";
 
-const { color, dimension, duration, easing, radius, scale, zIndex } = vars;
+const { color, dimension, duration, easing, scale, zIndex } = vars;
 
-/** The popup's radius less its padding is the radius of a row, so the fill of a row runs along the edge. */
 const PADDING = dimension.x2_5;
-const inner = (corner: string) => `calc(${corner} - ${PADDING})`;
-/** The corners of a menu. They are the roundest there are, since the ends of its rows lie in them. */
-const CORNER = `(${radius.r8} + ${dimension.x2})`;
 /** A row of a finger's width, with nothing between it and the next one. */
 const ROW = "42px";
+const CORNERS = { medium: rowCorners(PADDING, ROW), small: rowCorners(PADDING, dimension.x9) };
 /** In a menu with rows that can be ticked, the others leave the place of the tick free. */
 const BESIDE_TICKS = "[role=presentation]:has([role=menuitemcheckbox],[role=menuitemradio]) &:not([role=menuitemcheckbox],[role=menuitemradio])";
 
@@ -131,13 +128,13 @@ export default defineSlotRecipe({
   variants: {
     size: {
       medium: {
-        popup: { minWidth: "250px", ...corners(`calc${CORNER}`) },
+        popup: { minWidth: "250px", ...CORNERS.medium.pane },
         groupLabel: { padding: `${dimension.x2} ${dimension.x3_5} ${dimension.x1}`, ...text("t3", "semibold") },
         item: {
           gap: dimension.x3,
           minHeight: ROW,
           padding: `${dimension.x2_5} ${dimension.x3_5}`,
-          borderRadius: inner(CORNER),
+          ...CORNERS.medium.row,
           ...text("t5"),
           lineHeight: 1.375,
           "&:is([role=menuitemcheckbox],[role=menuitemradio])": { gap: dimension.x2_5, paddingInlineStart: dimension.x2 },
@@ -151,13 +148,13 @@ export default defineSlotRecipe({
         separator: { margin: `${dimension.x2_5} ${dimension.x3_5}` },
       },
       small: {
-        popup: { minWidth: "190px", ...corners(radius.r7) },
+        popup: { minWidth: "190px", ...CORNERS.small.pane },
         groupLabel: { padding: `${dimension.x1_5} ${dimension.x3} ${dimension.x1}`, ...text("t2", "semibold") },
         item: {
           gap: dimension.x2_5,
           minHeight: dimension.x9,
           padding: `${dimension.x2} ${dimension.x3}`,
-          borderRadius: inner(radius.r7),
+          ...CORNERS.small.row,
           ...text("t4"),
           "&:is([role=menuitemcheckbox],[role=menuitemradio])": { gap: dimension.x2, paddingInlineStart: dimension.x1_5 },
           [BESIDE_TICKS]: { paddingInlineStart: `calc(${dimension.x1_5} + ${dimension.x3_5} + ${dimension.x2})` },

@@ -151,3 +151,13 @@ export const popOut = {
     "[data-popping=blurred] > &": { pointerEvents: "none" },
   },
 } satisfies Record<string, StyleObject>;
+
+/**
+ * The corners of a pane that is a column of rows. A filled row is a pill, and the corner of the pane has the same middle
+ * as the end of that pill, so their edges are equally far apart all the way round. Both are round: a smooth corner starts
+ * further out than the pill does.
+ */
+export const rowCorners = (padding: string, row: string) => ({
+  pane: { "--mulbit-corner": `calc(${padding} + ${row} / 2)`, borderRadius: "var(--mulbit-corner)", cornerShape: "round" },
+  row: { borderRadius: `calc(${row} / 2)` },
+});
