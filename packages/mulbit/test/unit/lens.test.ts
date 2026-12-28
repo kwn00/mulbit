@@ -404,6 +404,21 @@ describe("attachLens", () => {
     expect(document.getElementById(lensOf(node).slice(5, -1))).not.toBeNull();
   });
 
+  it("does not look for other corners when glass says something about itself", async () => {
+    browser(CHROME);
+    const { attachLens } = await import("../../src/glass/attach.ts");
+    const node = pane();
+    attachLens(node);
+    resize!(200, 48);
+    const looks = vi.spyOn(window, "getComputedStyle");
+    for (const name of ["data-lit", "data-over", "data-calm", "data-coloured", "data-mulbit-theme"]) node.setAttribute(name, "");
+    await Promise.resolve();
+    expect(looks).not.toHaveBeenCalled();
+    node.setAttribute("data-round", "");
+    await Promise.resolve();
+    expect(looks).toHaveBeenCalled();
+  });
+
   it("looks at all panes before it changes any of them", async () => {
     browser(CHROME);
     const { attachLens, refreshLenses } = await import("../../src/glass/attach.ts");

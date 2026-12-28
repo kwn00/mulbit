@@ -39,7 +39,7 @@ Models to copy from: `action-button` (leaf), `text-field` (input with a field), 
 9. Materials: `thin` small controls, `regular` bars and glass fields, `thick` whatever holds text (menus, lists, popovers, snackbars, dialogs, sheets, cards, the sidebar), `clear` over photos, `brand` / `neutral` / `critical` for the one action that matters.
 10. Rounded boxes have `corners(radius)`, and what lies in them `concentric(distance)`. Pills are plain `radius.full`.
 
-What a pane says about itself. Read it in a recipe, never write it:
+What a pane says about itself. Read it in a recipe, never write it, and put a new one into `OURS` in `attach.ts`, or the pane asks for its corners whenever it changes:
 
 | On a pane | Meaning |
 | --- | --- |

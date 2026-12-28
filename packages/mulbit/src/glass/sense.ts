@@ -470,6 +470,23 @@ function* insideOf(node: Element): Generator<Element> {
 function forgetIn(node: Element): void {
   if (surfaces.delete(node)) for (const child of insideOf(node)) forgetIn(child);
 }
+/** These have changed in themselves, and are read anew with all that is in them. */
+export function forgetSurfacesOf(...lists: ReadonlyArray<Iterable<Element>>): void {
+  let some = false;
+  for (const list of lists) {
+    for (const node of list) {
+      some = true;
+      forgetIn(node);
+      // The colour of the page itself.
+      if (node === document.documentElement) canvas = undefined;
+    }
+  }
+  if (!some) return;
+  ghosts = new WeakMap();
+  standings = new WeakMap();
+  raised = new WeakMap();
+  frames = new WeakMap();
+}
 const overlaps = (one: DOMRect, other: DOMRect) => one.left < other.right && one.right > other.left && one.top < other.bottom && one.bottom > other.top;
 
 /**
@@ -478,21 +495,15 @@ const overlaps = (one: DOMRect, other: DOMRect) => one.left < other.right && one
  * or does now. Undefined when so much is in them that it is less work to look at every pane.
  */
 export function stirUp(roots: ReadonlySet<Element>): ((node: Element, own: Element) => boolean) | undefined {
-  const drawn: Array<readonly [node: Element, box: DOMRect]> = [];
-  const rest = [...roots].filter((node) => !node.closest(".mulbit-glass"));
-  for (const node of rest) {
-    if (rest.length > MUCH) return;
-    // Glass is no ground, and neither is what lies on it.
-    if (node.classList.contains("mulbit-glass")) continue;
-    drawn.push([node, boxOf(node)]);
+  // Glass is no ground, and neither is what lies on it.
+  const parts = [...roots].filter((node) => !node.closest(".mulbit-glass"));
+  for (const node of parts) {
     // A drawing ends where its box does.
-    if (!(node instanceof SVGElement)) rest.push(...insideOf(node));
+    if (!(node instanceof SVGElement)) for (const child of insideOf(node)) if (!child.classList.contains("mulbit-glass")) parts.push(child);
+    if (parts.length > MUCH) return;
   }
-  for (const node of roots) forgetIn(node);
-  ghosts = new WeakMap();
-  standings = new WeakMap();
-  raised = new WeakMap();
-  frames = new WeakMap();
+  const drawn = parts.map((node) => [node, boxOf(node)] as const);
+  forgetSurfacesOf(roots);
   const known = new Map<Element, boolean>(Array.from(roots, (node) => [node, true]));
   const isIn = (node: Element): boolean => {
     let answer = known.get(node);

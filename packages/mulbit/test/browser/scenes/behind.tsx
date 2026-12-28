@@ -12,7 +12,7 @@ import { CalendarIcon, SearchIcon, UserIcon } from "../../../src/icons.tsx";
 /**
  * Grounds that are hard to see, in a light page: `&show=rows|short|modal|stirred|box`. `data-behind` says what the panes
  * in it are to be, and `run.mjs` looks whether they are. On `stirred` it brings the dark thing behind each pane first, one
- * after the other, by the change its row is named after, while a dot goes on moving elsewhere.
+ * after the other, by the change its row is named after, while a dot goes on moving elsewhere, or as many as `&dots=150`.
  */
 const NIGHT = "#04101c";
 const all: CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%" };
@@ -142,19 +142,21 @@ const STIRS: Record<string, CSSProperties> = {
   class: {},
   bar: { background: "#fff" },
   height: { position: "static", height: 48 },
+  hover: {},
+  view: { background: "#fff" },
 };
 function Stirred() {
-  const dot = useRef<HTMLElement>(null);
+  const dots = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let id = requestAnimationFrame(function step(now) {
-      dot.current!.style.transform = `translateX(${20 * Math.sin(now / 300)}px)`;
+      for (const dot of dots.current!.children) (dot as HTMLElement).style.transform = `translateX(${20 * Math.sin(now / 300)}px)`;
       id = requestAnimationFrame(step);
     });
     return () => cancelAnimationFrame(id);
   }, []);
   return (
     <main style={{ minHeight: "100vh", background: "#fff" }}>
-      <style>{`[data-stir=colour] > i{background:currentColor}[data-stir=mood]{background:#fff}:is([data-mood=night],.is-night)[data-stir]{background:${NIGHT}}`}</style>
+      <style>{`[data-stir=colour] > i{background:currentColor}[data-stir=mood]{background:#fff}:is([data-mood=night],.is-night,[data-stir=hover]:hover)[data-stir]{background:${NIGHT}}[data-stir=hover]>i{left:80%!important;width:20%!important;background:#ccc;transition:transform .2s}[data-stir=hover]:hover>i{transform:scale(1.04)}`}</style>
       {Object.entries(STIRS).map(([name, style]) => {
         const pane = (
           <GlassSurface shape="pill" style={{ ...pill, position: "absolute", left: 8, top: 8 }}>
@@ -172,7 +174,11 @@ function Stirred() {
           </Row>
         );
       })}
-      <i ref={dot} data-dot style={{ position: "fixed", right: 40, bottom: 20, width: 12, height: 12, background: "#38a" }} />
+      <div ref={dots} style={{ position: "fixed", right: 40, bottom: 20 }}>
+        {Array.from({ length: Number(new URLSearchParams(location.search).get("dots") ?? 1) }, (_, i) => (
+          <i key={i} style={{ position: "absolute", right: 0, bottom: 0, width: 12, height: 12, background: "#38a" }} />
+        ))}
+      </div>
     </main>
   );
 }

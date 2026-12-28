@@ -1,6 +1,6 @@
 import { onRefresh } from "./attach.ts";
 import { readAtOnce, whenLoaded } from "./paint.ts";
-import { forgetSurfaces, forgetTrail, type Ground, senseGround, startLook, stirUp } from "./sense.ts";
+import { forgetSurfaces, forgetSurfacesOf, forgetTrail, type Ground, senseGround, startLook, stirUp } from "./sense.ts";
 import { PLAIN_QUERIES } from "./support.ts";
 import { isNear, seeAhead, seesIntoBoxes, sizes } from "./together.ts";
 
@@ -10,10 +10,22 @@ const SCROLL = 100;
 const CHANGE = 240;
 /** Milliseconds between two looks at a pane that lies over a video or a canvas. */
 const FILM = 1000;
-/** Milliseconds after which all panes are looked at while something goes on changing that lies behind none of them. */
-const DOUBT = 4000;
+/**
+ * Milliseconds after which all panes are looked at while something goes on changing that lies behind none of them. For
+ * attributes alone it is four times as long, as most of them change nothing that can be seen, or twice as long for so
+ * many of them that nobody has found out what they lie behind.
+ */
+const DOUBT = 2000;
+/** That takes no more than one part in this many of the time, unless it would keep them waiting for twice as long again. */
+const RARE = 64;
+/** So often something is new, and all are looked at at once. If it changes more often than about twice in a second, it goes on changing. */
+const OFTEN = 3;
+/** So many times in a row they are looked at at once, however long it takes. */
+const ROW = 4;
 /** More elements than this that have changed are not told apart. */
 const MANY = 300;
+/** The same for attributes of which nobody knows what they do. */
+const MARKS = 50;
 /** Milliseconds of looking in one frame. The panes that are left come in the next one. */
 const SLICE = 2;
 /** Looking takes no more than one part in this many of the time, unless that would keep it waiting for longer than `PATIENCE` ms. */
@@ -89,20 +101,28 @@ let whole = false;
 let begins = false;
 /** What was due is being looked at, and not only some that could not wait. */
 let round = false;
+/** This round looks at all of them. */
+let isWhole = false;
 let last = -Infinity;
+/** When all of them had been looked at last. */
+let lastWhole = -Infinity;
 /** Milliseconds the last round took. */
 let cost = 0;
+/** Milliseconds it took to look at all of them when nothing was known. */
+let price = 0;
+/** This round tells the price. */
+let priced = false;
 let scrolledAt = -Infinity;
 /** Something in this round was only looked at in part, as the page was passing by. */
 let hurried = false;
 
 /**
- * Asks for a look, `gap` ms after the last one at the earliest. Always in a frame, where the layout is ready. At all
- * panes, or else only at those that have to do with what has been stirred.
+ * Asks for a look, `gap` ms after the last one of its kind at the earliest. Always in a frame, where the layout is
+ * ready. At all panes, or else only at those that have to do with what has been stirred.
  */
 export function lookAgain(gap: number, atAll = true): void {
   whole ||= atAll;
-  const at = Math.max(performance.now(), last + Math.max(gap, Math.min(cost * SPARE, PATIENCE)));
+  const at = Math.max(performance.now(), (atAll ? lastWhole : last) + gap, last + Math.min(cost * SPARE, PATIENCE));
   if (at >= due) return;
   due = at;
   clearTimeout(timer);
@@ -134,37 +154,54 @@ const nextFrame = () => {
 function look(): void {
   cancelAnimationFrame(frame);
   frame = 0;
+  // The next round is planned from the end of this one. Planned from its beginning, one would follow on the other.
+  if (round) due = Infinity;
   const start = performance.now();
   const hasty = start - scrolledAt < SCROLL;
   hurried ||= hasty;
   startLook();
-  if (stirred.size) sift();
+  if (crowd) forget();
   if (begins) {
+    sift();
     for (const watch of whole ? near() : concerned) waiting.add(watch);
     concerned.clear();
-    whole = begins = false;
-    due = Infinity;
+    isWhole = whole;
+    priced = whole && forgotten > last;
+    whole = begins = crowd = false;
   }
+  // Which panes it concerns is asked once in a round, as that takes its time. But nothing old is believed of it.
+  else forgetSurfacesOf(stirred.keys(), marked);
   const views: Array<[Watch, GroundView]> = [];
+  const ready = performance.now();
+  let isFirst = true;
+  let isCovered = false;
   // What nobody has looked at yet comes first.
   for (const watch of [...waiting].sort((one, other) => Number(one.known) - Number(other.known))) {
     // Before the first look nothing has been painted yet, so it is worth to wait for.
     readAtOnce(!watch.known);
-    if (watch.known && performance.now() - start > SLICE) break;
+    // One of the others has its turn in every frame, whatever else there is to do, or it might never come.
+    if (watch.known && !isFirst && performance.now() - ready > SLICE) break;
+    isFirst &&= !watch.known;
     waiting.delete(watch);
     if (!watch.near || !watch.node.isConnected) continue;
     const ground = senseGround(watch.node, watch.own, hasty && watch.known);
     // What was on it before is worth nothing once it comes back.
     if (ground === null) [watch.known, watch.away] = [false, true];
     if (ground) views.push([watch, judge(watch, ground)]);
+    isCovered ||= ground === undefined;
   }
   if (round) {
     last = performance.now();
+    if (isWhole) lastWhole = last;
     cost += last - start;
   }
+  // Nothing says when it is over: the last event comes while the page still cannot be reached.
+  if (isCovered && isBetweenViews()) lookAgain(SCROLL);
   if (waiting.size) nextFrame();
   else {
-    round = false;
+    // One that has taken much longer than those before has been held up by something else.
+    if (priced) price = Math.min(cost, price * 1.5 || cost);
+    round = priced = false;
     // Once more, and all of it when the page has come to rest by then.
     if (hurried) lookAgain(SCROLL);
     hurried = false;
@@ -181,53 +218,83 @@ function lookAtFilms(): void {
   wake((watch) => watch.moving);
 }
 
-/** What has changed in itself, for all one can tell, with the inline style it had, where it is that which has changed. */
-const stirred = new Map<Element, string | null | undefined>();
+/** While one view of the page goes over into the next, no hit test finds anything but `<html>`. */
+const isBetweenViews = () => !!globalThis.CSS?.supports?.("selector(:active-view-transition)") && document.documentElement.matches(":active-view-transition");
+
+/** What has changed in itself, for all one can tell, and whether that is its inline style. */
+const stirred = new Map<Element, boolean>();
+/** What has another attribute, of which nobody knows what it does. */
+const marked = new Set<Element>();
+/** How often one of these has changed, or a transition has ended there, and when that was. The number halves with every second. */
+const lately = new WeakMap<object, { times: number; at: number }>();
+/** Stands in there for all of them when there are too many to tell apart. */
+const CROWD = {};
+/** So much has changed that all of it is read anew when the next round begins, and until then in every frame. */
+let crowd = false;
+/** The same with attributes alone. Nobody listens to them until everything is read anew. */
+let deaf = false;
 /** The time from which on everything is read anew. */
 let forgotten = -Infinity;
 let doubt: ReturnType<typeof setTimeout> | undefined;
+/** The time at which that ends. */
+let settles = Infinity;
+/** Looking at all of them for what is new takes time, and until then that is paid back. */
+let owed = -Infinity;
 
 function forget(): void {
   forgetSurfaces();
   stirred.clear();
+  marked.clear();
   clearTimeout(doubt);
   doubt = undefined;
+  settles = Infinity;
   forgotten = performance.now();
+  if (!deaf) return;
+  deaf = false;
+  listen?.(true);
+  // They will have gone on while nobody listened.
+  const last = lately.get(CROWD);
+  if (last) last.at = forgotten;
 }
 
 /** Properties that change nothing outside of an element and what is in it. Its height or its margin would push others away. */
 const WITHIN =
-  /^(?:-webkit-)?(?:(?:.+-)?color$|transform|translate|rotate|scale|offset|perspective|top|right|bottom|left|inset|z-index|opacity|visibility|background|fill|stroke|filter|backdrop|mask|clip|box-shadow|text-shadow|text-decoration|outline|border.+radius|cursor|pointer-events|touch-action|user-select|transition|will-change|--mulbit-)/;
+  /^(?:-webkit-)?(?:(?:[a-z-]+-)?color:|transform|translate|rotate|scale|offset|perspective|top|right|bottom|left|inset|z-index|opacity|visibility|background|fill|stroke|filter|backdrop|mask|clip|box-shadow|text-shadow|text-decoration|outline|border.+radius|cursor|pointer-events|touch-action|user-select|transition|will-change|--mulbit-)/;
 /** Those that move it. */
 const MOVES = /^(?:transform|translate|rotate|scale|offset|top|right|bottom|left|inset)/;
 
-let scratch: CSSStyleDeclaration | undefined;
+/**
+ * The inline styles that elements had when this was asked last. A page may write a thousand of them in every frame, and
+ * to be told what each has been before costs it four times as much.
+ */
+const written = new WeakMap<Element, string>();
 /** Whether another inline style has changed nothing outside of its element. */
-function isWithin(node: Element, was: string | null): boolean {
-  if (node.getAttribute("style") === was) return true;
-  const after = (node as HTMLElement).style;
-  if (!after) return false;
-  const before = (scratch ??= document.createElement("i").style);
-  before.cssText = was ?? "";
-  const names = [...Array.from(before), ...Array.from(after)].filter((name) => before.getPropertyValue(name) !== after.getPropertyValue(name));
-  // Nothing to be seen of it: a shorthand with a variable in it, or a name this browser does not know.
-  if (!names.length) return false;
+function isWithin(node: Element): boolean {
+  const was = written.get(node)?.split(/; */);
+  const style = node.getAttribute("style") ?? "";
+  written.set(node, style);
+  if (!was) return false;
+  const is = style.split(/; */);
+  const others = [...was.filter((each) => !is.includes(each)), ...is.filter((each) => !was.includes(each))];
   // What is out of the flow pushes nothing.
-  return names.every((name) => WITHIN.test(name)) || (!names.includes("position") && /absolute|fixed/.test(getComputedStyle(node).position));
+  return others.every((each) => WITHIN.test(each)) || (!others.some((each) => each.startsWith("position")) && /absolute|fixed/.test(getComputedStyle(node).position));
 }
 
 /** The panes that have to do with it, and are looked at when the next look is due. */
 const concerned = new Set<Watch>();
 /** Finds them. In a frame, where one can ask where everything is, and before anything is believed that was known. */
 function sift(): void {
-  const isApart = [...stirred].every(([node, was]) => was === undefined || isWithin(node, was));
-  const concerns = isApart ? stirUp(new Set(stirred.keys())) : undefined;
+  if (!stirred.size && !marked.size) return;
+  // Each of them is asked, to know the next time what it was.
+  const isApart = !Array.from(stirred, ([node, styled]) => !styled || isWithin(node)).includes(false);
+  const concerns = isApart ? stirUp(new Set([...stirred.keys(), ...marked])) : undefined;
   if (concerns) for (const watch of near(({ node, own }) => concerns(node, own))) concerned.add(watch);
   else {
     forget();
     whole = true;
   }
   stirred.clear();
+  marked.clear();
 }
 
 /** Everything may have changed. */
@@ -236,17 +303,40 @@ function changed(): void {
   lookAgain(CHANGE);
 }
 
-/**
- * An element has changed in itself, and only the panes that have to do with it look again. Unless that is `sure`, all of
- * them do as well, as much in CSS hangs together, but not over and over while it goes on.
- */
-function stir(node: Element, sure: boolean, was?: string | null): void {
-  if (was === undefined ? !stirred.has(node) : stirred.get(node) === undefined) stirred.set(node, was);
-  lookAgain(CHANGE, false);
-  const wait = forgotten + DOUBT - performance.now();
+/** An element has changed in itself, and only the panes that have to do with it look again. */
+function stir(node: Element, styled = false): void {
+  stirred.set(node, styled || !!stirred.get(node));
   // There are no frames while nobody sees the page, and it may go on changing.
-  if (stirred.size > MANY || (!sure && wait <= 0)) changed();
-  else if (!sure) doubt ??= setTimeout(changed, wait);
+  if (stirred.size > MANY) {
+    crowd = true;
+    stirred.clear();
+  }
+  lookAgain(CHANGE, crowd);
+}
+
+/**
+ * All of them look as well, as much in CSS hangs together: at once for what is new, but not over and over for what goes
+ * on changing. An inline style hardly ever has to do with anything else, so it is no news.
+ */
+function wonder(nodes: readonly object[], patience = DOUBT): void {
+  const now = performance.now();
+  let isNews = false;
+  for (const node of nodes) {
+    const last = lately.get(node);
+    const times = 1 + (last ? last.times * 2 ** ((last.at - now) / 1000) : 0);
+    lately.set(node, { times, at: now });
+    isNews ||= times <= OFTEN;
+  }
+  // They are about to be looked at anyway.
+  if (isNews && whole) return changed();
+  const rest = Math.min(price * RARE, 2 * DOUBT);
+  const at = Math.min(forgotten + Math.min(Math.max(patience, price * RARE), 2 * patience), isNews ? owed - (ROW - 1) * rest : Infinity);
+  if (at >= settles) return;
+  if (isNews) owed = Math.max(owed, now) + rest;
+  if (at <= now) return changed();
+  settles = at;
+  clearTimeout(doubt);
+  doubt = setTimeout(changed, at - now);
 }
 
 /** Looks again as soon as it can, and believes nothing it knew. */
@@ -259,12 +349,14 @@ function refreshGround(): void {
 /** The page has another theme. No pane is to be seen in the wrong one, not even for a frame, so all of them are looked at in the next. */
 function startAnew(): void {
   for (const watch of all()) watch.known = false;
-  last = -Infinity;
+  last = lastWhole = -Infinity;
   refreshGround();
 }
 
 /** Attributes that can change what is around an element, or bring another picture. */
-const WIDE = new Set(["class", "src", "srcset", "hidden", "open", "data-mulbit-ground", "data-mulbit-transparency", "data-mulbit-contrast"]);
+const WIDE = ["class", "src", "srcset", "hidden", "open", "data-mulbit-ground", "data-mulbit-transparency", "data-mulbit-contrast"];
+/** All of which one knows what they do. */
+const HEEDED = [...WIDE, "style", "data-mulbit-theme"];
 /** What glass changes on itself is no news. */
 const isOurs = (node: Element) => node.closest(".mulbit-glass,.mulbit-glass-group__holder,[data-mulbit-lenses]") !== null || hosts.has(node);
 /** The drawing that a shape is in. It is taken as one, and nothing in it pushes others away. */
@@ -299,10 +391,16 @@ const begun = ({ target, animationName }: AnimationEvent) => {
   if (frames) keyframes.set(animationName, frames.flatMap(({ offset, computedOffset, easing, composite, ...styles }) => Object.keys(styles).map((name) => name.replace(/[A-Z]/g, "-$&").toLowerCase())));
 };
 
+/** Glass that was under the pointer, or had the focus, when a transition on it ended last. */
+const answered = new WeakSet<Element>();
+
 /** Pictures and style sheets, films, and a box that has been ticked, as `:checked` can change anything. */
 const HEARD = ["load", "loadeddata", "play", "pause", "seeked", "fullscreenchange", "change"];
 /** What has arrived somewhere. */
 const ENDS = ["transitionend", "animationend"];
+
+/** Listens to all attributes, or only to those that can change what is around an element. */
+let listen: ((toAll: boolean) => void) | undefined;
 
 /** One listener of each kind for all panes. */
 function start(): () => void {
@@ -323,19 +421,37 @@ function start(): () => void {
     const { target } = event;
     const { propertyName, animationName } = event as TransitionEvent & AnimationEvent;
     const names = propertyName ? [propertyName] : keyframes.get(animationName);
-    if (!(target instanceof Element) || !names?.every((name) => WITHIN.test(name))) heard(event);
-    else if (!target.closest(".mulbit-glass") || names.some((name) => MOVES.test(name))) stir(drawingOf(target) ?? target, true);
+    if (!(target instanceof Element) || !names?.every((name) => WITHIN.test(`${name}:`))) heard(event);
+    else {
+      const node = drawingOf(target) ?? target;
+      const glass = target.closest(".mulbit-glass");
+      if (!glass || names.some((name) => MOVES.test(name))) stir(node);
+      // What has set it off, a pointer or the focus, may be over more than this, such as the card it is on. On glass it
+      // may also be that the glass has turned.
+      const wasOver = glass && answered.delete(glass);
+      const isOver = glass?.matches(":hover,:focus-within");
+      if (isOver) answered.add(glass!);
+      if (!glass || isOver || wasOver) wonder([node]);
+    }
   };
   const mutations = new MutationObserver((records) => {
     let moved = false;
     let news = false;
+    let isStyled = false;
     const drawings = new Set<Element>();
+    const marks: Element[] = [];
     for (const record of records) {
-      const { target, attributeName, oldValue } = record;
+      const { target, attributeName } = record;
+      const isStyle = attributeName === "style";
+      const isMark = attributeName !== null && !HEEDED.includes(attributeName);
+      // One of many, or the same one a few frames later. All that can be asked for has been.
+      if (isMark && deaf) continue;
+      if (isStyle && crowd && !hosts.has(target as Element)) continue;
+      if (doubt && (isStyle ? stirred.get(target as Element) : isMark && marked.has(target as Element))) continue;
       // A chart may move a thousand shapes in every frame.
       const drawing = attributeName && drawingOf(target);
       if (drawing) {
-        if (!drawings.has(drawing) && !isOurs(drawing)) stir(drawing, true);
+        if (!drawings.has(drawing) && !isOurs(drawing)) stir(drawing);
         drawings.add(drawing);
         continue;
       }
@@ -345,18 +461,32 @@ function start(): () => void {
         if (!hasMoved(record)) continue;
         moved = true;
         // A bar that holds panes is their ground as well.
-        if (!node.classList.contains("mulbit-glass")) stir(node, true);
+        if (!node.classList.contains("mulbit-glass")) stir(node);
       }
       else if (attributeName === "data-mulbit-theme") return startAnew();
-      else if (attributeName === "style") stir(node, false, oldValue);
-      else if (attributeName === null ? !document.head?.contains(node) || isDressed(record) : WIDE.has(attributeName)) news = true;
-      // What a component of ours says about itself only changes its own looks.
-      else if (attributeName && !attributeName.startsWith("data-mulbit-")) stir(node, /\bmulbit-/.test(node.getAttribute("class") ?? ""));
+      else if (isStyle) {
+        stir(node, true);
+        isStyled = true;
+      }
+      else if (attributeName === null) news ||= !document.head?.contains(node) || isDressed(record);
+      else if (!isMark) news = true;
+      else if (attributeName.startsWith("data-mulbit-")) continue;
+      else {
+        marked.add(node);
+        marks.push(node);
+        if (marked.size > MARKS) deaf = true;
+      }
     }
-    if (news) changed();
-    else if (moved) lookAgain(SCROLL);
+    if (news) return changed();
+    if (moved) lookAgain(SCROLL);
+    if (marked.size) lookAgain(CHANGE, false);
+    if (isStyled || marks.length) wonder(deaf ? [CROWD] : marks, isStyled ? DOUBT : deaf ? 2 * DOUBT : 4 * DOUBT);
+    if (deaf) listen?.(false);
   });
-  mutations.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true });
+  listen = (toAll) => {
+    mutations.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, ...(toAll ? {} : { attributeFilter: HEEDED }) });
+  };
+  listen(true);
   const quiet = { capture: true, passive: true } as const;
   const wishes = ["(prefers-color-scheme: dark)", ...PLAIN_QUERIES].map((query) => window.matchMedia(query));
   document.addEventListener("scroll", scrolled, quiet);
@@ -386,14 +516,15 @@ function start(): () => void {
     film = undefined;
     cancelAnimationFrame(frame);
     frame = 0;
-    round = begins = whole = false;
+    round = begins = whole = crowd = priced = false;
+    listen = undefined;
     forget();
     waiting.clear();
     concerned.clear();
     due = Infinity;
-    last = scrolledAt = forgotten = -Infinity;
-    hurried = false;
-    cost = 0;
+    last = lastWhole = scrolledAt = forgotten = owed = -Infinity;
+    hurried = deaf = false;
+    cost = price = 0;
   };
 }
 

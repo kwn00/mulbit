@@ -374,6 +374,18 @@ describe("senseGround", () => {
     document.documentElement.style.removeProperty("color-scheme");
   });
 
+  it("sees that the page has another colour of its own once something on <html> has changed", () => {
+    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: false } as MediaQueryList);
+    const pane = put(document.body, "", PANE);
+    document.documentElement.style.setProperty("color-scheme", "light");
+    expect(ground(pane)!.brightness).toBe(1);
+    document.documentElement.style.setProperty("color-scheme", "dark");
+    startLook();
+    expect(stirUp(new Set([document.documentElement]))?.(pane, pane)).toBe(true);
+    expect(senseGround(pane)!.brightness).toBeLessThan(0.1);
+    document.documentElement.style.removeProperty("color-scheme");
+  });
+
   it("sees nothing where it is off the screen or has no size", () => {
     expect(ground(put(document.body, "", box(0, -80, 60, 40)))).toBeNull();
     expect(ground(put(document.body, "", box(0, 0, 0, 0)))).toBeNull();

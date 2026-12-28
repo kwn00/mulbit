@@ -3,13 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readTokens } from "../../scripts/lib/tokens.ts";
 import type { Ground } from "../../src/glass/sense.ts";
 
-const sense = vi.hoisted(() => ({ ground: undefined as Partial<Ground> | undefined, own: new Map<Element, Partial<Ground>>(), looks: 0 }));
+const sense = vi.hoisted(() => ({ ground: undefined as Partial<Ground> | undefined, own: new Map<Element, Partial<Ground>>(), looks: 0, look: () => {} }));
 const pictures = vi.hoisted(() => ({ loaded: () => {} }));
 vi.mock("../../src/glass/paint.ts", async (original) => ({ ...(await original<object>()), whenLoaded: (call: () => void) => (pictures.loaded = call) }));
 vi.mock("../../src/glass/sense.ts", async (original) => ({
   ...(await original<object>()),
   senseGround: (node: Element) => {
     sense.looks++;
+    sense.look();
     const ground = sense.own.get(node) ?? sense.ground;
     return ground && { brightness: 0.5, sure: 1, text: 0, even: false, pending: false, moving: false, ...ground };
   },
@@ -50,6 +51,7 @@ beforeEach(() => {
   document.documentElement.removeAttribute("style");
   sense.ground = undefined;
   sense.looks = 0;
+  sense.look = () => {};
 });
 afterEach(() => {
   undo.splice(0).forEach((each) => each());
@@ -515,8 +517,10 @@ describe("watching", () => {
     pane();
     const dot = document.body.appendChild(document.createElement("i"));
     await later(5000);
-    expect(await during(250, (i) => (dot.style.transform = `translateX(${i}px)`))).toBeLessThan(3);
-    expect(await during(250, (i) => dot.setAttribute("aria-valuenow", String(i)))).toBeLessThan(3);
+    // Once when it begins, and every two seconds.
+    expect(await during(250, (i) => (dot.style.transform = `translateX(${i}px)`))).toBeLessThan(5);
+    expect(await during(250, (i) => dot.setAttribute("aria-valuenow", String(i)))).toBeLessThan(5);
+    expect(await during(500, (i) => dot.setAttribute("aria-valuenow", String(i)))).toBeLessThan(3);
     // What would push the page away is looked at as often as ever.
     expect(await during(250, (i) => (dot.style.height = `${i}px`))).toBeGreaterThan(8);
     document.head.append(document.createElement("title"));
@@ -546,22 +550,131 @@ describe("watching", () => {
     }
   });
 
-  it("does not look when a component of ours says something about itself, nor at a colour on hover", async () => {
+  const end = (node: Element, propertyName: string) => node.dispatchEvent(Object.assign(new Event("transitionend", { bubbles: true }), { propertyName }));
+
+  it("looks at once after what is new, while something else goes on moving", async () => {
     sense.ground = LIGHT;
     pane();
+    const [dot, button, photo] = Array.from({ length: 3 }, () => document.body.appendChild(document.createElement("i")));
+    let frames = 0;
+    const move = () => (dot!.style.transform = `translateX(${frames++}px)`);
+    await during(200, move);
+    // A rule with `~` or `:has()` can change any ground after these, and a pointer over a photo is over its card as well.
+    for (const change of [() => button!.setAttribute("aria-pressed", "true"), () => end(photo!, "transform")]) {
+      change();
+      expect(await during(20, move), String(change)).toBeGreaterThan(0);
+    }
+    // And as often as a pointer comes and goes.
+    for (let i = 0; i < 6; i++) {
+      end(photo!, "transform");
+      expect(await during(20, move)).toBeGreaterThan(0);
+      await during(20, move);
+    }
+  });
+
+  it("sees what changes behind it however many others are changed in every frame", async () => {
+    sense.ground = LIGHT;
+    const node = pane();
+    for (const count of [100, 400]) {
+      for (const change of [(each: HTMLElement, i: number) => (each.style.transform = `translateX(${i}px)`), (each: HTMLElement, i: number) => each.setAttribute("data-value", String(i))]) {
+        const cells = Array.from({ length: count }, () => document.body.appendChild(document.createElement("i")));
+        const step = (i: number) => cells.forEach((each) => change(each, i));
+        // Nobody can tell what so many attributes do, and most do nothing.
+        const looks = await during(125, step);
+        if (change.toString().includes("data-value")) expect(looks).toBeLessThan(5);
+        sense.ground = DARK;
+        await during(290, step);
+        expect(theme(node), `${count} ${change}`).toBe("dark");
+        sense.ground = LIGHT;
+        cells.forEach((each) => each.remove());
+        await later(1500);
+        expect(theme(node)).toBeNull();
+      }
+    }
+  });
+
+  /** What is called takes time: the clock goes on by so many ms. */
+  const spend = () => {
+    const now = performance.now;
+    let spent = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => now.call(performance) + spent);
+    return (ms: number) => void (spent += ms);
+  };
+
+  it("looks at one in every frame, however long it takes to find out what has changed", async () => {
+    sense.ground = LIGHT;
+    const nodes = Array.from({ length: 4 }, () => pane());
+    const dot = document.body.appendChild(document.createElement("i"));
+    await later();
+    const wait = spend();
+    // Where the dot is has to be asked, and that takes longer than all there is for a frame.
+    dot.getBoundingClientRect = () => (wait(9), new DOMRect());
+    await during(30, (i) => (dot.style.transform = `translateX(${i}px)`));
+    sense.ground = DARK;
+    document.dispatchEvent(new Event("scroll"));
+    await during(40, (i) => (dot.style.transform = `translateX(${i}px)`));
+    expect(nodes.map(theme)).toEqual(nodes.map(() => "dark"));
+  });
+
+  it("rests between two rounds while the page scrolls, the longer the more there is to look at", async () => {
+    sense.ground = LIGHT;
+    for (let i = 0; i < 12; i++) pane();
+    await later();
+    const wait = spend();
+    sense.look = () => wait(3);
+    // Each look is all there is time for in a frame. Without a rest there would be one in all of them.
+    const looks = await during(120, () => document.dispatchEvent(new Event("scroll")));
+    expect(looks).toBeGreaterThan(24);
+    expect(looks).toBeLessThan(72);
+  });
+
+  it("looks again once a view transition is over, during which nobody can reach the page", async () => {
+    sense.ground = LIGHT;
+    const node = pane();
+    await later();
+    let isRunning = true;
+    const matches = document.documentElement.matches.bind(document.documentElement);
+    const view = vi.spyOn(document.documentElement, "matches").mockImplementation((selector: string) => (selector === ":active-view-transition" ? isRunning : matches(selector)));
+    sense.ground = undefined;
+    document.body.append(document.createElement("p"));
+    await later(400);
+    isRunning = false;
+    sense.ground = DARK;
+    await later(200);
+    expect(theme(node)).toBe("dark");
+    const before = sense.looks;
+    await later(3000);
+    expect(sense.looks).toBe(before);
+    view.mockRestore();
+  });
+
+  it("looks once when a component says something about itself or is under the pointer, and not when glass says something", async () => {
+    sense.ground = LIGHT;
+    const node = pane();
     const control = document.body.appendChild(document.createElement("span"));
     control.className = "mulbit-switch__control";
+    const label = node.appendChild(document.createElement("span"));
     await later(5000);
-    const before = sense.looks;
-    control.setAttribute("data-checked", "");
-    control.setAttribute("aria-checked", "true");
+    let before = sense.looks;
+    node.setAttribute("data-lit", "");
+    label.setAttribute("data-highlighted", "");
     document.documentElement.setAttribute("data-mulbit-window", "inactive");
-    control.dispatchEvent(Object.assign(new Event("transitionend", { bubbles: true }), { propertyName: "background-color" }));
     await later(5000);
     expect(sense.looks).toBe(before);
-    control.dispatchEvent(Object.assign(new Event("transitionend", { bubbles: true }), { propertyName: "height" }));
-    await later();
+    // The page may have a rule for `:has([data-checked])`.
+    control.setAttribute("data-checked", "");
+    control.setAttribute("aria-checked", "true");
+    await later(5000);
     expect(sense.looks).toBe(before + 1);
+    // The pointer that a button answers may be over a card as well, which has another colour then.
+    const isOver = vi.spyOn(node, "matches").mockReturnValue(false);
+    for (const [part, property, over, looks] of [[control, "color", false, 1], [control, "height", false, 1], [label, "color", false, 0], [label, "color", true, 1], [label, "color", false, 1], [label, "color", false, 0]] as const) {
+      isOver.mockReturnValue(over);
+      before = sense.looks;
+      end(part, property);
+      await later(6000);
+      expect(sense.looks, `${part.className} ${property} ${over}`).toBe(before + looks);
+    }
     document.documentElement.removeAttribute("data-mulbit-window");
   });
 

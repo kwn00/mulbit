@@ -449,10 +449,12 @@ const STIRS = {
   // A bar is no ground for itself, but for the glass that lies in it.
   bar: (node) => (node.style.background = "#04101c"),
   height: (node) => (node.style.height = "0"),
+  // While a view goes over into the next one nothing on the page can be reached.
+  view: (node) => document.startViewTransition(() => (node.style.background = "#04101c")),
 };
-/** That a pane notices what comes behind it, and that nobody looks at what changes elsewhere. */
-async function checkStirred() {
-  const page = await open("behind", { bg: "plain", show: "stirred" }, { width: 390, height: 700 });
+/** That a pane notices what comes behind it, and that nobody looks at what changes elsewhere: nothing, one or a hundred and more. */
+async function checkStirred(dots) {
+  const page = await open("behind", { bg: "plain", show: "stirred", dots }, { width: 390, height: 700 });
   const looks = (ms) =>
     page.evaluate(async (ms) => {
       let count = 0;
@@ -463,14 +465,17 @@ async function checkStirred() {
     }, ms);
   const isDark = (name) => page.evaluate((name) => document.querySelector(`[data-behind]:has([data-stir="${name}"]) .mulbit-glass`).dataset.mulbitTheme === "dark", name);
   await page.waitForTimeout(1500);
-  // All of them are looked at once in four seconds: eight panes at six places each.
+  // All of them are looked at once in two seconds: ten panes at six places each.
   const count = await looks(4000);
-  if (count > 100) report(`behind/stirred: ${count} looks in 4 s at something that moves behind no pane`);
-  for (const [name, change] of Object.entries(STIRS)) {
-    if (await isDark(name)) report(`behind/stirred: ${name} is dark before anything has come`);
-    await page.locator(`[data-stir="${name}"]`).evaluate(change);
-    for (let i = 0; i < 9 && !(await isDark(name)); i++) await page.waitForTimeout(100);
-    if (!(await isDark(name))) report(`behind/stirred: does not notice what comes behind the pane by ${name}`);
+  if (count > (dots && 190)) report(`behind/stirred: ${count} looks in 4 s at ${dots} that move behind no pane`);
+  /** What only the pointer does, over a photo that grows as well. */
+  const hover = () => page.locator('[data-stir="hover"] > i').hover();
+  for (const [name, change] of [...Object.entries(STIRS), ["hover", hover]]) {
+    if (await isDark(name)) report(`behind/stirred: ${name} is dark before anything has come (${dots})`);
+    await (change === hover ? hover() : page.locator(`[data-stir="${name}"]`).evaluate(change));
+    // Of the last two nothing says which pane they have to do with. All are looked at, but not over and over.
+    for (let i = 0; i < (change === hover || name === "view" ? 30 : 9) && !(await isDark(name)); i++) await page.waitForTimeout(100);
+    if (!(await isDark(name))) report(`behind/stirred: does not notice what comes behind the pane by ${name} (${dots})`);
   }
   await page.close();
 }
@@ -691,7 +696,7 @@ try {
   if (scenes.includes("glass-group")) await checkCut("glass-group", ".mulbit-glass-group__pane");
   if (scenes.includes("behind")) {
     await checkBehind();
-    await checkStirred();
+    for (const dots of [0, 1, 150]) await checkStirred(dots);
     await checkBox();
   }
   if (scenes.includes("slider")) {
