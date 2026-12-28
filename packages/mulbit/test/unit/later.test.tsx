@@ -102,6 +102,7 @@ describe("a pane", () => {
     expect(begun.touch).toHaveBeenCalledWith(pane, { gives: false });
     expect(begun.window).toHaveBeenCalledWith(pane);
     unmount();
+    await soon();
     expect(begun.ended).toBe(3);
     // By now it is there, and nothing has been seen before.
     render(<GlassSurface material="clear">물</GlassSurface>);

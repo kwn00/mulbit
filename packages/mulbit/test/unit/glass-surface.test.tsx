@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { GlassSurface } from "../../src/components/glass-surface/index.ts";
 import { concentric, corners } from "../../src/glass/index.ts";
 import { expectAccessible } from "./a11y.ts";
@@ -53,6 +53,21 @@ it("comes out of nothing once, and not again when it is made of something else",
   expect(presence()).toBe("0.000");
   rerender(pane("thick"));
   expect(presence()).toBe("");
+});
+
+it("keeps its glass when the element in render has another ref in every render, until it is gone", async () => {
+  const off = vi.spyOn(ResizeObserver.prototype, "unobserve");
+  const refs: string[] = [];
+  const pane = (count: number) => <GlassSurface render={<a href="#a" ref={(node) => void refs.push(`${count} ${node ? "on" : "off"}`)} />}>물</GlassSurface>;
+  const { rerender, unmount } = render(pane(1));
+  for (const count of [2, 3]) rerender(pane(count));
+  await Promise.resolve();
+  expect(refs).toEqual(["1 on", "1 off", "2 on", "2 off", "3 on"]);
+  expect(off).not.toHaveBeenCalled();
+  unmount();
+  await Promise.resolve();
+  expect(off).toHaveBeenCalledOnce();
+  off.mockRestore();
 });
 
 it("gives what lies in it corners around the same middle", () => {
