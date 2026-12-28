@@ -1,6 +1,6 @@
 import path from "node:path";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { createRef, type RefObject } from "react";
+import { createRef, type CSSProperties, type RefObject } from "react";
 import { renderToString } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
 import { readTokens } from "../../scripts/lib/tokens.ts";
@@ -109,12 +109,47 @@ it.each([
     for (const each of looks) each()?.();
   };
   look();
-  expect(screen.getByTestId("bar")).toHaveAttribute("data-beside");
+  expect(screen.getByTestId("bar")).toHaveAttribute("data-beside", side);
   expect(screen.getByTestId("other")).not.toHaveAttribute("data-beside");
   // Closed, it leaves the whole page to the bar.
   [space, boxes.bar] = ["0px", [0, 700]];
   look();
   expect(screen.getByTestId("bar")).not.toHaveAttribute("data-beside");
+  vi.restoreAllMocks();
+});
+
+interface Around {
+  inner: string;
+  overflow?: string;
+  main?: [number, number];
+  bar?: [number, number];
+}
+it.each<[string, Around, string | null]>([
+  ["between two sidebars", { inner: "280px" }, "end start"],
+  ["beside the outer one of two, when the other is closed", { inner: "0px", bar: [240, 1000] }, "start"],
+  ["in what scrolls by itself beneath both of them", { inner: "280px", overflow: "auto" }, "end start"],
+  ["in what scrolls by itself between them", { inner: "280px", overflow: "auto", main: [240, 720] }, null],
+])("knows on which sides it goes on, %s", (_name, { inner, overflow = "visible", main = [0, 1000], bar = [240, 720] }, beside) => {
+  const boxes: Record<string, [number, number]> = { outer: [0, 1000], inner: [0, 1000], main, bar };
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const [from, to] = boxes[this.id] ?? [0, 0];
+    return new DOMRect(from, 0, to - from, 60);
+  });
+  const space = (width: string) => ({ "--mulbit-sidebar-space": width }) as CSSProperties;
+  render(
+    <div id="outer" data-sidebar="start" style={space("240px")}>
+      <div id="inner" data-sidebar="end" style={space(inner)}>
+        <div id="main" style={{ overflowX: overflow } as CSSProperties}>
+          <header id="bar">
+            <ScrollEdge data-testid="edge" />
+          </header>
+        </div>
+      </div>
+    </div>,
+  );
+  for (const each of looks) each()?.();
+  if (beside) expect(screen.getByTestId("edge")).toHaveAttribute("data-beside", beside);
+  else expect(screen.getByTestId("edge")).not.toHaveAttribute("data-beside");
   vi.restoreAllMocks();
 });
 

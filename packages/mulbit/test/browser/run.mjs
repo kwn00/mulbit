@@ -11,7 +11,9 @@
  *   - `styles.unlayered.css` makes the same of it as `styles.css`
  * on adaptive, that glass turns dark over dark content and back, also without a lens, on behind, that it sees grounds
  * that are hard to see, what comes behind it and what it comes to, and looks at nothing else, on sidebar and
- * bottom-navigation-phone, that the bars leave room for each other, for the keyboard and for what can be read on them,
+ * bottom-navigation-phone, that the bars leave room for each other, for the keyboard and for what can be read on them, on
+ * top-navigation-tabs, that the mark of the chosen one can be told from the glass around it, on snackbar, that the
+ * distances in the docs keep it clear of a button,
  * and, on glass-surface, that the lens is there, bends what is behind it, and goes when it is switched off. There and
  * on glass-group, that a pane which the window cuts off looks like the rest of it, on a screen with a device ratio of 2.
  * On slider, that a finger which scrolls the page over it changes nothing, and on bottom-sheet, that the sheet stays
@@ -636,23 +638,43 @@ async function checkChosenDay() {
   }
 }
 
-/** The edge of a bar beside a sidebar goes on beneath that, on either side. An icon alone is in the middle of its row. */
+/**
+ * The edge of a bar beside a sidebar goes on beneath that, on either side and between two of them. Not out of what
+ * scrolls beside it by itself, which would have something to scroll to at its side. An icon alone is in the middle of
+ * its row, with a badge on its corner.
+ */
 async function checkSidebar() {
-  for (const side of ["start", "end"]) {
-    const page = await open("sidebar", { in: "page", side }, { width: 1000, height: 640 });
-    const [edge, bar, wide] = await page.evaluate(() => {
-      const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth;
-      return [...["header > .mulbit-scroll-edge__root", "header"].map((each) => document.querySelector(each).getBoundingClientRect().width), wide];
-    });
-    if (edge !== bar + 280 || wide) report(`sidebar: at the ${side} the edge of the bar is ${edge}px wide beside ${bar}px, and the page ${wide}px too wide`);
-    await page.close();
+  for (const [options, further] of [[{}, 280], [{ own: "1" }, 0], [{ second: "1" }, 432], [{ second: "closed" }, 216]]) {
+    for (const [side, dir] of [["start", "ltr"], ["end", "ltr"], ["end", "rtl"]]) {
+      const page = await open("sidebar", { in: "page", side, ...options }, { width: 1280, height: 640 });
+      await page.evaluate((dir) => void (document.documentElement.dir = dir), dir);
+      await page.waitForTimeout(200);
+      const [edge, bar, ...wide] = await page.evaluate(() => {
+        // To the left with a page from right to left.
+        const ways = [document.scrollingElement, document.querySelector("main")].flatMap((box) => [500, -500].map((by) => (box.scrollBy(by, 0), Math.abs(box.scrollLeft))));
+        return [...["header > .mulbit-scroll-edge__root", "header"].map((each) => document.querySelector(each).getBoundingClientRect().width), ...ways];
+      });
+      const which = `at the ${side}, ${dir}, ${JSON.stringify(options)}`;
+      if (edge !== bar + further || Math.max(...wide)) report(`sidebar: ${which}: the edge of the bar is ${edge}px wide beside ${bar}px, and the page scrolls ${Math.max(...wide)}px to the side`);
+      await page.close();
+    }
   }
   const page = await open("sidebar", { in: "page", rail: "1" });
-  const off = await page.evaluate(() => {
-    const [row, icon] = ["[data-sidebar-item]", "[data-sidebar-item] svg"].map((each) => document.querySelector(each).getBoundingClientRect());
-    return icon.left + icon.width / 2 - row.left - row.width / 2;
-  });
-  if (Math.abs(off) > 0.5) report(`sidebar: an icon alone is ${off}px beside the middle`);
+  for (const dir of ["ltr", "rtl"]) {
+    const rows = await page.evaluate((dir) => {
+      document.documentElement.dir = dir;
+      const pane = document.querySelector("[class*=__content]").getBoundingClientRect();
+      return Array.from(document.querySelectorAll("[data-sidebar-item]"), (row) => {
+        const [all, icon, badge] = [row, row.querySelector("svg"), row.querySelector("[class*=__badge]")].map((each) => each?.getBoundingClientRect());
+        const middle = (box) => box.left + box.width / 2;
+        return { off: middle(icon) - middle(all), further: badge && (middle(badge) - middle(icon)) * (dir === "rtl" ? -1 : 1), inside: !badge || (badge.left >= pane.left && badge.right <= pane.right) };
+      });
+    }, dir);
+    for (const { off, further, inside } of rows) {
+      if (Math.abs(off) > 0.5) report(`sidebar, ${dir}: an icon alone is ${off}px beside the middle`);
+      if (further < 6 || !inside) report(`sidebar, ${dir}: the badge of an icon alone is ${further}px beside it${inside ? "" : ", and out of the pane"}`);
+    }
+  }
   await page.close();
 }
 
@@ -677,6 +699,68 @@ async function checkDock() {
   await page.close();
 }
 
+/** The distances that the docs give for a snackbar over a floating button: 8px or more between them, on any phone and with large letters. */
+async function checkAboveButton() {
+  const read = (name) => readFileSync(path.join(import.meta.dirname, "../../../../docs/content/components", `${name}.mdx`), "utf8");
+  const places = [...read("floating-action-button").matchAll(/bottom: "(calc\([^"]+)"/g)].map(([, place]) => place);
+  const [, overDock, offset] = /독 위에 둔 버튼이라면 ([\d.]+rem) \*\/\s*--above-button: ([\d.]+rem)/.exec(read("snackbar")) ?? [];
+  if (places.length !== 2 || !overDock) return report("snackbar: the docs do not say where the button is and how far above it a snackbar has to be");
+  for (const [button, away] of [[places[0], offset], [places[1], overDock]]) {
+    const page = await open("snackbar", { show: "one", button, offset: away }, { width: 390, height: 700 });
+    const screen = await page.context().newCDPSession(page);
+    for (const bottom of [0, 34]) {
+      await screen.send("Emulation.setSafeAreaInsetsOverride", { insets: { bottom } });
+      for (const letters of [100, 200]) {
+        const gap = await page.evaluate(async (letters) => {
+          document.documentElement.style.fontSize = `${letters}%`;
+          await new Promise((done) => setTimeout(done, 500));
+          return document.querySelector("[class*=floating-action-button__root]").getBoundingClientRect().top - document.querySelector("[class*=snackbar__content]").getBoundingClientRect().bottom;
+        }, letters);
+        if (gap < 7.5) report(`snackbar: ${away} over a button at ${button} leaves ${gap}px between them, with ${bottom}px below and letters of ${letters}%`);
+      }
+    }
+    await page.close();
+  }
+}
+
+/** How bright a colour is, and then each pixel in a part of the page, from 0.05 to 1.05. */
+async function brightnessOf(page, clip, colour) {
+  const picture = `data:image/png;base64,${(await page.screenshot({ clip })).toString("base64")}`;
+  return page.evaluate(async ([picture, colour]) => {
+    const image = await createImageBitmap(await (await fetch(picture)).blob());
+    const context = new OffscreenCanvas(image.width, image.height + 1).getContext("2d");
+    context.fillStyle = colour;
+    context.fillRect(0, 0, image.width, 1);
+    context.drawImage(image, 0, 1);
+    const { data } = context.getImageData(0, 0, image.width, image.height + 1);
+    const at = (i) => 0.05 + [0.2126, 0.7152, 0.0722].reduce((sum, share, k) => sum + share * ((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))(data[i + k] / 255), 0);
+    return [at(0), ...Array.from({ length: image.width * image.height }, (_, i) => at((image.width + i) * 4))];
+  }, [picture, colour]);
+}
+const ratio = (one, other) => Math.max(one, other) / Math.min(one, other);
+
+/** The mark of the chosen tab is a shade, which glass over a card can be just as bright as. It has an edge there, and none on the page. */
+async function checkMark(theme) {
+  const page = await open("top-navigation-tabs", { theme, bg: "plain" });
+  const mark = page.locator("[class*=__tabMark]").first();
+  const { x, y, width, height } = await mark.boundingBox();
+  await page.addStyleTag({ content: "[class*=__tabInner]{visibility:hidden}" });
+  const edge = () => mark.evaluate((node) => getComputedStyle(node).boxShadow);
+  const none = await edge();
+  await page.evaluate(([from, to, colour]) => {
+    document.querySelector("header").parentElement.style.background = `linear-gradient(90deg, #0000 ${from}px, ${colour} 0 ${to}px, #0000 0), var(--mulbit-color-bg-layer-default)`;
+  }, [x - 36, x + width + 4, theme === "dark" ? "#f6f7f8" : "#121316"]);
+  await page.waitForSelector("header [data-against]", { state: "attached", timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+  // From the mark out to the glass beside it.
+  const [, ...spots] = await brightnessOf(page, { x: x + width - 8, y: y + height / 2, width: 14, height: 1 }, "red");
+  const [shade, ...rest] = [spots[0], ...spots.slice(6, 10)].map((spot) => ratio(spots.at(-1), spot));
+  const seen = Math.max(...rest);
+  if (!(seen >= 1.4)) report(`top-navigation-tabs/${theme}: over a card the edge of the mark has ${seen.toFixed(2)}:1 with the glass beside it, and its shade ${shade.toFixed(2)}:1`);
+  if (!/, 0\) /.test(none)) report(`top-navigation-tabs/${theme}: on the page itself the mark has an edge: ${none}`);
+  await page.close();
+}
+
 /** A lamp in a picture of the night, right under the chosen item: its small label has 4.5:1 there. */
 async function checkLamp(tone) {
   const page = await open("bottom-navigation-phone", { theme: "dark", tone, trailing: "none", accessory: "none", value: "library" }, { width: 390, height: 700 });
@@ -689,21 +773,8 @@ async function checkLamp(tone) {
   if (await page.locator(".mulbit-bottom-navigation__dock[data-mulbit-theme=light]").count()) report("bottom-navigation-phone: glass over a dark picture has turned light for one lamp");
   const ink = await page.locator(label).evaluate((node) => getComputedStyle(node).color);
   await page.addStyleTag({ content: ".mulbit-bottom-navigation__label{visibility:hidden}" });
-  const picture = `data:image/png;base64,${(await page.screenshot({ clip: box })).toString("base64")}`;
-  const least = await page.evaluate(async ([picture, ink]) => {
-    const image = await createImageBitmap(await (await fetch(picture)).blob());
-    const context = new OffscreenCanvas(image.width, image.height).getContext("2d");
-    const read = () => context.getImageData(0, 0, image.width, image.height).data;
-    const bright = (data, i) => 0.05 + [0.2126, 0.7152, 0.0722].reduce((sum, share, k) => sum + share * ((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))(data[i + k] / 255), 0);
-    context.fillStyle = ink;
-    context.fillRect(0, 0, 1, 1);
-    const letters = bright(read(), 0);
-    context.drawImage(image, 0, 0);
-    const ground = read();
-    let least = 21;
-    for (let i = 0; i < ground.length; i += 4) least = Math.min(least, Math.max(letters, bright(ground, i)) / Math.min(letters, bright(ground, i)));
-    return least;
-  }, [picture, ink]);
+  const [letters, ...ground] = await brightnessOf(page, box, ink);
+  const least = Math.min(...ground.map((spot) => ratio(letters, spot)));
   if (!(least >= 4.5)) report(`bottom-navigation-phone: over a lamp the chosen label (${tone}) has only ${least.toFixed(2)}:1`);
   await page.close();
 }
@@ -736,6 +807,8 @@ try {
   }
   if (scenes.includes("sidebar")) await checkSidebar();
   if (scenes.includes("bottom-navigation-phone")) await Promise.all([checkDock(), checkLamp("brand"), checkLamp("neutral")]);
+  if (scenes.includes("snackbar")) await checkAboveButton();
+  if (scenes.includes("top-navigation-tabs")) await Promise.all([checkMark("light"), checkMark("dark")]);
   if (scenes.includes("adaptive")) await Promise.all([checkAdaptation("on"), checkAdaptation("off")]);
 } finally {
   await browser.close();

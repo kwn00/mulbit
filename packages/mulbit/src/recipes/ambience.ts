@@ -32,9 +32,12 @@ const mask: StyleObject = {
 
 /**
  * How vivid the light is. Beside a white or grey page it has been mixed with that and is pale. Over a picture it is not,
- * nor where the page has a colour itself: that would glow.
+ * nor where the page has a colour itself: that would glow. The more of one it has, the less is made of it. A dark page
+ * is dark enough whatever its colour is.
  */
 const VIVID = "--mulbit-ambience-vivid";
+const { saturatePlain, saturateColoured } = material.ambience;
+const coloured = (share: number): StyleObject => ({ [VIVID]: `calc(${saturatePlain} + (${saturateColoured} - ${saturatePlain}) * ${share})` });
 
 const off: StyleObject = { display: "none" };
 const shaded: StyleObject = { "--mulbit-glass-shadow": shadow.glassBar };
@@ -56,8 +59,10 @@ export default defineSlotRecipe({
       color: color.fg.onGlass,
       [VIVID]: material.ambience.saturate,
       "&[data-calm]": { [VIVID]: material.ambience.saturateCalm },
-      "&:has(> [data-over])": { [VIVID]: material.ambience.saturatePlain },
-      "&:has(> [data-coloured])": { [VIVID]: material.ambience.saturate },
+      "&:has(> [data-over])": { [VIVID]: saturatePlain },
+      "&:has(> [data-over][data-coloured=little])": coloured(0.25),
+      "&:has(> [data-over][data-coloured=some])": coloured(0.6),
+      "&:has(> [data-over][data-coloured=strong])": { [VIVID]: saturateColoured },
     },
     light: {
       position: "absolute",

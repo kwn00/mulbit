@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe, type StyleObject } from "../recipe/define.ts";
-import { backdrop, buttonIcon, corners, FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, magnified, merge, overlayLevel, raisedDrop, raisedFromPane, resetButton, softScroll, text, truncate } from "./utils/index.ts";
+import { backdrop, buttonIcon, corners, FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, magnified, markEdge, merge, overlayLevel, raisedDrop, raisedFromPane, resetButton, softScroll, text, truncate } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, radius, zIndex } = vars;
 
@@ -16,6 +16,9 @@ const AWAY = "translateX(var(--mulbit-sidebar-away))";
 /** How far a row lies in from the pane, and its icon and label in the row. */
 const INSET = dimension.x2_5;
 const ROOM = dimension.x3_5;
+
+/** Its glass is seldom as grey as the mark, so less of an edge will do. */
+const EDGE = markEdge(color.stroke.onGlassSelected);
 
 /** While the mark is on its way or held, it lies over the rows by itself and they have no ground of their own. */
 const LIFTED = "[data-mark][data-lifted] &[data-sidebar-item]";
@@ -97,6 +100,7 @@ export default defineSlotRecipe({
     drop: merge(raisedDrop, raisedFromPane, {
       "--mulbit-mark-fill": color.bg.onGlassSelected,
       _onGlass: { "--mulbit-mark-fill": color.bg.onGlassSelected },
+      "[data-against] &": { boxShadow: EDGE },
       "[data-mark] > &": { visibility: "hidden" },
       "[data-lifted] > &": { visibility: "inherit" },
     }),
@@ -150,10 +154,11 @@ export default defineSlotRecipe({
     item: {
       ...resetButton,
       ...focusRing("inside"),
+      position: "relative",
       display: "flex",
       alignItems: "center",
-      // An icon alone, in a sidebar that is only a rail. A label takes all the room there is.
-      justifyContent: "center",
+      // In a sidebar that is only a rail.
+      "&[data-icon-only]": { justifyContent: "center" },
       // It fills its line in a list, and keeps its height where it stands in the sidebar by itself.
       "li > &": { flex: "1 1 0" },
       flexShrink: 0,
@@ -174,6 +179,10 @@ export default defineSlotRecipe({
       _selected: { ...text("t5", "semibold"), background: color.bg.onGlassSelected, transition: `color ${duration.color} ${easing.standard}, ${FOCUS_RING_TRANSITION}`, _forcedColors: onHighlight },
       // The mark is picked up there and nowhere else, so that a finger on any other row scrolls.
       "[data-mark] &[aria-current=page]": { touchAction: "pan-x" },
+      // The edge of the mark. Drawn anew when that lands, and not faded in: it lay there until now as well.
+      "&[aria-current=page]::after": { content: '""', position: "absolute", inset: 0, borderRadius: "inherit", pointerEvents: "none", boxShadow: EDGE, opacity: 0, transition: `opacity ${duration.d4} ${easing.standard}` },
+      "[data-against] &::after": { opacity: 1 },
+      [`${LIFTED}::after`]: { content: "none" },
       [LIFTED]: { background: "none", transition: `color ${duration.color} ${easing.standard}, ${FOCUS_RING_TRANSITION}` },
       [`${LIFTED}[aria-current=page]:not([data-under])`]: { color: color.fg.onGlass, _forcedColors: { color: "CanvasText" } },
       [`${LIFTED}[data-under]`]: { _forcedColors: { color: "HighlightText" } },
@@ -181,7 +190,24 @@ export default defineSlotRecipe({
     },
     icon: merge(buttonIcon("22px"), magnified),
     label: merge(magnifiedLabel, { ...truncate, flex: "1 1 0", minWidth: 0 }),
-    suffix: { flexShrink: 0, display: "flex", alignItems: "center", ...text("t4"), color: color.fg.onGlassMuted, _forcedColors: { color: "inherit" } },
+    suffix: {
+      flexShrink: 0,
+      display: "flex",
+      alignItems: "center",
+      ...text("t4"),
+      color: color.fg.onGlassMuted,
+      _forcedColors: { color: "inherit" },
+      // Beside an icon alone there is no room for it. It is on the corner of that, as in the dock, and grows away from it
+      // as far as the edge of the pane.
+      "[data-icon-only] > &": {
+        position: "absolute",
+        top: "calc(50% - 8px)",
+        insetInlineStart: "calc(50% + 3px)",
+        whiteSpace: "nowrap",
+        translate: `min(0px, calc(${WIDTH} / 2 - 5px - 100%)) -50%`,
+        _rtl: { translate: `max(0px, calc(100% + 5px - ${WIDTH} / 2)) -50%` },
+      },
+    },
     trigger: {
       ...resetButton,
       ...focusRing("inside"),
@@ -214,7 +240,9 @@ export default defineSlotRecipe({
   },
   variants: {
     side: {
+      // The room it takes under the name of its side as well: a bar in the page may stand between two sidebars.
       start: {
+        root: { "--mulbit-sidebar-start": SPACE },
         content: { "--mulbit-sidebar-away": "calc(-100% - 56px)", insetInlineStart: GAP, "--mulbit-ambience-left": GAP, _rtl: { "--mulbit-sidebar-away": "calc(100% + 56px)", "--mulbit-ambience-left": "initial", "--mulbit-ambience-right": GAP } },
         copy: {
           "--mulbit-bleed-to": "to left",
@@ -224,6 +252,7 @@ export default defineSlotRecipe({
         },
       },
       end: {
+        root: { "--mulbit-sidebar-end": SPACE },
         content: { "--mulbit-sidebar-away": "calc(100% + 56px)", insetInlineEnd: GAP, "--mulbit-ambience-right": GAP, _rtl: { "--mulbit-sidebar-away": "calc(-100% - 56px)", "--mulbit-ambience-right": "initial", "--mulbit-ambience-left": GAP } },
         copy: {
           "--mulbit-bleed-to": "to right",

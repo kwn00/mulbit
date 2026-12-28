@@ -4,6 +4,7 @@ import { render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { renderToString } from "react-dom/server";
 import { expect, it } from "vitest";
+import { readTokens } from "../../scripts/lib/tokens.ts";
 import { GlassSurface } from "../../src/components/glass-surface/index.ts";
 import { liesOnGlass } from "../../src/glass/support.ts";
 import { expectAccessible } from "./a11y.ts";
@@ -60,4 +61,24 @@ it("counts what lies on it as on glass, as it does in a pane", () => {
   expect(liesOnGlass(screen.getByTestId("alone"))).toBe(false);
   expect(liesOnGlass(screen.getByTestId("on"))).toBe(true);
   expect(liesOnGlass(paneOf("twice"))).toBe(true);
+});
+
+it("makes less of the light the more of a colour a light page has, and leaves a dark one alone", () => {
+  const css = readFileSync(path.join(import.meta.dirname, "../../css/recipes/ambience.css"), "utf8");
+  const tokens = readTokens(path.join(import.meta.dirname, "../../tokens")).flatMap((file) => file.tokens);
+  const token = (name: string, theme: "light" | "dark") => Number(tokens.find(({ id }) => id === `material.ambience.${name}`)!.resolved[theme]);
+  const vivid = (theme: "light" | "dark", much: string) => {
+    const [plain, coloured] = [token("saturate-plain", theme), token("saturate-coloured", theme)];
+    const rule = css.split(`[data-over]${much && `[data-coloured="${much}"]`}) {`)[1]!.split("}")[0]!;
+    // In between it says which share of the way it goes.
+    const share = /\* ([\d.]+)\)/.exec(rule)?.[1] ?? (rule.includes("saturate-coloured") ? 1 : 0);
+    return plain + (coloured - plain) * Number(share);
+  };
+  const steps = ["", "little", "some", "strong"];
+  const light = steps.map((step) => vivid("light", step));
+  expect(light).toEqual([...light].sort((one, other) => other - one));
+  // A page with a breath of colour keeps most of it, and one that has a colour does not glow.
+  expect(light[1]! / light[0]!).toBeGreaterThan(0.8);
+  expect(light[3]).toBeLessThanOrEqual(1.5);
+  expect(new Set(steps.map((step) => vivid("dark", step)))).toEqual(new Set([vivid("dark", "")]));
 });

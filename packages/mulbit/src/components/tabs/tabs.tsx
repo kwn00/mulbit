@@ -6,6 +6,7 @@ import { tabs, type TabsSlot, type TabsVariants } from "../../generated/recipes/
 import { useGlass } from "../../glass/use-glass.ts";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { splitTheme } from "../../utils/split-theme.ts";
 import { useOverflowFade } from "../../utils/use-overflow-fade.ts";
 import { LENS, ROOM, useTravellingMark } from "../../utils/use-travelling-mark.ts";
 
@@ -38,7 +39,8 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
   { className, style, activateOnFocus = true, children, ...props },
   ref,
 ) {
-  const [variants, rest] = tabs.split(props);
+  const [variants, own] = tabs.split(props);
+  const [theme, rest] = splitTheme(own);
   const pill = variants.variant === "pill";
   const classes = tabs(variants);
   const pane = useGlass({ material: "regular", elevation: "bar", disabled: !pill });
@@ -47,7 +49,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
   return (
     <Classes.Provider value={classes}>
       {/* The lens lies over the list and not in it, where it would be cut off. */}
-      <div className={cx(classes.bar, className)} style={style} {...(pill ? { [ROOM]: "" } : {})}>
+      <div {...theme} className={cx(classes.bar, className)} style={style} {...(pill ? { [ROOM]: "" } : {})}>
         {pill && <span ref={pane.ref} className={cx(pane.className, classes.pane)} data-mulbit-layer="" aria-hidden />}
         <BaseTabs.List
           // A sheet around it leaves a finger that drags the pill to the side alone.

@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe, type StyleObject } from "../recipe/define.ts";
-import { FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, magnified, merge, onHighlight, PLAIN_SETTING, raisedDrop, raisedFromPane, resetButton, text, truncate, underLens, unmarked } from "./utils/index.ts";
+import { FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, magnified, merge, NO_EDGE, onHighlight, PLAIN_SETTING, raisedDrop, raisedFromPane, resetButton, text, truncate, underLens, unmarked } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, material, radius, zIndex } = vars;
 
@@ -63,7 +63,7 @@ const inked = (label: string, icon = label): StyleObject => ({ color: label, "--
 const chosen = inked("var(--mulbit-dock-label)", "var(--mulbit-dock-accent)");
 
 /** On a page that has a dock, and shows it. The server cannot know that it does not, so there it does. Whatever a page says itself wins. */
-const PAGE = (part = "") => `:root:has(:where(&:not([data-gone])${part}))`;
+const PAGE = (part = "") => `:where(:root:has(&:not([data-gone])${part}))`;
 const taken = (space: string): StyleObject => ({ "--mulbit-dock-space": `calc(${space} + ${EDGE} - ${dimension.dockGap} + ${BETWEEN})` });
 
 /** The round glass at the end of the dock, and the search while it is closed. */
@@ -145,8 +145,8 @@ export default defineSlotRecipe({
     },
     // A shade in the glass, as high as the dock but for a hair all round. It comes back when there is glass under it.
     indicator: merge(raisedDrop, raisedFromPane, {
-      transition: `background-color ${duration.d4} ${easing.standard} ${duration.d3}`,
-      [DRAWN_IN]: { background: color.bg.transparent, transition: "none", _forcedColors: { background: "none" } },
+      transition: ["background-color", "box-shadow"].map((each) => `${each} ${duration.d4} ${easing.standard} ${duration.d3}`).join(", "),
+      [DRAWN_IN]: { background: color.bg.transparent, boxShadow: NO_EDGE, transition: "none", _forcedColors: { background: "none" } },
     }),
     item: {
       ...resetButton,

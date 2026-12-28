@@ -1,10 +1,11 @@
 import { ActionButton } from "../../../src/components/action-button/index.ts";
 import { Dialog } from "../../../src/components/dialog/index.ts";
+import { FloatingActionButton } from "../../../src/components/floating-action-button/index.ts";
 import { snackbar, SnackbarRegion } from "../../../src/components/snackbar/index.ts";
 import { InfoCircleIcon } from "../../../src/icons.tsx";
 
 const query = new URLSearchParams(location.search);
-/** `&show=stack|kinds|long|one` shows some at once, `&placement=top`, `&max=5`, `&offset=72`. */
+/** `&show=stack|kinds|long|one` shows some at once, `&placement=top`, `&max=5`, `&offset=72px`, and `&button=20px` has a button that floats so far above the bottom. */
 const show = query.get("show");
 const stay = { duration: Infinity };
 
@@ -76,8 +77,9 @@ export default function Scene() {
       <SnackbarRegion
         placement={(query.get("placement") as "top" | null) ?? undefined}
         max={query.get("max") ? Number(query.get("max")) : undefined}
-        offset={query.get("offset") ? Number(query.get("offset")) : undefined}
+        offset={query.get("offset") ?? undefined}
       />
+      {query.has("button") && <FloatingActionButton icon={<InfoCircleIcon />} aria-label="쓰기" style={{ position: "fixed", insetInlineEnd: 20, bottom: query.get("button")! }} />}
     </div>
   );
 }

@@ -34,10 +34,25 @@ const CALM = "data-calm";
 /** What `least` has to be above for that under light glass, and `most` below under dark glass: to begin with, and to stay so. */
 export const BRIGHT = [0.68, 0.63] as const;
 export const DEEP = [0.12, 0.15] as const;
-/** On a pane that lies over a colour and not over white, grey or black. The light around large panes goes by that (`ambience.ts`). */
+/**
+ * On both as well, while something behind it is against its theme, or cannot be told. The mark under the chosen item of a
+ * bar is a grey that such glass may be just as bright as, and has an edge then. In between it is neither calm nor that:
+ * nothing is to come and go for a card that is a little darker than the page.
+ */
+const AGAINST = "data-against";
+/** What `least` has to be below for that under light glass, and `most` above under dark glass, and the same. */
+export const DIMMER = [0.6, 0.65] as const;
+export const LIGHTER = [0.2, 0.17] as const;
+/** Or `vivid` under dark glass, which is brighter over a strong blue or red than over a grey that is just as dark. */
+export const STRONGER = [0.3, 0.25] as const;
+/**
+ * On a pane that lies over a colour and not over white, grey or black, and how much of one. The light around large panes
+ * goes by that (`ambience.ts`), and step by step: a page with a breath of colour is much like a white one.
+ */
 const COLOURED = "data-coloured";
-/** What `vivid` has to be above for that: to begin with, and to stay so. */
-const VIVID = [0.06, 0.05] as const;
+/** What `vivid` has to be above for each. To stay so, a hundredth less will do. */
+const COLOURS = [["strong", 0.13], ["some", 0.1], ["little", 0.06]] as const;
+type Coloured = (typeof COLOURS)[number][0] | undefined;
 
 /** Px of the shorter side from which on a pane keeps the way it is. */
 const LARGE = 120;
@@ -65,7 +80,8 @@ interface Pane {
   over: Over;
   text: number;
   calm: boolean;
-  coloured: boolean;
+  against: boolean;
+  coloured: Coloured;
   around: Scheme | undefined;
   /** Until the ground has been seen once there is nothing to change from. */
   settled: boolean;
@@ -132,13 +148,13 @@ function isChosen({ node, host, put }: Pane): boolean {
 
 const themeOf = (node: Element): Scheme => (getComputedStyle(node).getPropertyValue("--mulbit-material-tone-regular").includes("dark") ? "dark" : "light");
 
-type Plan = Pick<Pane, "put" | "over" | "text" | "calm" | "coloured">;
+type Plan = Pick<Pane, "put" | "over" | "text" | "calm" | "against" | "coloured">;
 
 /** What a pane is to be. */
 function plan(pane: Pane, view: GroundView, around: Scheme): Plan {
   const { node, host } = pane;
   // Where the reader wants to see less through it, or more contrast, it keeps the colours of the theme around it.
-  if (wantsPlain(node) || liesOnGlass(host)) return { put: undefined, over: undefined, text: 0, calm: false, coloured: false };
+  if (wantsPlain(node) || liesOnGlass(host)) return { put: undefined, over: undefined, text: 0, calm: false, against: false, coloured: undefined };
   if (view.pending) return pane;
   let { put } = pane;
   if (!pane.flip || isChosen(pane)) put = undefined;
@@ -155,7 +171,11 @@ function plan(pane: Pane, view: GroundView, around: Scheme): Plan {
   const theme = put ?? (said === "light" || said === "dark" ? said : around);
   const now = pane.calm ? 1 : 0;
   const calm = view.sure > 0.99 && (theme === "light" ? view.least > BRIGHT[now] : view.most < DEEP[now]);
-  return { put, over, text, calm, coloured: view.vivid > VIVID[pane.coloured ? 1 : 0] };
+  const was = pane.against ? 1 : 0;
+  const against = view.sure <= 0.99 || (theme === "light" ? view.least < DIMMER[was] : view.most > LIGHTER[was] || view.vivid > STRONGER[was]);
+  const reached = COLOURS.findIndex(([name]) => name === pane.coloured);
+  const coloured = COLOURS.find(([, from], i) => view.vivid > (reached >= 0 && i >= reached ? from - 0.01 : from))?.[0];
+  return { put, over, text, calm, against, coloured };
 }
 
 /** How it looks at this moment, on the way or not. */
@@ -165,7 +185,7 @@ interface Look {
   filter: string;
   /** How much clearer than usual the reader wants it. */
   clearer: number;
-  /** The colour and the background of all that is on it, and of the placeholder of a field. */
+  /** The colour, the background and the edge of all that is on it, and the colour of the placeholder of a field. */
   inks: Map<Element, readonly string[]>;
 }
 /**
@@ -182,7 +202,7 @@ function lookOf({ node, host }: Pane, whole: boolean): Look {
     for (const each of rest) {
       const style = getComputedStyle(each);
       const hint = each instanceof HTMLInputElement || each instanceof HTMLTextAreaElement ? getComputedStyle(each, "::placeholder").color : "";
-      inks.set(each, [style.color, each === node ? "" : style.backgroundColor, hint]);
+      inks.set(each, [style.color, ...(each === node ? ["", ""] : [style.backgroundColor, style.boxShadow]), hint]);
     }
   }
   return { shadow, background, filter, clearer: whole ? clearnessOf(own.getPropertyValue(TINTING)) : 0, inks };
@@ -233,16 +253,17 @@ function turn(pane: Pane, was: Look, is: Look, from: number, late: boolean): voi
   const glass = turnGlass(node, was.filter, is, from, to, timing);
   if (glass) pane.running.push(glass);
   const inked = { duration: duration * INK[scheme].takes, delay: duration * INK[scheme].after, easing: "ease-in-out", fill: "backwards" } as const;
-  for (const [each, [color, background, hint]] of was.inks) {
+  for (const [each, [color, background, edge, hint]] of was.inks) {
     const next = is.inks.get(each);
     if (!next) continue;
     const change: PropertyIndexedKeyframes = {};
     if (color !== next[0] && draws(each)) change.color = [color!, next[0]!];
     if (background !== next[1]) change.backgroundColor = [background!, next[1]!];
-    if (change.color || change.backgroundColor) pane.running.push(each.animate(change, inked));
-    if (!hint || !next[2] || hint === next[2]) continue;
+    if (edge !== next[2]) change.boxShadow = [edge!, next[2]!];
+    if (Object.keys(change).length) pane.running.push(each.animate(change, inked));
+    if (!hint || !next[3] || hint === next[3]) continue;
     try {
-      pane.running.push(each.animate({ color: [hint, next[2]] }, { ...inked, pseudoElement: "::placeholder" }));
+      pane.running.push(each.animate({ color: [hint, next[3]] }, { ...inked, pseudoElement: "::placeholder" }));
     } catch {
       // Not every browser can move it.
     }
@@ -294,7 +315,7 @@ function settle(): void {
     let around = themes.get(parent);
     if (!around) themes.set(parent, (around = parent ? themeOf(parent) : "light"));
     const next = plan(pane, view, around);
-    const { put, over, text, calm, coloured } = next;
+    const { put, over, text, calm, against, coloured } = next;
     // When the page itself changes its theme, all of it changes at once, also what is on its way to the one before.
     const anew = (pane.around ?? around) !== around;
     if (anew) halt(pane);
@@ -312,12 +333,12 @@ function settle(): void {
     }
     const { late } = pane;
     if (!view.pending) pane.late = false;
-    if (turns || over !== pane.over || text !== pane.text || calm !== pane.calm || coloured !== pane.coloured) {
+    if (turns || over !== pane.over || text !== pane.text || calm !== pane.calm || against !== pane.against || coloured !== pane.coloured) {
       changes.push({ ...next, pane, turns, late, ...(still ? {} : { was: lookOf(pane, turns), from: wayOf(pane) }) });
     }
     pane.around = around;
   }
-  for (const { pane, put, over, text, calm, coloured, turns } of changes) {
+  for (const { pane, put, over, text, calm, against, coloured, turns } of changes) {
     const { node, host } = pane;
     if (turns) {
       halt(pane);
@@ -331,11 +352,16 @@ function settle(): void {
     else node.removeAttribute(OVER);
     if (text) node.style.setProperty(TEXT, String(text));
     else node.style.removeProperty(TEXT);
-    for (const each of new Set([node, host])) each.toggleAttribute(CALM, calm);
-    node.toggleAttribute(COLOURED, coloured);
+    for (const each of new Set([node, host])) {
+      each.toggleAttribute(CALM, calm);
+      each.toggleAttribute(AGAINST, against);
+    }
+    if (coloured) node.setAttribute(COLOURED, coloured);
+    else node.removeAttribute(COLOURED);
     pane.over = over;
     pane.text = text;
     pane.calm = calm;
+    pane.against = against;
     pane.coloured = coloured;
   }
   const turning = changes.filter(({ turns }) => turns);
@@ -371,7 +397,8 @@ export function attachAdaptation(node: HTMLElement, { flip, host: given, size, s
     over: undefined,
     text: 0,
     calm: false,
-    coloured: false,
+    against: false,
+    coloured: undefined,
     around: undefined,
     settled: seen,
     late: seen,
@@ -400,8 +427,7 @@ export function attachAdaptation(node: HTMLElement, { flip, host: given, size, s
     if (pane.put && host.getAttribute(THEME) === pane.put) host.removeAttribute(THEME);
     node.removeAttribute(OVER);
     node.removeAttribute(COLOURED);
-    node.removeAttribute(CALM);
-    host.removeAttribute(CALM);
+    for (const each of [node, host]) for (const name of [CALM, AGAINST]) each.removeAttribute(name);
     node.style.removeProperty(TEXT);
   };
 }

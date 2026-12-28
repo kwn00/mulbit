@@ -22,7 +22,8 @@ const blur = (amount: string, from: number, to: number): StyleObject => ({
   mask: `linear-gradient(${TO}, transparent ${from}px, #000 ${to}px)`,
 });
 
-const BENEATH = "calc(var(--mulbit-sidebar-space, 0px) * -1)";
+/** On beneath the glass of a sidebar that the bar stands beside. There may be one on either side, each with its width. */
+const beneath = (side: "start" | "end") => `calc(var(--mulbit-sidebar-${side}, 0px) * -1)`;
 const cover: StyleObject = { content: '""', position: "absolute", inset: 0 };
 const turn = `opacity ${duration.d8} ${easing.standard}`;
 const line = (stroke: string) => `0 var(--mulbit-edge-line) 0 ${stroke}`;
@@ -52,9 +53,8 @@ export default defineSlotRecipe({
       insetInline: 0,
       zIndex: -1,
       pointerEvents: "none",
-      // On beneath the glass of the sidebar that the bar stands beside.
-      '[data-sidebar="start"] &[data-beside]': { insetInlineStart: BENEATH },
-      '[data-sidebar="end"] &[data-beside]': { insetInlineEnd: BENEATH },
+      "&[data-beside~=start]": { insetInlineStart: beneath("start") },
+      "&[data-beside~=end]": { insetInlineEnd: beneath("end") },
     },
     layer: {
       ...cover,

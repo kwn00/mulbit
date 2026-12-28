@@ -64,6 +64,9 @@ it("can be a rail of icons, which have their names from `aria-label`", async () 
       <Sidebar.Content aria-label="음악">
         <Sidebar.Group>
           <Sidebar.Item value="home" icon={<svg />} aria-label={name} />
+          <Sidebar.Item value="talk" icon={<svg />} suffix={3}>
+            대화
+          </Sidebar.Item>
         </Sidebar.Group>
       </Sidebar.Content>
     </Sidebar.Root>
@@ -72,6 +75,9 @@ it("can be a rail of icons, which have their names from `aria-label`", async () 
   const item = screen.getByRole("button", { name: "홈" });
   // Nothing beside the icon would push it out of the middle.
   expect(item.children).toHaveLength(1);
+  // A row with a label begins at its start in a rail as well, and keeps its count at the end.
+  expect(item).toHaveAttribute("data-icon-only");
+  expect(screen.getByRole("button", { name: /대화/ })).not.toHaveAttribute("data-icon-only");
   await expectAccessible();
   expect(warn).not.toHaveBeenCalled();
   rerender(<Rail />);

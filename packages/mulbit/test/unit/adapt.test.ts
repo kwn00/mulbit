@@ -161,9 +161,12 @@ describe("a small pane", () => {
     const node = pane();
     const label = node.appendChild(document.createElement("span"));
     label.textContent = "둘러보기";
+    const mark = node.appendChild(document.createElement("i"));
     const style = document.head.appendChild(document.createElement("style"));
     style.textContent = `.mulbit-glass { background-color: rgb(250, 250, 250); color: rgb(0, 0, 0) }
-      .mulbit-glass[data-mulbit-theme=dark] { background-color: rgb(20, 20, 20); color: rgb(255, 255, 255) }`;
+      .mulbit-glass[data-mulbit-theme=dark] { background-color: rgb(20, 20, 20); color: rgb(255, 255, 255) }
+      i { box-shadow: inset 0 0 0 1px black }
+      [data-mulbit-theme=dark] i { box-shadow: inset 0 0 0 1px white }`;
     const moves: Array<{ node: Element; frames: PropertyIndexedKeyframes; timing: KeyframeAnimationOptions; cancelled: boolean }> = [];
     const animate = function (this: Element, frames: PropertyIndexedKeyframes, timing: KeyframeAnimationOptions) {
       const move = { node: this, frames, timing, cancelled: false };
@@ -176,6 +179,8 @@ describe("a small pane", () => {
     await over(DARK);
     expect(moves.find((move) => move.node === node)!.frames.backgroundColor).toEqual(["rgb(250, 250, 250)", "rgb(20, 20, 20)"]);
     expect(moves.find((move) => move.node === label)!.frames.color).toEqual(["rgb(0, 0, 0)", "rgb(255, 255, 255)"]);
+    // The edge of a mark is of the colour of the letters, and does not run ahead of them.
+    expect(moves.find((move) => move.node === mark)!.frames.boxShadow).toEqual(["rgb(0, 0, 0) 0px 0px 0px 1px inset", "rgb(255, 255, 255) 0px 0px 0px 1px inset"]);
     const whole = moves[0]!.timing.duration as number;
     const before = moves.splice(0);
     await over(LIGHT);
@@ -394,18 +399,25 @@ describe("the shadow", () => {
   });
 });
 
-it("says that it lies over a colour, so that the light around it does not make that glow", async () => {
+it("says how much of a colour it lies over, so that the light around it does not make that glow", async () => {
   sense.ground = { ...LIGHT, even: true, vivid: 0.22 };
   const node = pane({ size: 400 });
   await later();
-  expect(node).toHaveAttribute("data-coloured");
-  // One that is just as strong as that does not come and go.
-  await over({ ...LIGHT, vivid: 0.055 });
-  expect(node).toHaveAttribute("data-coloured");
-  await over({ ...LIGHT, vivid: 0.01 });
-  expect(node).not.toHaveAttribute("data-coloured");
-  await over({ ...LIGHT, vivid: 0.055 });
-  expect(node).not.toHaveAttribute("data-coloured");
+  const says = async (vivid: number) => {
+    await over({ ...LIGHT, vivid });
+    return node.getAttribute("data-coloured");
+  };
+  expect(node).toHaveAttribute("data-coloured", "strong");
+  // One that is just as strong as a step does not come and go.
+  expect(await says(0.125)).toBe("strong");
+  expect(await says(0.115)).toBe("some");
+  expect(await says(0.125)).toBe("some");
+  expect(await says(0.07)).toBe("little");
+  expect(await says(0.055)).toBe("little");
+  expect(await says(0.01)).toBe(null);
+  expect(await says(0.055)).toBe(null);
+  // A pale page: its colours are 17 and 18 of 255 apart.
+  expect(await says(0.067)).toBe("little");
 });
 
 describe("a calm ground", () => {
@@ -437,6 +449,38 @@ describe("a calm ground", () => {
     expect(chosen).toHaveAttribute("data-calm");
     expect(large).not.toHaveAttribute("data-calm");
   });
+});
+
+it("says that something behind it is against its theme, and only once it has looked", async () => {
+  sense.ground = { ...LIGHT, least: 0.3, most: 1, pending: true };
+  const dock = document.body.appendChild(document.createElement("div"));
+  const layer = pane({ parent: dock, "data-mulbit-layer": "" } as object);
+  const says = () => [dock, layer].map((node) => node.hasAttribute("data-against"));
+  await later();
+  expect(says()).toEqual([false, false]);
+  await over({ ...LIGHT, least: 0.3, most: 1 });
+  expect(says()).toEqual([true, true]);
+  // What is a little darker than a page brings nothing about, and nothing that is there goes for it.
+  await over({ ...LIGHT, least: 0.63, most: 1 });
+  expect(says()).toEqual([true, true]);
+  await over({ ...LIGHT, least: 0.7, most: 1 });
+  expect(says()).toEqual([false, false]);
+  await over({ ...LIGHT, least: 0.63, most: 1 });
+  expect(says()).toEqual([false, false]);
+  // Nobody can tell what is there.
+  await over({ ...LIGHT, sure: 0.9 });
+  expect(says()).toEqual([true, true]);
+  // Under dark glass it is a bright spot, or a strong colour that is dark.
+  await over({ ...DARK, least: 0, most: 0.18 });
+  await later(1500);
+  expect(theme(dock)).toBe("dark");
+  expect(says()).toEqual([true, true]);
+  await over({ ...DARK, least: 0, most: 0.1 });
+  expect(says()).toEqual([false, false]);
+  await over({ ...DARK, least: 0, most: 0.1, vivid: 1 });
+  expect(says()).toEqual([true, true]);
+  undo.splice(0).forEach((each) => each());
+  expect(says()).toEqual([false, false]);
 });
 
 describe("watching", () => {

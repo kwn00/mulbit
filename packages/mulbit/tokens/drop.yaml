@@ -12,6 +12,8 @@ tokens:
   material.drop.mark-on-glass: { light: "#ffffff80", dark: "#ffffff14", description: "Dialog처럼 유리 위에 놓인 SegmentedControl에서 고른 칸. 뒤가 희어도 글자가 읽힌다" }
   # 흰 글자도 검은 글자도 4.5:1로 읽히는 회색이다. 유리가 가장 밝거나 어두운 곳에서도 이 회색을 넘지 않으므로, 섞여도 글자가 읽힌다.
   material.drop.mark-on-pane: { light: "#75757526", dark: "#7575754d", description: "독처럼 regular 유리로 된 막대에서 고른 칸. 뒤에 무엇이 있어도 글자가 읽힌다" }
+  # 그 회색과 밝기가 같은 유리에서는 칸이 보이지 않는다. 테마와 맞지 않는 것이 뒤에 있을 때만 글자의 색으로 가늘게 두른다.
+  material.drop.mark-edge: { light: "#00000047", dark: "#ffffff42", description: "막대에서 고른 칸의 가는 선. 뒤가 테마와 맞지 않을 때(`data-against`)만 있다" }
   material.drop.mark-rim: { light: "inset 0 0 2px 1.25px #fffffff2, 0 0 0 .4px #00000026", dark: "inset 0 0 1.5px .5px #ffffff38, 0 0 0 .5px #0000004d", description: "고른 칸의 밝은 테두리와 그 바깥의 가는 선" }
 
   # 들렸을 때의 렌즈. 굴절은 필터가 맡고, 여기 있는 것은 어느 브라우저에서나 보인다.
