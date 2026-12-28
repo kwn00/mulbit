@@ -16,4 +16,5 @@ tokens:
   material.ambience.saturate: { light: "1.4", dark: "1.4", description: "그림 위에서 퍼진 빛의 선명함" }
   material.ambience.saturate-calm: { light: "1.4", dark: "2.4", description: "뒤가 모두 테마처럼 밝거나 어두울 때의 선명함" }
   material.ambience.saturate-plain: { light: "3.2", dark: "2.4", description: "뒤가 밝은 한 가지 색이거나 글일 때의 선명함" }
+  material.ambience.saturate-coloured: { light: "1.4", dark: "2.4", description: "그 바탕에 진한 색이 있을 때의 선명함. 색이 옅으면 그만큼 덜 내려간다" }
   material.ambience.brightness: { light: "1.04", dark: ".9", description: "퍼진 빛의 밝기. 밝은 테마에서는 그림자처럼 어두워지지 않는다" }
