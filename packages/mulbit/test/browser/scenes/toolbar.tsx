@@ -12,6 +12,21 @@ const heart = line("M12 20S4 15 4 9.500A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1
 const share = line("M12 15V4M8 7.500L12 4l4 3.500M6 11H5v9h14v-9h-1");
 const back = line("M14.500 5l-7 7 7 7");
 
+const edit = (
+  <ButtonGroup aria-label="고치기">
+    <ButtonGroupItem icon={undo} aria-label="되돌리기" />
+    <ButtonGroupItem icon={redo} aria-label="다시 하기" />
+    <ButtonGroupItem icon={heart} aria-label="좋아요" />
+  </ButtonGroup>
+);
+const send = (
+  <ButtonGroup aria-label="보내기">
+    <ButtonGroupItem icon={share} aria-label="공유" />
+    <ButtonGroupItem icon={<PlusIcon />} aria-label="모으기" />
+    <ButtonGroupItem icon={<MoreIcon />} aria-label="더 보기" />
+  </ButtonGroup>
+);
+
 /** Panes side by side in one row, and what stands alone. */
 export default function Scene() {
   return (
@@ -33,6 +48,20 @@ export default function Scene() {
           <ButtonGroupItem icon={<MoreIcon />} aria-label="더 보기" />
         </ButtonGroup>
         <ToolbarButton>선택</ToolbarButton>
+      </Toolbar>
+      {/* As much as there may be in one row. On a phone, and with large letters, it has to give way. */}
+      <Toolbar aria-label="묶음 둘">
+        {edit}
+        <ToolbarSpacer />
+        {send}
+        <ToolbarButton>선택하기</ToolbarButton>
+      </Toolbar>
+      <Toolbar aria-label="네 조각">
+        <ToolbarButton icon={back} aria-label="뒤로" />
+        <ToolbarSpacer />
+        {edit}
+        {send}
+        <ToolbarButton variant="brandSolid" icon={<CheckIcon />} aria-label="완료" />
       </Toolbar>
       <Toolbar aria-label="목록" size="large">
         <ButtonGroup aria-label="하나">

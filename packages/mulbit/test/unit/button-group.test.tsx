@@ -135,6 +135,19 @@ it("has toggles, which look after themselves or are looked after", async () => {
   await expectAccessible();
 });
 
+it("knows of each button in a toolbar how narrow it may get, whatever its size", () => {
+  render(
+    <Toolbar aria-label="편집" size="large">
+      <ToolbarButton className="mine">취소</ToolbarButton>
+      <ToolbarButton size="xsmall" icon={<svg />} aria-label="완료" />
+    </Toolbar>,
+  );
+  expect(button("취소")).toHaveClass("mine", "mulbit-action-button__root--size_large", "mulbit-button-group__button--size_large", "mulbit-button-group__button--layout_withText");
+  expect(button("완료")).toHaveClass("mulbit-action-button__root--size_xsmall", "mulbit-button-group__button", "mulbit-button-group__button--layout_iconOnly");
+  // There is no such size of a group.
+  expect(button("완료").className).not.toMatch(/button-group__button--size/);
+});
+
 it("shares a toolbar with other groups and buttons, all of them one tab stop", async () => {
   const done = vi.fn();
   render(

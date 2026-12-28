@@ -2,7 +2,8 @@
  * Checks every scene in a real browser:  node test/browser/run.mjs [scene,…] [--port 5230] [--shard 1/4]
  *   - it runs without an error, in both themes
  *   - axe finds nothing wrong, also with its first menu, list or dialog open
- *   - it fits a screen of 320px, and so do the buttons in their panes
+ *   - it fits a screen of 320px. There, on wider phones and with letters twice as large, the buttons stay in their
+ *     panes and these in the window, a number is whole, and a label that is cut has whole dots
  *   - a drop that is held is a lens, and nothing is seen through anything where the reader wants no transparency:
  *     no filter is left and every pane has a background. With less of it, or with more contrast, everything that is
  *     seen through is frosted. This holds for panes, scroll edges, what is held and what is open
@@ -194,13 +195,31 @@ const WISHES = [
   ["contrast", { contrast: "more" }, "more contrast"],
 ];
 
-/** Runs in the page. The panes that are narrower than the buttons in them. */
-function sticksOut() {
-  return [...document.querySelectorAll(".mulbit-quantity-picker__root,.mulbit-button-group__root")].flatMap((pane) => {
-    const { left, right } = pane.getBoundingClientRect();
-    const out = Math.max(...[...pane.querySelectorAll("button")].map((button) => button.getBoundingClientRect()).flatMap((box) => [left - box.left, box.right - right]));
-    return out > 1 ? [`${Math.round(out)}px of a button stick out of "${pane.getAttribute("aria-label") ?? pane.querySelector("input").ariaLabel}"`] : [];
-  });
+/** Runs in the page. What does not fit in a row of buttons: they stick out of their pane, it leaves the window, or a number or the dots of a label are cut off. */
+function tooNarrow() {
+  const nameOf = (node) => `"${node.getAttribute("aria-label") ?? node.querySelector("input")?.ariaLabel ?? (node.textContent || node.parentElement.textContent)}"`;
+  const boxOf = (node) => node.getBoundingClientRect();
+  const panes = [...document.querySelectorAll(".mulbit-quantity-picker__root,.mulbit-button-group__root")];
+  return [
+    ...panes.flatMap((pane) => {
+      const { left, right } = boxOf(pane);
+      const out = Math.max(...[...pane.querySelectorAll("button")].map(boxOf).flatMap((box) => [left - box.left, box.right - right]));
+      return out > 1 ? [`${Math.round(out)}px of a button stick out of ${nameOf(pane)}`] : [];
+    }),
+    ...[...panes, ...document.querySelectorAll(".mulbit-button-group__bar > :not([aria-hidden])")].flatMap((pane) => {
+      const { left, right } = boxOf(pane);
+      const out = Math.max(-left, right - innerWidth);
+      return out > 1 ? [`${Math.round(out)}px of ${nameOf(pane)} are outside the window`] : [];
+    }),
+    ...[...document.querySelectorAll(".mulbit-quantity-picker__input")].flatMap((input) => (input.scrollWidth > input.clientWidth + 1 ? [`${input.scrollWidth - input.clientWidth}px of the number ${input.value} are cut off`] : [])),
+    // The dots come after the letters, so they are whole if these begin where their box does.
+    ...[...document.querySelectorAll(".mulbit-button-group__text")].flatMap((label) => {
+      const letters = document.createRange();
+      letters.selectNodeContents(label);
+      const late = letters.getClientRects()[0].left - boxOf(label).left;
+      return label.scrollHeight > label.clientHeight + 1 && late > 0.5 ? [`the dots of ${nameOf(label)} are cut off by ${late.toFixed(1)}px`] : [];
+    }),
+  ];
 }
 
 async function check(scene) {
@@ -222,7 +241,13 @@ async function check(scene) {
   const narrow = await open(scene, {}, { width: 320, height: 720 });
   const wide = await narrow.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   if (wide > 0) report(`${scene}: ${wide}px too wide for a screen of 320px`);
-  for (const each of await narrow.evaluate(sticksOut)) report(`${scene}: on a screen of 320px ${each}`);
+  for (const letters of ["100%", "200%"]) {
+    await narrow.evaluate((letters) => (document.documentElement.style.fontSize = letters), letters);
+    for (const width of [320, 360, 390]) {
+      await narrow.setViewportSize({ width, height: 720 });
+      for (const each of await narrow.evaluate(tooNarrow)) report(`${scene}: on a screen of ${width}px with letters of ${letters} ${each}`);
+    }
+  }
   await narrow.close();
   for (const [wish, options, words] of WISHES) {
     const page = await open(scene, options);
