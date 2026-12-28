@@ -62,6 +62,14 @@ export default function Scene() {
           </ButtonGroup>
         </div>
       </div>
+      <div style={{ display: "flex", gap: 16, alignItems: "center", maxWidth: 260 }}>
+        <span>지난여름 제주에서 함께 찍은 사진 마흔두 장</span>
+        <ButtonGroup aria-label="사진">
+          <ButtonGroupItem icon={share} aria-label="공유" />
+          <ButtonGroupItem icon={<SearchIcon />} aria-label="검색" />
+          <ButtonGroupItem icon={trash} aria-label="삭제" />
+        </ButtonGroup>
+      </div>
     </div>
   );
 }

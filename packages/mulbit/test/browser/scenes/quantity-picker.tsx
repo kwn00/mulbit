@@ -25,6 +25,10 @@ export default function Scene() {
           <QuantityPicker label="사용할 수 없음" disabled defaultValue={3} />
         </div>
         <QuantityPicker label="인원" errorMessage="한 명보다 많아야 해요" fullWidth size="large" defaultValue={1} max={9999} />
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <span>서귀포 농장에서 오늘 아침에 딴 노지 감귤 3kg, 못난이 상자</span>
+          <QuantityPicker aria-label="감귤 수량" defaultValue={2} min={1} max={10} />
+        </div>
         <TextField label="이름" defaultValue="물빛" />
         <QuantityPicker label="읽기만" readOnly defaultValue={1200} fullWidth />
       </div>

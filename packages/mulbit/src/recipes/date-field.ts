@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { popOut, presence, resetButton, focusRing, lineBox, rowCorners, shield, softScroll, text } from "./utils/index.ts";
+import { focusRing, lineBox, popOut, presence, resetButton, rowCorners, shield, softScroll, text } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, scale, zIndex } = vars;
 
@@ -9,8 +9,14 @@ const PADDING = dimension.x3;
 const DAY = lineBox(dimension.x11, "t6");
 /** The days in the corners have the same middle as the corners of the pane. */
 const CORNERS = rowCorners(PADDING, dimension.x11);
-/** What there is above and below the lists of years and months: the title, the button to clear and the edges. */
-const HEAD = "116px";
+const WEEK = `(${DAY} + ${dimension.x0_5})`;
+const WEEKDAYS = lineBox(dimension.x7, "t3");
+/** The title, and the button to clear. */
+const BUTTON = `max(${dimension.x11}, ${vars.lineHeight.t5})`;
+/** What there is above and below the weeks with their names, or the lists of years and months: both of these and the edges. */
+const AROUND = `20px + ${BUTTON} + var(--mulbit-date-field-under, 0px)`;
+/** In a window lower than this not even one week would be clear of the soft edges, with all else that has to be seen. */
+const LOW = `${AROUND} + ${WEEKDAYS} + ${DAY} + 48px`;
 
 /** What is pressed looks like a `Select`, whose classes it has. This is what opens under it. */
 export default defineSlotRecipe({
@@ -32,17 +38,46 @@ export default defineSlotRecipe({
       ...CORNERS.pane,
       "&[hidden]": { display: "none" },
     },
-    content: { ...popOut.content, display: "flex", flexDirection: "column", flex: "0 1 auto", minHeight: 0, paddingBlock: `${dimension.x1_5} ${dimension.x2_5}` },
-    // Further in, clear of the round corner.
-    body: {
-      ...softScroll(PADDING),
-      "& .mulbit-calendar__title": { marginInlineStart: "-4px" },
-      // Room for six weeks in every month: the arrows stay where they are, also over the field, where the pane grows upwards.
-      "& .mulbit-calendar__body": { "--mulbit-calendar-weeks": "6" },
-      // In a low window the row that is chosen is not to lie further down than one can see.
-      "& .mulbit-calendar__body[data-wheels]": { "--mulbit-calendar-height": `clamp(120px, var(--available-height) - ${HEAD}, 6 * (${DAY} + ${dimension.x0_5}) + ${lineBox(dimension.x7, "t3")})` },
+    content: {
+      ...popOut.content,
+      display: "flex",
+      flexDirection: "column",
+      flex: "0 1 auto",
+      minHeight: 0,
+      paddingBlock: `${dimension.x1_5} ${dimension.x2_5}`,
+      paddingInline: PADDING,
     },
-    footer: { display: "flex", justifyContent: "center", flexShrink: 0, paddingInline: PADDING },
+    // The title, the arrows and the names of the days stay in sight, and only the weeks scroll. All of it scrolls in a
+    // window that is so low that there would be no room for the weeks alone.
+    body: {
+      ...softScroll("0px"),
+      display: "flex",
+      flexDirection: "column",
+      // The button to clear is under it.
+      "&:not(:last-child)": { "--mulbit-date-field-under": BUTTON },
+      "& .mulbit-calendar__root": { minHeight: 0 },
+      "& .mulbit-calendar__header": { flexShrink: 0 },
+      // Further in, clear of the round corner.
+      "& .mulbit-calendar__title": { marginInlineStart: "-4px" },
+      "& .mulbit-calendar__body": {
+        display: "flex",
+        flexDirection: "column",
+        // Room for six weeks in every month: the arrows stay where they are, also over the field, where the pane grows upwards.
+        "--mulbit-calendar-weeks": "6",
+        minHeight: `min(var(--mulbit-calendar-height), max(0px, (${LOW} - var(--available-height)) * 999))`,
+      },
+      // In a low window the row that is chosen is not to lie further down than one can see.
+      "& .mulbit-calendar__body[data-wheels]": { "--mulbit-calendar-height": `clamp(120px, var(--available-height) - (${AROUND}), 6 * ${WEEK} + ${WEEKDAYS})`, flexShrink: 0 },
+      "& .mulbit-calendar__grid": { display: "flex", flexDirection: "column", minHeight: 0, containerType: "inline-size" },
+      "& .mulbit-calendar__weeks": {
+        ...softScroll("0px"),
+        // Where they do not scroll, what they lie in may have to.
+        "&:not([data-overflow])": { overscrollBehavior: "auto" },
+        // A scroll bar takes no room from the days, or they would not stand under their names.
+        "& > *": { width: "100cqi" },
+      },
+    },
+    footer: { display: "flex", justifyContent: "center", flexShrink: 0 },
     clear: {
       ...resetButton,
       ...focusRing(),

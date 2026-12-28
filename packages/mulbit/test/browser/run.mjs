@@ -2,7 +2,7 @@
  * Checks every scene in a real browser:  node test/browser/run.mjs [scene,…] [--port 5230] [--shard 1/4]
  *   - it runs without an error, in both themes
  *   - axe finds nothing wrong, also with its first menu, list or dialog open
- *   - it fits a screen of 320px
+ *   - it fits a screen of 320px, and so do the buttons in their panes
  *   - a drop that is held is a lens, and nothing is seen through anything where the reader wants no transparency:
  *     no filter is left and every pane has a background. With less of it, or with more contrast, everything that is
  *     seen through is frosted. This holds for panes, scroll edges, what is held and what is open
@@ -193,6 +193,15 @@ const WISHES = [
   ["contrast", { contrast: "more" }, "more contrast"],
 ];
 
+/** Runs in the page. The panes that are narrower than the buttons in them. */
+function sticksOut() {
+  return [...document.querySelectorAll(".mulbit-quantity-picker__root,.mulbit-button-group__root")].flatMap((pane) => {
+    const { left, right } = pane.getBoundingClientRect();
+    const out = Math.max(...[...pane.querySelectorAll("button")].map((button) => button.getBoundingClientRect()).flatMap((box) => [left - box.left, box.right - right]));
+    return out > 1 ? [`${Math.round(out)}px of a button stick out of "${pane.getAttribute("aria-label") ?? pane.querySelector("input").ariaLabel}"`] : [];
+  });
+}
+
 async function check(scene) {
   for (const theme of ["light", "dark"]) {
     const page = await open(scene, { theme, bg: "plain" });
@@ -212,6 +221,7 @@ async function check(scene) {
   const narrow = await open(scene, {}, { width: 320, height: 720 });
   const wide = await narrow.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   if (wide > 0) report(`${scene}: ${wide}px too wide for a screen of 320px`);
+  for (const each of await narrow.evaluate(sticksOut)) report(`${scene}: on a screen of 320px ${each}`);
   await narrow.close();
   for (const [wish, options, words] of WISHES) {
     const page = await open(scene, options);
@@ -548,6 +558,51 @@ async function checkCalendar() {
   }
   if (!(await page.locator('[role=dialog] [data-day="2026-07-01"]').count())) report("calendar: pressing the arrow four times does not go four months on");
   await page.close();
+  // With little room above and below the field only the weeks scroll, to the day that is chosen.
+  for (const [name, letters] of [["day", "16px"], ["glass", "32px"]]) {
+    const page = await start({ width: 390, height: 664 }, letters);
+    await page.getByTestId("calendar").locator('[data-day="2026-03-28"]').click();
+    await page.evaluate(() => scrollTo(0, 0));
+    const field = page.getByTestId(name);
+    await field.evaluate((node) => (document.getElementById("root").style.marginTop = `${300 - node.getBoundingClientRect().top}px`));
+    await field.click();
+    await page.waitForTimeout(800);
+    const hidden = await page.evaluate(() =>
+      ["[aria-expanded]", "[aria-label='다음 달']", "[role=columnheader]", "[data-selected]:focus"].filter((each) => {
+        const node = document.querySelector(`[role=dialog] ${each}`);
+        if (!node) return true;
+        const { left, top, width, height } = node.getBoundingClientRect();
+        return !node.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+      }),
+    );
+    if (hidden.length) report(`calendar: in a low window with letters of ${letters} one does not see ${hidden}`);
+    await page.close();
+  }
+}
+
+/** What is chosen is filled there in a colour of the reader, and needs the letters that go with it, also under the pointer. */
+async function checkChosenDay() {
+  for (const colorScheme of ["light", "dark"]) {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 1000 }, forcedColors: "active", colorScheme });
+    page.setDefaultTimeout(20_000);
+    await page.goto(`http://127.0.0.1:${port}/?${new URLSearchParams({ scene: "calendar", theme: colorScheme })}`);
+    await page.waitForSelector("html[data-ready]");
+    const day = page.getByTestId("calendar").locator("[data-selected]");
+    const colours = () => day.evaluate((node) => {
+      const probe = document.body.appendChild(document.createElement("i"));
+      probe.style.cssText = "forced-color-adjust:none;color:HighlightText;background:Highlight";
+      const [is, should] = [node, probe].map((each) => `${getComputedStyle(each).color} on ${getComputedStyle(each).backgroundColor}`);
+      probe.remove();
+      return is === should ? undefined : `${is} is not ${should}`;
+    });
+    await page.waitForTimeout(400);
+    const wrong = [await colours()];
+    await day.hover();
+    await page.waitForTimeout(400);
+    wrong.push(await colours());
+    for (const each of wrong) if (each) report(`calendar/${colorScheme}: the chosen day with forced colours: ${each}`);
+    await page.close();
+  }
 }
 
 try {
@@ -573,6 +628,10 @@ try {
   }
   if (scenes.includes("switch")) await checkEdges("switch", [".mulbit-switch__track", "::before"], [".mulbit-switch__thumb", "::after"]);
   if (scenes.includes("bottom-sheet")) await checkDragsInSheet();
+  if (scenes.includes("calendar")) {
+    await checkCalendar();
+    await checkChosenDay();
+  }
   if (scenes.includes("adaptive")) await Promise.all([checkAdaptation("on"), checkAdaptation("off")]);
 } finally {
   await browser.close();
