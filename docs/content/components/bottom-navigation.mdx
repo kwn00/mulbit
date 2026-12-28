@@ -42,6 +42,29 @@ main {
 
 독의 높이는 보통 62px이고, 글자를 키워 쓰는 사용자에게는 글자에 맞춰 높아집니다. 독 위에 [Accessory](#bottom-navigation--accessory)를 얹으면 그 높이도 더해집니다. `--mulbit-dock-space`가 함께 커지므로 높이를 직접 적는 것보다 안전합니다. 독이 없는 화면에서는 함께 적은 `0px`이 쓰입니다.
 
+고정된 독은 페이지의 `scroll-padding-bottom`에도 같은 높이를 넣습니다. <kbd>Tab</kbd>으로 내려가면 초점을 받은 요소가 독 아래에 가려지지 않고 그 위에서 멈춥니다. 페이지가 아니라 그 안의 영역이 스크롤된다면 그 영역에 직접 적으세요.
+
+```css
+.feed {
+  overflow-y: auto;
+  padding-bottom: calc(12px + max(12px, env(safe-area-inset-bottom)) + var(--mulbit-dock-space, 0px));
+  scroll-padding-bottom: calc(12px + max(12px, env(safe-area-inset-bottom)) + var(--mulbit-dock-space, 0px));
+}
+```
+
+넓은 창에서 독을 `display: none`으로 숨기면 두 값도 함께 사라집니다. 다만 서버는 창의 너비를 모르므로, 서버에서 그린 페이지는 스크립트가 시작될 때까지 독의 자리를 비워 둡니다. 처음부터 자리가 맞게 하려면 같은 미디어 쿼리에 한 줄을 더 적으세요.
+
+```css
+@media (min-width: 768px) {
+  .phone-dock {
+    display: none;
+  }
+  :root {
+    --mulbit-dock-space: 0px;
+  }
+}
+```
+
 독이 고정되어 있는 동안 [Snackbar](#snackbar)는 알아서 그 위에 뜹니다. 화면 아래에 직접 띄우는 요소에는 같은 값을 더하세요. 독에서 적어도 8px 위에 놓입니다.
 
 ```css
@@ -62,7 +85,7 @@ main {
 
 ### Tone
 
-고른 항목의 색입니다. 기본값인 `brand`는 브랜드 색으로 칠합니다. `neutral`은 다른 항목과 같은 검정이나 흰색으로 두고 그늘만으로 자리를 알립니다. 화면의 중요한 버튼이 이미 색유리라면 `neutral`이 낫습니다.
+고른 항목의 색입니다. 기본값인 `brand`는 아이콘을 브랜드 색으로 칠합니다. 이름은 11px의 작은 글자라서 뒤가 고르게 밝거나 어두울 때만 짙은 브랜드 색을 띠고, 사진처럼 밝기가 섞인 곳에서는 다른 항목과 같은 검정이나 흰색이 됩니다. `neutral`은 다른 항목과 같은 검정이나 흰색으로 두고 그늘만으로 자리를 알립니다. 화면의 중요한 버튼이 이미 색유리라면 `neutral`이 낫습니다.
 
 <Example name="bottom-navigation/tone" bg="dawn" height={300} />
 
@@ -213,6 +236,8 @@ const screen = usePathname().split("/")[1]; // "/map/lake" → "map"
 
 - `<nav>` 안의 버튼이나 링크입니다. 화면에 내비게이션이 여럿일 수 있으므로 `Root`에 `aria-label`로 이름을 붙이세요.
 - 지금 화면의 항목에는 `aria-current="page"`가 붙습니다.
+- 항목의 이름은 뒤에 무엇이 지나가든 대비 4.5:1을 넘습니다. 어두운 사진 속의 불빛처럼 한 곳만 밝아도 같습니다. 고른 항목의 그늘은 흰 글자와 검은 글자가 모두 읽히는 회색이라 글자의 대비를 깎지 않습니다.
+- 초점을 받은 요소가 독 아래에 가려지지 않습니다. 따로 스크롤되는 영역에는 `scroll-padding-bottom`을 직접 적어야 합니다.
 - <kbd>Tab</kbd>으로 항목을 하나씩 오가고 <kbd>Enter</kbd>나 <kbd>Space</kbd>로 고릅니다. 링크로 그린 항목은 <kbd>Enter</kbd>로 엽니다.
 - 링크로 그린 항목이 `disabled`이면 `aria-disabled`로 알리고 초점은 그대로 받습니다.
 - 항목을 누른 채 옆으로 끌면 고른 표시가 렌즈로 떠올라 손가락을 따라오고, 놓은 곳의 항목이 선택됩니다. 누르는 것만으로도 모두 할 수 있으므로 끌기를 몰라도 괜찮습니다.

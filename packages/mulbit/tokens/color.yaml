@@ -13,7 +13,7 @@ tokens:
   color.fg.on-glass: { light: "#000000", dark: "#ffffff", description: "thin, regular, thick 유리 위의 글자. 뒤에 무엇이 있어도 읽힌다" }
   color.fg.on-glass-muted: { light: "#2b2b2e", dark: "#e3e3e8", description: "thick 유리 위의 보조 글자. regular 위에서는 큰 글자와 아이콘에만" }
   color.fg.on-glass-disabled: { light: "#0000005c", dark: "#ffffff6b", description: "유리 위에 바로 놓인, 사용할 수 없는 글자. 반투명해서 어떤 유리에서도 유리와 구별된다" }
-  color.fg.on-glass-brand: { light: "#006e83", dark: $color.palette.aqua-800, description: "고르게 밝은 바탕(어두운 테마에서는 고르게 어두운 바탕) 위 유리에 놓인 브랜드 색 아이콘과 굵은 글자. 그 밖에는 brand-contrast를 쓴다" }
+  color.fg.on-glass-brand: { light: "#006e83", dark: $color.palette.aqua-800, description: "고르게 밝은 바탕(어두운 테마에서는 고르게 어두운 바탕) 위 유리에 놓인 브랜드 색 아이콘과 큰 글자. 그 밖에는 brand-contrast를 쓴다" }
   color.fg.on-media: { light: $color.palette.static-white, dark: $color.palette.static-white, description: "clear 유리 위의 글자. 뒤를 어둡게 해야 읽힌다" }
   # gray-700보다 조금 진하다. 바닥(layer-basement)에 놓인 옅은 입력란에서도 읽혀야 한다.
   color.fg.placeholder: { light: "#62666c", dark: $color.palette.gray-700, description: "입력 전 안내 문구" }
@@ -51,7 +51,7 @@ tokens:
   color.bg.neutral-alpha-pressed: { light: "#1a2b4221", dark: "#d8e6ff2e" }
   color.bg.on-glass-weak: { light: "#00000010", dark: "#ffffff1a", description: "유리 위에 놓인 컨트롤의 면. 유리 위에 유리를 겹치지 않기 위해 쓴다" }
   color.bg.on-glass-weak-pressed: { light: "#00000024", dark: "#ffffff29" }
-  color.bg.on-glass-selected: { light: "#0000001a", dark: "#ffffff24", description: "큰 유리 위에서 선택된 줄. 이름은 색과 굵기로도 구별한다" }
+  color.bg.on-glass-selected: { light: "#75757530", dark: "#75757555", description: "큰 유리 위에서 선택된 줄. 이름은 색과 굵기로도 구별한다" }
   color.bg.on-glass-raised: { light: "#ffffffd9", dark: "#ffffff2b", description: "유리 위에서 떠오른 면. 선택된 칸" }
   color.bg.transparent: { light: "#1a2b4200", dark: "#d8e6ff00" }
   color.bg.transparent-pressed: { light: "#1a2b4212", dark: "#d8e6ff1c", description: "배경 없는 요소를 눌렀을 때" }
