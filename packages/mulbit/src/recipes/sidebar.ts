@@ -95,7 +95,7 @@ export default defineSlotRecipe({
       "--mulbit-mark-fill": color.bg.onGlassSelected,
       _onGlass: { "--mulbit-mark-fill": color.bg.onGlassSelected },
       "[data-mark] > &": { visibility: "hidden" },
-      "[data-lifted] > &": { visibility: "visible" },
+      "[data-lifted] > &": { visibility: "inherit" },
     }),
     lens: heldLens,
     footer: { flexShrink: 0, padding: `${dimension.x1} ${INSET} ${INSET}`, display: "flex", flexDirection: "column" },

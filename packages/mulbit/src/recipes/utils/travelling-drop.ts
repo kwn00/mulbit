@@ -21,7 +21,8 @@ export const travellingDrop: StyleObject = {
   borderRadius: radius.full,
   pointerEvents: "none",
   visibility: "hidden",
-  "[data-mark] > &": { visibility: "visible" },
+  // As what it is in: `visible` would show it on a page that is hidden around it.
+  "[data-mark] > &": { visibility: "inherit" },
 };
 
 /** The mark as something raised from its row. As it is lifted it fades, and the lens above the row takes its place. */
