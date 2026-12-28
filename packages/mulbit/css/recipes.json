@@ -1947,9 +1947,9 @@
      "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)"
     },
     "background": "var(--mulbit-mark-fill)",
-    "boxShadow": "inset 0 0 0 1px var(--mulbit-color-bg-transparent)",
+    "boxShadow": "var(--mulbit-shadow-none)",
     "opacity": "var(--mulbit-drop-veil, 1)",
-    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard) var(--mulbit-duration-d3), box-shadow var(--mulbit-duration-d4) var(--mulbit-easing-standard) var(--mulbit-duration-d3)",
+    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard) var(--mulbit-duration-d3)",
     "[data-disabled] > &": {
      "boxShadow": "var(--mulbit-shadow-none)"
     },
@@ -1960,18 +1960,19 @@
       "outline": "1px solid GrayText"
      }
     },
-    "[data-against] &": {
-     "boxShadow": "inset 0 0 0 1px var(--mulbit-material-drop-mark-edge)"
+    "@supports not ((-webkit-nbsp-mode: normal) or (-moz-orient: inline))": {
+     "backdropFilter": "blur(8px)"
     },
     "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": {
-     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)"
+     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)",
+     "backdropFilter": "none"
     },
     ":is([data-mulbit-transparency=\"reduced\"],[data-mulbit-transparency=\"none\"],[data-mulbit-contrast=\"more\"]) &": {
-     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)"
+     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)",
+     "backdropFilter": "none"
     },
     ":is([data-small], :where(:has(+ [data-trailing] > [data-open]))) > &": {
      "background": "var(--mulbit-color-bg-transparent)",
-     "boxShadow": "inset 0 0 0 1px var(--mulbit-color-bg-transparent)",
      "transition": "none",
      "_forcedColors": {
       "background": "none"
@@ -2035,13 +2036,11 @@
     "fontSize": "var(--mulbit-font-size-t1)",
     "lineHeight": "var(--mulbit-line-height-t1)",
     "fontWeight": "var(--mulbit-font-weight-semibold)",
-    "--mulbit-dock-icon": "var(--mulbit-color-fg-on-glass)",
     "userSelect": "none",
     "WebkitTouchCallout": "none",
     "transition": "color var(--mulbit-duration-color) var(--mulbit-easing-standard), opacity var(--mulbit-duration-d4) var(--mulbit-easing-standard) var(--mulbit-duration-d2), filter var(--mulbit-duration-d4) var(--mulbit-easing-standard) var(--mulbit-duration-d2), translate calc(var(--mulbit-duration-morph) * .7) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard)",
     "_selected": {
-     "color": "var(--mulbit-dock-label)",
-     "--mulbit-dock-icon": "var(--mulbit-dock-accent)",
+     "color": "var(--mulbit-dock-accent)",
      "_forcedColors": {
       "color": "HighlightText",
       "forcedColorAdjust": "none",
@@ -2052,14 +2051,12 @@
     },
     ":has(> [data-under]) > &:not([data-under],:disabled,[data-disabled],[aria-disabled=true])": {
      "color": "var(--mulbit-color-fg-on-glass)",
-     "--mulbit-dock-icon": "var(--mulbit-color-fg-on-glass)",
      "_forcedColors": {
       "color": "CanvasText"
      }
     },
     "&[data-under]": {
-     "color": "var(--mulbit-dock-label)",
-     "--mulbit-dock-icon": "var(--mulbit-dock-accent)",
+     "color": "var(--mulbit-dock-accent)",
      "_forcedColors": {
       "color": "HighlightText",
       "forcedColorAdjust": "none",
@@ -2070,7 +2067,6 @@
     },
     "_disabled": {
      "color": "var(--mulbit-color-fg-on-glass-disabled)",
-     "--mulbit-dock-icon": "var(--mulbit-color-fg-on-glass-disabled)",
      "cursor": "not-allowed",
      "_forcedColors": {
       "color": "GrayText"
@@ -2129,8 +2125,7 @@
     },
     ":is([data-searching] *, :where(:has(+ [data-trailing] > [data-open]))) > &": {
      "_selected": {
-      "color": "var(--mulbit-color-fg-on-glass)",
-      "--mulbit-dock-icon": "var(--mulbit-color-fg-on-glass)"
+      "color": "var(--mulbit-color-fg-on-glass)"
      }
     },
     ":is([data-searching] *, :where(:has(+ [data-trailing] > [data-open]))) > &:not([data-stays])": {
@@ -2139,7 +2134,7 @@
     }
    },
    "icon": {
-    "transition": "color var(--mulbit-duration-color) var(--mulbit-easing-standard), scale var(--mulbit-duration-morph) var(--mulbit-easing-liquid)",
+    "transition": "scale var(--mulbit-duration-morph) var(--mulbit-easing-liquid)",
     "[data-under] > &": {
      "scale": "1.1"
     },
@@ -2163,10 +2158,6 @@
     "position": "relative",
     "display": "grid",
     "flexShrink": 0,
-    "color": "var(--mulbit-dock-icon)",
-    "_forcedColors": {
-     "color": "inherit"
-    },
     ":active:not([aria-current=page],[aria-disabled=true]) > &": {
      "scale": "0.86",
      "transition": "scale var(--mulbit-duration-press) var(--mulbit-easing-standard)"
@@ -2508,20 +2499,17 @@
     "brand": {
      "dock": {
       "--mulbit-dock-accent": "var(--mulbit-color-fg-brand-contrast)",
-      "--mulbit-dock-label": "var(--mulbit-color-fg-on-glass)",
       "@supports (color: color-mix(in srgb, red 50%, blue))": {
-       "--mulbit-dock-accent": "color-mix(in srgb, var(--mulbit-color-fg-brand-contrast) 78%, var(--mulbit-color-fg-on-glass))"
+       "--mulbit-dock-accent": "color-mix(in srgb, var(--mulbit-color-fg-brand-contrast) 72%, var(--mulbit-color-fg-on-glass))"
       },
       "&[data-calm]": {
-       "--mulbit-dock-accent": "var(--mulbit-color-fg-on-glass-brand)",
-       "--mulbit-dock-label": "var(--mulbit-color-fg-brand-contrast)"
+       "--mulbit-dock-accent": "var(--mulbit-color-fg-on-glass-brand)"
       }
      }
     },
     "neutral": {
      "dock": {
-      "--mulbit-dock-accent": "var(--mulbit-color-fg-on-glass)",
-      "--mulbit-dock-label": "var(--mulbit-color-fg-on-glass)"
+      "--mulbit-dock-accent": "var(--mulbit-color-fg-on-glass)"
      }
     }
    }
@@ -10194,7 +10182,7 @@
     "background": "var(--mulbit-mark-fill)",
     "boxShadow": "var(--mulbit-material-drop-mark-rim)",
     "opacity": "var(--mulbit-drop-veil, 1)",
-    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard), box-shadow var(--mulbit-duration-d4) var(--mulbit-easing-standard)",
+    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard)",
     "[data-disabled] > &": {
      "boxShadow": "var(--mulbit-shadow-none)"
     },
@@ -10391,15 +10379,17 @@
       "_onGlass": {
        "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)"
       },
-      "boxShadow": "inset 0 0 0 1px var(--mulbit-color-bg-transparent)",
-      "[data-against] &": {
-       "boxShadow": "inset 0 0 0 1px var(--mulbit-material-drop-mark-edge)"
+      "boxShadow": "var(--mulbit-shadow-none)",
+      "@supports not ((-webkit-nbsp-mode: normal) or (-moz-orient: inline))": {
+       "backdropFilter": "blur(8px)"
       },
       "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": {
-       "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)"
+       "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)",
+       "backdropFilter": "none"
       },
       ":is([data-mulbit-transparency=\"reduced\"],[data-mulbit-transparency=\"none\"],[data-mulbit-contrast=\"more\"]) &": {
-       "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)"
+       "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)",
+       "backdropFilter": "none"
       }
      },
      "item": {
@@ -11138,9 +11128,9 @@
      "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-selected)"
     },
     "background": "var(--mulbit-mark-fill)",
-    "boxShadow": "inset 0 0 0 1px var(--mulbit-color-bg-transparent)",
+    "boxShadow": "var(--mulbit-shadow-none)",
     "opacity": "var(--mulbit-drop-veil, 1)",
-    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard), box-shadow var(--mulbit-duration-d4) var(--mulbit-easing-standard)",
+    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard)",
     "[data-disabled] > &": {
      "boxShadow": "var(--mulbit-shadow-none)"
     },
@@ -11151,14 +11141,16 @@
       "outline": "1px solid GrayText"
      }
     },
-    "[data-against] &": {
-     "boxShadow": "inset 0 0 0 1px var(--mulbit-color-stroke-on-glass-selected)"
+    "@supports not ((-webkit-nbsp-mode: normal) or (-moz-orient: inline))": {
+     "backdropFilter": "blur(8px)"
     },
     "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": {
-     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)"
+     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)",
+     "backdropFilter": "none"
     },
     ":is([data-mulbit-transparency=\"reduced\"],[data-mulbit-transparency=\"none\"],[data-mulbit-contrast=\"more\"]) &": {
-     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)"
+     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)",
+     "backdropFilter": "none"
     },
     "[data-lifted] > &": {
      "visibility": "inherit"
@@ -11395,22 +11387,6 @@
     },
     "[data-mark] &[aria-current=page]": {
      "touchAction": "pan-x"
-    },
-    "&[aria-current=page]::after": {
-     "content": "\"\"",
-     "position": "absolute",
-     "inset": 0,
-     "borderRadius": "inherit",
-     "pointerEvents": "none",
-     "boxShadow": "inset 0 0 0 1px var(--mulbit-color-stroke-on-glass-selected)",
-     "opacity": 0,
-     "transition": "opacity var(--mulbit-duration-d4) var(--mulbit-easing-standard)"
-    },
-    "[data-against] &::after": {
-     "opacity": 1
-    },
-    "[data-mark][data-lifted] &[data-sidebar-item]::after": {
-     "content": "none"
     },
     "[data-mark][data-lifted] &[data-sidebar-item]": {
      "background": "none",
@@ -13032,7 +13008,9 @@
     "&::-webkit-scrollbar": {
      "display": "none"
     },
-    "mask": "linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent)"
+    "&[data-overflowing]": {
+     "mask": "linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent)"
+    }
    },
    "indicator": {
     "position": "absolute",
@@ -13248,9 +13226,9 @@
        "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)"
       },
       "background": "var(--mulbit-mark-fill)",
-      "boxShadow": "inset 0 0 0 1px var(--mulbit-color-bg-transparent)",
+      "boxShadow": "var(--mulbit-shadow-none)",
       "opacity": "var(--mulbit-drop-veil, 1)",
-      "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard), box-shadow var(--mulbit-duration-d4) var(--mulbit-easing-standard)",
+      "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard)",
       "[data-disabled] > &": {
        "boxShadow": "var(--mulbit-shadow-none)"
       },
@@ -13261,14 +13239,16 @@
         "outline": "1px solid GrayText"
        }
       },
-      "[data-against] &": {
-       "boxShadow": "inset 0 0 0 1px var(--mulbit-material-drop-mark-edge)"
+      "@supports not ((-webkit-nbsp-mode: normal) or (-moz-orient: inline))": {
+       "backdropFilter": "blur(8px)"
       },
       "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": {
-       "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)"
+       "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)",
+       "backdropFilter": "none"
       },
       ":is([data-mulbit-transparency=\"reduced\"],[data-mulbit-transparency=\"none\"],[data-mulbit-contrast=\"more\"]) &": {
-       "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)"
+       "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)",
+       "backdropFilter": "none"
       }
      },
      "inner": {
@@ -14913,7 +14893,9 @@
     "&::-webkit-scrollbar": {
      "display": "none"
     },
-    "mask": "linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent)",
+    "&[data-overflowing]": {
+     "mask": "linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent)"
+    },
     "padding": "var(--mulbit-dimension-x0_5)",
     "borderRadius": "inherit",
     "&:not([data-overflowing])": {
@@ -14934,14 +14916,14 @@
     "[data-mark] > &": {
      "visibility": "inherit"
     },
-    "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-selected)",
+    "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)",
     "_onGlass": {
-     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-selected)"
+     "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)"
     },
     "background": "var(--mulbit-mark-fill)",
-    "boxShadow": "inset 0 0 0 1px var(--mulbit-color-bg-transparent)",
+    "boxShadow": "var(--mulbit-shadow-none)",
     "opacity": "var(--mulbit-drop-veil, 1)",
-    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard), box-shadow var(--mulbit-duration-d4) var(--mulbit-easing-standard)",
+    "transition": "background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard)",
     "[data-disabled] > &": {
      "boxShadow": "var(--mulbit-shadow-none)"
     },
@@ -14952,14 +14934,16 @@
       "outline": "1px solid GrayText"
      }
     },
-    "[data-against] &": {
-     "boxShadow": "inset 0 0 0 1px var(--mulbit-material-drop-mark-edge)"
+    "@supports not ((-webkit-nbsp-mode: normal) or (-moz-orient: inline))": {
+     "backdropFilter": "blur(8px)"
     },
     "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": {
-     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)"
+     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)",
+     "backdropFilter": "none"
     },
     ":is([data-mulbit-transparency=\"reduced\"],[data-mulbit-transparency=\"none\"],[data-mulbit-contrast=\"more\"]) &": {
-     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)"
+     "--mulbit-mark-fill": "var(--mulbit-color-bg-on-glass-weak-pressed)",
+     "backdropFilter": "none"
     }
    },
    "tab": {

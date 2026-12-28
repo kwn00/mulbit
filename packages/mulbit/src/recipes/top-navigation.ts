@@ -74,7 +74,7 @@ export default defineSlotRecipe({
     tabs: merge(itemRow.bar, pillRow.bar),
     tabsPane: pillRow.pane,
     tabList: merge(itemRow.list, pillRow.list),
-    tabMark: merge(pillRow.mark, { "--mulbit-mark-fill": color.bg.onGlassSelected, _onGlass: { "--mulbit-mark-fill": color.bg.onGlassSelected } }),
+    tabMark: pillRow.mark,
     // All of them are read on the way somewhere, over whatever passes beneath, so none is written any weaker.
     tab: merge(itemRow.item, pillRow.item, underLens(color.fg.onGlass, color.fg.onGlass), {
       minHeight: lineBox(dimension.x10, "t5"),

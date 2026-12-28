@@ -451,38 +451,6 @@ describe("a calm ground", () => {
   });
 });
 
-it("says that something behind it is against its theme, and only once it has looked", async () => {
-  sense.ground = { ...LIGHT, least: 0.3, most: 1, pending: true };
-  const dock = document.body.appendChild(document.createElement("div"));
-  const layer = pane({ parent: dock, "data-mulbit-layer": "" } as object);
-  const says = () => [dock, layer].map((node) => node.hasAttribute("data-against"));
-  await later();
-  expect(says()).toEqual([false, false]);
-  await over({ ...LIGHT, least: 0.3, most: 1 });
-  expect(says()).toEqual([true, true]);
-  // What is a little darker than a page brings nothing about, and nothing that is there goes for it.
-  await over({ ...LIGHT, least: 0.63, most: 1 });
-  expect(says()).toEqual([true, true]);
-  await over({ ...LIGHT, least: 0.7, most: 1 });
-  expect(says()).toEqual([false, false]);
-  await over({ ...LIGHT, least: 0.63, most: 1 });
-  expect(says()).toEqual([false, false]);
-  // Nobody can tell what is there.
-  await over({ ...LIGHT, sure: 0.9 });
-  expect(says()).toEqual([true, true]);
-  // Under dark glass it is a bright spot, or a strong colour that is dark.
-  await over({ ...DARK, least: 0, most: 0.18 });
-  await later(1500);
-  expect(theme(dock)).toBe("dark");
-  expect(says()).toEqual([true, true]);
-  await over({ ...DARK, least: 0, most: 0.1 });
-  expect(says()).toEqual([false, false]);
-  await over({ ...DARK, least: 0, most: 0.1, vivid: 1 });
-  expect(says()).toEqual([true, true]);
-  undo.splice(0).forEach((each) => each());
-  expect(says()).toEqual([false, false]);
-});
-
 describe("watching", () => {
   it("looks at every pane in the next frame when the page has another theme", async () => {
     sense.ground = LIGHT;

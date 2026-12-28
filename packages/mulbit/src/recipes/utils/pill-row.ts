@@ -23,7 +23,8 @@ export const itemRow = {
     scrollbarWidth: "none",
     isolation: "isolate",
     "&::-webkit-scrollbar": { display: "none" },
-    ...softSides,
+    // Only then: under a mask the mark would see nothing of the page.
+    "&[data-overflowing]": softSides,
   },
   item: {
     ...focusRing("inside"),

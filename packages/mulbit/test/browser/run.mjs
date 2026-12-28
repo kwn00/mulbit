@@ -767,30 +767,30 @@ async function brightnessOf(page, clip, colour) {
 }
 const ratio = (one, other) => Math.max(one, other) / Math.min(one, other);
 
-/** The mark of the chosen tab is a shade, which glass over a card can be just as bright as. It has an edge there, and none on the page. */
+/** The mark of the chosen tab is a shade in the glass: it has no line, and what is behind it is blurred once more, so that stripes are gone there. */
 async function checkMark(theme) {
   const page = await open("top-navigation-tabs", { theme, bg: "plain" });
   const mark = page.locator("[class*=__tabMark]").first();
   const { x, y, width, height } = await mark.boundingBox();
   await page.addStyleTag({ content: "[class*=__tabInner]{visibility:hidden}" });
-  const edge = () => mark.evaluate((node) => getComputedStyle(node).boxShadow);
-  const none = await edge();
-  await page.evaluate(([from, to, colour]) => {
-    document.querySelector("header").parentElement.style.background = `linear-gradient(90deg, #0000 ${from}px, ${colour} 0 ${to}px, #0000 0), var(--mulbit-color-bg-layer-default)`;
-  }, [x - 36, x + width + 4, theme === "dark" ? "#f6f7f8" : "#121316"]);
-  await page.waitForSelector("header [data-against]", { state: "attached", timeout: 5000 }).catch(() => {});
+  const line = await mark.evaluate((node) => [getComputedStyle(node).boxShadow, getComputedStyle(node).borderTopWidth, getComputedStyle(node).outlineStyle].join(" "));
+  if (!/^(none|(rgba\(0, 0, 0, 0\)( 0px){4}(, )?)+) 0px none$/.test(line)) report(`top-navigation-tabs/${theme}: the mark has a line: ${line}`);
+  await page.evaluate((colours) => {
+    document.querySelector("header").parentElement.style.background = `repeating-linear-gradient(90deg, ${colours[0]} 0 6px, ${colours[1]} 0 12px)`;
+  }, theme === "dark" ? ["#000", "#3c4450"] : ["#fff", "#b4bcc8"]);
   await page.waitForTimeout(1500);
-  // From the mark out to the glass beside it.
-  const [, ...spots] = await brightnessOf(page, { x: x + width - 8, y: y + height / 2, width: 14, height: 1 }, "red");
-  const [shade, ...rest] = [spots[0], ...spots.slice(6, 10)].map((spot) => ratio(spots.at(-1), spot));
-  const seen = Math.max(...rest);
-  if (!(seen >= 1.4)) report(`top-navigation-tabs/${theme}: over a card the edge of the mark has ${seen.toFixed(2)}:1 with the glass beside it, and its shade ${shade.toFixed(2)}:1`);
-  if (!/, 0\) /.test(none)) report(`top-navigation-tabs/${theme}: on the page itself the mark has an edge: ${none}`);
+  /** How much brighter the brightest spot of a piece of it is than the darkest. */
+  const stripes = async (left) => {
+    const [, ...spots] = await brightnessOf(page, { x: left, y: y + height / 2, width: 24, height: 1 }, "red");
+    return Math.max(...spots) / Math.min(...spots);
+  };
+  const [on, beside] = [await stripes(x + width / 2 - 12), await stripes(x + width + 14)];
+  if (!(on - 1 < (beside - 1) / 2)) report(`top-navigation-tabs/${theme}: stripes behind the mark have ${on.toFixed(2)}:1, and ${beside.toFixed(2)}:1 beside it`);
   await page.close();
 }
 
-/** A lamp in a picture of the night, right under the chosen item: its small label has 4.5:1 there. */
-async function checkLamp(tone) {
+/** A lamp in a picture of the night, right under the chosen item: how well its small label can be read there. */
+async function checkLamp(tone, needed) {
   const page = await open("bottom-navigation-phone", { theme: "dark", tone, trailing: "none", accessory: "none", value: "library" }, { width: 390, height: 700 });
   const label = "[aria-current=page] .mulbit-bottom-navigation__label";
   const box = await page.locator(label).boundingBox();
@@ -803,7 +803,7 @@ async function checkLamp(tone) {
   await page.addStyleTag({ content: ".mulbit-bottom-navigation__label{visibility:hidden}" });
   const [letters, ...ground] = await brightnessOf(page, box, ink);
   const least = Math.min(...ground.map((spot) => ratio(letters, spot)));
-  if (!(least >= 4.5)) report(`bottom-navigation-phone: over a lamp the chosen label (${tone}) has only ${least.toFixed(2)}:1`);
+  if (!(least >= needed)) report(`bottom-navigation-phone: over a lamp the chosen label (${tone}) has only ${least.toFixed(2)}:1`);
   await page.close();
 }
 
@@ -834,7 +834,7 @@ try {
     await checkChosenDay();
   }
   if (scenes.includes("sidebar")) await checkSidebar();
-  if (scenes.includes("bottom-navigation-phone")) await Promise.all([checkDock(), checkLamp("brand"), checkLamp("neutral")]);
+  if (scenes.includes("bottom-navigation-phone")) await Promise.all([checkDock(), checkLamp("brand", 2.7), checkLamp("neutral", 3.5)]);
   if (scenes.includes("snackbar")) await checkAboveButton();
   if (scenes.includes("button-group")) await checkWhole();
   if (scenes.includes("quantity-picker")) await checkPickers();

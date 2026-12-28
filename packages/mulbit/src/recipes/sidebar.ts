@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe, type StyleObject } from "../recipe/define.ts";
-import { backdrop, buttonIcon, corners, FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, magnified, markEdge, merge, overlayLevel, raisedDrop, raisedFromPane, resetButton, softScroll, text, truncate } from "./utils/index.ts";
+import { backdrop, buttonIcon, corners, FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, magnified, merge, overlayLevel, raisedDrop, raisedFromPane, resetButton, softScroll, text, truncate } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, radius, zIndex } = vars;
 
@@ -16,9 +16,6 @@ const AWAY = "translateX(var(--mulbit-sidebar-away))";
 /** How far a row lies in from the pane, and its icon and label in the row. */
 const INSET = dimension.x2_5;
 const ROOM = dimension.x3_5;
-
-/** Its glass is seldom as grey as the mark, so less of an edge will do. */
-const EDGE = markEdge(color.stroke.onGlassSelected);
 
 /** While the mark is on its way or held, it lies over the rows by itself and they have no ground of their own. */
 const LIFTED = "[data-mark][data-lifted] &[data-sidebar-item]";
@@ -100,7 +97,6 @@ export default defineSlotRecipe({
     drop: merge(raisedDrop, raisedFromPane, {
       "--mulbit-mark-fill": color.bg.onGlassSelected,
       _onGlass: { "--mulbit-mark-fill": color.bg.onGlassSelected },
-      "[data-against] &": { boxShadow: EDGE },
       "[data-mark] > &": { visibility: "hidden" },
       "[data-lifted] > &": { visibility: "inherit" },
     }),
@@ -179,10 +175,6 @@ export default defineSlotRecipe({
       _selected: { ...text("t5", "semibold"), background: color.bg.onGlassSelected, transition: `color ${duration.color} ${easing.standard}, ${FOCUS_RING_TRANSITION}`, _forcedColors: onHighlight },
       // The mark is picked up there and nowhere else, so that a finger on any other row scrolls.
       "[data-mark] &[aria-current=page]": { touchAction: "pan-x" },
-      // The edge of the mark. Drawn anew when that lands, and not faded in: it lay there until now as well.
-      "&[aria-current=page]::after": { content: '""', position: "absolute", inset: 0, borderRadius: "inherit", pointerEvents: "none", boxShadow: EDGE, opacity: 0, transition: `opacity ${duration.d4} ${easing.standard}` },
-      "[data-against] &::after": { opacity: 1 },
-      [`${LIFTED}::after`]: { content: "none" },
       [LIFTED]: { background: "none", transition: `color ${duration.color} ${easing.standard}, ${FOCUS_RING_TRANSITION}` },
       [`${LIFTED}[aria-current=page]:not([data-under])`]: { color: color.fg.onGlass, _forcedColors: { color: "CanvasText" } },
       [`${LIFTED}[data-under]`]: { _forcedColors: { color: "HighlightText" } },

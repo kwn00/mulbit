@@ -212,8 +212,6 @@
       scrollbar-width: none;
       isolation: isolate;
       min-width: 0;
-      -webkit-mask: linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent);
-      mask: linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent);
       padding: var(--mulbit-dimension-x0_5);
       border-radius: inherit;
       flex: 0 auto;
@@ -224,6 +222,11 @@
 
     .mulbit-top-navigation__tabList::-webkit-scrollbar {
       display: none;
+    }
+
+    .mulbit-top-navigation__tabList[data-overflowing] {
+      -webkit-mask: linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent);
+      mask: linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent);
     }
 
     .mulbit-top-navigation__tabList:not([data-overflowing]) {
@@ -240,11 +243,11 @@
       border-radius: var(--mulbit-radius-full);
       pointer-events: none;
       visibility: hidden;
-      --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-selected);
+      --mulbit-mark-fill: var(--mulbit-material-drop-mark-on-pane);
       background: var(--mulbit-mark-fill);
-      box-shadow: inset 0 0 0 1px var(--mulbit-color-bg-transparent);
+      box-shadow: var(--mulbit-shadow-none);
       opacity: var(--mulbit-drop-veil, 1);
-      transition: background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard), box-shadow var(--mulbit-duration-d4) var(--mulbit-easing-standard);
+      transition: background-color var(--mulbit-duration-d4) var(--mulbit-easing-standard);
       position: absolute;
     }
 
@@ -253,7 +256,7 @@
     }
 
     :is(.mulbit-glass, .mulbit-on-glass) .mulbit-top-navigation__tabMark {
-      --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-selected);
+      --mulbit-mark-fill: var(--mulbit-material-drop-mark-on-pane);
     }
 
     [data-disabled] > .mulbit-top-navigation__tabMark {
@@ -271,18 +274,25 @@
       }
     }
 
-    [data-against] .mulbit-top-navigation__tabMark {
-      box-shadow: inset 0 0 0 1px var(--mulbit-material-drop-mark-edge);
+    @supports not ((-webkit-nbsp-mode: normal) or (-moz-orient: inline)) {
+      .mulbit-top-navigation__tabMark {
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+      }
     }
 
     @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
       .mulbit-top-navigation__tabMark {
         --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-weak-pressed);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
       }
     }
 
     :is([data-mulbit-transparency="reduced"], [data-mulbit-transparency="none"], [data-mulbit-contrast="more"]) .mulbit-top-navigation__tabMark {
       --mulbit-mark-fill: var(--mulbit-color-bg-on-glass-weak-pressed);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
 
     .mulbit-top-navigation__tab {

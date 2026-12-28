@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe, type StyleObject } from "../recipe/define.ts";
-import { FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, magnified, merge, NO_EDGE, onHighlight, PLAIN_SETTING, raisedDrop, raisedFromPane, resetButton, text, truncate, underLens, unmarked } from "./utils/index.ts";
+import { FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, magnified, merge, onHighlight, PLAIN_SETTING, raisedDrop, raisedFromPane, resetButton, text, truncate, underLens, unmarked } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, material, radius, zIndex } = vars;
 
@@ -57,10 +57,6 @@ const cutOut = (kind: "dot" | "count", size: string) => {
   };
 };
 const PRESSED = ":active:not([aria-current=page],[aria-disabled=true]) > &";
-
-/** The label has small letters, so it cannot have every colour that is right for the icon. */
-const inked = (label: string, icon = label): StyleObject => ({ color: label, "--mulbit-dock-icon": icon });
-const chosen = inked("var(--mulbit-dock-label)", "var(--mulbit-dock-accent)");
 
 /** On a page that has a dock, and shows it. The server cannot know that it does not, so there it does. Whatever a page says itself wins. */
 const PAGE = (part = "") => `:where(:root:has(&:not([data-gone])${part}))`;
@@ -145,8 +141,8 @@ export default defineSlotRecipe({
     },
     // A shade in the glass, as high as the dock but for a hair all round. It comes back when there is glass under it.
     indicator: merge(raisedDrop, raisedFromPane, {
-      transition: ["background-color", "box-shadow"].map((each) => `${each} ${duration.d4} ${easing.standard} ${duration.d3}`).join(", "),
-      [DRAWN_IN]: { background: color.bg.transparent, boxShadow: NO_EDGE, transition: "none", _forcedColors: { background: "none" } },
+      transition: `background-color ${duration.d4} ${easing.standard} ${duration.d3}`,
+      [DRAWN_IN]: { background: color.bg.transparent, transition: "none", _forcedColors: { background: "none" } },
     }),
     item: {
       ...resetButton,
@@ -165,13 +161,13 @@ export default defineSlotRecipe({
       borderRadius: radius.full,
       ...text("t1", "semibold"),
       textAlign: "center",
-      ...inked(color.fg.onGlass),
+      color: color.fg.onGlass,
       userSelect: "none",
       WebkitTouchCallout: "none",
       transition: `color ${duration.color} ${easing.standard}, opacity ${BACK}, filter ${BACK}, translate ${GLIDE}, ${FOCUS_RING_TRANSITION}`,
-      _selected: { ...chosen, _forcedColors: onHighlight },
-      ...underLens(chosen, inked(color.fg.onGlass)),
-      _disabled: { ...inked(color.fg.onGlassDisabled), cursor: "not-allowed", _forcedColors: { color: "GrayText" } },
+      _selected: { color: "var(--mulbit-dock-accent)", _forcedColors: onHighlight },
+      ...underLens("var(--mulbit-dock-accent)", color.fg.onGlass),
+      _disabled: { color: color.fg.onGlassDisabled, cursor: "not-allowed", _forcedColors: { color: "GrayText" } },
       [unmarked.replace(" >", `:not(${SMALL_DOCK}) >`)]: { _selected: { background: material.drop.markOnPane, _forcedColors: { background: "Highlight" } } },
       [DRAWN_IN]: { opacity: 0, filter: "blur(6px)", transition: `opacity ${GONE}, filter ${GONE}, translate ${GLIDE}` },
       // The one that is left goes to the middle of the circle, with its icon and without its label.
@@ -199,16 +195,14 @@ export default defineSlotRecipe({
         _forcedColors: { color: "CanvasText", _focusVisible: { outlineWidth: 0, _after: { outlineColor: "Highlight" } } },
       },
       // With the search open none of them is where one is.
-      [`:is([data-searching] *, ${SEARCHING}) > &`]: { _selected: inked(color.fg.onGlass) },
+      [`:is([data-searching] *, ${SEARCHING}) > &`]: { _selected: { color: color.fg.onGlass } },
       [`:is([data-searching] *, ${SEARCHING}) > &:not([data-stays])`]: { visibility: "hidden", transition: `opacity ${GONE}, filter ${GONE}, visibility 0s ${duration.d2}` },
     },
     icon: merge(magnified, {
       position: "relative",
       display: "grid",
       flexShrink: 0,
-      color: "var(--mulbit-dock-icon)",
-      _forcedColors: { color: "inherit" },
-      transition: `color ${duration.color} ${easing.standard}, scale ${duration.morph} ${easing.liquid}`,
+      transition: `scale ${duration.morph} ${easing.liquid}`,
       [PRESSED]: { scale: "0.86", transition: `scale ${duration.press} ${easing.standard}` },
       _reducedMotion: { [PRESSED]: { scale: "1" } },
       ...cutOut("dot", dimension.x2),
@@ -367,14 +361,13 @@ export default defineSlotRecipe({
       brand: {
         dock: {
           "--mulbit-dock-accent": color.fg.brandContrast,
-          "--mulbit-dock-label": color.fg.onGlass,
           // On the shade it needs a little more than on the glass itself.
-          "@supports (color: color-mix(in srgb, red 50%, blue))": { "--mulbit-dock-accent": `color-mix(in srgb, ${color.fg.brandContrast} 78%, ${color.fg.onGlass})` },
+          "@supports (color: color-mix(in srgb, red 50%, blue))": { "--mulbit-dock-accent": `color-mix(in srgb, ${color.fg.brandContrast} 72%, ${color.fg.onGlass})` },
           // As long as nothing behind it is against the theme, it is seen on every spot in its full colour.
-          "&[data-calm]": { "--mulbit-dock-accent": color.fg.onGlassBrand, "--mulbit-dock-label": color.fg.brandContrast },
+          "&[data-calm]": { "--mulbit-dock-accent": color.fg.onGlassBrand },
         },
       },
-      neutral: { dock: { "--mulbit-dock-accent": color.fg.onGlass, "--mulbit-dock-label": color.fg.onGlass } },
+      neutral: { dock: { "--mulbit-dock-accent": color.fg.onGlass } },
     },
   },
   defaultVariants: { position: "fixed", tone: "brand" },

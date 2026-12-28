@@ -25,8 +25,6 @@ export const travellingDrop: StyleObject = {
   "[data-mark] > &": { visibility: "inherit" },
 };
 
-const SHADE = `${DROP_COLOR}, box-shadow ${duration.d4} ${easing.standard}`;
-
 /** The mark as something raised from its row. As it is lifted it fades, and the lens above the row takes its place. */
 export const raisedDrop: StyleObject = {
   ...travellingDrop,
@@ -35,38 +33,35 @@ export const raisedDrop: StyleObject = {
   background: "var(--mulbit-mark-fill)",
   boxShadow: drop.markRim,
   opacity: "var(--mulbit-drop-veil, 1)",
-  transition: SHADE,
+  transition: DROP_COLOR,
   "[data-disabled] > &": { boxShadow: shadow.none },
   _forcedColors: { background: "Highlight", "[data-disabled] > &": { background: "none", outline: "1px solid GrayText" } },
 };
 
-/** The line round a mark. Where there is none it is one that cannot be seen, or it could not fade in. */
-export const markEdge = (colour: string = drop.markEdge): string => `inset 0 0 0 1px ${colour}`;
-export const NO_EDGE = markEdge(color.bg.transparent);
-
+/** Not in WebKit, which blurs the letters that lie on the mark along with the page. Firefox has not been looked at. */
+const LAYERS = "@supports not ((-webkit-nbsp-mode: normal) or (-moz-orient: inline))";
+const PLAIN_MARK: StyleObject = { "--mulbit-mark-fill": color.bg.onGlassWeakPressed, backdropFilter: "none" };
 /**
- * For a mark on a pane of glass. The pane is bright already, so the mark is a shade of grey in it, and flat. What is
- * written there can be read on that grey as well as on the glass, so it can be read on any mixture of the two. But some
- * glass is that grey itself: dark glass over a white card, light glass over a dark picture. There a fine line shows where
- * the mark is. On a page like any other there is none.
+ * For a mark on a pane of glass. The pane is bright already, so the mark is a shade darker, and flat: no line and no
+ * light of its own. What lies behind it is blurred once more, so that it is told from the glass beside it by that as
+ * well where the page is full of detail. Nothing around it may have a mask, or there would be no page to blur.
  */
 export const raisedFromPane: StyleObject = {
   "--mulbit-mark-fill": drop.markOnPane,
   _onGlass: { "--mulbit-mark-fill": drop.markOnPane },
-  boxShadow: NO_EDGE,
-  "[data-against] &": { boxShadow: markEdge() },
-  "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": { "--mulbit-mark-fill": color.bg.onGlassWeakPressed },
-  [`${PLAIN_SETTING} &`]: { "--mulbit-mark-fill": color.bg.onGlassWeakPressed },
+  boxShadow: shadow.none,
+  [LAYERS]: { backdropFilter: "blur(8px)" },
+  "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": PLAIN_MARK,
+  [`${PLAIN_SETTING} &`]: PLAIN_MARK,
 };
 
 /** The label on the mark when the reader has colours of their own. The colour of a pointer over it must not take its place. */
 export const onHighlight: StyleObject = { color: "HighlightText", forcedColorAdjust: "none", _hover: { color: "HighlightText" } };
 
-const inked = (look: string | StyleObject): StyleObject => (typeof look === "string" ? { color: look } : look);
 /** The colours of the items while the lens is held or on its way: what lies under it is the one. They come after that of the chosen item. */
-export const underLens = (one: string | StyleObject, others: string | StyleObject): StyleObject => ({
-  ":has(> [data-under]) > &:not([data-under],:disabled,[data-disabled],[aria-disabled=true])": { ...inked(others), _forcedColors: { color: "CanvasText" } },
-  "&[data-under]": { ...inked(one), _forcedColors: onHighlight },
+export const underLens = (one: string, others: string): StyleObject => ({
+  ":has(> [data-under]) > &:not([data-under],:disabled,[data-disabled],[aria-disabled=true])": { color: others, _forcedColors: { color: "CanvasText" } },
+  "&[data-under]": { color: one, _forcedColors: onHighlight },
 });
 
 /** What the chosen one wears until the mark has been measured: on the server and in the first frame. */
