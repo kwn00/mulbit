@@ -1,0 +1,286 @@
+"use client";
+
+import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
+import { createContext, type CSSProperties, type ForwardedRef, forwardRef, type ReactElement, type ReactNode, useCallback, useContext, useMemo, useRef } from "react";
+import { combobox, type ComboboxSlot, type ComboboxVariants } from "../../generated/recipes/combobox.ts";
+import { useGlass } from "../../glass/use-glass.ts";
+import { CheckIcon, ChevronDownIcon, ClearIcon, CloseIcon } from "../../icons.tsx";
+import { useLabels } from "../../labels.tsx";
+import { useScopedTheme } from "../../theme/theme-scope.tsx";
+import { cx, withClass } from "../../utils/class-name.ts";
+import { isMeant } from "../../utils/korean-search.ts";
+import { useMergedRefs } from "../../utils/refs.ts";
+import { ProgressCircle } from "../progress-circle/progress-circle.tsx";
+
+/** What there is to choose from. It may have more in it, for you to draw. */
+export interface ComboboxOption {
+  value: string;
+  /** What is written in the field once it is chosen, and what it is found by. */
+  label: string;
+  /** Other words it is found by, such as an English name. They are not shown. */
+  keywords?: readonly string[] | undefined;
+}
+
+export interface ComboboxOptionGroup<Option> {
+  label?: ReactNode;
+  items: readonly Option[];
+}
+
+type Options<Option> = readonly Option[] | ReadonlyArray<ComboboxOptionGroup<Option>>;
+/** A value, or with `multiple` a list of them. */
+type Chosen<Multiple> = Multiple extends true ? readonly string[] : string | null;
+
+export interface ComboboxRootProps<Option extends ComboboxOption = ComboboxOption, Multiple extends boolean | undefined = false>
+  extends Omit<
+    BaseCombobox.Root.Props<string, Multiple, Option>,
+    "items" | "filteredItems" | "filter" | "value" | "defaultValue" | "itemToStringLabel" | "itemToStringValue" | "isItemEqualToValue" | "inline" | "virtualized" | "grid"
+  > {
+  /** What there is to choose from, or groups of it as `[{ label, items }]`. Keep it the same between renders where you can. */
+  items: Options<Option>;
+  /** The `value` of the chosen option, or `null`. With `multiple` it is a list. */
+  value?: Chosen<Multiple> | undefined;
+  defaultValue?: Chosen<Multiple> | undefined;
+  /** Whether an option belongs in the list for what was typed. `null` shows all of `items`, as they come from a server that has searched already. @default by its label and keywords, also by initial consonants */
+  filter?: ((option: Option, query: string) => boolean) | null | undefined;
+  /** Called with what the list is to be narrowed by: at every key, also within a Korean syllable, and with `""` when that is over. The time to ask a server. */
+  onQueryChange?: ((query: string) => void) | undefined;
+  /** Marks the first option while one types, so that Enter chooses it. @default true */
+  autoHighlight?: boolean | undefined;
+}
+
+interface Shared {
+  labelOf(value: string): string;
+  multiple: boolean;
+}
+const SharedContext = createContext<Shared>({ labelOf: (value) => value, multiple: false });
+
+const isGroup = <Option,>(item: Option | ComboboxOptionGroup<Option>): item is ComboboxOptionGroup<Option> =>
+  Array.isArray((item as Partial<ComboboxOptionGroup<Option>>).items);
+const isKnownAs = ({ label, keywords = [] }: ComboboxOption, query: string) => isMeant([label, ...keywords], query);
+
+/** Give it the `items`; it finds what is typed among them and hands them to `Combobox.Content` one by one. */
+export function ComboboxRoot<Option extends ComboboxOption = ComboboxOption, Multiple extends boolean | undefined = false>({
+  items,
+  filter = isKnownAs,
+  onQueryChange,
+  onInputValueChange,
+  onOpenChangeComplete,
+  autoHighlight = true,
+  multiple,
+  children,
+  ...props
+}: ComboboxRootProps<Option, Multiple>) {
+  // What has been chosen keeps its label when a server sends other options.
+  const labels = useRef(new Map<string, string>());
+  const collection = useMemo(() => {
+    for (const item of items) for (const option of isGroup(item) ? item.items : [item]) labels.current.set(option.value, option.label);
+    return BaseCombobox.createItems(items as readonly Option[] as never, { getValue: (option: Option) => option.value, getLabel: (option: Option) => option.label });
+  }, [items]);
+  const labelOf = useCallback((value: string) => labels.current.get(value) ?? "", []);
+  const shared = useMemo(() => ({ labelOf, multiple: !!multiple }), [labelOf, multiple]);
+  const asked = useRef("");
+  const ask = (query: string) => {
+    if (query === asked.current) return;
+    asked.current = query;
+    onQueryChange?.(query);
+  };
+  return (
+    <SharedContext.Provider value={shared}>
+      <BaseCombobox.Root<string, Multiple, Option>
+        {...(props as object)}
+        multiple={multiple}
+        items={collection as never}
+        filter={filter}
+        itemToStringLabel={labelOf}
+        autoHighlight={autoHighlight}
+        onInputValueChange={(text, details) => {
+          onInputValueChange?.(text, details);
+          // The label of what was chosen is written there too, and is no question.
+          if (details.reason === "input-change" && !details.isCanceled) ask(text.trim());
+        }}
+        onOpenChangeComplete={(open) => {
+          onOpenChangeComplete?.(open);
+          // Not before the list is out of sight, or it would change on its way.
+          if (!open) ask("");
+        }}
+      >
+        {children}
+      </BaseCombobox.Root>
+    </SharedContext.Provider>
+  );
+}
+
+export interface ComboboxInputProps extends Omit<BaseCombobox.Input.Props, "size" | "prefix" | "className" | "style" | "render">, ComboboxVariants {
+  prefixIcon?: ReactNode;
+  /** A button that takes back what was chosen. */
+  clearable?: boolean | undefined;
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
+  /** Class names for the parts inside. `className` is for the box. */
+  classNames?: Partial<Record<ComboboxSlot, string>> | undefined;
+}
+
+/** The field one writes in. `ref` is the input, `className` and `style` go on the box around it. */
+export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(function ComboboxInput(
+  { prefixIcon, clearable, className, style, classNames, onCompositionStart, placeholder, ...props },
+  ref,
+) {
+  const labels = useLabels();
+  const [variants, rest] = combobox.split(props);
+  const classes = combobox(variants);
+  const pane = useGlass({ material: "regular", disabled: variants.variant !== "glass" });
+  const { labelOf, multiple } = useContext(SharedContext);
+  const slot = (name: ComboboxSlot) => cx(classes[name], classNames?.[name]);
+  const input = (hint: string | undefined) => (
+    <BaseCombobox.Input
+      key="input"
+      autoCapitalize="none"
+      spellCheck={false}
+      {...rest}
+      ref={ref}
+      placeholder={hint}
+      className={slot("input")}
+      onCompositionStart={(event) => {
+        onCompositionStart?.(event);
+        // Base UI would wait with the search until the syllable is finished, and with "서" on the screen the list
+        // would still have everything in it. Not told of it, it searches with every key.
+        event.preventBaseUIHandler();
+      }}
+    />
+  );
+  return (
+    <BaseCombobox.InputGroup ref={pane.ref} className={cx(pane.className, slot("root"), className)} style={style} data-multiple={multiple ? "" : undefined}>
+      {prefixIcon && (
+        <span className={slot("prefixIcon")} aria-hidden>
+          {prefixIcon}
+        </span>
+      )}
+      {multiple ? (
+        <BaseCombobox.Chips className={slot("chips")}>
+          <BaseCombobox.Value>
+            {(values: readonly string[]) => (
+              <>
+                {values.map((value) => (
+                  <BaseCombobox.Chip key={value} className={slot("chip")} data-chip="" aria-label={labelOf(value)}>
+                    <span className={slot("chipText")}>{labelOf(value)}</span>
+                    <BaseCombobox.ChipRemove className={slot("chipRemove")} aria-label={`${labelOf(value)} ${labels.remove}`}>
+                      <CloseIcon strokeWidth={2.6} />
+                    </BaseCombobox.ChipRemove>
+                  </BaseCombobox.Chip>
+                ))}
+                {input(values.length ? undefined : placeholder)}
+              </>
+            )}
+          </BaseCombobox.Value>
+        </BaseCombobox.Chips>
+      ) : (
+        input(placeholder)
+      )}
+      {clearable && (
+        <BaseCombobox.Clear className={slot("clear")} aria-label={labels.clear}>
+          <ClearIcon />
+        </BaseCombobox.Clear>
+      )}
+      {/* It says what it does, and not once more what the field is called. */}
+      <BaseCombobox.Trigger className={slot("trigger")} aria-label={labels.showOptions} aria-labelledby={undefined}>
+        <ChevronDownIcon />
+      </BaseCombobox.Trigger>
+    </BaseCombobox.InputGroup>
+  );
+});
+
+export interface ComboboxContentProps<Option = ComboboxOption>
+  extends Omit<BaseCombobox.Popup.Props, "children">,
+    Pick<BaseCombobox.Positioner.Props, "side" | "sideOffset"> {
+  /** Draws an option, or with groups a `Combobox.Group` of them. */
+  children: (item: Option, index: number) => ReactNode;
+  /** What is said when nothing was found. @default "결과가 없어요" */
+  empty?: ReactNode;
+  /** The options are on their way: that is said in the place of `empty`. */
+  loading?: boolean | undefined;
+  /** Which end of the field the list is level with. @default "start" */
+  align?: BaseCombobox.Positioner.Props["align"];
+  /** Where the list is put. @default document.body */
+  container?: BaseCombobox.Portal.Props["container"];
+}
+
+/** The list, on glass. It is at least as wide as the field, and scrolls when it is long. */
+export const ComboboxContent = forwardRef(function ComboboxContent(
+  { children, empty, loading, side = "bottom", align = "start", sideOffset = 8, container, className, ...props }: ComboboxContentProps<unknown>,
+  ref: ForwardedRef<HTMLDivElement>,
+) {
+  const labels = useLabels();
+  const classes = combobox();
+  const pane = useGlass({ material: "thick", elevation: "floating" });
+  return (
+    <BaseCombobox.Portal container={container} {...useScopedTheme()}>
+      <BaseCombobox.Positioner className={classes.positioner} side={side} align={align} sideOffset={sideOffset} collisionPadding={12}>
+        <BaseCombobox.Popup {...props} ref={useMergedRefs<HTMLDivElement>(ref, pane.ref)} className={withClass(cx(pane.className, classes.popup), className)}>
+          {/* Both stay there, empty or not: a screen reader only tells what changes in them. */}
+          <BaseCombobox.Status>
+            {loading && (
+              <span className={classes.status}>
+                <ProgressCircle size="small" tone="inherit" aria-hidden />
+                {labels.loading}
+              </span>
+            )}
+          </BaseCombobox.Status>
+          <BaseCombobox.Empty>{!loading && <div className={classes.empty}>{empty ?? labels.noResults}</div>}</BaseCombobox.Empty>
+          <BaseCombobox.List className={classes.list}>{children}</BaseCombobox.List>
+        </BaseCombobox.Popup>
+      </BaseCombobox.Positioner>
+    </BaseCombobox.Portal>
+  );
+}) as <Option = ComboboxOption>(props: ComboboxContentProps<Option> & { ref?: ForwardedRef<HTMLDivElement> | undefined }) => ReactElement;
+
+export interface ComboboxGroupProps<Option = ComboboxOption> extends Omit<BaseCombobox.Group.Props, "children" | "items"> {
+  /** What the options in it have in common. */
+  label?: ReactNode;
+  items: readonly Option[];
+  /** Draws an option of the group. */
+  children: (item: Option, index: number) => ReactNode;
+}
+
+export const ComboboxGroup = forwardRef(function ComboboxGroup(
+  { label, className, children, items, ...props }: ComboboxGroupProps<unknown>,
+  ref: ForwardedRef<HTMLDivElement>,
+) {
+  const classes = combobox();
+  return (
+    <BaseCombobox.Group {...props} items={items} ref={ref} className={withClass(classes.group, className)}>
+      {label && <BaseCombobox.GroupLabel className={classes.groupLabel}>{label}</BaseCombobox.GroupLabel>}
+      <BaseCombobox.Collection>{children}</BaseCombobox.Collection>
+    </BaseCombobox.Group>
+  );
+}) as <Option = ComboboxOption>(props: ComboboxGroupProps<Option> & { ref?: ForwardedRef<HTMLDivElement> | undefined }) => ReactElement;
+
+export interface ComboboxItemProps extends Omit<BaseCombobox.Item.Props, "value"> {
+  /** The `value` of the option. */
+  value: string;
+  /** One more line under the label. The field does not show it. */
+  description?: ReactNode;
+  prefixIcon?: ReactNode;
+}
+
+export const ComboboxItem = forwardRef<HTMLDivElement, ComboboxItemProps>(function ComboboxItem(
+  { description, prefixIcon, className, children, ...props },
+  ref,
+) {
+  const classes = combobox();
+  return (
+    <BaseCombobox.Item {...props} ref={ref} className={withClass(classes.item, className)}>
+      <span className={classes.indicator} aria-hidden>
+        <BaseCombobox.ItemIndicator render={<CheckIcon />} />
+      </span>
+      {prefixIcon && (
+        <span className={classes.itemIcon} aria-hidden>
+          {prefixIcon}
+        </span>
+      )}
+      <span className={classes.itemText}>
+        <span className={classes.itemLabel}>{children}</span>
+        {description && <span className={classes.itemDescription}>{description}</span>}
+      </span>
+    </BaseCombobox.Item>
+  );
+});

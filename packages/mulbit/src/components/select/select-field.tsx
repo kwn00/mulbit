@@ -6,6 +6,7 @@ import { select } from "../../generated/recipes/select.ts";
 import { useLabels } from "../../labels.tsx";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { Field, type FieldProps, splitFieldProps, warnWithoutName } from "../field/field.tsx";
+import { grouped } from "../field/grouped.ts";
 import { useFieldValue } from "../field/use-field-value.ts";
 import { SelectContent, SelectGroup, SelectItem, SelectRoot, SelectTrigger, type SelectTriggerProps } from "./select.tsx";
 
@@ -33,18 +34,6 @@ export interface SelectFieldProps
   readOnly?: boolean | undefined;
   className?: string | undefined;
   style?: React.CSSProperties | undefined;
-}
-
-/** Groups in the order in which they first come up. Options without one stay in their places between them. */
-function grouped(options: readonly SelectOption[]): Array<{ label: string | undefined; options: SelectOption[] }> {
-  const groups: Array<{ label: string | undefined; options: SelectOption[] }> = [];
-  for (const option of options) {
-    const last = groups[groups.length - 1];
-    const group = option.group ? groups.find((each) => each.label === option.group) : last?.label ? undefined : last;
-    if (group) group.options.push(option);
-    else groups.push({ label: option.group, options: [option] });
-  }
-  return groups;
 }
 
 /** A field to choose one of several options in a list. For anything it cannot do there are the parts of `Select`. */

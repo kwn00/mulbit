@@ -12,6 +12,7 @@ export { callout, type CalloutVariants, type CalloutSlot } from "./callout.ts";
 export { card, type CardVariants, type CardSlot } from "./card.ts";
 export { checkbox, type CheckboxVariants, type CheckboxSlot } from "./checkbox.ts";
 export { chip, type ChipVariants, type ChipSlot } from "./chip.ts";
+export { combobox, type ComboboxVariants, type ComboboxSlot } from "./combobox.ts";
 export { dialog, type DialogVariants, type DialogSlot } from "./dialog.ts";
 export { divider, type DividerVariants } from "./divider.ts";
 export { field, type FieldVariants, type FieldSlot } from "./field.ts";

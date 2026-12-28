@@ -215,6 +215,10 @@
       }
     }
 
+    .mulbit-select__popup:focus-visible {
+      outline-style: none;
+    }
+
     .mulbit-select__popup[data-popping] {
       transition: none;
       position: absolute;
@@ -237,10 +241,6 @@
       .mulbit-select__popup:after {
         display: none;
       }
-    }
-
-    .mulbit-select__popup:focus-visible {
-      outline-style: none;
     }
 
     .mulbit-select__list {

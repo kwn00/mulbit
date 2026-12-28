@@ -23,7 +23,7 @@ const scenes = readdirSync(path.join(import.meta.dirname, "scenes"))
   .filter((_, i) => i % shards === shard - 1);
 
 /** What is pressed to open something, and what has a drop to hold. */
-const OPENS = { dialog: "dialog", "alert-dialog": "alertdialog", "bottom-sheet": "dialog", menu: "menu", select: "listbox", popover: "dialog" };
+const OPENS = { dialog: "dialog", "alert-dialog": "alertdialog", "bottom-sheet": "dialog", menu: "menu", select: "listbox", combobox: "listbox", popover: "dialog" };
 const HOLDS = { switch: "[role=switch]:not([data-disabled])", slider: "[data-drop]", "segmented-control": "[role=radio][data-checked]", tabs: "[data-variant=pill] [role=tab][data-active], [class*=pill] [role=tab][data-active]" };
 
 const server = await createServer({ configFile: path.join(import.meta.dirname, "vite.config.ts"), logLevel: "silent" });

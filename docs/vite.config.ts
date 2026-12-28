@@ -30,7 +30,7 @@ const slim = (): Plugin => ({
 });
 
 const pkg = path.join(import.meta.dirname, "../packages/mulbit");
-const parts = "accordion alert-dialog avatar button checkbox checkbox-group dialog direction-provider drawer field fieldset input menu merge-props number-field popover progress radio radio-group select separator slider switch tabs toast toggle toggle-group toolbar tooltip use-render";
+const parts = "accordion alert-dialog avatar button checkbox checkbox-group combobox dialog direction-provider drawer field fieldset input menu merge-props number-field popover progress radio radio-group select separator slider switch tabs toast toggle toggle-group toolbar tooltip use-render";
 
 export default defineConfig(({ mode }) => ({
   // Relative, so that the built site works from any folder of any static host.

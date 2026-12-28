@@ -1,7 +1,7 @@
 import path from "node:path";
 import { defineConfig } from "vite";
 
-const parts = "accordion alert-dialog avatar button checkbox checkbox-group collapsible dialog direction-provider drawer field fieldset input menu merge-props number-field popover progress radio radio-group select separator slider switch tabs toast toggle toggle-group toolbar tooltip use-render";
+const parts = "accordion alert-dialog avatar button checkbox checkbox-group collapsible combobox dialog direction-provider drawer field fieldset input menu merge-props number-field popover progress radio radio-group select separator slider switch tabs toast toggle toggle-group toolbar tooltip use-render";
 
 export default defineConfig({
   // Named up front: a dependency found late would reload the page in the middle of a test, with two Reacts.

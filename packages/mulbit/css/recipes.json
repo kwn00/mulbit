@@ -4613,6 +4613,650 @@
   }
  },
  {
+  "name": "combobox",
+  "description": "글자를 쳐서 목록을 좁혀 가며 고릅니다.",
+  "slots": [
+   "root",
+   "prefixIcon",
+   "chips",
+   "chip",
+   "chipText",
+   "chipRemove",
+   "input",
+   "clear",
+   "trigger",
+   "positioner",
+   "popup",
+   "list",
+   "group",
+   "groupLabel",
+   "item",
+   "itemIcon",
+   "itemText",
+   "itemLabel",
+   "itemDescription",
+   "indicator",
+   "empty",
+   "status"
+  ],
+  "base": {
+   "root": {
+    "position": "relative",
+    "minWidth": 0,
+    "color": "var(--mulbit-color-fg-neutral)",
+    "transition": "background-color var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard)",
+    "_after": {
+     "content": "\"\"",
+     "position": "absolute",
+     "inset": 0,
+     "borderRadius": "inherit",
+     "cornerShape": "inherit",
+     "pointerEvents": "none",
+     "boxShadow": "inset 0 0 0 1px var(--mulbit-color-stroke-neutral-weak)",
+     "transition": "box-shadow var(--mulbit-duration-color) var(--mulbit-easing-standard)"
+    },
+    "&:is([data-invalid],:has([data-invalid]))::after": {
+     "boxShadow": "inset 0 0 0 1.5px var(--mulbit-color-stroke-critical-solid)"
+    },
+    "&:has(input:focus)::after": {
+     "boxShadow": "inset 0 0 0 2px var(--mulbit-color-stroke-neutral-contrast)"
+    },
+    "&:has(input:focus):is([data-invalid],:has([data-invalid]))::after": {
+     "boxShadow": "inset 0 0 0 2px var(--mulbit-color-stroke-critical-solid)"
+    },
+    "&:is([data-readonly],:has(:is(input,textarea):read-only:not(:disabled)))": {
+     "background": "var(--mulbit-color-bg-transparent)"
+    },
+    "&:is(:disabled,[data-disabled],:has(:is(input,textarea):disabled))": {
+     "color": "var(--mulbit-color-fg-disabled)",
+     "_onGlass": {
+      "color": "var(--mulbit-color-fg-on-glass-disabled)",
+      "_forcedColors": {
+       "color": "GrayText"
+      }
+     },
+     "_forcedColors": {
+      "color": "GrayText"
+     },
+     "background": "var(--mulbit-color-bg-on-glass-weak)",
+     "cursor": "not-allowed",
+     "boxShadow": "none",
+     "backdropFilter": "none",
+     "&::before": {
+      "display": "none"
+     }
+    },
+    "_forcedColors": {
+     "outline": "1px solid ButtonBorder",
+     "outlineOffset": "-1px",
+     "&:is([data-invalid],:has([data-invalid]))": {
+      "outline": "2px dashed ButtonBorder"
+     },
+     "&:has(input:focus)": {
+      "outline": "2px solid Highlight"
+     },
+     "&:has(input:focus):is([data-invalid],:has([data-invalid]))": {
+      "outlineStyle": "dashed"
+     },
+     "&:is(:disabled,[data-disabled],:has(:is(input,textarea):disabled))": {
+      "color": "GrayText",
+      "outlineColor": "GrayText"
+     }
+    },
+    "display": "flex",
+    "alignItems": "center",
+    "width": "100%",
+    "cursor": "text",
+    "fontSize": "var(--mulbit-font-size-t5)",
+    "lineHeight": "var(--mulbit-line-height-t5)",
+    "fontWeight": "var(--mulbit-font-weight-regular)"
+   },
+   "prefixIcon": {
+    "color": "var(--mulbit-color-fg-neutral-muted)",
+    "_onGlass": {
+     "color": "var(--mulbit-color-fg-on-glass-muted)"
+    },
+    "[data-disabled] > &": {
+     "color": "inherit"
+    },
+    "flexShrink": 0,
+    "userSelect": "none"
+   },
+   "chips": {
+    "display": "flex",
+    "flexWrap": "wrap",
+    "alignItems": "center",
+    "gap": "var(--mulbit-dimension-x1_5)",
+    "flex": "1 1 0",
+    "minWidth": 0
+   },
+   "chip": {
+    "outline": "2px solid transparent",
+    "outlineOffset": 0,
+    "_focusVisible": {
+     "outlineColor": "var(--mulbit-color-stroke-focus-ring)",
+     "outlineStyle": "solid",
+     "outlineWidth": "2px"
+    },
+    "_forcedColors": {
+     "outline": "1px solid ButtonBorder",
+     "outlineOffset": "-1px",
+     "_focusVisible": {
+      "outline": "2px solid Highlight"
+     }
+    },
+    "display": "inline-flex",
+    "alignItems": "center",
+    "minWidth": 0,
+    "maxWidth": "100%",
+    "paddingInlineStart": "var(--mulbit-dimension-x2_5)",
+    "background": "var(--mulbit-color-bg-on-glass-weak-pressed)",
+    "cursor": "default",
+    "userSelect": "none",
+    "fontSize": "var(--mulbit-font-size-t4)",
+    "lineHeight": "var(--mulbit-line-height-t4)",
+    "fontWeight": "var(--mulbit-font-weight-medium)",
+    "&:is([data-readonly],[data-disabled])": {
+     "paddingInlineEnd": "var(--mulbit-dimension-x2_5)"
+    }
+   },
+   "chipText": {
+    "overflow": "hidden",
+    "textOverflow": "ellipsis",
+    "whiteSpace": "nowrap",
+    "minWidth": 0
+   },
+   "chipRemove": {
+    "appearance": "none",
+    "margin": 0,
+    "padding": 0,
+    "border": 0,
+    "background": "none",
+    "font": "inherit",
+    "fontFamily": "var(--mulbit-font-family-sans)",
+    "color": "var(--mulbit-color-fg-neutral-muted)",
+    "textAlign": "inherit",
+    "textDecoration": "none",
+    "cursor": "pointer",
+    "position": "relative",
+    "display": "grid",
+    "placeItems": "center",
+    "flexShrink": 0,
+    "alignSelf": "stretch",
+    "width": "var(--mulbit-dimension-x7)",
+    "_onGlass": {
+     "color": "var(--mulbit-color-fg-on-glass-muted)"
+    },
+    "[data-disabled] > &": {
+     "color": "inherit"
+    },
+    "transition": "color var(--mulbit-duration-color) var(--mulbit-easing-standard)",
+    "& > svg": {
+     "width": "14px",
+     "height": "14px"
+    },
+    "_hover": {
+     "color": "inherit"
+    },
+    "_active": {
+     "color": "inherit"
+    },
+    "_after": {
+     "content": "\"\"",
+     "position": "absolute",
+     "insetBlock": "-4px",
+     "insetInline": "0"
+    },
+    "[data-chip]:is([data-readonly],[data-disabled]) > &": {
+     "display": "none"
+    }
+   },
+   "input": {
+    "appearance": "none",
+    "margin": 0,
+    "padding": 0,
+    "border": 0,
+    "outline": "none",
+    "background": "none",
+    "color": "inherit",
+    "font": "inherit",
+    "letterSpacing": "inherit",
+    "cursor": "inherit",
+    "_placeholder": {
+     "color": "var(--mulbit-color-fg-placeholder)",
+     "opacity": 1
+    },
+    ":is(.mulbit-glass, .mulbit-on-glass) &::placeholder": {
+     "color": "var(--mulbit-color-fg-on-glass-muted)"
+    },
+    "&:disabled::placeholder": {
+     "color": "inherit"
+    },
+    "_forcedColors": {
+     "&:disabled": {
+      "color": "GrayText"
+     }
+    },
+    "&:autofill": {
+     "transition": "background-color 0s 2147483s, color 0s 2147483s"
+    },
+    "flex": "1 1 0",
+    "width": 0,
+    "minWidth": "min(48px, 100%)",
+    "alignSelf": "stretch",
+    "textOverflow": "ellipsis",
+    "[data-chip] ~ &:is(:read-only,:disabled)": {
+     "minWidth": "1px"
+    }
+   },
+   "clear": {
+    "appearance": "none",
+    "margin": 0,
+    "padding": 0,
+    "border": 0,
+    "background": "none",
+    "font": "inherit",
+    "fontFamily": "var(--mulbit-font-family-sans)",
+    "color": "var(--mulbit-color-fg-neutral-subtle)",
+    "textAlign": "inherit",
+    "textDecoration": "none",
+    "cursor": "pointer",
+    "outline": "2px solid transparent",
+    "outlineOffset": 0,
+    "_focusVisible": {
+     "outlineColor": "var(--mulbit-color-stroke-focus-ring)",
+     "outlineStyle": "solid",
+     "outlineWidth": "2px"
+    },
+    "_forcedColors": {
+     "outlineWidth": 0,
+     "_focusVisible": {
+      "outlineColor": "Highlight",
+      "outlineWidth": "2px"
+     }
+    },
+    "position": "relative",
+    "display": "grid",
+    "placeItems": "center",
+    "flexShrink": 0,
+    "width": "var(--mulbit-dimension-x6)",
+    "height": "var(--mulbit-dimension-x6)",
+    "marginInlineEnd": "-4px",
+    "borderRadius": "var(--mulbit-radius-full)",
+    "userSelect": "none",
+    "_after": {
+     "content": "\"\"",
+     "position": "absolute",
+     "insetBlock": "-10px",
+     "insetInline": "-4px"
+    },
+    "& > svg": {
+     "width": "var(--mulbit-dimension-x5)",
+     "height": "var(--mulbit-dimension-x5)"
+    },
+    "transition": "color var(--mulbit-duration-color) var(--mulbit-easing-standard), opacity var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard)",
+    "_starting": {
+     "opacity": 0
+    },
+    "_ending": {
+     "opacity": 0
+    },
+    "_onGlass": {
+     "color": "var(--mulbit-color-fg-on-glass-muted)",
+     "& > svg": {
+      "opacity": 0.75
+     }
+    },
+    "_hover": {
+     "color": "var(--mulbit-color-fg-neutral)"
+    },
+    "_active": {
+     "color": "var(--mulbit-color-fg-neutral)"
+    }
+   },
+   "trigger": {
+    "appearance": "none",
+    "margin": 0,
+    "padding": 0,
+    "border": 0,
+    "background": "none",
+    "font": "inherit",
+    "fontFamily": "var(--mulbit-font-family-sans)",
+    "color": "var(--mulbit-color-fg-neutral-muted)",
+    "textAlign": "inherit",
+    "textDecoration": "none",
+    "cursor": "pointer",
+    "outline": "2px solid transparent",
+    "outlineOffset": 0,
+    "_focusVisible": {
+     "outlineColor": "var(--mulbit-color-stroke-focus-ring)",
+     "outlineStyle": "solid",
+     "outlineWidth": "2px"
+    },
+    "_forcedColors": {
+     "outlineWidth": 0,
+     "_focusVisible": {
+      "outlineColor": "Highlight",
+      "outlineWidth": "2px"
+     }
+    },
+    "position": "relative",
+    "display": "grid",
+    "placeItems": "center",
+    "flexShrink": 0,
+    "width": "var(--mulbit-dimension-x6)",
+    "height": "var(--mulbit-dimension-x6)",
+    "marginInlineEnd": "-4px",
+    "borderRadius": "var(--mulbit-radius-full)",
+    "userSelect": "none",
+    "_after": {
+     "content": "\"\"",
+     "position": "absolute",
+     "insetBlock": "-10px",
+     "insetInline": "-4px"
+    },
+    "_onGlass": {
+     "color": "var(--mulbit-color-fg-on-glass-muted)"
+    },
+    "[data-disabled] > &": {
+     "color": "inherit"
+    },
+    "& > svg": {
+     "transition": "rotate var(--mulbit-duration-morph) var(--mulbit-easing-liquid)"
+    },
+    "&[data-popup-open] > svg": {
+     "rotate": "180deg"
+    }
+   },
+   "positioner": {
+    "zIndex": "var(--mulbit-z-index-popup)",
+    "outline": "none",
+    "[role=\"presentation\"]:has(+ &)": {
+     "zIndex": "var(--mulbit-z-index-popup)"
+    }
+   },
+   "popup": {
+    "opacity": 1,
+    "transition": "opacity var(--mulbit-duration-enter) var(--mulbit-easing-enter), scale var(--mulbit-duration-enter) var(--mulbit-easing-enter)",
+    "_starting": {
+     "opacity": 0,
+     "scale": "var(--mulbit-scale-enter)"
+    },
+    "_ending": {
+     "opacity": 0,
+     "scale": "var(--mulbit-scale-enter)",
+     "transition": "opacity var(--mulbit-duration-exit) var(--mulbit-easing-exit), scale var(--mulbit-duration-exit) var(--mulbit-easing-exit)"
+    },
+    "&[data-instant]": {
+     "transitionDuration": "0ms"
+    },
+    "_reducedMotion": {
+     "_starting": {
+      "scale": "none"
+     },
+     "_ending": {
+      "scale": "none"
+     }
+    },
+    "transformOrigin": "var(--transform-origin)",
+    "minWidth": "var(--anchor-width)",
+    "maxWidth": "max(var(--anchor-width), min(var(--available-width), 250px))",
+    "--mulbit-corner": "calc(var(--mulbit-radius-r8) + var(--mulbit-dimension-x2))",
+    "borderRadius": "calc(calc(var(--mulbit-radius-r8) + var(--mulbit-dimension-x2)) * var(--mulbit-corner-reach))",
+    "cornerShape": "var(--mulbit-corner-shape)",
+    "_focusVisible": {
+     "outlineStyle": "none"
+    },
+    "fontSize": "var(--mulbit-font-size-t5)",
+    "lineHeight": "var(--mulbit-line-height-t5)",
+    "fontWeight": "var(--mulbit-font-weight-regular)"
+   },
+   "list": {
+    "maxHeight": "min(var(--available-height), var(--mulbit-dimension-x2_5) + 8.5 * 42px)",
+    "padding": "var(--mulbit-dimension-x2_5)",
+    "borderRadius": "inherit",
+    "cornerShape": "inherit",
+    "overflowY": "auto",
+    "overscrollBehavior": "contain",
+    "scrollPaddingBlock": "var(--mulbit-dimension-x2_5)",
+    "scrollbarWidth": "thin",
+    "scrollbarColor": "var(--mulbit-color-bg-on-glass-weak-pressed) transparent",
+    "outline": "none",
+    "&[data-empty]": {
+     "padding": 0
+    }
+   },
+   "group": {
+    "& + &": {
+     "marginTop": "var(--mulbit-dimension-x2)"
+    }
+   },
+   "groupLabel": {
+    "fontSize": "var(--mulbit-font-size-t3)",
+    "lineHeight": "var(--mulbit-line-height-t3)",
+    "fontWeight": "var(--mulbit-font-weight-semibold)",
+    "padding": "var(--mulbit-dimension-x2) var(--mulbit-dimension-x3_5) var(--mulbit-dimension-x1)",
+    "color": "var(--mulbit-color-fg-on-glass-muted)",
+    "wordBreak": "keep-all"
+   },
+   "item": {
+    "display": "flex",
+    "alignItems": "flex-start",
+    "gap": "var(--mulbit-dimension-x2_5)",
+    "minHeight": "42px",
+    "paddingBlock": "9px",
+    "paddingInlineStart": "var(--mulbit-dimension-x2)",
+    "paddingInlineEnd": "var(--mulbit-dimension-x3_5)",
+    "borderRadius": "calc((var(--mulbit-radius-r8) + var(--mulbit-dimension-x2)) - var(--mulbit-dimension-x2_5))",
+    "color": "var(--mulbit-color-fg-on-glass)",
+    "outline": "none",
+    "cursor": "pointer",
+    "userSelect": "none",
+    "_highlighted": {
+     "background": "var(--mulbit-color-bg-on-glass-weak)"
+    },
+    "_active": {
+     "background": "var(--mulbit-color-bg-on-glass-weak-pressed)"
+    },
+    "_disabled": {
+     "color": "var(--mulbit-color-fg-on-glass-disabled)",
+     "cursor": "not-allowed"
+    },
+    "_forcedColors": {
+     "_highlighted": {
+      "background": "Highlight",
+      "color": "HighlightText",
+      "forcedColorAdjust": "none"
+     }
+    }
+   },
+   "itemIcon": {
+    "display": "inline-flex",
+    "alignItems": "center",
+    "justifyContent": "center",
+    "flexShrink": 0,
+    "width": "var(--mulbit-dimension-x5)",
+    "height": "var(--mulbit-dimension-x5)",
+    "& > svg": {
+     "width": "100%",
+     "height": "100%",
+     "display": "block"
+    },
+    "marginBlock": "2px",
+    "color": "var(--mulbit-color-fg-on-glass-muted)",
+    "[data-disabled] > &": {
+     "color": "inherit"
+    }
+   },
+   "itemText": {
+    "display": "flex",
+    "flexDirection": "column",
+    "flex": "1 1 auto",
+    "minWidth": 0
+   },
+   "itemLabel": {
+    "wordBreak": "keep-all",
+    "overflowWrap": "anywhere"
+   },
+   "itemDescription": {
+    "fontSize": "var(--mulbit-font-size-t3)",
+    "lineHeight": "var(--mulbit-line-height-t3)",
+    "fontWeight": "var(--mulbit-font-weight-regular)",
+    "color": "var(--mulbit-color-fg-on-glass-muted)",
+    "wordBreak": "keep-all",
+    "overflowWrap": "anywhere",
+    "[data-disabled] &": {
+     "color": "inherit"
+    },
+    "_forcedColors": {
+     "color": "inherit"
+    }
+   },
+   "indicator": {
+    "display": "inline-flex",
+    "alignItems": "center",
+    "justifyContent": "center",
+    "flexShrink": 0,
+    "width": "var(--mulbit-dimension-x4)",
+    "height": "var(--mulbit-dimension-x4)",
+    "& > svg": {
+     "width": "100%",
+     "height": "100%",
+     "display": "block"
+    },
+    "marginBlock": "4px"
+   },
+   "empty": {
+    "padding": "var(--mulbit-dimension-x4) var(--mulbit-dimension-x5)",
+    "color": "var(--mulbit-color-fg-on-glass-muted)",
+    "wordBreak": "keep-all"
+   },
+   "status": {
+    "display": "flex",
+    "alignItems": "center",
+    "gap": "var(--mulbit-dimension-x2)",
+    "padding": "var(--mulbit-dimension-x4) var(--mulbit-dimension-x5)",
+    "color": "var(--mulbit-color-fg-on-glass-muted)"
+   }
+  },
+  "variants": {
+   "variant": {
+    "filled": {
+     "root": {
+      "background": "var(--mulbit-color-bg-on-glass-weak)"
+     }
+    },
+    "glass": {
+     "root": {
+      "_after": {
+       "boxShadow": "none",
+       "zIndex": 1
+      },
+      "&:is(:disabled,[data-disabled],:has(:is(input,textarea):disabled))": {
+       "background": "var(--mulbit-color-bg-disabled)"
+      }
+     }
+    }
+   },
+   "size": {
+    "medium": {
+     "root": {
+      "minHeight": "max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5))",
+      "paddingInline": "var(--mulbit-dimension-x3_5)",
+      "gap": "var(--mulbit-dimension-x2)",
+      "--mulbit-corner": "var(--mulbit-radius-r3)",
+      "borderRadius": "calc(var(--mulbit-radius-r3) * var(--mulbit-corner-reach))",
+      "cornerShape": "var(--mulbit-corner-shape)",
+      "&[data-multiple]": {
+       "paddingBlock": "calc((max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) - max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t4) * 1.5))) / 2)"
+      },
+      "&:has([data-chip])": {
+       "paddingInlineStart": "calc((max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) - max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t4) * 1.5))) / 2)"
+      }
+     },
+     "prefixIcon": {
+      "display": "inline-flex",
+      "alignItems": "center",
+      "justifyContent": "center",
+      "flexShrink": 0,
+      "width": "var(--mulbit-dimension-x4_5)",
+      "height": "var(--mulbit-dimension-x4_5)",
+      "& > svg": {
+       "width": "100%",
+       "height": "100%",
+       "display": "block"
+      }
+     },
+     "chip": {
+      "minHeight": "max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t4) * 1.5))",
+      "borderRadius": "calc(var(--mulbit-radius-r3) - (var(--mulbit-dimension-x11) - var(--mulbit-dimension-x7)) / 2)"
+     },
+     "input": {
+      "[data-multiple] &": {
+       "height": "max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t4) * 1.5))"
+      }
+     },
+     "trigger": {
+      "marginInlineEnd": "calc((var(--mulbit-dimension-x6) - var(--mulbit-dimension-x4_5)) / -2 - 4px)",
+      "& > svg": {
+       "width": "var(--mulbit-dimension-x4_5)",
+       "height": "var(--mulbit-dimension-x4_5)"
+      }
+     }
+    },
+    "large": {
+     "root": {
+      "minHeight": "max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t5) * 1.5))",
+      "paddingInline": "var(--mulbit-dimension-x4_5)",
+      "gap": "var(--mulbit-dimension-x2_5)",
+      "--mulbit-corner": "var(--mulbit-radius-r4)",
+      "borderRadius": "calc(var(--mulbit-radius-r4) * var(--mulbit-corner-reach))",
+      "cornerShape": "var(--mulbit-corner-shape)",
+      "&[data-multiple]": {
+       "paddingBlock": "calc((max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t5) * 1.5)) - max(var(--mulbit-dimension-x8), calc(var(--mulbit-line-height-t4) * 1.5))) / 2)"
+      },
+      "&:has([data-chip])": {
+       "paddingInlineStart": "calc((max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t5) * 1.5)) - max(var(--mulbit-dimension-x8), calc(var(--mulbit-line-height-t4) * 1.5))) / 2)"
+      }
+     },
+     "prefixIcon": {
+      "display": "inline-flex",
+      "alignItems": "center",
+      "justifyContent": "center",
+      "flexShrink": 0,
+      "width": "var(--mulbit-dimension-x5)",
+      "height": "var(--mulbit-dimension-x5)",
+      "& > svg": {
+       "width": "100%",
+       "height": "100%",
+       "display": "block"
+      }
+     },
+     "chip": {
+      "minHeight": "max(var(--mulbit-dimension-x8), calc(var(--mulbit-line-height-t4) * 1.5))",
+      "borderRadius": "calc(var(--mulbit-radius-r4) - (var(--mulbit-dimension-x13) - var(--mulbit-dimension-x8)) / 2)"
+     },
+     "input": {
+      "[data-multiple] &": {
+       "height": "max(var(--mulbit-dimension-x8), calc(var(--mulbit-line-height-t4) * 1.5))"
+      }
+     },
+     "trigger": {
+      "marginInlineEnd": "calc((var(--mulbit-dimension-x6) - var(--mulbit-dimension-x5)) / -2 - 4px)",
+      "& > svg": {
+       "width": "var(--mulbit-dimension-x5)",
+       "height": "var(--mulbit-dimension-x5)"
+      }
+     }
+    }
+   }
+  },
+  "defaultVariants": {
+   "variant": "filled",
+   "size": "large"
+  }
+ },
+ {
   "name": "dialog",
   "description": "하던 일을 잠시 멈추고 답하거나 확인해야 하는 내용을 띄웁니다.",
   "slots": [
@@ -9222,6 +9866,18 @@
       "scale": "none"
      }
     },
+    "transformOrigin": "var(--transform-origin)",
+    "minWidth": "var(--anchor-width)",
+    "maxWidth": "max(var(--anchor-width), min(var(--available-width), 250px))",
+    "--mulbit-corner": "calc(var(--mulbit-radius-r8) + var(--mulbit-dimension-x2))",
+    "borderRadius": "calc(calc(var(--mulbit-radius-r8) + var(--mulbit-dimension-x2)) * var(--mulbit-corner-reach))",
+    "cornerShape": "var(--mulbit-corner-shape)",
+    "_focusVisible": {
+     "outlineStyle": "none"
+    },
+    "fontSize": "var(--mulbit-font-size-t5)",
+    "lineHeight": "var(--mulbit-line-height-t5)",
+    "fontWeight": "var(--mulbit-font-weight-regular)",
     "&[data-popping]": {
      "position": "absolute",
      "overflow": "clip",
@@ -9240,19 +9896,7 @@
      "_forcedColors": {
       "display": "none"
      }
-    },
-    "transformOrigin": "var(--transform-origin)",
-    "minWidth": "var(--anchor-width)",
-    "maxWidth": "max(var(--anchor-width), min(var(--available-width), 250px))",
-    "--mulbit-corner": "calc(var(--mulbit-radius-r8) + var(--mulbit-dimension-x2))",
-    "borderRadius": "calc(calc(var(--mulbit-radius-r8) + var(--mulbit-dimension-x2)) * var(--mulbit-corner-reach))",
-    "cornerShape": "var(--mulbit-corner-shape)",
-    "_focusVisible": {
-     "outlineStyle": "none"
-    },
-    "fontSize": "var(--mulbit-font-size-t5)",
-    "lineHeight": "var(--mulbit-line-height-t5)",
-    "fontWeight": "var(--mulbit-font-weight-regular)"
+    }
    },
    "list": {
     "[data-popping] > &": {

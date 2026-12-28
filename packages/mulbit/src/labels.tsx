@@ -22,6 +22,8 @@ export interface Labels {
   cancel: string;
   required: string;
   noResults: string;
+  /** The button that opens the list of a field one can also write in. */
+  showOptions: string;
   resize: string;
   sidebar: string;
   /** The lower end of a range. */
@@ -55,6 +57,7 @@ export const koLabels: Labels = {
   cancel: "취소",
   required: "필수",
   noResults: "결과가 없어요",
+  showOptions: "목록 열기",
   resize: "크기 조절",
   sidebar: "사이드바",
   minimum: "최솟값",
@@ -83,6 +86,7 @@ export const enLabels: Labels = {
   cancel: "Cancel",
   required: "Required",
   noResults: "No results",
+  showOptions: "Show options",
   resize: "Resize",
   sidebar: "Sidebar",
   minimum: "Minimum",

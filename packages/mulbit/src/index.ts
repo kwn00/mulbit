@@ -15,6 +15,7 @@ export * from "./components/callout/index.ts";
 export * from "./components/card/index.ts";
 export * from "./components/checkbox/index.ts";
 export * from "./components/chip/index.ts";
+export * from "./components/combobox/index.ts";
 export * from "./components/dialog/index.ts";
 export * from "./components/divider/index.ts";
 export * from "./components/field/index.ts";

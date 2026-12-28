@@ -1,5 +1,5 @@
 import { vars } from "../generated/vars.ts";
-import { defineSlotRecipe } from "../recipe/define.ts";
+import { defineSlotRecipe, type StyleObject } from "../recipe/define.ts";
 import { fieldBox, forcedEdge, glassBox } from "./text-field.ts";
 import { corners, focusRing, iconSlot, lineBox, popOut, presence, resetButton, shield, text, truncate, whenPlain } from "./utils/index.ts";
 
@@ -11,6 +11,72 @@ const thinEdge = { _after: { boxShadow: `inset 0 0 0 1px ${color.stroke.neutralW
 const muted = { color: color.fg.neutralMuted, _onGlass: { color: color.fg.onGlassMuted } };
 /** The corners of the list, as those of a menu. */
 const CORNER = `(${radius.r8} + ${dimension.x2})`;
+
+/** The pane that opens under what is `--anchor-width` wide, as those of a menu. It scrolls inside. */
+export const optionPane = {
+  popup: {
+    ...presence({ from: { scale: scale.enter } }),
+    transformOrigin: "var(--transform-origin)",
+    minWidth: "var(--anchor-width)",
+    // Beside a narrow trigger it takes the room it needs. Under a wide one the two are one column.
+    maxWidth: "max(var(--anchor-width), min(var(--available-width), 250px))",
+    ...corners(`calc${CORNER}`),
+    _focusVisible: { outlineStyle: "none" },
+    ...text("t5"),
+  },
+  // It scrolls itself, up to the round corners of the glass, which stays where it is.
+  list: {
+    // Half a row at the end tells that there are more.
+    maxHeight: `min(var(--available-height), ${dimension.x2_5} + 8.5 * 42px)`,
+    padding: dimension.x2_5,
+    borderRadius: "inherit",
+    cornerShape: "inherit",
+    overflowY: "auto",
+    overscrollBehavior: "contain",
+    scrollPaddingBlock: dimension.x2_5,
+    scrollbarWidth: "thin",
+    scrollbarColor: `${color.bg.onGlassWeakPressed} transparent`,
+    outline: "none",
+  },
+} satisfies Record<string, StyleObject>;
+
+/** What is in the list, for all that let one choose from a list. */
+export const optionRows = {
+  group: { "& + &": { marginTop: dimension.x2 } },
+  groupLabel: { ...text("t3", "semibold"), padding: `${dimension.x2} ${dimension.x3_5} ${dimension.x1}`, color: color.fg.onGlassMuted, wordBreak: "keep-all" },
+  item: {
+    display: "flex",
+    alignItems: "flex-start",
+    gap: dimension.x2_5,
+    minHeight: "42px",
+    paddingBlock: "9px",
+    paddingInlineStart: dimension.x2,
+    paddingInlineEnd: dimension.x3_5,
+    borderRadius: `calc(${CORNER} - ${dimension.x2_5})`,
+    color: color.fg.onGlass,
+    outline: "none",
+    cursor: "pointer",
+    userSelect: "none",
+    _highlighted: { background: color.bg.onGlassWeak },
+    _active: { background: color.bg.onGlassWeakPressed },
+    _disabled: { color: color.fg.onGlassDisabled, cursor: "not-allowed" },
+    _forcedColors: { _highlighted: { background: "Highlight", color: "HighlightText", forcedColorAdjust: "none" } },
+  },
+  itemIcon: { ...iconSlot(dimension.x5), marginBlock: "2px", color: color.fg.onGlassMuted, "[data-disabled] > &": { color: "inherit" } },
+  itemText: { display: "flex", flexDirection: "column", flex: "1 1 auto", minWidth: 0 },
+  itemLabel: { wordBreak: "keep-all", overflowWrap: "anywhere" },
+  itemDescription: {
+    ...text("t3"),
+    color: color.fg.onGlassMuted,
+    wordBreak: "keep-all",
+    overflowWrap: "anywhere",
+    "[data-disabled] &": { color: "inherit" },
+    _forcedColors: { color: "inherit" },
+  },
+  // Before the label, in a column of its own. Its room is always there, so that the text does not move when it comes.
+  indicator: { ...iconSlot(dimension.x4), marginBlock: "4px" },
+  empty: { padding: `${dimension.x2_5} ${dimension.x3_5}`, color: color.fg.onGlassMuted },
+} satisfies Record<string, StyleObject>;
 
 const size = (height: string, paddingX: string, gap: string, corner: string, icon: string) => ({
   trigger: { height: lineBox(height, "t5"), paddingInline: paddingX, gap, ...corners(corner) },
@@ -51,66 +117,9 @@ export default defineSlotRecipe({
       "[data-popup-open] > &": { rotate: "180deg" },
     },
     positioner: { zIndex: zIndex.popup, outline: "none", ...shield },
-    popup: {
-      ...presence({ from: { scale: scale.enter } }),
-      ...popOut.pane,
-      transformOrigin: "var(--transform-origin)",
-      minWidth: "var(--anchor-width)",
-      // Beside a narrow trigger it takes the room it needs. Under a wide one the two are one column.
-      maxWidth: "max(var(--anchor-width), min(var(--available-width), 250px))",
-      ...corners(`calc${CORNER}`),
-      _focusVisible: { outlineStyle: "none" },
-      ...text("t5"),
-    },
-    // It scrolls itself, up to the round corners of the glass, which stays where it is.
-    list: {
-      ...popOut.content,
-      // Half a row at the end tells that there are more.
-      maxHeight: `min(var(--available-height), ${dimension.x2_5} + 8.5 * 42px)`,
-      padding: dimension.x2_5,
-      borderRadius: "inherit",
-      cornerShape: "inherit",
-      overflowY: "auto",
-      overscrollBehavior: "contain",
-      scrollPaddingBlock: dimension.x2_5,
-      scrollbarWidth: "thin",
-      scrollbarColor: `${color.bg.onGlassWeakPressed} transparent`,
-      outline: "none",
-    },
-    group: { "& + &": { marginTop: dimension.x2 } },
-    groupLabel: { ...text("t3", "semibold"), padding: `${dimension.x2} ${dimension.x3_5} ${dimension.x1}`, color: color.fg.onGlassMuted, wordBreak: "keep-all" },
-    item: {
-      display: "flex",
-      alignItems: "flex-start",
-      gap: dimension.x2_5,
-      minHeight: "42px",
-      paddingBlock: "9px",
-      paddingInlineStart: dimension.x2,
-      paddingInlineEnd: dimension.x3_5,
-      borderRadius: `calc(${CORNER} - ${dimension.x2_5})`,
-      color: color.fg.onGlass,
-      outline: "none",
-      cursor: "pointer",
-      userSelect: "none",
-      _highlighted: { background: color.bg.onGlassWeak },
-      _active: { background: color.bg.onGlassWeakPressed },
-      _disabled: { color: color.fg.onGlassDisabled, cursor: "not-allowed" },
-      _forcedColors: { _highlighted: { background: "Highlight", color: "HighlightText", forcedColorAdjust: "none" } },
-    },
-    itemIcon: { ...iconSlot(dimension.x5), marginBlock: "2px", color: color.fg.onGlassMuted, "[data-disabled] > &": { color: "inherit" } },
-    itemText: { display: "flex", flexDirection: "column", flex: "1 1 auto", minWidth: 0 },
-    itemLabel: { wordBreak: "keep-all", overflowWrap: "anywhere" },
-    itemDescription: {
-      ...text("t3"),
-      color: color.fg.onGlassMuted,
-      wordBreak: "keep-all",
-      overflowWrap: "anywhere",
-      "[data-disabled] &": { color: "inherit" },
-      _forcedColors: { color: "inherit" },
-    },
-    // Before the label, in a column of its own. Its room is always there, so that the text does not move when it comes.
-    indicator: { ...iconSlot(dimension.x4), marginBlock: "4px" },
-    empty: { padding: `${dimension.x2_5} ${dimension.x3_5}`, color: color.fg.onGlassMuted },
+    popup: { ...optionPane.popup, ...popOut.pane },
+    list: { ...popOut.content, ...optionPane.list },
+    ...optionRows,
   },
   variants: {
     variant: {

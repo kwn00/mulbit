@@ -1,0 +1,230 @@
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
+import { expect, it, vi } from "vitest";
+import { Combobox, ComboboxField, type ComboboxOption } from "../../src/components/combobox/index.ts";
+import { expectAccessible } from "./a11y.ts";
+
+const cities = [
+  { value: "seoul", label: "서울" },
+  { value: "seogwipo", label: "서귀포", description: "바다가 있어요" },
+  { value: "busan", label: "부산", keywords: ["Busan"] },
+  { value: "ulleung", label: "울릉도", disabled: true, group: "섬" },
+  { value: "jeju", label: "제주", group: "섬" },
+];
+const input = () => screen.getByRole<HTMLInputElement>("combobox");
+const shown = () => screen.queryAllByRole("option").map((option) => option.textContent);
+const marked = () => screen.queryAllByRole("option").find((option) => option.hasAttribute("data-highlighted"))?.textContent;
+const closed = () => waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+/** What the browser does while a syllable is being written: the text is there already, and more keys may change it. */
+const compose = (text: string) => fireEvent.input(input(), { target: { value: text }, isComposing: true, inputType: "insertCompositionText" });
+
+it("finds an option by what is typed and writes its label", async () => {
+  const change = vi.fn();
+  render(<ComboboxField label="도시" description="배송받을 곳" options={cities} placeholder="도시 검색" onValueChange={change} />);
+  expect(input()).toHaveAccessibleName("도시");
+  expect(input()).toHaveAccessibleDescription("배송받을 곳");
+  expect(input()).toHaveAttribute("placeholder", "도시 검색");
+  expect(screen.getByRole("button")).toHaveAccessibleName("목록 열기");
+  await expectAccessible();
+  await userEvent.click(input());
+  await screen.findByRole("listbox");
+  expect(shown()).toEqual(["서울", "서귀포바다가 있어요", "부산", "울릉도", "제주"]);
+  expect(screen.getByRole("group", { name: "섬" })).toBeInTheDocument();
+  await expectAccessible();
+  await userEvent.keyboard("bus");
+  expect(shown()).toEqual(["부산"]);
+  expect(marked()).toBe("부산");
+  await userEvent.keyboard("{Enter}");
+  expect(change).toHaveBeenCalledExactlyOnceWith("busan", expect.objectContaining({ reason: "item-press" }));
+  await closed();
+  expect(input()).toHaveValue("부산");
+  expect(input()).toHaveFocus();
+});
+
+it("searches while a Korean syllable is still being written", async () => {
+  const asked = vi.fn();
+  const heard = vi.fn();
+  render(<ComboboxField label="도시" options={cities} onQueryChange={asked} onCompositionStart={heard} />);
+  await userEvent.click(input());
+  await screen.findByRole("listbox");
+  fireEvent.compositionStart(input());
+  expect(heard).toHaveBeenCalledOnce();
+  compose("ㅅ");
+  expect(shown()).toEqual(["서울", "서귀포바다가 있어요", "부산"]);
+  compose("서");
+  expect(shown()).toEqual(["서울", "서귀포바다가 있어요"]);
+  expect(marked()).toBe("서울");
+  compose("석");
+  expect(shown()).toEqual(["서귀포바다가 있어요"]);
+  // This Enter only ends the syllable. It must neither choose nor send the form.
+  fireEvent.keyDown(input(), { key: "Enter", keyCode: 229, which: 229, isComposing: true });
+  expect(screen.getByRole("listbox")).toBeInTheDocument();
+  fireEvent.compositionEnd(input(), { data: "석" });
+  expect(asked.mock.calls).toEqual([["ㅅ"], ["서"], ["석"]]);
+  fireEvent.keyDown(input(), { key: "Enter" });
+  await closed();
+  expect(input()).toHaveValue("서귀포");
+  await waitFor(() => expect(asked).toHaveBeenLastCalledWith(""));
+});
+
+it("says that nothing was found, and goes back to what was chosen", async () => {
+  render(<ComboboxField label="도시" options={cities} defaultValue="jeju" />);
+  expect(input()).toHaveValue("제주");
+  await userEvent.click(input());
+  await screen.findByRole("listbox");
+  // What is chosen is no search: all the others can be seen as well.
+  expect(shown()).toHaveLength(5);
+  expect(screen.getByRole("option", { name: "제주" })).toHaveAttribute("aria-selected", "true");
+  await userEvent.keyboard("도");
+  expect(shown()).toEqual([]);
+  expect(screen.getAllByRole("status").map((each) => each.textContent).join("")).toBe("결과가 없어요");
+  await expectAccessible();
+  await userEvent.keyboard("{Escape}");
+  await closed();
+  await userEvent.tab();
+  expect(input()).toHaveValue("제주");
+});
+
+it("passes over what is disabled, and can be emptied", async () => {
+  const change = vi.fn();
+  render(<ComboboxField label="도시" options={cities} defaultValue="busan" clearable onValueChange={change} />);
+  await userEvent.click(screen.getByRole("button", { name: "지우기" }));
+  expect(change).toHaveBeenLastCalledWith("", expect.anything());
+  expect(input()).toHaveValue("");
+  expect(screen.queryByRole("button", { name: "지우기" })).not.toBeInTheDocument();
+  await userEvent.type(input(), "울릉");
+  await userEvent.click(await screen.findByRole("option", { name: "울릉도" }));
+  expect(change).toHaveBeenCalledTimes(1);
+});
+
+it("keeps to its value when it is controlled", async () => {
+  function Refuses() {
+    const [value] = useState("seoul");
+    return <ComboboxField label="도시" options={cities} value={value} />;
+  }
+  render(<Refuses />);
+  await userEvent.click(input());
+  await userEvent.click(await screen.findByRole("option", { name: "제주" }));
+  await closed();
+  await userEvent.tab();
+  expect(input()).toHaveValue("서울");
+});
+
+it("takes several, each with a button to take it out again", async () => {
+  const change = vi.fn();
+  render(<ComboboxField label="도시" multiple options={cities} defaultValue={["jeju"]} placeholder="도시 검색" onValueChange={change} />);
+  await expectAccessible();
+  expect(input()).not.toHaveAttribute("placeholder");
+  await userEvent.type(input(), "ㅂㅅ{Enter}");
+  expect(change).toHaveBeenLastCalledWith(["jeju", "busan"], expect.anything());
+  // Ready for the next search.
+  expect(input()).toHaveValue("");
+  await closed();
+  await userEvent.click(input());
+  await userEvent.click(await screen.findByRole("option", { name: "서울" }));
+  await userEvent.click(screen.getByRole("option", { name: "서울" }));
+  expect(change.mock.calls.slice(1).map(([values]) => values)).toEqual([["jeju", "busan", "seoul"], ["jeju", "busan"]]);
+  // Who looks through the list may want more of it.
+  expect(screen.getByRole("listbox")).toBeInTheDocument();
+  await userEvent.keyboard("{Escape}");
+  await closed();
+  await userEvent.click(screen.getByRole("button", { name: "제주 지우기" }));
+  expect(change).toHaveBeenLastCalledWith(["busan"], expect.anything());
+  await userEvent.type(input(), "{Backspace}");
+  expect(change).toHaveBeenLastCalledWith([], expect.anything());
+  expect(input()).toHaveAttribute("placeholder", "도시 검색");
+});
+
+it("is part of a form and goes back to its first value", async () => {
+  render(
+    <form data-testid="form">
+      <ComboboxField label="도시" name="city" options={cities} defaultValue="jeju" />
+      <ComboboxField label="여러 도시" name="cities" multiple options={cities} defaultValue={["seoul", "busan"]} />
+    </form>,
+  );
+  const form = screen.getByTestId<HTMLFormElement>("form");
+  const sent = () => [...new FormData(form)].map(([name, value]) => `${name}=${value}`);
+  expect(sent()).toEqual(["city=jeju", "cities=seoul", "cities=busan"]);
+  const [one, many] = screen.getAllByRole("combobox") as [HTMLInputElement, HTMLInputElement];
+  await userEvent.clear(one);
+  await userEvent.type(one, "부산{Enter}");
+  await userEvent.type(many, "{Backspace}{Escape}");
+  expect(sent()).toEqual(["city=busan", "cities=seoul"]);
+  await closed();
+  form.reset();
+  await waitFor(() => expect(sent()).toEqual(["city=jeju", "cities=seoul", "cities=busan"]));
+  expect(one).toHaveValue("제주");
+});
+
+it("can belong to a form somewhere else on the page", async () => {
+  render(
+    <>
+      <form id="order" data-testid="form" />
+      <ComboboxField label="도시" name="city" form="order" options={cities} defaultValue="jeju" />
+    </>,
+  );
+  const form = screen.getByTestId<HTMLFormElement>("form");
+  expect(new FormData(form).get("city")).toBe("jeju");
+  await userEvent.clear(input());
+  expect(new FormData(form).get("city")).toBe("");
+  form.reset();
+  await waitFor(() => expect(new FormData(form).get("city")).toBe("jeju"));
+});
+
+it("shows an error, and cannot be changed when it is read-only", async () => {
+  render(<ComboboxField label="도시" options={cities} multiple defaultValue={["jeju"]} readOnly errorMessage="도시를 골라주세요" required />);
+  expect(input()).toBeInvalid();
+  expect(input()).toHaveAccessibleDescription("도시를 골라주세요");
+  await userEvent.click(input());
+  await userEvent.click(await screen.findByRole("option", { name: "서울" }));
+  expect(screen.queryByRole("button", { name: "서울 지우기" })).not.toBeInTheDocument();
+  await expectAccessible();
+});
+
+it("leaves the search to a server, and still knows what was chosen", async () => {
+  const asked = vi.fn();
+  const props = { label: "도시", filter: null, onQueryChange: asked, multiple: true, defaultValue: ["seoul"] } as const;
+  const { rerender } = render(<ComboboxField {...props} options={cities.slice(0, 1)} />);
+  await userEvent.type(input(), "바다");
+  expect(asked.mock.calls).toEqual([["바"], ["바다"]]);
+  rerender(<ComboboxField {...props} options={[]} loading />);
+  expect(screen.getAllByRole("status").map((each) => each.textContent).join("")).toBe("불러오는 중");
+  rerender(<ComboboxField {...props} options={cities.slice(1, 2)} />);
+  // Its name has nothing of what was typed. The server will know why.
+  expect(shown()).toEqual(["서귀포바다가 있어요"]);
+  // While the list is open, only the list and the input are there for a screen reader.
+  expect(screen.getByRole("button", { name: "서울 지우기", hidden: true })).toBeInTheDocument();
+});
+
+it("can be put together from its parts", async () => {
+  interface Airport extends ComboboxOption {
+    city: string;
+  }
+  const airports: Airport[] = [
+    { value: "ICN", label: "인천국제공항", city: "서울" },
+    { value: "PUS", label: "김해국제공항", city: "부산" },
+  ];
+  render(
+    <Combobox.Root items={airports} filter={({ city }, query) => city.startsWith(query)}>
+      <Combobox.Input aria-label="공항" className="mine" classNames={{ input: "inner" }} data-testid="input" />
+      <Combobox.Content<Airport> empty="그런 공항은 없어요">
+        {({ value, label, city }) => (
+          <Combobox.Item key={value} value={value} description={city}>
+            {label}
+          </Combobox.Item>
+        )}
+      </Combobox.Content>
+    </Combobox.Root>,
+  );
+  expect(input()).toBe(screen.getByTestId("input"));
+  expect(input()).toHaveClass("inner");
+  expect(input().closest(".mine")).toHaveClass("mulbit-combobox__root");
+  await userEvent.click(screen.getByRole("button", { name: "목록 열기" }));
+  const list = await screen.findByRole("listbox");
+  expect(within(list).getAllByRole("option")).toHaveLength(2);
+  await userEvent.type(input(), "부산");
+  expect(shown()).toEqual(["김해국제공항부산"]);
+  await userEvent.type(input(), "항");
+  expect(screen.getByText("그런 공항은 없어요")).toBeInTheDocument();
+});
