@@ -1,3 +1,5 @@
+import { childrenOf } from "../../utils/children.ts";
+
 /** Over how many pixels of scrolling the edge comes. */
 const RANGE = 24;
 
@@ -37,7 +39,7 @@ export function watchScroll(node: HTMLElement, side: "top" | "bottom", scroller?
     const box = new ResizeObserver(look);
     sizes = box;
     box.observe(from);
-    for (const child of from.children) box.observe(child);
+    for (const child of childrenOf(from)) box.observe(child);
     children = new MutationObserver((records) => {
       for (const record of records) for (const added of record.addedNodes) if (added instanceof Element) box.observe(added);
       look();

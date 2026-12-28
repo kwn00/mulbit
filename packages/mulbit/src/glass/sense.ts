@@ -1,4 +1,5 @@
 import { cellAt, type Copy, copyOf, copyOfImage, copyOfUrl, gradientAt, measure, type Picture, type Shade, shadeOf, split } from "./paint.ts";
+import { childrenOf } from "../utils/children.ts";
 
 /**
  * A page cannot read its own pixels. This works out what lies behind an element from the document instead:
@@ -238,7 +239,7 @@ function ghostsIn(node: Element): Surface["ghosts"] {
   if (!node.childElementCount || node.childElementCount > MANY) return;
   let ghosts: Ghost[] | undefined;
   let before = true;
-  for (const child of node.children) {
+  for (const child of childrenOf(node)) {
     if (child.classList.contains("mulbit-glass") || child.hasAttribute("data-mulbit-lenses")) continue;
     const style = getComputedStyle(child);
     if (style.pointerEvents !== "none" && !child.hasAttribute("inert")) {

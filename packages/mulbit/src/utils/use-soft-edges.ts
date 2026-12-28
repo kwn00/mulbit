@@ -1,6 +1,7 @@
 "use client";
 
 import { type RefCallback, useCallback, useRef } from "react";
+import { childrenOf } from "./children.ts";
 
 /** Over how many pixels the content dissolves. */
 const EDGE = 24;
@@ -42,7 +43,7 @@ export function useSoftEdges(): RefCallback<HTMLElement> {
     node.addEventListener("scroll", scrolled, { passive: true });
     const sizes = new ResizeObserver(measure);
     sizes.observe(node);
-    for (const child of node.children) sizes.observe(child);
+    for (const child of childrenOf(node)) sizes.observe(child);
     const children = new MutationObserver((records) => {
       for (const record of records) for (const added of record.addedNodes) if (added instanceof Element) sizes.observe(added);
       measure();

@@ -316,3 +316,12 @@ describe("looking again", () => {
     expect(calls()).toBe(0);
   });
 });
+
+it("looks through a form with a field that is named as what holds its children", () => {
+  const form = put(document.body, "background: rgb(0, 0, 0)", box(0, 0, 400, 200), {}, "form") as HTMLFormElement;
+  const field = put(form, "", box(300, 150, 40, 20), { name: "children" }, "input");
+  // So it is in browsers. jsdom may not know of it.
+  if (form.children !== (field as unknown)) Object.defineProperty(form, "children", { value: field });
+  const pane = put(document.body, "", box(20, 20, 60, 40), { class: "mulbit-glass" });
+  expect(ground(pane)!.brightness).toBeLessThan(0.1);
+});
