@@ -10,7 +10,9 @@
  *   - `styles.unlayered.css` makes the same of it as `styles.css`
  * on adaptive, that glass turns dark over dark content and back, also without a lens, on behind, that it sees grounds
  * that are hard to see, what comes behind it and what it comes to, and looks at nothing else, on sidebar and
- * bottom-navigation-phone, that the bars leave room for each other, for the keyboard and for what can be read on them,
+ * bottom-navigation-phone, that the bars leave room for each other, for the keyboard and for what can be read on them, on
+ * snackbar, that the
+ * distances in the docs keep it clear of a button,
  * and, on glass-surface, that the lens is there, bends what is behind it, and goes when it is switched off. There and
  * on glass-group, that a pane which the window cuts off looks like the rest of it, on a screen with a device ratio of 2.
  * On slider, that a finger which scrolls the page over it changes nothing, and on bottom-sheet, that the sheet stays
@@ -667,6 +669,30 @@ async function checkDock() {
   await page.close();
 }
 
+/** The distances that the docs give for a snackbar over a floating button: 8px or more between them, on any phone and with large letters. */
+async function checkAboveButton() {
+  const read = (name) => readFileSync(path.join(import.meta.dirname, "../../../../docs/content/components", `${name}.mdx`), "utf8");
+  const places = [...read("floating-action-button").matchAll(/bottom: "(calc\([^"]+)"/g)].map(([, place]) => place);
+  const [, overDock, offset] = /독 위에 둔 버튼이라면 ([\d.]+rem) \*\/\s*--above-button: ([\d.]+rem)/.exec(read("snackbar")) ?? [];
+  if (places.length !== 2 || !overDock) return report("snackbar: the docs do not say where the button is and how far above it a snackbar has to be");
+  for (const [button, away] of [[places[0], offset], [places[1], overDock]]) {
+    const page = await open("snackbar", { show: "one", button, offset: away }, { width: 390, height: 700 });
+    const screen = await page.context().newCDPSession(page);
+    for (const bottom of [0, 34]) {
+      await screen.send("Emulation.setSafeAreaInsetsOverride", { insets: { bottom } });
+      for (const letters of [100, 200]) {
+        const gap = await page.evaluate(async (letters) => {
+          document.documentElement.style.fontSize = `${letters}%`;
+          await new Promise((done) => setTimeout(done, 500));
+          return document.querySelector("[class*=floating-action-button__root]").getBoundingClientRect().top - document.querySelector("[class*=snackbar__content]").getBoundingClientRect().bottom;
+        }, letters);
+        if (gap < 7.5) report(`snackbar: ${away} over a button at ${button} leaves ${gap}px between them, with ${bottom}px below and letters of ${letters}%`);
+      }
+    }
+    await page.close();
+  }
+}
+
 /** A lamp in a picture of the night, right under the chosen item: its small label has 4.5:1 there. */
 async function checkLamp(tone) {
   const page = await open("bottom-navigation-phone", { theme: "dark", tone, trailing: "none", accessory: "none", value: "library" }, { width: 390, height: 700 });
@@ -726,6 +752,7 @@ try {
   }
   if (scenes.includes("sidebar")) await checkSidebar();
   if (scenes.includes("bottom-navigation-phone")) await Promise.all([checkDock(), checkLamp("brand"), checkLamp("neutral")]);
+  if (scenes.includes("snackbar")) await checkAboveButton();
   if (scenes.includes("adaptive")) await Promise.all([checkAdaptation("on"), checkAdaptation("off")]);
 } finally {
   await browser.close();

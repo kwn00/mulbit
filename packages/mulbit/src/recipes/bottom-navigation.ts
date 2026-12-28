@@ -63,7 +63,7 @@ const inked = (label: string, icon = label): StyleObject => ({ color: label, "--
 const chosen = inked("var(--mulbit-dock-label)", "var(--mulbit-dock-accent)");
 
 /** On a page that has a dock, and shows it. The server cannot know that it does not, so there it does. Whatever a page says itself wins. */
-const PAGE = (part = "") => `:root:has(:where(&:not([data-gone])${part}))`;
+const PAGE = (part = "") => `:where(:root:has(&:not([data-gone])${part}))`;
 const taken = (space: string): StyleObject => ({ "--mulbit-dock-space": `calc(${space} + ${EDGE} - ${dimension.dockGap} + ${BETWEEN})` });
 
 /** The round glass at the end of the dock, and the search while it is closed. */

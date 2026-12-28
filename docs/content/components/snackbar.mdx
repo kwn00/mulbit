@@ -78,7 +78,7 @@ snackbar("링크를 복사했어요");
 <SnackbarRegion offset={56} />
 ```
 
-[Floating Action Button](#floating-action-button)은 저절로 피하지 않습니다. 버튼을 어디에 둘지는 화면이 정하기 때문입니다. 휴대폰에서 오른쪽 아래에 버튼이 있으면 그 위에 겹쳐 버튼을 누르기 어려워집니다. 그런 화면에서는 버튼의 높이 56px과 간격 8px만큼 더 띄우세요. `rem`으로 적으면 글자를 키워 쓰는 사용자에게도 겹치지 않습니다.
+[Floating Action Button](#floating-action-button)은 저절로 피하지 않습니다. 버튼을 어디에 둘지는 화면이 정하기 때문입니다. 휴대폰에서 오른쪽 아래에 버튼이 있으면 그 위에 겹쳐 버튼을 누르기 어려워집니다. 그런 화면에서는 알림을 버튼 위까지 더 띄우세요. `offset`은 알림이 이미 비워 둔 12px이나 안전 영역에 더해집니다.
 
 ```tsx
 <SnackbarRegion offset="var(--above-button, 0px)" />
@@ -88,10 +88,13 @@ snackbar("링크를 복사했어요");
 /* 버튼이 있는 화면에서, 폭이 좁아 둘이 겹칠 때만 */
 @media (max-width: 767px) {
   :root:has(.write-button) {
-    --above-button: 4rem;
+    /* 독 위에 둔 버튼이라면 4rem */
+    --above-button: 5.25rem;
   }
 }
 ```
+
+`5.25rem`은 버튼을 [`calc(20px + env(safe-area-inset-bottom))`](#floating-action-button--usage)에 두었을 때의 값입니다. 버튼의 높이 56px과 그 아래 20px, 사이의 틈 8px을 더했습니다. 홈 인디케이터가 있는 기기에서 8px, 없는 기기에서 20px 떨어집니다. [독 위에 둔 버튼](#floating-action-button--position)은 알림과 같은 높이에서 시작하므로 `4rem`이면 8px 떨어집니다. `rem`으로 적으면 글자를 키워 버튼이 높아져도 겹치지 않습니다.
 
 위쪽에 띄우려면 `placement="top"`을 지정합니다. 이때 `offset`은 위쪽 가장자리에서 재고, Bottom Navigation의 자리는 더하지 않습니다.
 
