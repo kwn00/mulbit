@@ -1,9 +1,10 @@
 "use client";
 
-import { type RefCallback, useCallback, useRef } from "react";
+import { type RefCallback, useCallback } from "react";
 import { attachDropLens, type Axis, type DropBody, LIFTED, paintDrop } from "./drop-body.ts";
 import { attachGrip, layoutOf, whenAgreed } from "./grip.ts";
 import { createDrop, type DropFrame } from "./liquid-drop.ts";
+import { useAttached } from "./refs.ts";
 
 const CHOICE = ["data-checked", "data-active", "aria-current", "aria-selected"];
 /** How much smaller the row is seen in the lens, on each side, when it is drawn anew in there. */
@@ -55,12 +56,9 @@ function placeOf(part: HTMLElement, container: HTMLElement): Place {
  * `data-held` is there while the mark is held down, and `data-under` is on the item that is under the lens.
  */
 export function useTravellingMark({ chosen, items, axis = "x", reveal = false }: TravellingMarkOptions): RefCallback<HTMLElement> {
-  const off = useRef<() => void>(undefined);
-  return useCallback(
-    (container: HTMLElement | null) => {
-      off.current?.();
-      off.current = undefined;
-      if (!container || typeof ResizeObserver === "undefined") return;
+  const attach = useCallback(
+    (container: HTMLElement) => {
+      if (typeof ResizeObserver === "undefined") return;
       const host = container.closest<HTMLElement>(`[${ROOM}]`) ?? container;
       const lens = host.querySelector<HTMLElement>(`[${LENS}]`);
       const column = axis === "y";
@@ -279,7 +277,7 @@ export function useTravellingMark({ chosen, items, axis = "x", reveal = false }:
           }, along)
         : undefined;
 
-      off.current = () => {
+      return () => {
         ungrip?.();
         waiting?.();
         unlens();
@@ -294,4 +292,5 @@ export function useTravellingMark({ chosen, items, axis = "x", reveal = false }:
     },
     [chosen, items, axis, reveal],
   );
+  return useAttached(attach);
 }

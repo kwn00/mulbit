@@ -1,10 +1,11 @@
 "use client";
 
-import { type RefCallback, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type RefCallback, useCallback, useEffect, useMemo, useState } from "react";
 import { boxAtRest } from "../glass/at-rest.ts";
 import { later } from "../glass/later.ts";
 import { isGlass, MOVING, number, openerOf, px } from "./opener.ts";
 import type { PopOutOptions } from "./pop-out.ts";
+import { useAttached } from "./refs.ts";
 
 /** Nobody needs it before something is opened. */
 const withPopOut = /* @__PURE__ */ later(() => import("./pop-out.ts"));
@@ -48,19 +49,16 @@ function steadyBox(opener: Element): () => DOMRect {
  */
 export function useAnchor(): { anchor: { contextElement: Element; getBoundingClientRect: () => DOMRect } | undefined; anchorRef: RefCallback<HTMLElement> } {
   const [opener, setOpener] = useState<HTMLElement>();
-  const off = useRef<() => void>(undefined);
-  const anchorRef = useCallback((popup: HTMLElement | null) => {
-    off.current?.();
-    off.current = undefined;
-    if (!popup) return;
+  const attach = useCallback((popup: HTMLElement) => {
     const look = () => setOpener(openerOf(popup));
     look();
     if (typeof MutationObserver === "undefined") return;
     // It says that it has opened it in the same moment, or a moment later. And another one can take it over.
     const turns = new MutationObserver(look);
     turns.observe(popup.getRootNode(), { subtree: true, attributes: true, attributeFilter: ["aria-controls"] });
-    off.current = () => turns.disconnect();
+    return () => turns.disconnect();
   }, []);
+  const anchorRef = useAttached(attach);
   const anchor = useMemo(() => opener && { contextElement: opener, getBoundingClientRect: steadyBox(opener) }, [opener]);
   return { anchor, anchorRef };
 }
@@ -110,26 +108,12 @@ function attachAnchor(pane: HTMLElement): () => void {
  * no room below. The recipe reads `--mulbit-anchored-x` and `-y` while `data-anchored` is there.
  */
 export function useAnchored(on: boolean): RefCallback<HTMLElement> {
-  const off = useRef<() => void>(undefined);
-  return useCallback(
-    (pane: HTMLElement | null) => {
-      off.current?.();
-      off.current = pane && on ? attachAnchor(pane) : undefined;
-    },
-    [on],
-  );
+  return useAttached(useCallback((pane: HTMLElement) => (on ? attachAnchor(pane) : undefined), [on]));
 }
 
 /** `attachPopOut` as a ref for the popup. The first child of the popup is what comes into focus in it. */
 export function usePopOut({ far = false }: PopOutOptions = {}): RefCallback<HTMLElement> {
-  const off = useRef<() => void>(undefined);
   // The popup is drawn when it opens, and this long before.
   useEffect(() => void withPopOut.load(), []);
-  return useCallback(
-    (pane: HTMLElement | null) => {
-      off.current?.();
-      off.current = pane ? withPopOut(({ attachPopOut }) => attachPopOut(pane, { far })) : undefined;
-    },
-    [far],
-  );
+  return useAttached(useCallback((pane: HTMLElement) => withPopOut(({ attachPopOut }) => attachPopOut(pane, { far })), [far]));
 }

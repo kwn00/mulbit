@@ -3,6 +3,7 @@
 import { type RefCallback, useCallback, useRef } from "react";
 import { materialLenses } from "../generated/materials.ts";
 import { glass, type GlassVariants } from "../generated/recipes/glass.ts";
+import { useAttached } from "../utils/refs.ts";
 import { attachPane, type LensOptions } from "./attach.ts";
 import { withLife } from "./later.ts";
 import type { Clearable } from "./tones.ts";
@@ -39,18 +40,6 @@ export interface GlassPane {
 }
 
 /**
- * The glass that an element wears. React takes a ref off and puts it back at once whenever a function that calls it is
- * another one, as with every render in which the element in `render` has an inline ref. Then the glass is only loose
- * for that moment, and comes off if the element does not come back.
- */
-interface Worn {
-  node: HTMLElement;
-  by: unknown;
-  loose: boolean;
-  end(): void;
-}
-
-/**
  * Makes an element a pane of glass: `<div className={pane.className} ref={pane.ref}>`.
  * The class names alone give frosted glass, on the server too. The ref adds the lens in the browser.
  */
@@ -60,22 +49,13 @@ export function useGlass(options: UseGlassOptions = {}): GlassPane {
   const interactive = variants.interactive ?? false;
   // Thick glass is for what is large or comes and goes, and keeps its theme. Flat, it is a small mark on a picture.
   const flip = material !== "thick" || variants.elevation === "flat";
-  const worn = useRef<Worn>(undefined);
   const shown = useRef<{ node: HTMLElement; by: unknown }>(undefined);
-  const ref = useCallback(
-    function put(node: HTMLElement | null) {
-      const was = worn.current;
-      if (was && !node) {
-        was.loose = true;
-        queueMicrotask(() => was.loose && was.end());
-        return;
-      }
-      if (was?.by === put && was.node === node) return void (was.loose = false);
-      was?.end();
-      if (!node || disabled) return;
-      // Made of something else it is still the pane that came out of nothing before. (Strict mode puts it there twice.)
+  const attach = useCallback(
+    function put(node: HTMLElement) {
+      if (disabled) return;
+      // Made of something else it is still the pane that came out of nothing before.
       const isNew = shown.current?.node !== node || shown.current.by === put;
-      if (isNew) shown.current = { node, by: put };
+      shown.current = { node, by: put };
       const undo = [
         attachPane(node, { ...optics(material), refraction, materialize: materialize && isNew, tone: isClearable(material) ? material : undefined }),
         withLife(({ attachAdaptation, attachTouch, watchWindow }, seen) => {
@@ -87,19 +67,9 @@ export function useGlass(options: UseGlassOptions = {}): GlassPane {
           return () => ends.forEach((end) => end && end());
         }),
       ];
-      const now: Worn = {
-        node,
-        by: put,
-        loose: false,
-        end() {
-          now.loose = false;
-          if (worn.current === now) worn.current = undefined;
-          undo.forEach((each) => each());
-        },
-      };
-      worn.current = now;
+      return () => undo.forEach((each) => each());
     },
     [material, flip, interactive, refraction, adaptive, materialize, disabled],
   );
-  return { className: disabled ? "" : glass(variants), ref };
+  return { className: disabled ? "" : glass(variants), ref: useAttached(attach) };
 }

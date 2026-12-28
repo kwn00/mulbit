@@ -1,6 +1,7 @@
 "use client";
 
-import { type RefCallback, useCallback, useRef } from "react";
+import { type RefCallback, useCallback } from "react";
+import { useAttached } from "./refs.ts";
 
 const FADE = 24;
 
@@ -9,11 +10,8 @@ const FADE = 24;
  * and `-right`. `data-overflowing` says that something does.
  */
 export function useOverflowFade(): RefCallback<HTMLElement> {
-  const off = useRef<() => void>(undefined);
-  return useCallback((row: HTMLElement | null) => {
-    off.current?.();
-    off.current = undefined;
-    if (!row || typeof ResizeObserver === "undefined") return;
+  const attach = useCallback((row: HTMLElement) => {
+    if (typeof ResizeObserver === "undefined") return;
     const itemsOf = () => (Array.from(row.children) as HTMLElement[]).filter((child) => !child.hasAttribute("aria-hidden"));
     const measure = () => {
       const { direction, paddingLeft, paddingRight } = getComputedStyle(row);
@@ -45,10 +43,11 @@ export function useOverflowFade(): RefCallback<HTMLElement> {
     changes.observe(row, { childList: true });
     row.addEventListener("scroll", measure, { passive: true });
     measure();
-    off.current = () => {
+    return () => {
       sizes.disconnect();
       changes.disconnect();
       row.removeEventListener("scroll", measure);
     };
   }, []);
+  return useAttached(attach);
 }

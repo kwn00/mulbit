@@ -45,3 +45,50 @@ export function useMergedRefs<T>(...refs: PossibleRef<T>[]): RefCallback<T> {
     given.current = next === null ? [] : latest.current.map((ref) => ({ ref, back: assign(ref, next) }));
   }, []);
 }
+
+/** What `attach` has done to an element. */
+interface Hold {
+  node: unknown;
+  attach: unknown;
+  /** The ref has just been taken off, maybe only for this moment. */
+  loose: boolean;
+  end(): void;
+}
+
+/**
+ * A ref that calls `attach` with the element, and what that returns once the element is gone, or once `attach` is
+ * another function. Between renders it has to stay the same one, as with `useCallback`.
+ *
+ * React takes a ref off and puts it back at once whenever a function that calls it is another one, as with every render
+ * in which the element in `render` has an inline ref. Then all stays as it is: a mark that travels goes on, and so does a
+ * drag. It ends a moment later if the element does not come back.
+ */
+export function useAttached<T>(attach: (node: T) => (() => void) | void): RefCallback<T> {
+  const held = useRef<Hold>(undefined);
+  return useCallback(
+    (node: T | null) => {
+      const was = held.current;
+      if (was && node === null) {
+        was.loose = true;
+        queueMicrotask(() => was.loose && was.end());
+        return;
+      }
+      if (was?.node === node && was?.attach === attach) return void (was.loose = false);
+      was?.end();
+      if (node === null) return;
+      const detach = attach(node);
+      const now: Hold = {
+        node,
+        attach,
+        loose: false,
+        end() {
+          now.loose = false;
+          if (held.current === now) held.current = undefined;
+          detach?.();
+        },
+      };
+      held.current = now;
+    },
+    [attach],
+  );
+}
