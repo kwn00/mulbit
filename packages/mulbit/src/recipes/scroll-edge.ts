@@ -55,7 +55,8 @@ export default defineSlotRecipe({
     },
     veil: {
       ...cover,
-      opacity: "max(var(--mulbit-scrolled, 0), var(--mulbit-edge-least, 0))",
+      // A bar on which nothing is written needs none of it before the page has scrolled, and says so with the last one.
+      opacity: "max(var(--mulbit-scrolled, 0), var(--mulbit-edge-least, 0) * var(--mulbit-edge-rest, 1))",
       transition: `--mulbit-edge-least ${duration.d8} ${easing.standard}`,
       "[data-over-bright] > &": { "--mulbit-edge-least": material.dissolve.overBright },
       // The band is there from the start over what is not like the page: a dark picture in the light theme, a bright one in the dark.
