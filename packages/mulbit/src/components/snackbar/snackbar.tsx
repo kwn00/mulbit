@@ -139,7 +139,7 @@ export interface SnackbarRegionProps
   /** How many can be seen at once. The oldest ones give way. @default 3 */
   max?: number | undefined;
   /**
-   * How much further from the edge, in px or as a CSS length: the height of a bar of your own that is there.
+   * How much further from the edge, in px or as a CSS length: the height of a bar or a button of your own that is there.
    * At the bottom it is over a fixed `BottomNavigation` without it. @default 0
    */
   offset?: number | string | undefined;
@@ -150,7 +150,7 @@ export interface SnackbarRegionProps
 }
 
 const Stack = forwardRef<HTMLDivElement, Omit<SnackbarRegionProps, "max" | "container">>(function Stack(
-  { placement = recipe.defaults.placement!, offset, className, style, ...props },
+  { placement = recipe.defaults.placement!, offset, className, style, onKeyDown, ...props },
   ref,
 ) {
   const labels = useLabels();
@@ -166,6 +166,15 @@ const Stack = forwardRef<HTMLDivElement, Omit<SnackbarRegionProps, "max" | "cont
       ref={useMergedRefs(region, ref)}
       className={cx(recipe({ placement }).region, className)}
       style={{ ...(away && { "--mulbit-snackbar-offset": away }), ...style } as CSSProperties}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        if (event.key !== "Escape" || !front) return;
+        // A dialog behind it listens to the page, and would close along with it.
+        event.stopPropagation();
+        event.preventDefault();
+        // F6 leads to the region, where the one in front shows the focus. That of a snackbar itself is closed by now.
+        if (event.target === event.currentTarget) manager.close(front.id);
+      }}
     >
       {toasts.map((toast) => (
         <Snackbar key={toast.id} toast={toast} front={toast === front} placement={placement} />
@@ -176,7 +185,7 @@ const Stack = forwardRef<HTMLDivElement, Omit<SnackbarRegionProps, "max" | "cont
 
 /**
  * Shows what `snackbar()` is told, over everything else. Put one near the root of the app. F6 moves the
- * focus to it and back.
+ * focus to it and back, and Escape closes the one in front.
  */
 export const SnackbarRegion = forwardRef<HTMLDivElement, SnackbarRegionProps>(function SnackbarRegion(
   { max = 3, container, ...props },

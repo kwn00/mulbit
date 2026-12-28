@@ -2,6 +2,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
+import { Dialog } from "../../src/components/dialog/index.ts";
 import { snackbar, SnackbarRegion } from "../../src/components/snackbar/index.ts";
 import { expectAccessible } from "./a11y.ts";
 
@@ -117,6 +118,33 @@ it("is reached with F6 and closed with Escape", async () => {
   await waitFor(() => expect(front).toHaveFocus());
   await userEvent.keyboard("{Escape}");
   await gone("둘");
+});
+
+it("closes with Escape before the dialog behind it does", async () => {
+  render(
+    <>
+      <Dialog.Root defaultOpen>
+        <Dialog.Content title="글쓰기">
+          <input aria-label="제목" />
+        </Dialog.Content>
+      </Dialog.Root>
+      <SnackbarRegion />
+    </>,
+  );
+  const field = await screen.findByRole("textbox");
+  await userEvent.click(field);
+  act(() => void snackbar("하나"));
+  act(() => void snackbar("둘"));
+  // On the region, where the one in front shows the focus, and then on the snackbar that is left.
+  await userEvent.keyboard("{F6}{Escape}");
+  await gone("둘");
+  await waitFor(() => expect(screen.getByRole("dialog", { name: "하나" })).toHaveFocus());
+  await userEvent.keyboard("{Escape}");
+  await gone("하나");
+  expect(screen.getByRole("dialog", { name: "글쓰기" })).toBeInTheDocument();
+  await waitFor(() => expect(field).toHaveFocus());
+  await userEvent.keyboard("{Escape}");
+  await gone("글쓰기");
 });
 
 it("shows what its action says under the same id", async () => {
