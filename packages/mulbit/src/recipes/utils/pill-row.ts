@@ -4,7 +4,7 @@ import { FOCUS_RING_TRANSITION, focusRing } from "./focus-ring.ts";
 import { magnified, onHighlight, raisedDrop, raisedFromPane, underLens, unmarked } from "./travelling-drop.ts";
 import { softSides } from "./overlay.ts";
 
-const { color, dimension, duration, easing, radius } = vars;
+const { color, dimension, duration, easing, material, radius } = vars;
 
 /**
  * Items beside each other in a bar, of which one is chosen. The bar stays where it is, and the list scrolls in it
@@ -61,6 +61,6 @@ export const pillRow = {
     ...underLens(color.fg.onGlass, color.fg.onGlassMuted),
     "&:active:not([data-active],[aria-current=page],[data-disabled])": { background: color.bg.onGlassWeak },
     _disabled: { color: color.fg.onGlassDisabled, cursor: "not-allowed", _forcedColors: { color: "GrayText" } },
-    [unmarked]: { _selected: { background: color.bg.onGlassWeak, _forcedColors: { background: "Highlight" } } },
+    [unmarked]: { _selected: { background: material.drop.markOnPane, _forcedColors: { background: "Highlight" } } },
   },
 } satisfies Record<string, StyleObject>;

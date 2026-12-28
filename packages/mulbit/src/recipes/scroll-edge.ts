@@ -22,6 +22,7 @@ const blur = (amount: string, from: number, to: number): StyleObject => ({
   mask: `linear-gradient(${TO}, transparent ${from}px, #000 ${to}px)`,
 });
 
+const BENEATH = "calc(var(--mulbit-sidebar-space, 0px) * -1)";
 const cover: StyleObject = { content: '""', position: "absolute", inset: 0 };
 const turn = `opacity ${duration.d8} ${easing.standard}`;
 const line = (stroke: string) => `0 var(--mulbit-edge-line) 0 ${stroke}`;
@@ -46,7 +47,15 @@ export default defineSlotRecipe({
   slots: ["root", "layer", "veil"],
   base: {
     // No opacity, mask or filter on the root: its layers would lose sight of the page.
-    root: { position: "absolute", insetInline: 0, zIndex: -1, pointerEvents: "none" },
+    root: {
+      position: "absolute",
+      insetInline: 0,
+      zIndex: -1,
+      pointerEvents: "none",
+      // On beneath the glass of the sidebar that the bar stands beside.
+      '[data-sidebar="start"] &[data-beside]': { insetInlineStart: BENEATH },
+      '[data-sidebar="end"] &[data-beside]': { insetInlineEnd: BENEATH },
+    },
     layer: {
       ...cover,
       opacity: "var(--mulbit-scrolled, 0)",
@@ -55,7 +64,8 @@ export default defineSlotRecipe({
     },
     veil: {
       ...cover,
-      opacity: "max(var(--mulbit-scrolled, 0), var(--mulbit-edge-least, 0))",
+      // A bar on which nothing is written needs none of it before the page has scrolled, and says so with the last one.
+      opacity: "max(var(--mulbit-scrolled, 0), var(--mulbit-edge-least, 0) * var(--mulbit-edge-rest, 1))",
       transition: `--mulbit-edge-least ${duration.d8} ${easing.standard}`,
       "[data-over-bright] > &": { "--mulbit-edge-least": material.dissolve.overBright },
       // The band is there from the start over what is not like the page: a dark picture in the light theme, a bright one in the dark.

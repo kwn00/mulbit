@@ -21,6 +21,18 @@ vi.mock("../../src/glass/ground.ts", async (original) => ({
 }));
 beforeEach(() => (tell = undefined));
 
+/** Who wants to know when an element has another size. */
+const looks = vi.hoisted(() => new Set<() => (() => void) | void>());
+vi.mock("../../src/glass/together.ts", async (original) => ({
+  ...(await original<object>()),
+  sizes: {
+    observe(_node: Element, look: () => (() => void) | void) {
+      looks.add(look);
+      return () => void looks.delete(look);
+    },
+  },
+}));
+
 const share = (edge: Element) => (edge as HTMLElement).style.getPropertyValue("--mulbit-scrolled");
 
 /** jsdom lays nothing out, so the scroller gets its sizes by hand. */
@@ -70,6 +82,40 @@ it("goes at the end of the page when it is at the bottom, and can be told what s
   expect(share(edge)).toBe("1");
   scroll(screen.getByTestId("list"), 600);
   expect(share(edge)).toBe("0");
+});
+
+it.each([
+  ["start", "ltr", 280, 700],
+  ["end", "ltr", 0, 420],
+  ["start", "rtl", 0, 420],
+] as const)("goes on under a sidebar at the %s in %s, and only from the bar that stands beside it", (side, dir, left, right) => {
+  let space = "280px";
+  const boxes: Record<string, [number, number]> = { page: [0, 700], bar: [left, right], other: [140, 560] };
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const [from, to] = boxes[this.id] ?? [0, 0];
+    return new DOMRect(from, 0, to - from, 60);
+  });
+  render(
+    <div id="page" data-sidebar={side} style={{ direction: dir }}>
+      {["bar", "other"].map((id) => (
+        <header key={id} id={id}>
+          <ScrollEdge data-testid={id} />
+        </header>
+      ))}
+    </div>,
+  );
+  const look = () => {
+    document.getElementById("page")!.style.setProperty("--mulbit-sidebar-space", space);
+    for (const each of looks) each()?.();
+  };
+  look();
+  expect(screen.getByTestId("bar")).toHaveAttribute("data-beside");
+  expect(screen.getByTestId("other")).not.toHaveAttribute("data-beside");
+  // Closed, it leaves the whole page to the bar.
+  [space, boxes.bar] = ["0px", [0, 700]];
+  look();
+  expect(screen.getByTestId("bar")).not.toHaveAttribute("data-beside");
+  vi.restoreAllMocks();
 });
 
 it("dims over dark content, once it is known", async () => {

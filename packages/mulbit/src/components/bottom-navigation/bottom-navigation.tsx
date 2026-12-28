@@ -20,6 +20,7 @@ import {
   type BottomNavigationSlot,
   type BottomNavigationVariants,
 } from "../../generated/recipes/bottom-navigation.ts";
+import { sizes } from "../../glass/together.ts";
 import { useGlass } from "../../glass/use-glass.ts";
 import { SearchIcon } from "../../icons.tsx";
 import { useLabels } from "../../labels.tsx";
@@ -110,6 +111,7 @@ function Accessory({ className, children }: { className: string; children: React
 /**
  * Three to five items, the roots of an app. Give it an `aria-label` that tells what it moves between.
  * The page needs room at its end: `padding-bottom: calc(12px + max(12px, env(safe-area-inset-bottom)) + var(--mulbit-dock-space, 0px))`.
+ * What scrolls in the page by itself needs that as its `scroll-padding-bottom` too, for the keyboard. The page has it.
  */
 export const BottomNavigationRoot = forwardRef<HTMLElement, BottomNavigationRootProps>(function BottomNavigationRoot(
   {
@@ -165,6 +167,24 @@ export const BottomNavigationRoot = forwardRef<HTMLElement, BottomNavigationRoot
     const stays = items.find((item) => item.matches("[aria-current=page]")) ?? items.find((item) => !item.matches("[data-disabled]")) ?? items[0];
     for (const item of items) item.toggleAttribute("data-stays", item === stays);
   }, [current, children]);
+
+  // One that the page does not show, as on a wide screen, takes nothing of the bottom of it. CSS cannot ask for that.
+  useIsoLayoutEffect(() => {
+    const node = root.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const tell = (gone: boolean) => void node.toggleAttribute("data-gone", gone);
+    const look = () => {
+      const gone = !node.offsetWidth;
+      return () => tell(gone);
+    };
+    look()();
+    const stop = sizes.observe(node, look);
+    return () => {
+      stop();
+      // React also hides what it means to show again later, such as behind a `Suspense`.
+      tell(true);
+    };
+  }, []);
 
   const context: Dock = {
     classes,

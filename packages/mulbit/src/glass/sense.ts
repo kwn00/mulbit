@@ -22,6 +22,8 @@ export interface Ground {
   text: number;
   /** One colour, or close to it, whatever is written on it. */
   even: boolean;
+  /** How far it is from grey, as far as colours in CSS say so. */
+  vivid: number;
   /** Something in it is still being loaded, so it will be another one soon. */
   pending: boolean;
   /** A video or a canvas: it changes without any event. */
@@ -379,6 +381,7 @@ class Column {
   /** How much light still gets through to what lies further down. */
   left = 1;
   light = 0;
+  vivid = 0;
   /** How much of what is seen here cannot be told. */
   blank = 0;
   pending = false;
@@ -407,6 +410,7 @@ class Column {
     if (!shade) return;
     const share = this.left * shade[1] * fade;
     this.light += share * (this.filter ? this.filter(shade[0]) : shade[0]);
+    this.vivid += share * (shade[2] ?? 0);
     this.left -= share;
   }
 
@@ -891,6 +895,7 @@ export function senseGround(node: Element, own: Element = node, hasty = false): 
     most,
     text: Math.min(1, text),
     even: known > 0 && most - least < 0.06,
+    vivid: known ? found.reduce((sum, column) => sum + column.vivid, 0) / known : 0,
     pending: found.some((column) => column.pending),
     moving: found.some((column) => column.moving),
   };

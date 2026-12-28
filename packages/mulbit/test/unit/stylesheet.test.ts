@@ -42,6 +42,12 @@ it("greys out words on glass in a way that is seen on any glass", () => {
   }
 });
 
+it("hides the marks that travel together with the page they are on", () => {
+  // `visible` is seen in what is hidden. Only the sidebar says so of itself, on its way out and without a script.
+  const own = [...css("styles.css").matchAll(/([^{}]*)\{[^{}]*visibility: visible[^{}]*\}/g)].filter(([, selector]) => !selector!.includes(".mulbit-sidebar__content"));
+  expect(own.map(([, selector]) => selector!.trim())).toEqual([]);
+});
+
 it("says of both directions how they scroll", () => {
   // The other one is `auto` too when it is left out, and Safari on a Mac draws a bar for it where there is nothing to scroll.
   for (const [block] of css("styles.css").matchAll(/\{[^{}]*overflow-[xy]: auto[^{}]*\}/g)) {

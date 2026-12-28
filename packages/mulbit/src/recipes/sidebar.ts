@@ -22,6 +22,9 @@ const LIFTED = "[data-mark][data-lifted] &[data-sidebar-item]";
 /** What is written under the lens is larger, and begins where it did. */
 const magnifiedLabel = merge(magnified, { transformOrigin: "left", _rtl: { transformOrigin: "right" } });
 
+/** The edge of a bar beside it goes on beneath its glass. */
+const OVER_BARS = `calc(${zIndex.bar} + 1)`;
+
 const BEYOND = `calc(${dimension.x8} * -1)`;
 
 const SPACE = "var(--mulbit-sidebar-space, 0px)";
@@ -95,7 +98,7 @@ export default defineSlotRecipe({
       "--mulbit-mark-fill": color.bg.onGlassSelected,
       _onGlass: { "--mulbit-mark-fill": color.bg.onGlassSelected },
       "[data-mark] > &": { visibility: "hidden" },
-      "[data-lifted] > &": { visibility: "visible" },
+      "[data-lifted] > &": { visibility: "inherit" },
     }),
     lens: heldLens,
     footer: { flexShrink: 0, padding: `${dimension.x1} ${INSET} ${INSET}`, display: "flex", flexDirection: "column" },
@@ -149,6 +152,8 @@ export default defineSlotRecipe({
       ...focusRing("inside"),
       display: "flex",
       alignItems: "center",
+      // An icon alone, in a sidebar that is only a rail. A label takes all the room there is.
+      justifyContent: "center",
       // It fills its line in a list, and keeps its height where it stands in the sidebar by itself.
       "li > &": { flex: "1 1 0" },
       flexShrink: 0,
@@ -247,7 +252,7 @@ export default defineSlotRecipe({
         },
         content: {
           position: "fixed",
-          zIndex: zIndex.bar,
+          zIndex: OVER_BARS,
           insetBlock: GAP,
           // From the server it comes for any width. Later on it is not there when the page is too narrow. To hide it
           // here then as well would take the focus away from what is in it.
@@ -258,7 +263,7 @@ export default defineSlotRecipe({
           },
         },
       },
-      absolute: { content: { position: "absolute", zIndex: zIndex.bar, insetBlock: GAP } },
+      absolute: { content: { position: "absolute", zIndex: OVER_BARS, insetBlock: GAP } },
     },
     tone: {
       brand: { item: { _selected: { color: color.fg.brandContrast, _forcedColors: onHighlight }, "&[data-under]": { color: color.fg.brandContrast, _forcedColors: { color: "HighlightText" } } } },

@@ -6,6 +6,19 @@ import { expect, it, vi } from "vitest";
 import { BottomNavigation } from "../../src/components/bottom-navigation/index.ts";
 import { expectAccessible } from "./a11y.ts";
 
+/** Who wants to know when an element has another size. */
+const looks = vi.hoisted(() => new Set<{ node: Element; look: () => (() => void) | void }>());
+vi.mock("../../src/glass/together.ts", async (original) => ({
+  ...(await original<object>()),
+  sizes: {
+    observe(node: Element, look: () => (() => void) | void) {
+      const each = { node, look };
+      looks.add(each);
+      return () => void looks.delete(each);
+    },
+  },
+}));
+
 const Example = (props: ComponentProps<typeof BottomNavigation.Root>) => (
   <BottomNavigation.Root aria-label="주요 화면" {...props}>
     <BottomNavigation.Item value="home" icon={<svg />} activeIcon={<svg data-testid="home-active" />}>
@@ -363,4 +376,20 @@ it("comes minimized from the server with nothing left to measure", () => {
   expect(stays).toHaveTextContent("대화");
   expect([...stays.parentElement!.children].indexOf(stays)).toBe(3);
   expect(stays.closest("[style]")).toBeNull();
+});
+
+it("takes nothing of the bottom of the screen while the page does not show it", () => {
+  let width = 0;
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(() => width);
+  const { unmount } = render(<Example />);
+  const dock = screen.getByRole("navigation");
+  expect(dock).toHaveAttribute("data-gone");
+  width = 390;
+  for (const { node, look } of looks) if (node === dock) look()?.();
+  expect(dock).not.toHaveAttribute("data-gone");
+  unmount();
+  expect(looks.size).toBe(0);
+  // The server cannot know, and leaves the room for it, so that nothing moves on a phone.
+  expect(renderToString(<Example />)).not.toContain("data-gone");
+  vi.restoreAllMocks();
 });

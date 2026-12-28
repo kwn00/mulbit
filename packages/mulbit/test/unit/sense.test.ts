@@ -57,7 +57,7 @@ afterEach(() => {
 describe("what CSS paints", () => {
   it("reads colours", () => {
     expect(shadeOf("rgb(255, 255, 255)")![0]).toBeCloseTo(1);
-    expect(shadeOf("rgba(0, 0, 0, 0.25)")).toEqual([0, 0.25]);
+    expect(shadeOf("rgba(0, 0, 0, 0.25)")).toEqual([0, 0.25, 0]);
     expect(shadeOf("transparent")![1]).toBe(0);
     expect(shadeOf("rgb(0, 255, 0)")![0]).toBeGreaterThan(shadeOf("rgb(0, 0, 255)")![0]);
   });
@@ -160,6 +160,21 @@ describe("senseGround", () => {
     expect(ground(pane)!.brightness).toBe(0);
     document.body.style.backgroundColor = "";
     expect(ground(pane)!.brightness).toBeCloseTo(1);
+  });
+
+  it("knows a page with a colour from a white or a grey one", () => {
+    const vivid = (css: string) => {
+      const page = put(document.body, css, box(0, 0, 500, 500));
+      const pane = put(document.body, "", PANE);
+      const { vivid } = ground(pane)!;
+      page.remove();
+      pane.remove();
+      return vivid;
+    };
+    expect(vivid("background-color: rgb(255, 255, 255)")).toBe(0);
+    expect(vivid("background-color: rgb(120, 120, 120)")).toBe(0);
+    expect(vivid("background-color: rgb(181, 232, 238)")).toBeCloseTo(0.22);
+    expect(vivid("background-image: linear-gradient(rgb(255, 255, 255), rgb(255, 155, 255))")).toBeCloseTo(0.1, 1);
   });
 
   it("leaves out what is in it, other glass and what lies over it", () => {

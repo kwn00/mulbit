@@ -38,7 +38,8 @@ const ring = (left: string, right: string, inset: string, width: string, blur: s
   filter: `blur(${blur})`,
 });
 
-export const LIFTED_LENS: StyleObject = { visibility: "visible", backdropFilter: "var(--mulbit-glass-lens)" };
+/** Seen, unless what it is in is hidden. */
+export const LIFTED_LENS: StyleObject = { visibility: "inherit", backdropFilter: "var(--mulbit-glass-lens)" };
 
 /** What is seen in the rim: colours split at the four corners, or only its thickness. */
 const RIMS = {

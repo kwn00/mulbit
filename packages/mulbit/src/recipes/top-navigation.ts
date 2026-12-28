@@ -116,6 +116,8 @@ export default defineSlotRecipe({
         title: text("t5", "bold"),
       },
     },
+    /** Only buttons, which have glass of their own to be read on. What lies under them at first is left as it is. */
+    bare: { true: { root: { "--mulbit-edge-rest": 0 } } },
   },
   defaultVariants: { position: "sticky", align: "center" },
 });

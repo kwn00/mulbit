@@ -119,6 +119,12 @@ it.each(WAYS)("%s, %s: the chosen segment of a row on thick glass is readable", 
   expect(least(read("color.fg.on-glass", theme).rgb, (page) => over(read("material.drop.mark-on-glass", theme), row(page)))).toBeGreaterThanOrEqual(4.5);
 });
 
+it.each(WAYS)("%s, %s: the chosen item of a bar is readable on its mark, whatever lies under the bar", (path, theme) => {
+  for (const mark of ["material.drop.mark-on-pane", "color.bg.on-glass-selected"]) {
+    expect(least(read("color.fg.on-glass", theme).rgb, (page) => over(read(mark, theme), PATHS[path]("regular", theme, page)))).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
 const FLAT = ["color.bg.on-glass-weak", "color.bg.on-glass-weak-pressed", "color.bg.on-glass-raised"];
 it.each(WAYS.flatMap((way) => FLAT.map((fill) => [...way, fill] as const)))("%s, %s: text on %s stays readable on thick glass, and large text on regular glass", (path, theme, fill) => {
   for (const [material, needed] of [["regular", 3], ["thick", 4.5]] as const) {

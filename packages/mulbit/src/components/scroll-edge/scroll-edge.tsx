@@ -7,6 +7,7 @@ import { wantsPlain } from "../../glass/support.ts";
 import { cx } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { watchScroll } from "./watch-scroll.ts";
+import { watchSidebar } from "./watch-sidebar.ts";
 
 export interface ScrollEdgeProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
   /** The edge of the screen that the bar is at. @default "top" */
@@ -40,6 +41,7 @@ export const ScrollEdge = forwardRef<HTMLDivElement, ScrollEdgeProps>(function S
   const own = useRef<HTMLDivElement>(null);
   const classes = scrollEdge({ side, variant });
   useEffect(() => (own.current ? watchScroll(own.current, side, scroller?.current) : undefined), [side, scroller]);
+  useEffect(() => (own.current ? watchSidebar(own.current) : undefined), []);
   useEffect(() => {
     const node = own.current;
     // What is in the bar does not count, and neither does what we lay under it.

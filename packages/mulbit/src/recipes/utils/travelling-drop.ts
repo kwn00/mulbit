@@ -21,7 +21,8 @@ export const travellingDrop: StyleObject = {
   borderRadius: radius.full,
   pointerEvents: "none",
   visibility: "hidden",
-  "[data-mark] > &": { visibility: "visible" },
+  // As what it is in: `visible` would show it on a page that is hidden around it.
+  "[data-mark] > &": { visibility: "inherit" },
 };
 
 /** The mark as something raised from its row. As it is lifted it fades, and the lens above the row takes its place. */
@@ -37,10 +38,13 @@ export const raisedDrop: StyleObject = {
   _forcedColors: { background: "Highlight", "[data-disabled] > &": { background: "none", outline: "1px solid GrayText" } },
 };
 
-/** For a mark on a pane of glass. The pane is bright already, so the mark is a shade darker, and flat. */
+/**
+ * For a mark on a pane of glass. The pane is bright already, so the mark is a shade of grey in it, and flat. What is
+ * written there can be read on that grey as well as on the glass, so it can be read on any mixture of the two.
+ */
 export const raisedFromPane: StyleObject = {
-  "--mulbit-mark-fill": color.bg.onGlassWeak,
-  _onGlass: { "--mulbit-mark-fill": color.bg.onGlassWeak },
+  "--mulbit-mark-fill": drop.markOnPane,
+  _onGlass: { "--mulbit-mark-fill": drop.markOnPane },
   boxShadow: shadow.none,
   "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": { "--mulbit-mark-fill": color.bg.onGlassWeakPressed },
   [`${PLAIN_SETTING} &`]: { "--mulbit-mark-fill": color.bg.onGlassWeakPressed },
@@ -49,10 +53,11 @@ export const raisedFromPane: StyleObject = {
 /** The label on the mark when the reader has colours of their own. The colour of a pointer over it must not take its place. */
 export const onHighlight: StyleObject = { color: "HighlightText", forcedColorAdjust: "none", _hover: { color: "HighlightText" } };
 
+const inked = (look: string | StyleObject): StyleObject => (typeof look === "string" ? { color: look } : look);
 /** The colours of the items while the lens is held or on its way: what lies under it is the one. They come after that of the chosen item. */
-export const underLens = (one: string, others: string): StyleObject => ({
-  ":has(> [data-under]) > &:not([data-under],:disabled,[data-disabled],[aria-disabled=true])": { color: others, _forcedColors: { color: "CanvasText" } },
-  "&[data-under]": { color: one, _forcedColors: onHighlight },
+export const underLens = (one: string | StyleObject, others: string | StyleObject): StyleObject => ({
+  ":has(> [data-under]) > &:not([data-under],:disabled,[data-disabled],[aria-disabled=true])": { ...inked(others), _forcedColors: { color: "CanvasText" } },
+  "&[data-under]": { ...inked(one), _forcedColors: onHighlight },
 });
 
 /** What the chosen one wears until the mark has been measured: on the server and in the first frame. */

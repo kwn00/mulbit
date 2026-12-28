@@ -57,6 +57,28 @@ it("is a navigation with lists of items, one of which is the page that is shown"
   await expectAccessible();
 });
 
+it("can be a rail of icons, which have their names from `aria-label`", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const Rail = ({ name }: { name?: string }) => (
+    <Sidebar.Root defaultValue="home">
+      <Sidebar.Content aria-label="음악">
+        <Sidebar.Group>
+          <Sidebar.Item value="home" icon={<svg />} aria-label={name} />
+        </Sidebar.Group>
+      </Sidebar.Content>
+    </Sidebar.Root>
+  );
+  const { rerender } = render(<Rail name="홈" />);
+  const item = screen.getByRole("button", { name: "홈" });
+  // Nothing beside the icon would push it out of the middle.
+  expect(item.children).toHaveLength(1);
+  await expectAccessible();
+  expect(warn).not.toHaveBeenCalled();
+  rerender(<Rail />);
+  expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("aria-label"));
+  warn.mockRestore();
+});
+
 it("folds a group away", async () => {
   render(<App />);
   const label = screen.getByRole("button", { name: "보관함" });

@@ -17,7 +17,7 @@ import { ScrollEdge } from "../scroll-edge/scroll-edge.tsx";
 
 export interface TopNavigationRootProps
   extends Omit<ComponentPropsWithoutRef<"header">, "title">,
-    Omit<TopNavigationVariants, "withSubtitle"> {
+    Omit<TopNavigationVariants, "withSubtitle" | "bare"> {
   title?: ReactNode;
   /** A small line under the title. */
   subtitle?: ReactNode;
@@ -55,13 +55,14 @@ export const TopNavigationRoot = forwardRef<HTMLElement, TopNavigationRootProps>
   ref,
 ) {
   const [variants, rest] = topNavigation.split(props);
-  const classes = topNavigation({ ...variants, withSubtitle: filled(subtitle) });
+  const heading = filled(title) || filled(subtitle) || filled(children);
+  const classes = topNavigation({ ...variants, withSubtitle: filled(subtitle), bare: !heading });
   const Heading = `h${headingLevel}` as const;
   return (
     <header data-mulbit-together="" {...rest} ref={ref} className={cx(classes.root, className)}>
       {scrollEdge && <ScrollEdge variant={scrollEdge === "hard" ? "hard" : "soft"} />}
       {filled(leading) && <Capsule className={classes.leading}>{leading}</Capsule>}
-      {(filled(title) || filled(subtitle) || filled(children)) && (
+      {heading && (
         <div className={classes.heading}>
           {filled(title) && <Heading className={classes.title}>{title}</Heading>}
           {filled(subtitle) && <p className={classes.subtitle}>{subtitle}</p>}

@@ -24,6 +24,17 @@ it("has a heading between its buttons", async () => {
   await expectAccessible();
 });
 
+it("leaves a picture under it alone while there is nothing on it but buttons", () => {
+  const leading = <TopNavigation.BackButton />;
+  const { rerender } = render(<TopNavigation.Root leading={leading} />);
+  const bar = screen.getByRole("banner");
+  expect(bar).toHaveClass("mulbit-top-navigation__root--bare_true");
+  for (const heading of [{ title: "호수" }, { subtitle: "사진 24장" }, { children: <p>호수</p> }]) {
+    rerender(<TopNavigation.Root leading={leading} {...heading} />);
+    expect(bar).not.toHaveClass("mulbit-top-navigation__root--bare_true");
+  }
+});
+
 it("takes another level, and names its button in the language of the labels", () => {
   render(
     <LabelsProvider labels={enLabels}>
