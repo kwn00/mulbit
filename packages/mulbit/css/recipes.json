@@ -2948,6 +2948,7 @@
   "description": "서로 관련 있는 버튼을 유리판 하나에 모읍니다.",
   "slots": [
    "root",
+   "items",
    "item",
    "icon",
    "text",
@@ -2972,6 +2973,31 @@
     "_vertical": {
      "flexDirection": "column",
      "alignItems": "stretch"
+    }
+   },
+   "items": {
+    "display": "flex",
+    "flex": "1 1 auto",
+    "alignItems": "inherit",
+    "justifyContent": "inherit",
+    "gap": "inherit",
+    "minWidth": 0,
+    "margin": "calc(var(--mulbit-dimension-x1) * -1)",
+    "padding": "var(--mulbit-dimension-x1)",
+    "overflowX": "clip",
+    "&[data-overflowing]": {
+     "mask": "linear-gradient(to right, transparent, #000 min(var(--mulbit-fade-left, 0px), 25%), #000 calc(100% - min(var(--mulbit-fade-right, 0px), 25%)), transparent)",
+     "overflowX": "auto",
+     "overflowY": "hidden",
+     "overscrollBehaviorX": "contain",
+     "scrollbarWidth": "none",
+     "touchAction": "manipulation"
+    },
+    "&::-webkit-scrollbar": {
+     "display": "none"
+    },
+    "[data-orientation=\"vertical\"] > &": {
+     "display": "contents"
     }
    },
    "item": {
@@ -3100,9 +3126,20 @@
     "& > :not([role=group])": {
      "flexShrink": 1
     },
-    "& > [role=group]": {
+    "& > [role=group]:has(> * > :nth-child(2))": {
      "flexShrink": 9999,
-     "--mulbit-button-group-least": "var(--mulbit-dimension-x6)"
+     "--mulbit-button-group-least": "var(--mulbit-dimension-x7)"
+    },
+    "& > [role=group]:has(> * > :nth-child(2)):has(.mulbit-button-group__text)": {
+     "flexShrink": 99
+    },
+    "_horizontal": {
+     "& > [role=group]:has(> * > :nth-child(2))": {
+      "minWidth": "var(--mulbit-dimension-x12)"
+     },
+     "& > [role=group]:has(> * > :nth-child(2)):has(.mulbit-button-group__text)": {
+      "minWidth": "calc(var(--mulbit-button-group-item) * 1.6)"
+     }
     },
     "_vertical": {
      "flexDirection": "column"
@@ -3110,8 +3147,21 @@
    },
    "button": {
     "--mulbit-button-group-button": "var(--mulbit-dimension-x8)",
-    ":has(> [role=group]) > &": {
-     "minWidth": "var(--mulbit-button-group-button)"
+    "minWidth": "min-content",
+    "--mulbit-button-group-give": "var(--mulbit-dimension-x4)",
+    "& > :first-child": {
+     "flexShrink": 0,
+     "maxWidth": "calc(100% + var(--mulbit-button-group-give))"
+    },
+    "& .mulbit-action-button__text": {
+     "minWidth": "calc(1.75em - var(--mulbit-button-group-give))",
+     "display": "-webkit-box",
+     "WebkitBoxOrient": "vertical",
+     "WebkitLineClamp": "1",
+     "overflow": "hidden",
+     "textAlign": "start",
+     "wordBreak": "break-all",
+     "whiteSpace": "normal"
     }
    },
    "spacer": {
@@ -3236,13 +3286,17 @@
       }
      },
      "button": {
-      "--mulbit-button-group-button": "var(--mulbit-dimension-x11)"
+      "--mulbit-button-group-button": "var(--mulbit-dimension-x11)",
+      "--mulbit-button-group-give": "var(--mulbit-dimension-x7)"
      }
     }
    },
    "layout": {
     "withText": {
      "item": {
+      ".mulbit-button-group__items > &:not(:only-child)": {
+       "flexShrink": 0
+      },
       "_vertical": {
        "justifyContent": "flex-start"
       }
@@ -5089,7 +5143,7 @@
     "overflow": "scroll",
     "css": {
      "group": {
-      "mask": "linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent)"
+      "mask": "linear-gradient(to right, transparent, #000 min(var(--mulbit-fade-left, 0px), 25%), #000 calc(100% - min(var(--mulbit-fade-right, 0px), 25%)), transparent)"
      }
     }
    },
@@ -11867,6 +11921,7 @@
    "range",
    "thumb",
    "lens",
+   "reach",
    "mark",
    "markLabels",
    "markLabel"
@@ -11916,7 +11971,7 @@
     "paddingInline": "calc(var(--mulbit-slider-thumb) / 2)",
     "cursor": "pointer",
     "userSelect": "none",
-    "touchAction": "pan-y",
+    "containerType": "inline-size",
     "_before": {
      "content": "\"\"",
      "position": "absolute",
@@ -11932,6 +11987,7 @@
     }
    },
    "track": {
+    "pointerEvents": "none",
     "_before": {
      "content": "\"\"",
      "position": "absolute",
@@ -12070,6 +12126,16 @@
     },
     ":is([data-mulbit-transparency=\"reduced\"],[data-mulbit-transparency=\"none\"],[data-mulbit-contrast=\"more\"]) &": {
      "display": "none"
+    }
+   },
+   "reach": {
+    "position": "absolute",
+    "inset": "min(0px, 50% - 24px)",
+    "insetInlineStart": "max(min(0px, 50% - 24px), 50% - var(--mulbit-slider-between, 1) * 50cqw)",
+    "pointerEvents": "auto",
+    "touchAction": "pan-y",
+    "[data-disabled] > &": {
+     "pointerEvents": "none"
     }
    },
    "mark": {
@@ -13009,7 +13075,7 @@
      "display": "none"
     },
     "&[data-overflowing]": {
-     "mask": "linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent)"
+     "mask": "linear-gradient(to right, transparent, #000 min(var(--mulbit-fade-left, 0px), 25%), #000 calc(100% - min(var(--mulbit-fade-right, 0px), 25%)), transparent)"
     }
    },
    "indicator": {
@@ -14894,7 +14960,7 @@
      "display": "none"
     },
     "&[data-overflowing]": {
-     "mask": "linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent)"
+     "mask": "linear-gradient(to right, transparent, #000 min(var(--mulbit-fade-left, 0px), 25%), #000 calc(100% - min(var(--mulbit-fade-right, 0px), 25%)), transparent)"
     },
     "padding": "var(--mulbit-dimension-x0_5)",
     "borderRadius": "inherit",

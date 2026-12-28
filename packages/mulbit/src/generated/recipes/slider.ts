@@ -8,11 +8,11 @@ export interface SliderVariants {
   tone?: "brand" | "neutral" | undefined;
 }
 
-export type SliderSlot = "field" | "root" | "value" | "control" | "track" | "range" | "thumb" | "lens" | "mark" | "markLabels" | "markLabel";
+export type SliderSlot = "field" | "root" | "value" | "control" | "track" | "range" | "thumb" | "lens" | "reach" | "mark" | "markLabels" | "markLabel";
 
 export const slider = /* @__PURE__ */ createSlotRecipe<SliderSlot, SliderVariants>(
   "mulbit-slider",
-  ["field","root","value","control","track","range","thumb","lens","mark","markLabels","markLabel"],
+  ["field","root","value","control","track","range","thumb","lens","reach","mark","markLabels","markLabel"],
   {"size":["small","medium"],"tone":["brand","neutral"]},
   {"size":"medium","tone":"brand"},
 );

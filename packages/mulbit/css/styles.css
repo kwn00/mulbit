@@ -3657,8 +3657,8 @@
     }
 
     .mulbit-chip__group--variant_filled.mulbit-chip__group--overflow_scroll {
-      -webkit-mask: linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent);
-      mask: linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent);
+      -webkit-mask: linear-gradient(to right, transparent, #000 min(var(--mulbit-fade-left, 0px), 25%), #000 calc(100% - min(var(--mulbit-fade-right, 0px), 25%)), transparent);
+      mask: linear-gradient(to right, transparent, #000 min(var(--mulbit-fade-left, 0px), 25%), #000 calc(100% - min(var(--mulbit-fade-right, 0px), 25%)), transparent);
     }
 
     .mulbit-chip__group--variant_glass.mulbit-chip__group--overflow_scroll {
@@ -3689,6 +3689,35 @@
     .mulbit-button-group__root[data-orientation="vertical"] {
       flex-direction: column;
       align-items: stretch;
+    }
+
+    .mulbit-button-group__items {
+      align-items: inherit;
+      justify-content: inherit;
+      gap: inherit;
+      min-width: 0;
+      margin: calc(var(--mulbit-dimension-x1) * -1);
+      padding: var(--mulbit-dimension-x1);
+      flex: auto;
+      display: flex;
+      overflow-x: clip;
+    }
+
+    .mulbit-button-group__items[data-overflowing] {
+      -webkit-mask: linear-gradient(to right, transparent, #000 min(var(--mulbit-fade-left, 0px), 25%), #000 calc(100% - min(var(--mulbit-fade-right, 0px), 25%)), transparent);
+      mask: linear-gradient(to right, transparent, #000 min(var(--mulbit-fade-left, 0px), 25%), #000 calc(100% - min(var(--mulbit-fade-right, 0px), 25%)), transparent);
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      touch-action: manipulation;
+      overflow: auto hidden;
+    }
+
+    .mulbit-button-group__items::-webkit-scrollbar {
+      display: none;
+    }
+
+    [data-orientation="vertical"] > .mulbit-button-group__items {
+      display: contents;
     }
 
     .mulbit-button-group__item {
@@ -3843,9 +3872,21 @@
       flex-shrink: 1;
     }
 
-    .mulbit-button-group__bar > [role="group"] {
-      --mulbit-button-group-least: var(--mulbit-dimension-x6);
+    .mulbit-button-group__bar > [role="group"]:has( > * > :nth-child(2)) {
+      --mulbit-button-group-least: var(--mulbit-dimension-x7);
       flex-shrink: 9999;
+    }
+
+    .mulbit-button-group__bar > [role="group"]:has( > * > :nth-child(2)):has(.mulbit-button-group__text) {
+      flex-shrink: 99;
+    }
+
+    .mulbit-button-group__bar[data-orientation="horizontal"] > [role="group"]:has( > * > :nth-child(2)) {
+      min-width: var(--mulbit-dimension-x12);
+    }
+
+    .mulbit-button-group__bar[data-orientation="horizontal"] > [role="group"]:has( > * > :nth-child(2)):has(.mulbit-button-group__text) {
+      min-width: calc(var(--mulbit-button-group-item) * 1.6);
     }
 
     .mulbit-button-group__bar[data-orientation="vertical"] {
@@ -3854,10 +3895,24 @@
 
     .mulbit-button-group__button {
       --mulbit-button-group-button: var(--mulbit-dimension-x8);
+      --mulbit-button-group-give: var(--mulbit-dimension-x4);
+      min-width: min-content;
     }
 
-    :has( > [role="group"]) > .mulbit-button-group__button {
-      min-width: var(--mulbit-button-group-button);
+    .mulbit-button-group__button > :first-child {
+      max-width: calc(100% + var(--mulbit-button-group-give));
+      flex-shrink: 0;
+    }
+
+    .mulbit-button-group__button .mulbit-action-button__text {
+      min-width: calc(1.75em - var(--mulbit-button-group-give));
+      -webkit-line-clamp: 1;
+      text-align: start;
+      word-break: break-all;
+      white-space: normal;
+      -webkit-box-orient: vertical;
+      display: -webkit-box;
+      overflow: hidden;
     }
 
     .mulbit-button-group__spacer {
@@ -3988,6 +4043,11 @@
 
     .mulbit-button-group__button--size_large {
       --mulbit-button-group-button: var(--mulbit-dimension-x11);
+      --mulbit-button-group-give: var(--mulbit-dimension-x7);
+    }
+
+    .mulbit-button-group__items > .mulbit-button-group__item--layout_withText:not(:only-child) {
+      flex-shrink: 0;
     }
 
     .mulbit-button-group__item--layout_withText[data-orientation="vertical"] {
@@ -9173,8 +9233,8 @@
     }
 
     .mulbit-top-navigation__tabList[data-overflowing] {
-      -webkit-mask: linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent);
-      mask: linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent);
+      -webkit-mask: linear-gradient(to right, transparent, #000 min(var(--mulbit-fade-left, 0px), 25%), #000 calc(100% - min(var(--mulbit-fade-right, 0px), 25%)), transparent);
+      mask: linear-gradient(to right, transparent, #000 min(var(--mulbit-fade-left, 0px), 25%), #000 calc(100% - min(var(--mulbit-fade-right, 0px), 25%)), transparent);
     }
 
     .mulbit-top-navigation__tabList:not([data-overflowing]) {
@@ -10768,8 +10828,8 @@
     }
 
     .mulbit-tabs__list[data-overflowing] {
-      -webkit-mask: linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent);
-      mask: linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent);
+      -webkit-mask: linear-gradient(to right, transparent, #000 min(var(--mulbit-fade-left, 0px), 25%), #000 calc(100% - min(var(--mulbit-fade-right, 0px), 25%)), transparent);
+      mask: linear-gradient(to right, transparent, #000 min(var(--mulbit-fade-left, 0px), 25%), #000 calc(100% - min(var(--mulbit-fade-right, 0px), 25%)), transparent);
     }
 
     .mulbit-tabs__indicator {
@@ -12241,10 +12301,10 @@
       cursor: pointer;
       -webkit-user-select: none;
       user-select: none;
-      touch-action: pan-y;
       grid-column: 1 / -1;
       display: grid;
       position: relative;
+      container-type: inline-size;
     }
 
     .mulbit-slider__control:before {
@@ -12260,6 +12320,10 @@
     .mulbit-slider__control[data-disabled] {
       cursor: not-allowed;
       opacity: .45;
+    }
+
+    .mulbit-slider__track {
+      pointer-events: none;
     }
 
     .mulbit-slider__track:before {
@@ -12441,6 +12505,18 @@
 
     :is([data-mulbit-transparency="reduced"], [data-mulbit-transparency="none"], [data-mulbit-contrast="more"]) .mulbit-slider__lens {
       display: none;
+    }
+
+    .mulbit-slider__reach {
+      pointer-events: auto;
+      touch-action: pan-y;
+      position: absolute;
+      inset: min(0px, 50% - 24px);
+      inset-inline-start: max(min(0px, 50% - 24px), 50% - var(--mulbit-slider-between, 1) * 50cqw);
+    }
+
+    [data-disabled] > .mulbit-slider__reach {
+      pointer-events: none;
     }
 
     .mulbit-slider__mark {

@@ -60,8 +60,8 @@ const SPRINGS = {
 
 const PRESSABLE = "button,summary,a[href],[role=button],[role=link],[role=tab],[role=switch],[role=checkbox],[role=radio],[role^=menuitem],[role=option]";
 const DISABLED = ":disabled,[data-disabled],[aria-disabled=true]";
-/** What is dragged or written in keeps still under the finger. */
-const OCCUPIED = "input:not([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio]),textarea,select,[contenteditable=true],[role=slider],[draggable=true],.mulbit-slider__control";
+/** What is dragged, scrolled to the side or written in keeps still under the finger. */
+const OCCUPIED = "[data-overflowing],input:not([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio]),textarea,select,[contenteditable=true],[role=slider],[draggable=true],.mulbit-slider__control";
 
 const within = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
@@ -213,7 +213,7 @@ interface Point {
 const nearest = ({ x, y }: Point, { left, top, right, bottom }: Edges): Point => ({ x: within(x, left, right), y: within(y, top, bottom) });
 const between = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/** Whether something between the touched part and the pane is dragged itself, or written in. */
+/** Whether something between the touched part and the pane is dragged or scrolled itself, or written in. */
 function isOccupied(target: Element, body: HTMLElement): boolean {
   for (let node: Element | null = target; node && node !== body; node = node.parentElement) {
     // What takes drags for itself tells the browser not to scroll by them.

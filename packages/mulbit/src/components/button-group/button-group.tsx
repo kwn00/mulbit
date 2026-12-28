@@ -2,12 +2,13 @@
 
 import { Toggle } from "@base-ui/react/toggle";
 import { Toolbar as Base } from "@base-ui/react/toolbar";
-import { type ComponentPropsWithoutRef, createContext, forwardRef, isValidElement, type ReactNode, type Ref, useContext } from "react";
+import { type ComponentPropsWithoutRef, createContext, type FocusEvent, forwardRef, isValidElement, type ReactNode, type Ref, useContext } from "react";
 import { type ButtonGroupVariants, buttonGroup } from "../../generated/recipes/button-group.ts";
 import { useGlass } from "../../glass/use-glass.ts";
 import { buttonProps } from "../../utils/button-props.ts";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { useOverflowFade } from "../../utils/use-overflow-fade.ts";
 import { warnOnce } from "../../utils/warn.ts";
 import { ActionButton, type ActionButtonProps } from "../action-button/action-button.tsx";
 
@@ -21,6 +22,43 @@ const Off = createContext(false);
 const isLink = (render: unknown): boolean =>
   isValidElement<object>(render) && (render.type === "a" || "href" in render.props || "to" in render.props);
 
+/** What an icon may take where a group scrolls, in px. The first is `--mulbit-button-group-least` in a bar. */
+const [LEAST, MOST] = [28, 43];
+/** A line between two items, with the room on either side of it. */
+const LINE = 5;
+
+/**
+ * Where a group scrolls, its icons go a little apart until the last one in sight is cut through the middle. With its
+ * end between two of them it would look as if there were no more.
+ */
+function cutThrough(row: HTMLElement, items: HTMLElement[]): void {
+  const room = row.clientWidth;
+  const widths = items.map((item) => (item.matches("[class*=iconOnly]") ? 0 : Math.max(LINE, item.offsetWidth)));
+  /** How much of the last one is in sight. Nothing if all are. */
+  const share = (least: number) => {
+    let at = 4;
+    for (const width of widths) {
+      const wide = width || least;
+      if (at + wide > room) return width === LINE ? 0 : (room - at) / wide;
+      at += wide + 2;
+    }
+    return undefined;
+  };
+  let least = LEAST;
+  while (least < MOST && Math.abs((share(least) ?? 0.5) - 0.5) > 0.15) least++;
+  if (room && least > LEAST && least < MOST) row.style.setProperty("--mulbit-button-group-least", `${least}px`);
+  else row.style.removeProperty("--mulbit-button-group-least");
+}
+
+/** Brings what the keyboard goes to out of the soft side of a group that scrolls. A browser stops as soon as it sees most of it. */
+function reveal({ currentTarget: row, target }: FocusEvent<HTMLElement>): void {
+  // What is drawn elsewhere, such as the menu of an item, is heard here too.
+  if (!row.contains(target) || !target.matches(":focus-visible")) return;
+  const [around, item] = [row.getBoundingClientRect(), target.getBoundingClientRect()];
+  const soft = Math.min(24, around.width / 4, (around.width - item.width) / 2);
+  row.scrollLeft += Math.max(0, item.right - around.right + soft) || Math.min(0, item.left - around.left - soft);
+}
+
 export interface ButtonGroupProps extends Omit<Base.Root.Props, "color">, Omit<ButtonGroupVariants, "layout"> {
   /** `thin` lets more of what is behind through, `regular` is calmer. @default "regular" */
   material?: "thin" | "regular" | undefined;
@@ -31,20 +69,34 @@ export interface ButtonGroupProps extends Omit<Base.Root.Props, "color">, Omit<B
  * from button to button. Give it an `aria-label`.
  */
 export const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(function ButtonGroup(
-  { material = "regular", size, className, ...props },
+  { material = "regular", size, className, children, ...props },
   ref,
 ) {
+  const inToolbar = useContext(InToolbar);
   const pane = useGlass({ material, elevation: "bar", interactive: true });
   const around = useContext(Size);
   const sized = size ?? around;
   const { orientation, loopFocus, ...group } = props;
+  const classes = buttonGroup({ size: sized });
   const common = {
     ref: useMergedRefs<HTMLDivElement>(ref, pane.ref),
-    className: withClass(cx(pane.className, buttonGroup({ size: sized }).root), className),
+    className: withClass(cx(pane.className, classes.root), className),
   };
+  const fade = useOverflowFade(cutThrough);
   return (
     <Size.Provider value={sized}>
-      {useContext(InToolbar) ? <Base.Group {...group} {...common} /> : <Base.Root {...props} {...common} />}
+      {inToolbar ? (
+        <Base.Group {...group} {...common}>
+          {/* By itself it would be a stop for the tab key in some browsers, as soon as it scrolls. */}
+          <div ref={fade} className={classes.items} onFocus={reveal} tabIndex={-1} data-base-ui-swipe-ignore="x">
+            {children}
+          </div>
+        </Base.Group>
+      ) : (
+        <Base.Root {...props} {...common}>
+          {children}
+        </Base.Root>
+      )}
     </Size.Provider>
   );
 });
@@ -58,14 +110,17 @@ export interface ToolbarProps extends Omit<Base.Root.Props, "color"> {
  * A row of glass over the content: a `<ButtonGroup>` for icons that belong together, and a `<ToolbarButton>` for
  * each button that stands alone, such as one with words or the one that finishes everything. All of it is one
  * stop for the tab key. Give it an `aria-label`. Where it floats is up to the page.
+ *
+ * Where there is too little room, icons move together until they are 28px wide, and then their groups scroll to the
+ * side. The label of a `<ToolbarButton>` is cut only when no group can get narrower.
  */
 export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar({ size, className, ...props }, ref) {
   return (
     <InToolbar.Provider value>
       <Size.Provider value={size}>
         <Off.Provider value={!!props.disabled}>
-        <Base.Root {...props} ref={ref} className={withClass(buttonGroup().bar, className)} />
-      </Off.Provider>
+          <Base.Root {...props} ref={ref} className={withClass(buttonGroup().bar, className)} />
+        </Off.Provider>
       </Size.Provider>
     </InToolbar.Provider>
   );

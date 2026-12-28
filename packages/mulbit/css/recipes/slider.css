@@ -51,10 +51,10 @@
       cursor: pointer;
       -webkit-user-select: none;
       user-select: none;
-      touch-action: pan-y;
       grid-column: 1 / -1;
       display: grid;
       position: relative;
+      container-type: inline-size;
     }
 
     .mulbit-slider__control:before {
@@ -70,6 +70,10 @@
     .mulbit-slider__control[data-disabled] {
       cursor: not-allowed;
       opacity: .45;
+    }
+
+    .mulbit-slider__track {
+      pointer-events: none;
     }
 
     .mulbit-slider__track:before {
@@ -251,6 +255,18 @@
 
     :is([data-mulbit-transparency="reduced"], [data-mulbit-transparency="none"], [data-mulbit-contrast="more"]) .mulbit-slider__lens {
       display: none;
+    }
+
+    .mulbit-slider__reach {
+      pointer-events: auto;
+      touch-action: pan-y;
+      position: absolute;
+      inset: min(0px, 50% - 24px);
+      inset-inline-start: max(min(0px, 50% - 24px), 50% - var(--mulbit-slider-between, 1) * 50cqw);
+    }
+
+    [data-disabled] > .mulbit-slider__reach {
+      pointer-events: none;
     }
 
     .mulbit-slider__mark {

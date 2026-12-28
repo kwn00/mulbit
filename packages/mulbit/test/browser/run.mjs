@@ -3,7 +3,8 @@
  *   - it runs without an error, in both themes
  *   - axe finds nothing wrong, also with its first menu, list or dialog open
  *   - it fits a screen of 320px. There, on wider phones and with letters twice as large, the buttons stay in their
- *     panes and these in the window, a number is whole, and a label that is cut has whole dots
+ *     panes or can be scrolled to in them, the panes stay in the window, a number is whole, and a label that is cut has
+ *     whole dots. In a toolbar it is only cut once its groups have given way
  *   - a drop that is held is a lens, and nothing is seen through anything where the reader wants no transparency:
  *     no filter is left and every pane has a background. With less of it, or with more contrast, everything that is
  *     seen through is frosted. This holds for panes, scroll edges, what is held and what is open
@@ -16,8 +17,9 @@
  * distances in the docs keep it clear of a button,
  * and, on glass-surface, that the lens is there, bends what is behind it, and goes when it is switched off. There and
  * on glass-group, that a pane which the window cuts off looks like the rest of it, on a screen with a device ratio of 2.
- * On slider, that a finger moves the thumb alone, and scrolls the page from all else of it, and on bottom-sheet, that the
- * sheet stays where it is while something in it is dragged to the side. On slider and switch, that more contrast draws their edges.
+ * On slider, that a finger moves the thumb alone, and scrolls the page from all else of it, on toolbar, that a finger,
+ * the wheel and the keyboard bring all of a crowded group into view, and on bottom-sheet, that the sheet stays where it is
+ * while something in it is dragged to the side. On slider and switch, that more contrast draws their edges.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -197,29 +199,60 @@ const WISHES = [
   ["contrast", { contrast: "more" }, "more contrast"],
 ];
 
-/** Runs in the page. What does not fit in a row of buttons: they stick out of their pane, it leaves the window, or a number or the dots of a label are cut off. */
-function tooNarrow() {
+/**
+ * Runs in the page. What does not fit in a row of buttons: they stick out of their pane and it does not scroll to them,
+ * it leaves the window, a number or the dots of a label are cut off, or a label is cut though a group could give way.
+ */
+async function tooNarrow() {
+  // What scrolls hears of its new size in the next frame.
+  for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
   const nameOf = (node) => `"${node.getAttribute("aria-label") ?? node.querySelector("input")?.ariaLabel ?? (node.textContent || node.parentElement.textContent)}"`;
   const boxOf = (node) => node.getBoundingClientRect();
   const panes = [...document.querySelectorAll(".mulbit-quantity-picker__root,.mulbit-button-group__root")];
+  const isCut = (label) => label.scrollHeight > label.clientHeight + 1;
   return [
     ...panes.flatMap((pane) => {
       const { left, right } = boxOf(pane);
-      const out = Math.max(...[...pane.querySelectorAll("button")].map(boxOf).flatMap((box) => [left - box.left, box.right - right]));
-      return out > 1 ? [`${Math.round(out)}px of a button stick out of ${nameOf(pane)}`] : [];
+      const row = pane.querySelector("[data-overflowing]");
+      const buttons = [...pane.querySelectorAll("button")];
+      const outOf = (each) => Math.max(left - boxOf(each).left, boxOf(each).right - right);
+      if (!row) return Math.max(...buttons.map(outOf)) > 1 ? [`${Math.round(Math.max(...buttons.map(outOf)))}px of a button stick out of ${nameOf(pane)}`] : [];
+      // The one at the edge says by itself that there is more: it is neither in sight nor out of it.
+      const last = buttons.find((each) => boxOf(each).right > right + 1);
+      const share = last && (right - boxOf(last).left) / boxOf(last).width;
+      const icons = !pane.querySelector(".mulbit-button-group__text");
+      const found = icons && last && !(share > 0.3 && share < 0.7) ? [`${Math.round(share * 100)}% of the last icon in sight are left in ${nameOf(pane)}`] : [];
+      for (const each of [buttons[0], buttons.at(-1), buttons[0]]) {
+        row.scrollLeft += boxOf(each).left - left - (right - left - boxOf(each).width) / 2;
+        if (outOf(each) > 0) found.push(`${nameOf(pane)} does not scroll to ${nameOf(each)}`);
+      }
+      return found;
     }),
     ...[...panes, ...document.querySelectorAll(".mulbit-button-group__bar > :not([aria-hidden])")].flatMap((pane) => {
       const { left, right } = boxOf(pane);
       const out = Math.max(-left, right - innerWidth);
       return out > 1 ? [`${Math.round(out)}px of ${nameOf(pane)} are outside the window`] : [];
     }),
+    ...[...document.querySelectorAll(".mulbit-button-group__bar[data-orientation=horizontal]")].flatMap((bar) => {
+      const groups = [...bar.querySelectorAll("[role=group]")];
+      const small = [...bar.querySelectorAll("button")].filter((each) => boxOf(each).width < 27.9);
+      // One and a half items: with words in it a group is wider.
+      const wide = groups.filter((group) => group.querySelectorAll("button").length > 1 && boxOf(group).width > Number.parseFloat(getComputedStyle(group).minWidth) + 1);
+      const cut = [...bar.querySelectorAll(".mulbit-action-button__text,.mulbit-button-group__items > :not(:only-child) > .mulbit-button-group__text")].filter(isCut);
+      return [
+        ...small.map((each) => `${nameOf(each)} is only ${boxOf(each).width}px wide`),
+        ...(wide.length ? cut.map((label) => `${nameOf(label)} is cut though ${nameOf(wide[0])} could be narrower`) : []),
+        ...cut.filter((label) => label.textContent.length < 3).map((label) => `the short ${nameOf(label)} is cut`),
+        ...cut.filter((label) => label.clientWidth < 1.65 * Number.parseFloat(getComputedStyle(label).fontSize)).map((label) => `${nameOf(label)} has too little room for its dots`),
+      ];
+    }),
     ...[...document.querySelectorAll(".mulbit-quantity-picker__input")].flatMap((input) => (input.scrollWidth > input.clientWidth + 1 ? [`${input.scrollWidth - input.clientWidth}px of the number ${input.value} are cut off`] : [])),
     // The dots come after the letters, so they are whole if these begin where their box does.
-    ...[...document.querySelectorAll(".mulbit-button-group__text")].flatMap((label) => {
+    ...[...document.querySelectorAll(".mulbit-button-group__text,.mulbit-button-group__bar .mulbit-action-button__text")].flatMap((label) => {
       const letters = document.createRange();
       letters.selectNodeContents(label);
       const late = letters.getClientRects()[0].left - boxOf(label).left;
-      return label.scrollHeight > label.clientHeight + 1 && late > 0.5 ? [`the dots of ${nameOf(label)} are cut off by ${late.toFixed(1)}px`] : [];
+      return isCut(label) && late > 0.5 ? [`the dots of ${nameOf(label)} are cut off by ${late.toFixed(1)}px`] : [];
     }),
   ];
 }
@@ -403,8 +436,8 @@ async function checkBehind() {
 }
 
 /** A page on a phone, and a finger that rests for a moment, goes from one place by so many px and calls `look` on its way. */
-async function openOnPhone(scene, options) {
-  const page = await open(scene, options, { width: 390, height: 700 }, { hasTouch: true, isMobile: true });
+async function openOnPhone(scene, options, width = 390) {
+  const page = await open(scene, options, { width, height: 700 }, { hasTouch: true, isMobile: true });
   const input = await page.context().newCDPSession(page);
   const drag = async ({ x, y }, [aside, along], look = () => {}, rest = 60) => {
     // By its own clock: a busy machine takes longer, and a slow finger means something else.
@@ -464,6 +497,71 @@ async function checkFingerOnSlider() {
   const slid = await change(thumb, 0.5, [-20, -20], [-60, 30]);
   if (!(slid.value < 0) || slid.down || slid.aside || !slid.lifted) report(`slider: a finger that goes to the side on its thumb does ${JSON.stringify(slid)}`);
   await page.close();
+}
+
+/** A group with more icons than room: how a finger, the wheel and the keyboard get to them, and that its glass keeps still. */
+async function checkCrowdedToolbar() {
+  const { page, drag } = await openOnPhone("toolbar", {}, 320);
+  await page.addStyleTag({ content: "body{min-height:1600px!important}" });
+  const group = (name) => page.getByRole("toolbar", { name }).getByRole("group");
+  const scrolled = () => page.evaluate(() => [scrollY, document.querySelector("[aria-label='모두'] > *").scrollLeft].map(Math.round));
+  /** How far a finger draws the glass along. */
+  const drawn = async (pane, way) => {
+    let most = 0;
+    await drag(await middleOf(pane), way, async () => (most = Math.max(most, Math.abs(await pane.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).e)))));
+    return most;
+  };
+  const along = await drawn(group("여섯"), [-60, 6]);
+  const [up, aside] = await scrolled();
+  if (up || aside < 30) report(`toolbar: a finger to the side scrolls a crowded group by ${aside}px and the page by ${up}px`);
+  if (along > 0.5) report(`toolbar: the glass of a group that scrolls is drawn along by ${along.toFixed(1)}px`);
+  await drawn(group("여섯"), [4, -150]);
+  if ((await scrolled())[0] < 80) report("toolbar: a finger that goes up over a crowded group does not scroll the page");
+  await page.evaluate(() => scrollTo(0, 0));
+  if ((await drawn(group("편집"), [40, 0])) < 4) report("toolbar: the glass of a group with room does not come along with a finger");
+  await page.close();
+
+  for (const dir of ["ltr", "rtl"]) {
+    for (const letters of ["100%", "200%"]) {
+      const page = await open("toolbar", {}, { width: 320, height: 900 });
+      await page.evaluate(([dir, letters]) => Object.assign(document.documentElement, { dir }).style.setProperty("font-size", letters), [dir, letters]);
+      await page.waitForTimeout(200);
+      const which = `toolbar, ${dir}, letters of ${letters}`;
+      const bar = page.getByRole("toolbar", { name: "여섯" });
+      const row = bar.locator("[data-overflowing]");
+      await bar.getByRole("button", { name: "취소" }).focus();
+      for (let i = 0; i < 6; i++) {
+        await page.keyboard.press("ArrowRight");
+        const { name, out } = await page.evaluate(() => {
+          const node = document.activeElement;
+          const [item, around] = [node, node.closest("[data-overflowing]") ?? node].map((each) => each.getBoundingClientRect());
+          return { name: node.ariaLabel, out: Math.max(around.left - item.left, item.right - around.right) };
+        });
+        if (!name || out > -2) report(`${which}: the arrow keys leave ${name} ${out.toFixed(1)}px outside of its group`);
+      }
+      // It is at the end now, and what it opens has to be where it is.
+      const more = await bar.getByRole("button", { name: "더 보기" }).boundingBox();
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(900);
+      const menu = await page.getByRole("menu").boundingBox();
+      // It opens over the item, and upwards where there is no room below.
+      if (more.x < menu.x - 1 || more.x + more.width > menu.x + menu.width + 1 || more.y < menu.y - 1 || more.y + more.height > menu.y + menu.height + 1) report(`${which}: the menu of a scrolled item is at ${JSON.stringify(menu)} and the item at ${JSON.stringify(more)}`);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(500);
+      const before = await row.evaluate((node) => Math.abs(node.scrollLeft));
+      await row.hover();
+      await page.keyboard.down("Shift");
+      await page.mouse.wheel(0, dir === "rtl" ? 60 : -60);
+      await page.keyboard.up("Shift");
+      await page.waitForTimeout(300);
+      if (before - (await row.evaluate((node) => Math.abs(node.scrollLeft))) < 30) report(`${which}: the wheel with shift does not scroll a crowded group`);
+      // The whole bar is one stop, also in a browser that stops at what scrolls.
+      await bar.getByRole("button", { name: "취소" }).focus();
+      await page.keyboard.press("Tab");
+      if (await bar.evaluate((node) => node.contains(document.activeElement))) report(`${which}: it has more than one stop for the tab key`);
+      await page.close();
+    }
+  }
 }
 
 async function checkDragsInSheet() {
@@ -862,6 +960,7 @@ try {
     await checkEdges("slider", [".mulbit-slider__track", "::before"], [".mulbit-slider__range", "::before"], [".mulbit-slider__thumb", "::after"]);
   }
   if (scenes.includes("switch")) await checkEdges("switch", [".mulbit-switch__track", "::before"], [".mulbit-switch__thumb", "::after"]);
+  if (scenes.includes("toolbar")) await checkCrowdedToolbar();
   if (scenes.includes("bottom-sheet")) await checkDragsInSheet();
   if (scenes.includes("calendar")) {
     await checkCalendar();

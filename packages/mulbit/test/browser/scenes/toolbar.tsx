@@ -1,4 +1,5 @@
-import { ButtonGroup, ButtonGroupItem, Toolbar, ToolbarButton, ToolbarSpacer } from "../../../src/components/button-group/index.ts";
+import { ButtonGroup, ButtonGroupItem, ButtonGroupSeparator, Toolbar, ToolbarButton, ToolbarSpacer } from "../../../src/components/button-group/index.ts";
+import * as Menu from "../../../src/components/menu/namespace.ts";
 import { CheckIcon, MoreIcon, PlusIcon } from "../../../src/icons.tsx";
 
 const line = (d: string) => (
@@ -27,7 +28,7 @@ const send = (
   </ButtonGroup>
 );
 
-/** Panes side by side in one row, and what stands alone. */
+/** Panes side by side in one row, and what stands alone. The last rows are more than a phone has room for. */
 export default function Scene() {
   return (
     <div style={{ display: "grid", gap: 24, padding: 20, maxWidth: 390 }}>
@@ -76,6 +77,53 @@ export default function Scene() {
           <ButtonGroupItem icon={line("M5 12h14")} aria-label="축소" />
         </ButtonGroup>
         <ToolbarButton icon={heart} aria-label="저장" />
+      </Toolbar>
+      <Toolbar aria-label="말 둘">
+        <ToolbarButton>취소</ToolbarButton>
+        <ToolbarSpacer />
+        {edit}
+        {send}
+        <ToolbarButton>완료</ToolbarButton>
+      </Toolbar>
+      <Toolbar aria-label="여섯">
+        <ToolbarButton>취소</ToolbarButton>
+        <ToolbarSpacer />
+        <ButtonGroup aria-label="모두">
+          <ButtonGroupItem icon={undo} aria-label="되돌리기" />
+          <ButtonGroupItem icon={redo} aria-label="다시 하기" />
+          <ButtonGroupSeparator />
+          <ButtonGroupItem icon={heart} aria-label="좋아요" />
+          <ButtonGroupItem icon={share} aria-label="공유" />
+          <ButtonGroupItem icon={<PlusIcon />} aria-label="모으기" />
+          <Menu.Root>
+            <Menu.Trigger render={<ButtonGroupItem icon={<MoreIcon />} aria-label="더 보기" />} />
+            <Menu.Content>
+              <Menu.Item>폴더 옮기기</Menu.Item>
+              <Menu.Item>복사본 만들기</Menu.Item>
+            </Menu.Content>
+          </Menu.Root>
+        </ButtonGroup>
+        <ToolbarButton variant="brandSolid">완료</ToolbarButton>
+      </Toolbar>
+      <Toolbar aria-label="말과 그림">
+        <ButtonGroup aria-label="고른 것">
+          <ButtonGroupItem icon={share}>공유</ButtonGroupItem>
+          <ButtonGroupItem>복사</ButtonGroupItem>
+          <ButtonGroupItem>옮기기</ButtonGroupItem>
+        </ButtonGroup>
+        <ToolbarSpacer />
+        <ButtonGroup aria-label="되돌리기">
+          <ButtonGroupItem icon={undo} aria-label="되돌리기" />
+          <ButtonGroupItem icon={redo} aria-label="다시 하기" />
+        </ButtonGroup>
+        <ToolbarButton>완료</ToolbarButton>
+      </Toolbar>
+      {/* Here nothing else is left to give way. */}
+      <Toolbar aria-label="긴 말">
+        <ToolbarButton>취소</ToolbarButton>
+        <ToolbarSpacer />
+        {edit}
+        <ToolbarButton prefixIcon={<PlusIcon />}>새 여행 기록 만들어 공유하기</ToolbarButton>
       </Toolbar>
     </div>
   );

@@ -225,8 +225,8 @@
     }
 
     .mulbit-top-navigation__tabList[data-overflowing] {
-      -webkit-mask: linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent);
-      mask: linear-gradient(to right, transparent, #000 var(--mulbit-fade-left, 0px), #000 calc(100% - var(--mulbit-fade-right, 0px)), transparent);
+      -webkit-mask: linear-gradient(to right, transparent, #000 min(var(--mulbit-fade-left, 0px), 25%), #000 calc(100% - min(var(--mulbit-fade-right, 0px), 25%)), transparent);
+      mask: linear-gradient(to right, transparent, #000 min(var(--mulbit-fade-left, 0px), 25%), #000 calc(100% - min(var(--mulbit-fade-right, 0px), 25%)), transparent);
     }
 
     .mulbit-top-navigation__tabList:not([data-overflowing]) {
