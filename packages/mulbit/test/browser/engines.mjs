@@ -1,0 +1,100 @@
+/**
+ * The scenes in the engines of Firefox and Safari:  node test/browser/engines.mjs firefox|webkit [scene,…] [--port 5241] [--shard 1/2]
+ *   - each runs without an error in both themes, draws something and fits a screen of 320px
+ *   - what opens a dialog, a menu or a list does so, and Escape closes it
+ *   - a drop that is held bends what is under it in WebKit, on its own elements, and nothing does so in Firefox
+ * `npx playwright install firefox webkit` fetches both. `run.mjs` checks much more, in Chromium.
+ */
+import { readdirSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { createServer } from "vite";
+
+const playwright = createRequire(import.meta.url)("playwright");
+const [engine, ...args] = process.argv.slice(2);
+const opt = (name, otherwise) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : otherwise);
+const port = opt("port", "5241");
+process.env.SCENE_PORT = port;
+const only = args[0] && !args[0].startsWith("--") ? args[0].split(",") : undefined;
+const [shard, shards] = opt("shard", "1/1").split("/").map(Number);
+const scenes = readdirSync(path.join(import.meta.dirname, "scenes"))
+  .map((name) => name.replace(/\.tsx$/, ""))
+  .filter((name) => !only || only.includes(name))
+  .filter((_, i) => i % shards === shard - 1);
+
+/** What is pressed to open something, and what has a drop to hold. */
+const OPENS = { dialog: "dialog", "alert-dialog": "alertdialog", "bottom-sheet": "dialog", menu: "menu", select: "listbox", popover: "dialog" };
+const HOLDS = { switch: "[role=switch]:not([data-disabled])", slider: "[data-drop]", "segmented-control": "[role=radio][data-checked]", tabs: "[data-variant=pill] [role=tab][data-active], [class*=pill] [role=tab][data-active]" };
+
+const server = await createServer({ configFile: path.join(import.meta.dirname, "vite.config.ts"), logLevel: "silent" });
+await server.listen();
+const browser = await playwright[engine].launch();
+console.log(`${engine} ${browser.version()}`);
+const problems = new Set();
+function report(problem) {
+  if (!problems.has(problem)) console.log(`- ${problem}`);
+  problems.add(problem);
+}
+
+async function open(scene, theme, size) {
+  const page = await browser.newPage({ viewport: size });
+  page.setDefaultTimeout(20_000);
+  page.on("pageerror", (error) => report(`${scene}: ${error.message.split("\n")[0]}`));
+  page.on("console", (message) => {
+    if (message.type() === "error" && !/Failed to load resource/.test(message.text())) report(`${scene}: ${message.text().slice(0, 300)}`);
+  });
+  await page.goto(`http://127.0.0.1:${port}/?${new URLSearchParams({ scene, theme })}`);
+  await page.waitForSelector("html[data-ready]");
+  await page.waitForTimeout(300);
+  return page;
+}
+/** Everything that a filter of ours bends now. */
+const bent = (page) => page.evaluate(() => [...document.querySelectorAll("[style*=mulbit-lens]")].length);
+
+for (const scene of scenes) {
+  try {
+    for (const theme of ["light", "dark"]) {
+      const page = await open(scene, theme, { width: 1000, height: 800 });
+      if (!(await page.evaluate(() => document.querySelectorAll("[class*=mulbit-]").length))) report(`${scene}: draws nothing`);
+      if (theme === "light" && OPENS[scene]) {
+        const popups = page.locator(`[role=${OPENS[scene]}]:visible`);
+        const settled = (open) => page.waitForFunction(([role, open]) => [...document.querySelectorAll(`[role=${role}]`)].some((node) => node.checkVisibility()) === open, [OPENS[scene], open], { timeout: 5000 });
+        // Some of them have one open from the start.
+        if (await popups.count()) {
+          await page.keyboard.press("Escape");
+          await settled(false).catch(() => report(`${scene}: Escape does not close it`));
+        }
+        await page.locator("#root [aria-haspopup]:not([disabled],[aria-disabled=true]):visible").first().click();
+        await settled(true).catch(() => report(`${scene}: does not open`));
+        await page.waitForTimeout(500);
+        await page.keyboard.press("Escape");
+        await settled(false).catch(() => report(`${scene}: Escape does not close it again`));
+      }
+      if (HOLDS[scene]) {
+        const target = page.locator(HOLDS[scene]).first();
+        await target.scrollIntoViewIfNeeded();
+        const { x, y, width, height } = await target.boundingBox();
+        await page.mouse.move(x + width / 2, y + height / 2);
+        await page.mouse.down();
+        await page.mouse.move(x + width / 2 + 12, y + height / 2, { steps: 4 });
+        const own = engine === "webkit";
+        if (own) await page.waitForFunction(() => document.querySelector("[style*=mulbit-lens]"), undefined, { timeout: 5000 }).catch(() => report(`${scene}: nothing bends under the drop (${theme})`));
+        else await page.waitForTimeout(600);
+        if (engine === "firefox" && (await bent(page))) report(`${scene}: something is bent that Firefox cannot bend`);
+        await page.mouse.up();
+        if (own) await page.waitForFunction(() => !document.querySelector("[style*=mulbit-lens]"), undefined, { timeout: 5000 }).catch(() => report(`${scene}: a lens is left behind (${theme})`));
+      }
+      await page.close();
+    }
+    const phone = await open(scene, "light", { width: 320, height: 640 });
+    const wide = await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (wide > 0) report(`${scene}: is ${wide}px wider than a screen of 320px`);
+    await phone.close();
+  } catch (error) {
+    report(`${scene}: ${error.message.split("\n")[0]}`);
+  }
+}
+await browser.close();
+await server.close();
+console.log(problems.size ? `${problems.size} problems` : `${scenes.length} scenes, fine`);
+process.exit(problems.size ? 1 : 0);

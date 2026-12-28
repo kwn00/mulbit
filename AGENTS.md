@@ -100,6 +100,8 @@ What a pane says about itself. Read it in a recipe, never write it:
 
 `pnpm typecheck`, `pnpm test`, and look at your scene in light and dark, with `--refraction off` and `--transparency reduced`. `run.mjs` checks what a machine can see; `--shard 1/4` splits it. `webkit.mjs` takes pictures in WebKitGTK, which is as close to Safari as one gets on Linux (`apt install webkit2gtk-driver libwebkitgtk-6.0-4 xvfb`). A headless browser has no graphics card, and draws bent glass wrong where a transform makes it smaller or turns it, or where the window cuts it off under an emulated device ratio. Look at such places with `shot.mjs … --headed` before you call it a fault. Unit tests are about behaviour: roles and names, keyboard, controlled and uncontrolled use, form values, refs. Every component has an axe check.
 
+Every push is checked by `.github/workflows/check.yml`: `pnpm check` on a fresh clone and the docs, `run.mjs` in Chromium, `engines.mjs` in the engines of Firefox and Safari, and `docs.mjs`, which opens every page of the built docs on a phone. What Playwright calls WebKit is close to Safari but not Safari: a new effect is to be seen on an iPhone and a Mac as well.
+
 ## Docs
 
 `docs` is a Vite app on the source of the package. `pnpm dev` starts it; `node scripts/generate.ts` (in `docs`) reads the pages, the props and the tokens, and writes the Markdown that also ships in the package.
