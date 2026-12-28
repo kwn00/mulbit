@@ -15,7 +15,7 @@ export default function OnGlass() {
   return (
     <div style={{ position: "relative", width: "min(100%, 520px)" }}>
       <img src={`./bg/${picture}.webp`} alt={alt} style={{ display: "block", width: "100%", height: 300, borderRadius: 28, objectFit: "cover" }} />
-      <GlassSurface shape="pill" style={{ position: "absolute", insetInline: 0, bottom: 16, width: 216, marginInline: "auto", padding: 6 }}>
+      <GlassSurface material="thick" shape="pill" style={{ position: "absolute", insetInline: 0, bottom: 16, width: 216, marginInline: "auto", padding: 6 }}>
         <Pagination count={pictures.length} page={page} onPageChange={setPage} aria-label="사진 넘기기" />
       </GlassSurface>
     </div>

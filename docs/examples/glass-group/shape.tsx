@@ -8,7 +8,7 @@ const icon = (d: string, size: number) => (
 
 export default function Shape() {
   return (
-    <GlassGroup spacing={16} elevation="floating" role="group" aria-label="재생" style={{ display: "grid", justifyItems: "center", gap: 4 }}>
+    <GlassGroup material="thick" spacing={16} elevation="floating" role="group" aria-label="재생" style={{ display: "grid", justifyItems: "center", gap: 4 }}>
       <GlassGroupItem shape="rounded" style={{ display: "grid", gap: 2, width: 260, padding: "20px 24px" }}>
         <Text textStyle="t6" weight="bold">
           밤바다 라디오

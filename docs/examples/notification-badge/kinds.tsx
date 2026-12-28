@@ -15,7 +15,7 @@ const kinds = [
 
 export default function Kinds() {
   return (
-    <GlassSurface style={{ width: "min(100%, 360px)", padding: "24px 12px" }}>
+    <GlassSurface material="thick" style={{ width: "min(100%, 360px)", padding: "24px 12px" }}>
       <HStack align="start">
         {kinds.map(([name, count]) => (
           <VStack key={name} gap="x2" align="center" style={{ flex: 1 }}>

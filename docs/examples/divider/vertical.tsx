@@ -15,7 +15,7 @@ function Value({ name, children }: { name: string; children: string }) {
 
 export default function Vertical() {
   return (
-    <GlassSurface style={{ width: "min(100%, 360px)", padding: "20px 8px" }}>
+    <GlassSurface material="thick" style={{ width: "min(100%, 360px)", padding: "20px 8px" }}>
       <HStack>
         <Value name="물 온도">17°</Value>
         <Divider orientation="vertical" inset />

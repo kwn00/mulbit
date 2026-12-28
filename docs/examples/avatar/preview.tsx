@@ -4,7 +4,7 @@ const people = ["leaf", "mist", "dawn", "reef-night"];
 
 export default function Preview() {
   return (
-    <GlassSurface elevation="floating" style={{ width: "min(100%, 340px)", padding: 24, borderRadius: 32 }}>
+    <GlassSurface material="thick" elevation="floating" style={{ width: "min(100%, 340px)", padding: 24, borderRadius: 32 }}>
       <VStack gap="x5" align="center">
         <Avatar size="xlarge" shape="squircle" src="./bg/reef.webp" />
         <VStack gap="x1" align="center">

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Accordion의 `glass`가 `thick` 유리가 되었습니다. 펼친 글과 작은 설명이 어떤 사진 위에서도 4.5:1을 넘습니다.
+
 ## 0.4.0
 
 - Safari와 iPhone의 모든 브라우저: Switch, Slider, Segmented Control, `pill` Tabs, Top Navigation, Bottom Navigation의 물방울이 아래의 글자와 트랙을 휘게 합니다. 크롬처럼 가장자리에서 접히고 색이 갈라집니다. Chromium에서 보이는 모습은 그대로이고, 이 스크립트는 Safari만 받습니다.

@@ -15,7 +15,7 @@ const now = [
 
 export default function Preview() {
   return (
-    <GlassSurface style={{ width: "min(100%, 360px)", padding: "24px 12px" }}>
+    <GlassSurface material="thick" style={{ width: "min(100%, 360px)", padding: "24px 12px" }}>
       <HStack>
         {now.map(([name, value, picture]) => (
           <VStack key={name} gap="x1" align="center" style={{ flex: 1 }}>

@@ -8,7 +8,7 @@ const people = [
 
 export default function OnGlass() {
   return (
-    <GlassSurface elevation="floating" style={{ width: "min(100%, 320px)", paddingBlockStart: 10 }}>
+    <GlassSurface material="thick" elevation="floating" style={{ width: "min(100%, 320px)", paddingBlockStart: 10 }}>
       <ListHeader headingLevel={3} id="near">
         가까이 있는 친구
       </ListHeader>

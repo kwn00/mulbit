@@ -49,7 +49,7 @@ export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(func
   ref,
 ) {
   const { classes, glass } = useContext(SharedContext);
-  const pane = useGlass({ material: "regular", elevation: "bar", disabled: !glass });
+  const pane = useGlass({ material: "thick", elevation: "bar", disabled: !glass });
   return (
     <BaseAccordion.Item
       {...props}

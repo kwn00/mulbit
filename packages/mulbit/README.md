@@ -84,7 +84,7 @@ npx skills add kwn00/mulbit
 | Safari 16.4 이상 | 지원 | 페이지의 테마를 따름 | 지원 | 그려 넣은 테두리로 대신 |
 | Firefox 121 이상 | 지원 | 지원 | 빛과 색만 | 그려 넣은 테두리로 대신 |
 
-자동 테스트는 Chromium에서 돌아갑니다. Safari의 모습은 같은 엔진을 쓰는 리눅스용 WebKit에서, Firefox의 모습은 Chromium에서 굴절을 끄고 확인했습니다. 물방울의 굴절은 오래된 Safari에서 아직 확인하지 못했습니다.
+자동 테스트는 Chromium에서 돌아갑니다. Safari의 모습은 같은 엔진을 쓰는 리눅스용 WebKit에서, Firefox의 모습은 Firefox 162에서 확인했습니다. 물방울의 굴절은 오래된 Safari에서 아직 확인하지 못했습니다.
 
 ## 라이선스
 

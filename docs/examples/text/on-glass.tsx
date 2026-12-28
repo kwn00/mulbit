@@ -25,7 +25,7 @@ export default function OnGlass() {
       <Card style={{ width: 200 }}>
         <Forecast />
       </Card>
-      <GlassSurface style={{ width: 200, padding: 20 }}>
+      <GlassSurface material="thick" style={{ width: 200, padding: 20 }}>
         <Forecast />
       </GlassSurface>
     </div>
