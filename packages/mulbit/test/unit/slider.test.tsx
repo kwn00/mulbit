@@ -231,6 +231,80 @@ it("lets go of the thumb when it is disabled under the finger, and can be held a
   await waitFor(() => expect(thumb).not.toHaveAttribute("data-lifted"));
 });
 
+/** A finger on a slider that is 100px wide and has 40 at first. The slider hears of it twice, and of the second kind to the very end. */
+function touchOf(control: Element) {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 24));
+  const at = (x: number, y: number) => ({ pointerId: 1, pointerType: "touch", button: 0, buttons: 1, clientX: x, clientY: y });
+  const touches = (x: number, y: number) => ({ changedTouches: [{ identifier: 1, target: control, clientX: x, clientY: y } as unknown as Touch] });
+  return {
+    down(x: number, y: number) {
+      fireEvent.pointerDown(control, at(x, y));
+      fireEvent.touchStart(control, touches(x, y));
+    },
+    move(x: number, y: number) {
+      fireEvent.pointerMove(control, at(x, y));
+      fireEvent.touchMove(control, touches(x, y));
+    },
+    taken: () => fireEvent.pointerCancel(control, at(0, 0)),
+    // After that there are only these.
+    drift: (x: number, y: number) => fireEvent.touchMove(control, touches(x, y)),
+    up(x: number, y: number) {
+      fireEvent.pointerUp(control, { ...at(x, y), buttons: 0 });
+      fireEvent.touchEnd(control, touches(x, y));
+    },
+  };
+}
+function touched() {
+  const told: string[] = [];
+  const { container } = render(
+    <Slider aria-label="음량" defaultValue={40} onValueChange={(value) => told.push(`${value}`)} onValueCommitted={(value) => told.push(`saved ${value}`)} />,
+  );
+  return { told, finger: touchOf(container.querySelector(".mulbit-slider__control")!) };
+}
+
+it("hears nothing of a finger that lands on it and scrolls the page", () => {
+  const { told, finger } = touched();
+  finger.down(20, 10);
+  finger.move(22, 3);
+  finger.taken();
+  finger.drift(25, -60);
+  finger.up(28, -90);
+  expect(told).toEqual([]);
+  // Nor of one that has gone up or down where nothing can be scrolled.
+  finger.down(20, 10);
+  finger.move(22, -20);
+  finger.move(80, -20);
+  finger.up(80, -20);
+  expect(told).toEqual([]);
+  // What comes after is heard again.
+  fireEvent.keyDown(screen.getByRole("slider"), { key: "ArrowRight" });
+  expect(told).toEqual(["41", "saved 41"]);
+});
+
+it("takes a tap when the finger is lifted, and a finger that goes to the side at once", () => {
+  const { told, finger } = touched();
+  finger.down(20, 10);
+  finger.move(22, 12);
+  expect(told).toEqual([]);
+  finger.up(22, 12);
+  expect(told.splice(0)).toEqual(["20", "saved 20"]);
+  finger.down(20, 10);
+  finger.move(30, 14);
+  finger.move(50, 40);
+  finger.up(50, 40);
+  expect(told).toEqual(["30", "50", "saved 50"]);
+});
+
+it("goes back when the finger is taken away in the middle of it", () => {
+  const { told, finger } = touched();
+  finger.down(20, 10);
+  finger.move(30, 12);
+  finger.taken();
+  finger.drift(35, -40);
+  finger.up(35, -80);
+  expect(told).toEqual(["30", "40"]);
+});
+
 it("can turn from one value into a range and back", () => {
   const { rerender } = render(<Slider<number | readonly [number, number]> aria-label="가격" value={30} />);
   rerender(<Slider<number | readonly [number, number]> aria-label="가격" value={[20, 60]} />);

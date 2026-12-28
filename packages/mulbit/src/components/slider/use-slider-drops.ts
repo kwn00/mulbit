@@ -15,6 +15,8 @@ interface Drops {
   count: number;
   /** Tells the thumbs where their values are now, from 0 to 1. */
   place(values: readonly number[]): void;
+  /** The finger has let go, or has turned out to scroll the page. */
+  letGo(): void;
   end(): void;
 }
 
@@ -128,8 +130,7 @@ function attachDrops(control: HTMLElement, first: readonly number[], stepped: ()
   };
   control.addEventListener("pointerdown", onDown);
   control.addEventListener("focusin", onFocus);
-  // The slider says itself when it is let go: a finger that scrolls the page as well still holds it. It forgets to
-  // when it is disabled meanwhile.
+  // The slider says itself when it is let go, but not when it is disabled meanwhile.
   const holding = new MutationObserver(() => {
     if (!control.hasAttribute("data-dragging") || control.hasAttribute("data-disabled")) letGo();
   });
@@ -137,6 +138,7 @@ function attachDrops(control: HTMLElement, first: readonly number[], stepped: ()
 
   return {
     count: parts.length,
+    letGo,
     place(next) {
       if (next.every((value, index) => value === values[index])) return;
       if (!held) measure();
@@ -164,9 +166,10 @@ function attachDrops(control: HTMLElement, first: readonly number[], stepped: ()
 
 /**
  * Makes each thumb of a slider a drop. Base UI holds it and knows its value: this draws how it gets there.
- * The thumbs have `data-drop` and their lens as the first child. `values` go from 0 to 1.
+ * The thumbs have `data-drop` and their lens as the first child. `values` go from 0 to 1. Gives back the ref of what
+ * is pressed, and what to call when the finger has let go without a word of the slider.
  */
-export function useSliderDrops(values: readonly number[], stepped: boolean): RefCallback<HTMLElement> {
+export function useSliderDrops(values: readonly number[], stepped: boolean): readonly [ref: RefCallback<HTMLElement>, letGo: () => void] {
   const latest = useRef({ values, stepped });
   const drops = useRef<Drops>(undefined);
   const node = useRef<HTMLElement>(null);
@@ -181,5 +184,5 @@ export function useSliderDrops(values: readonly number[], stepped: boolean): Ref
     if (drops.current && drops.current.count !== values.length) attach(node.current);
     drops.current?.place(values);
   });
-  return attach;
+  return [attach, useCallback(() => drops.current?.letGo(), [])];
 }
