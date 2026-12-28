@@ -253,7 +253,7 @@
       scrollbar-width: thin;
       scrollbar-color: var(--mulbit-color-bg-on-glass-weak-pressed) transparent;
       outline: none;
-      overflow-y: auto;
+      overflow: hidden auto;
     }
 
     [data-popping] > .mulbit-select__list {

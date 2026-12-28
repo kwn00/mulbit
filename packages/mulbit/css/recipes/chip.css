@@ -524,7 +524,7 @@
       margin: calc(var(--mulbit-dimension-x2) * -1);
       scroll-padding-inline: var(--mulbit-dimension-x8);
       flex-wrap: nowrap;
-      overflow-x: auto;
+      overflow: auto hidden;
     }
 
     .mulbit-chip__group--overflow_scroll::-webkit-scrollbar {

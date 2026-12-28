@@ -33,6 +33,8 @@ export const optionPane = {
     padding: PADDING,
     borderRadius: "inherit",
     cornerShape: "inherit",
+    // Left out, it would be `auto` as well, and Safari on a Mac then draws a bar at the bottom when the list gets shorter.
+    overflowX: "hidden",
     overflowY: "auto",
     overscrollBehavior: "contain",
     scrollPaddingBlock: PADDING,

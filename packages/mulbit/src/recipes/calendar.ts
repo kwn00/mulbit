@@ -168,6 +168,7 @@ export default defineSlotRecipe({
       height: "var(--mulbit-calendar-height)",
       paddingBlock: `calc((var(--mulbit-calendar-height) - ${ROW}) / 2)`,
       borderRadius: radius.r4,
+      overflowX: "hidden",
       overflowY: "auto",
       overscrollBehavior: "contain",
       scrollSnapType: "y mandatory",

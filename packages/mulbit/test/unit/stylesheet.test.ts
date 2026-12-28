@@ -42,6 +42,14 @@ it("greys out words on glass in a way that is seen on any glass", () => {
   }
 });
 
+it("says of both directions how they scroll", () => {
+  // The other one is `auto` too when it is left out, and Safari on a Mac draws a bar for it where there is nothing to scroll.
+  for (const [block] of css("styles.css").matchAll(/\{[^{}]*overflow-[xy]: auto[^{}]*\}/g)) {
+    expect(block).toMatch(/overflow-x: /);
+    expect(block).toMatch(/overflow-y: /);
+  }
+});
+
 it("stays small enough to load on a phone", () => {
   // As it is sent. What gzip makes of it differs by some bytes from one zlib to the next, and few servers still use it.
   const sent = (...files: string[]) => brotliCompressSync(files.map(css).join("")).length / 1024;

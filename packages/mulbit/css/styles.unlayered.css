@@ -3601,7 +3601,7 @@
   margin: calc(var(--mulbit-dimension-x2) * -1);
   scroll-padding-inline: var(--mulbit-dimension-x8);
   flex-wrap: nowrap;
-  overflow-x: auto;
+  overflow: auto hidden;
 }
 
 .mulbit-chip__group--overflow_scroll::-webkit-scrollbar {
@@ -4488,7 +4488,7 @@
   -webkit-mask: linear-gradient(transparent, #000 var(--mulbit-dimension-x2_5), #000 calc(100% - var(--mulbit-dimension-x2_5)), transparent);
   mask: linear-gradient(transparent, #000 var(--mulbit-dimension-x2_5), #000 calc(100% - var(--mulbit-dimension-x2_5)), transparent);
   flex: 0 auto;
-  overflow-y: auto;
+  overflow: hidden auto;
 }
 
 [data-popping] > .mulbit-menu__list {
@@ -5100,7 +5100,7 @@
   scrollbar-width: thin;
   scrollbar-color: var(--mulbit-color-bg-on-glass-weak-pressed) transparent;
   outline: none;
-  overflow-y: auto;
+  overflow: hidden auto;
 }
 
 [data-popping] > .mulbit-select__list {
@@ -5830,7 +5830,7 @@
   scrollbar-width: thin;
   scrollbar-color: var(--mulbit-color-bg-on-glass-weak-pressed) transparent;
   outline: none;
-  overflow-y: auto;
+  overflow: hidden auto;
 }
 
 .mulbit-combobox__list[data-empty] {
@@ -6532,7 +6532,7 @@
   scrollbar-width: none;
   outline: 2px solid #0000;
   position: relative;
-  overflow-y: auto;
+  overflow: hidden auto;
   -webkit-mask: linear-gradient(#0000, #000 40% 60%, #0000);
   mask: linear-gradient(#0000, #000 40% 60%, #0000);
 }

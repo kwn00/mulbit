@@ -481,7 +481,7 @@
       scrollbar-width: thin;
       scrollbar-color: var(--mulbit-color-bg-on-glass-weak-pressed) transparent;
       outline: none;
-      overflow-y: auto;
+      overflow: hidden auto;
     }
 
     .mulbit-combobox__list[data-empty] {

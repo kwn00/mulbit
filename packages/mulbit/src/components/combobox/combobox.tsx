@@ -133,7 +133,7 @@ export interface ComboboxInputProps extends Omit<BaseCombobox.Input.Props, "size
 
 /** The field one writes in. `ref` is the input, `className` and `style` go on the box around it. */
 export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(function ComboboxInput(
-  { prefixIcon, clearable, className, style, classNames, onClick, onCompositionStart, placeholder, ...props },
+  { prefixIcon, clearable, className, style, classNames, onChange, onClick, onCompositionStart, placeholder, ...props },
   ref,
 ) {
   const labels = useLabels();
@@ -141,6 +141,7 @@ export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(fu
   const classes = combobox(variants);
   const pane = useGlass({ material: "regular", disabled: variants.variant !== "glass" });
   const { labelOf, multiple } = useContext(SharedContext);
+  const typed = useRef(false);
   const slot = (name: ComboboxSlot) => cx(classes[name], classNames?.[name]);
   const input = (hint: string | undefined) => (
     <BaseCombobox.Input
@@ -151,6 +152,14 @@ export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(fu
       ref={ref}
       placeholder={hint}
       className={slot("input")}
+      onChange={(event) => {
+        onChange?.(event);
+        // Safari has no composition for Korean. It writes "가" in the place of "ㄱ" and calls that a replacement, as others
+        // do when they fill in a field. Base UI would neither open the list for it nor mark the first row.
+        const input = event.nativeEvent as InputEvent;
+        if (input.inputType !== "insertReplacementText") typed.current = !!input.inputType;
+        else if (typed.current) Object.defineProperty(input, "inputType", { value: "insertText" });
+      }}
       onClick={(event) => {
         onClick?.(event);
         // A `BottomSheet` keeps a tap to itself and sends on a click alone. Base UI opens the list by what comes before one.

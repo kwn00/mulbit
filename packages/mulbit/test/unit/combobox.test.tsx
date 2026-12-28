@@ -277,3 +277,31 @@ it("knows the options in groups by their own type", () => {
   );
   expect(shown()).toEqual(["고은별디자인"]);
 });
+
+it("follows what is typed in Safari, where a syllable takes the place of the one before", async () => {
+  render(<ComboboxField label="도시" options={cities} />);
+  const type = (text: string, inputType: string) => fireEvent.input(input(), { target: { value: text }, inputType });
+  await userEvent.tab();
+  // Filled in by the browser, it is nothing to choose from.
+  type("서울", "insertReplacementText");
+  expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  type("", "deleteContentBackward");
+  type("ㅈ", "insertText");
+  await screen.findByRole("listbox");
+  expect(marked()).toBe("제주");
+  type("제", "insertReplacementText");
+  type("젝", "insertReplacementText");
+  expect(shown()).toEqual([]);
+  type("제", "insertReplacementText");
+  expect(marked()).toBe("제주");
+  // Typing goes back to the first one from wherever the arrow keys were.
+  type("ㅅ", "insertText");
+  await userEvent.keyboard("{ArrowDown}");
+  expect(marked()).toMatch(/^서귀포/);
+  type("서", "insertReplacementText");
+  expect(marked()).toBe("서울");
+  await userEvent.keyboard("{Escape}");
+  await closed();
+  type("석", "insertReplacementText");
+  expect(await screen.findByRole("option", { name: /서귀포/ })).toHaveAttribute("data-highlighted");
+});

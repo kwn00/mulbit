@@ -53,6 +53,7 @@ export default defineSlotRecipe({
       padding: PADDING,
       borderRadius: "inherit",
       cornerShape: "inherit",
+      overflowX: "hidden",
       overflowY: "auto",
       overscrollBehavior: "contain",
       scrollPaddingBlock: PADDING,

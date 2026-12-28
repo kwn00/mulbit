@@ -120,6 +120,7 @@ export default defineSlotRecipe({
         group: {
           flexWrap: "nowrap",
           overflowX: "auto",
+          overflowY: "hidden",
           overscrollBehaviorX: "contain",
           scrollbarWidth: "none",
           // Room for the focus ring and the shadow, which the edge of a scrolling box would cut off.

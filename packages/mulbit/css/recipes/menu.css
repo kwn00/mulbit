@@ -88,7 +88,7 @@
       -webkit-mask: linear-gradient(transparent, #000 var(--mulbit-dimension-x2_5), #000 calc(100% - var(--mulbit-dimension-x2_5)), transparent);
       mask: linear-gradient(transparent, #000 var(--mulbit-dimension-x2_5), #000 calc(100% - var(--mulbit-dimension-x2_5)), transparent);
       flex: 0 auto;
-      overflow-y: auto;
+      overflow: hidden auto;
     }
 
     [data-popping] > .mulbit-menu__list {
