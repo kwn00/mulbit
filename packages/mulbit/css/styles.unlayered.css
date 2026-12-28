@@ -3679,6 +3679,10 @@
   display: inline-flex;
 }
 
+.mulbit-button-group__root:where(:only-child) {
+  width: max-content;
+}
+
 .mulbit-button-group__root[data-orientation="vertical"] {
   flex-direction: column;
   align-items: stretch;
@@ -13070,6 +13074,7 @@ label:has([data-disabled]) .mulbit-radio-group__description {
   max-width: 100%;
   padding: var(--mulbit-dimension-x1);
   border-radius: var(--mulbit-radius-full);
+  justify-content: space-between;
   align-self: flex-start;
   display: inline-grid;
   position: relative;
@@ -13282,6 +13287,10 @@ label:has([data-disabled]) .mulbit-radio-group__description {
   min-width: max(calc(2 * var(--mulbit-dimension-x9) - var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), min(calc(2 * max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch), 50% - var(--mulbit-dimension-x2)));
 }
 
+:is(td, th) .mulbit-quantity-picker__field--size_small.mulbit-quantity-picker__field--size_small {
+  min-width: calc(2 * max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch);
+}
+
 .mulbit-quantity-picker__root--size_small {
   height: max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5));
   grid-template-columns: minmax(calc(var(--mulbit-dimension-x9) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) - 2 * var(--mulbit-dimension-x1))) minmax(calc(var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), var(--mulbit-quantity-picker-most)) minmax(calc(var(--mulbit-dimension-x9) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) - 2 * var(--mulbit-dimension-x1)));
@@ -13312,6 +13321,10 @@ label:has([data-disabled]) .mulbit-radio-group__description {
   min-width: max(calc(2 * var(--mulbit-dimension-x11) - var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), min(calc(2 * max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch), 50% - var(--mulbit-dimension-x2)));
 }
 
+:is(td, th) .mulbit-quantity-picker__field--size_medium.mulbit-quantity-picker__field--size_medium {
+  min-width: calc(2 * max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch);
+}
+
 .mulbit-quantity-picker__root--size_medium {
   height: max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5));
   grid-template-columns: minmax(calc(var(--mulbit-dimension-x11) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) - 2 * var(--mulbit-dimension-x1))) minmax(calc(var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), var(--mulbit-quantity-picker-most)) minmax(calc(var(--mulbit-dimension-x11) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) - 2 * var(--mulbit-dimension-x1)));
@@ -13340,6 +13353,10 @@ label:has([data-disabled]) .mulbit-radio-group__description {
 
 .mulbit-quantity-picker__field--size_large.mulbit-quantity-picker__field--size_large {
   min-width: max(calc(2 * var(--mulbit-dimension-x13) - var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), min(calc(2 * max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch), 50% - var(--mulbit-dimension-x2)));
+}
+
+:is(td, th) .mulbit-quantity-picker__field--size_large.mulbit-quantity-picker__field--size_large {
+  min-width: calc(2 * max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch);
 }
 
 .mulbit-quantity-picker__root--size_large {

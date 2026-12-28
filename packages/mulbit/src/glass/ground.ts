@@ -243,6 +243,8 @@ let owed = -Infinity;
 
 function forget(): void {
   forgetSurfaces();
+  // What they are now is what is read next.
+  for (const [node, styled] of stirred) if (styled) written.set(node, node.getAttribute("style") ?? "");
   stirred.clear();
   marked.clear();
   clearTimeout(doubt);

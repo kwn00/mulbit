@@ -454,6 +454,18 @@ describe("a change in one element", () => {
     expect(concerns(pane, card)).toBe(true);
   });
 
+  it("looks for what hangs out of a drawing that does not cut it off", () => {
+    const drawing = document.body.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "svg"));
+    boxes.set(drawing, box(300, 300, 20, 20));
+    boxes.set(drawing.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "rect")), box(100, 100, 300, 300));
+    const pane = put(document.body, "", PANE, { class: "mulbit-glass" });
+    for (const overflow of ["hidden", "visible"]) {
+      drawing.style.overflow = overflow;
+      ground(pane);
+      expect(concerns(pane, drawing)).toBe(overflow === "visible");
+    }
+  });
+
   it("is seen by the next look, though what was known a moment ago is still believed", () => {
     put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
     const sheet = put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));

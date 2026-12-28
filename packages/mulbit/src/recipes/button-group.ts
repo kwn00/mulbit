@@ -44,6 +44,8 @@ export default defineSlotRecipe({
       // Beside a long text it gives way until its items are as small as they get, and never less than they need.
       minWidth: "min-content",
       maxWidth: "100%",
+      // What it is alone in, such as a cell of a table, asks for the whole of its labels.
+      "&:where(:only-child)": { width: "max-content" },
       padding: dimension.x1,
       // Up and down scrolls the page, and to the side draws the glass along.
       touchAction: "pan-y pinch-zoom",

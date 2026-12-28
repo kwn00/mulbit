@@ -723,6 +723,34 @@ async function checkAboveButton() {
   }
 }
 
+/** A box around a group, or a cell of a table, that would let the text beside it have all of the room. */
+async function checkWhole() {
+  const page = await open("button-group", {}, { width: 390, height: 800 });
+  for (const each of await page.evaluate(() => [...document.querySelectorAll("[data-whole] .mulbit-button-group__text")].filter((label) => label.scrollHeight > label.clientHeight + 1).map((label) => label.textContent))) {
+    report(`button-group: "${each}" is cut off beside a text that could be broken into lines`);
+  }
+  await page.close();
+}
+
+/** A picker in a table keeps its width from 9 to 10 to 100, and one that the page has made wider has its buttons at both ends. */
+async function checkPickers() {
+  const page = await open("quantity-picker", {}, { width: 390, height: 1000 });
+  const widths = [];
+  for (const value of ["9", "10", "100"]) {
+    const input = page.getByRole("textbox", { name: "장바구니 수량" });
+    await input.fill(value);
+    await input.blur();
+    widths.push(await input.evaluate((node) => Math.round(node.closest("[class*=quantity-picker__root]").getBoundingClientRect().width)));
+  }
+  if (new Set(widths).size > 1) report(`quantity-picker: in a table it is ${widths.join(", ")}px wide with 9, 10 and 100 in it`);
+  const free = await page.getByRole("textbox", { name: "넓은 수량" }).evaluate((node) => {
+    const pane = node.closest("[class*=quantity-picker__root]");
+    return pane.getBoundingClientRect().right - pane.querySelector("button:last-of-type").getBoundingClientRect().right;
+  });
+  if (free > 8) report(`quantity-picker: ${Math.round(free)}px of a wider one are empty behind its last button`);
+  await page.close();
+}
+
 /** How bright a colour is, and then each pixel in a part of the page, from 0.05 to 1.05. */
 async function brightnessOf(page, clip, colour) {
   const picture = `data:image/png;base64,${(await page.screenshot({ clip })).toString("base64")}`;
@@ -808,6 +836,8 @@ try {
   if (scenes.includes("sidebar")) await checkSidebar();
   if (scenes.includes("bottom-navigation-phone")) await Promise.all([checkDock(), checkLamp("brand"), checkLamp("neutral")]);
   if (scenes.includes("snackbar")) await checkAboveButton();
+  if (scenes.includes("button-group")) await checkWhole();
+  if (scenes.includes("quantity-picker")) await checkPickers();
   if (scenes.includes("top-navigation-tabs")) await Promise.all([checkMark("light"), checkMark("dark")]);
   if (scenes.includes("adaptive")) await Promise.all([checkAdaptation("on"), checkAdaptation("off")]);
 } finally {

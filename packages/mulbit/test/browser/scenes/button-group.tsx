@@ -70,6 +70,28 @@ export default function Scene() {
           <ButtonGroupItem icon={trash} aria-label="삭제" />
         </ButtonGroup>
       </div>
+      <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+        <span>지난여름 제주에서 함께 찍은 사진 마흔두 장</span>
+        <div data-whole="">
+          <ButtonGroup aria-label="앨범" size="small">
+            <ButtonGroupItem>수정하기</ButtonGroupItem>
+            <ButtonGroupItem>삭제하기</ButtonGroupItem>
+          </ButtonGroup>
+        </div>
+      </div>
+      <table style={{ width: "100%" }}>
+        <tbody>
+          <tr>
+            <td>지난여름 제주에서 함께 찍은 사진 마흔두 장</td>
+            <td data-whole="">
+              <ButtonGroup aria-label="사진첩" size="small">
+                <ButtonGroupItem>수정하기</ButtonGroupItem>
+                <ButtonGroupItem>복사하기</ButtonGroupItem>
+              </ButtonGroup>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   );
 }

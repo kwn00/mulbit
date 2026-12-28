@@ -20,6 +20,7 @@ const size = (height: string, icon: string, step: Parameters<typeof text>[0]) =>
     field: {
       ...text(step, "semibold"),
       "&&": { minWidth: `max(calc(2 * ${height} - ${x1} + ${digits("written")}), min(calc(2 * ${grown} + ${x2} + ${digits("longest")}), 50% - ${x2}))` },
+      ":is(td, th) &&": { minWidth: `calc(2 * ${grown} + ${x2} + ${digits("longest")})` },
     },
     root: {
       height: grown,
@@ -40,6 +41,7 @@ export default defineSlotRecipe({
       ...fieldBox("&:has(input:focus)"),
       "--mulbit-quantity-picker-most": `calc(2 * ${x2} + ${digits("longest")})`,
       display: "inline-grid",
+      justifyContent: "space-between",
       alignSelf: "flex-start",
       maxWidth: "100%",
       padding: x1,

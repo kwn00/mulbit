@@ -499,7 +499,7 @@ export function stirUp(roots: ReadonlySet<Element>): ((node: Element, own: Eleme
   const parts = [...roots].filter((node) => !node.closest(".mulbit-glass"));
   for (const node of parts) {
     // A drawing ends where its box does.
-    if (!(node instanceof SVGElement)) for (const child of insideOf(node)) if (!child.classList.contains("mulbit-glass")) parts.push(child);
+    if (!(node instanceof SVGElement) || styleOf(node).overflow === "visible") for (const child of insideOf(node)) if (!child.classList.contains("mulbit-glass")) parts.push(child);
     if (parts.length > MUCH) return;
   }
   const drawn = parts.map((node) => [node, boxOf(node)] as const);

@@ -33,6 +33,18 @@ export default function Scene() {
           <QuantityPicker label="상자" defaultValue={3} max={99999} />
           <QuantityPicker label="낱개" defaultValue={12} max={99999} />
         </div>
+        <table style={{ width: "100%" }}>
+          <tbody>
+            <tr>
+              <td>서귀포 농장에서 오늘 아침에 딴 노지 감귤 3kg, 못난이 상자</td>
+              <td>
+                <QuantityPicker aria-label="장바구니 수량" size="small" defaultValue={9} max={999} />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <style>{".zone { width: 180px }"}</style>
+        <QuantityPicker aria-label="넓은 수량" defaultValue={2} max={99} classNames={{ root: "zone" }} />
         <TextField label="이름" defaultValue="물빛" />
         <QuantityPicker label="읽기만" readOnly defaultValue={1200} fullWidth />
       </div>

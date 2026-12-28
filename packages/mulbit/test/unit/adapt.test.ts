@@ -594,6 +594,24 @@ describe("watching", () => {
     }
   });
 
+  it("knows how high something was when it changed together with something else", async () => {
+    sense.ground = LIGHT;
+    pane();
+    const [panel, button] = Array.from({ length: 2 }, () => document.body.appendChild(document.createElement("i")));
+    const fold = async (height: string) => {
+      const before = sense.looks;
+      panel!.style.height = height;
+      await later(600);
+      return sense.looks - before;
+    };
+    await fold("200px");
+    await fold("0px");
+    button!.textContent = "펼치기";
+    await fold("200px");
+    // It pushes away what is after it, and that may have been behind the pane.
+    expect(await fold("0px")).toBeGreaterThan(0);
+  });
+
   const end = (node: Element, propertyName: string) => node.dispatchEvent(Object.assign(new Event("transitionend", { bubbles: true }), { propertyName }));
 
   it("looks at once after what is new, while something else goes on moving", async () => {
