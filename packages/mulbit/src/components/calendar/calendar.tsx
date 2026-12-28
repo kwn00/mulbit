@@ -89,7 +89,7 @@ const SWIPE = 40;
 export const Calendar = forwardRef(function Calendar(
   {
     range = false, value, defaultValue, onValueChange, month: givenMonth, defaultMonth, onMonthChange, min, max, isDateDisabled,
-    weekStartsOn = 0, locale: givenLocale, readOnly = false, disabled = false, name, form, className, style, ...props
+    weekStartsOn = 0, locale: givenLocale, readOnly = false, disabled = false, name, form, className, style, onKeyDown: onKeyDownOutside, ...props
   }: CalendarProps<boolean>,
   ref: ForwardedRef<HTMLDivElement>,
 ) {
@@ -114,11 +114,11 @@ export const Calendar = forwardRef(function Calendar(
     setOwnMonth(next);
     onMonthChange?.(next);
   };
-  // A value that comes from outside is shown. One that is chosen here is in sight already.
+  // A value that comes from outside is shown. One that is chosen here is in sight already, be it by its last day.
   const [seen, setSeen] = useState(from);
   if (seen !== from) {
     setSeen(from);
-    if (from && ownMonth !== undefined && monthOf(from) !== month) setOwnMonth(monthOf(from));
+    if (from && ownMonth !== undefined && monthOf(from) !== month && monthOf(to) !== month) setOwnMonth(monthOf(from));
   }
 
   /** The first end of a range, while the other one is still to be chosen. */
@@ -179,15 +179,17 @@ export const Calendar = forwardRef(function Calendar(
     setChosen(next);
   }
   const flipped = () => getComputedStyle(root.current!).direction === "rtl";
+  function giveUp(event: KeyboardEvent<HTMLDivElement>) {
+    onKeyDownOutside?.(event);
+    if (event.key !== "Escape" || !begun || event.defaultPrevented) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setBegun(undefined);
+  }
   function onKeyDown(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const day = (event.target as HTMLElement).dataset.day;
     if (!day) return;
-    if (event.key === "Escape" && begun) {
-      event.preventDefault();
-      event.stopPropagation();
-      return setBegun(undefined);
-    }
     const side = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
     const next = side ? addDays(day, flipped() ? -side : side) : STEPS[event.key]?.(day, weekStartsOn, event.shiftKey);
     if (!next) return;
@@ -232,6 +234,7 @@ export const Calendar = forwardRef(function Calendar(
       className={cx(classes.root, className)}
       style={{ "--mulbit-calendar-weeks": weeks.length, "--mulbit-calendar-turned": turned, ...style } as CSSProperties}
       data-disabled={disabled ? "" : undefined}
+      onKeyDown={giveUp}
     >
       <div className={classes.header}>
         <button type="button" className={classes.title} aria-expanded={picksMonth} disabled={disabled} onClick={() => setPicksMonth(!picksMonth)}>
@@ -248,7 +251,7 @@ export const Calendar = forwardRef(function Calendar(
           </div>
         )}
       </div>
-      <div className={classes.body}>
+      <div className={classes.body} data-wheels={picksMonth ? "" : undefined}>
         {picksMonth && month ? (
           <MonthWheel month={month} now={now} min={min} max={max} locale={locale} onMonthChange={show} />
         ) : (
@@ -277,7 +280,11 @@ export const Calendar = forwardRef(function Calendar(
               onPointerUp={onPointerUp}
               onPointerCancel={() => (touch.current = undefined)}
               onPointerLeave={() => setReach(begun)}
-              onClickCapture={(event) => swiped.current && event.stopPropagation()}
+              onClickCapture={(event) => {
+                // Only the click that a finger leaves behind. That of a key has no `detail`.
+                if (swiped.current && event.detail) event.stopPropagation();
+                swiped.current = false;
+              }}
             >
               {weeks.map((week, row) => (
                 <div key={row} role="row" className={classes.week}>

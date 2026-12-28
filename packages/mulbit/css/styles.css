@@ -5701,6 +5701,10 @@
       opacity: .75;
     }
 
+    [data-readonly] > .mulbit-combobox__clear, [data-disabled] > .mulbit-combobox__clear {
+      display: none;
+    }
+
     @media (hover: hover) and (pointer: fine) {
       .mulbit-combobox__clear:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
         color: var(--mulbit-color-fg-neutral);
@@ -6135,6 +6139,7 @@
       font-size: var(--mulbit-font-size-t5);
       line-height: var(--mulbit-line-height-t5);
       font-weight: var(--mulbit-font-weight-bold);
+      word-break: keep-all;
       background: none;
       border: 0;
       outline: 2px solid #0000;
@@ -6274,7 +6279,8 @@
     }
 
     .mulbit-calendar__body {
-      height: calc(max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)) + var(--mulbit-calendar-weeks) * (max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x0_5)));
+      --mulbit-calendar-height: calc(max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)) + var(--mulbit-calendar-weeks) * (max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x0_5)));
+      height: var(--mulbit-calendar-height);
       transition: height var(--mulbit-duration-morph) var(--mulbit-easing-standard);
     }
 
@@ -6387,9 +6393,10 @@
       width: min(100%, max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)));
       aspect-ratio: 1;
       border-radius: var(--mulbit-radius-full);
-      font-size: var(--mulbit-font-size-t6);
-      line-height: var(--mulbit-line-height-t6);
+      font-size: min(var(--mulbit-font-size-t6), 48cqi);
+      line-height: 1;
       font-weight: var(--mulbit-font-weight-regular);
+      white-space: nowrap;
       -webkit-user-select: none;
       user-select: none;
       transition: scale var(--mulbit-duration-press) var(--mulbit-easing-standard), background-color var(--mulbit-duration-color) var(--mulbit-easing-standard), color var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
@@ -6526,8 +6533,8 @@
 
     .mulbit-calendar__wheel {
       outline-offset: -2px;
-      height: calc(max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)) + var(--mulbit-calendar-weeks) * (max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x0_5)));
-      padding-block: calc((max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)) + var(--mulbit-calendar-weeks) * (max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x0_5)) - max(var(--mulbit-dimension-x10), calc(var(--mulbit-line-height-t6) * 1.5))) / 2);
+      height: var(--mulbit-calendar-height);
+      padding-block: calc((var(--mulbit-calendar-height) - max(var(--mulbit-dimension-x10), calc(var(--mulbit-line-height-t6) * 1.5))) / 2);
       border-radius: var(--mulbit-radius-r4);
       overscroll-behavior: contain;
       scroll-snap-type: y mandatory;
@@ -6609,7 +6616,7 @@
       opacity: 1;
       transition: opacity var(--mulbit-duration-enter) var(--mulbit-easing-enter), scale var(--mulbit-duration-enter) var(--mulbit-easing-enter);
       transform-origin: var(--transform-origin);
-      width: calc(7 * var(--mulbit-dimension-x11) + 2 * var(--mulbit-dimension-x3));
+      width: calc(7 * max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + 2 * var(--mulbit-dimension-x3));
       max-width: var(--available-width);
       max-height: var(--available-height);
       --mulbit-corner: calc(var(--mulbit-dimension-x3) + var(--mulbit-dimension-x11) / 2);
@@ -6735,6 +6742,14 @@
 
     .mulbit-date-field__body .mulbit-calendar__title {
       margin-inline-start: -4px;
+    }
+
+    .mulbit-date-field__body .mulbit-calendar__body {
+      --mulbit-calendar-weeks: 6;
+    }
+
+    .mulbit-date-field__body .mulbit-calendar__body[data-wheels] {
+      --mulbit-calendar-height: clamp(120px, var(--available-height) - 116px, 6 * (max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x0_5)) + max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)));
     }
 
     .mulbit-date-field__footer {

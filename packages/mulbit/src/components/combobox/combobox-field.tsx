@@ -46,11 +46,11 @@ export interface ComboboxFieldProps<Multiple extends boolean = false>
 
 /** A field to find an option in a long list by typing. For anything it cannot do there are the parts of `Combobox`. */
 export const ComboboxField = forwardRef(function ComboboxField(
-  { options, multiple, value, defaultValue, onValueChange, filter, onQueryChange, loading, empty, readOnly, form, className, style, ...props }: ComboboxFieldProps<boolean>,
+  { options, multiple, value, defaultValue, onValueChange, filter, onQueryChange, loading, empty, readOnly, id, form, className, style, ...props }: ComboboxFieldProps<boolean>,
   ref: ForwardedRef<HTMLInputElement>,
 ) {
   const [fieldProps, rest] = splitFieldProps(props);
-  warnWithoutName("ComboboxField", fieldProps, rest);
+  warnWithoutName("ComboboxField", fieldProps, { ...rest, id });
   const node = useRef<HTMLInputElement>(null);
   const [chosen, setChosen] = useFieldValue<string | readonly string[]>(value, defaultValue ?? (multiple ? [] : ""), node);
   const items = useMemo(() => {
@@ -62,7 +62,7 @@ export const ComboboxField = forwardRef(function ComboboxField(
       {label}
     </ComboboxItem>
   );
-  const shared = { items, filter, onQueryChange, readOnly, form, required: fieldProps.required };
+  const shared = { id, items, filter, onQueryChange, readOnly, form, required: fieldProps.required };
   const changed = (next: string | string[] | null, details: BaseCombobox.Root.ChangeEventDetails) => {
     onValueChange?.(next ?? "", details);
     if (!details.isCanceled) setChosen(next ?? "");

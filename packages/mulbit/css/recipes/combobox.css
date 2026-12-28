@@ -343,6 +343,10 @@
       opacity: .75;
     }
 
+    [data-readonly] > .mulbit-combobox__clear, [data-disabled] > .mulbit-combobox__clear {
+      display: none;
+    }
+
     @media (hover: hover) and (pointer: fine) {
       .mulbit-combobox__clear:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
         color: var(--mulbit-color-fg-neutral);

@@ -9,7 +9,7 @@ export default function Range() {
 
   return (
     <Card>
-      <CardHeader title={`${nights(stay)}박 묵을게요`} description="첫날과 마지막 날을 눌러주세요" />
+      <CardHeader title={nights(stay) ? `${nights(stay)}박 묵을게요` : "하루 다녀올게요"} description="첫날과 마지막 날을 눌러주세요" />
       <Calendar range value={stay} onValueChange={setStay} />
     </Card>
   );

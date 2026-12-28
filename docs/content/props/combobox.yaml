@@ -21,7 +21,7 @@ ComboboxRootProps:
   multiple: 여러 개를 고릅니다. 값이 배열이 됩니다.
   filter: 적은 글자에 맞는 보기인지 정하는 함수. 지정하지 않으면 이름과 `keywords`에서 찾고 초성도 압니다. `null`이면 거르지 않습니다.
   onQueryChange: 찾는 글자가 바뀔 때마다 불립니다. 한글을 조합하는 중에도 불리고, 닫히면 `""`로 불립니다.
-  autoHighlight: 글자를 적는 동안 첫 번째 보기를 강조해 Enter로 고를 수 있게 합니다. `"always"`면 적기 전에도 강조합니다.
+  autoHighlight: 글자를 적는 동안 첫 번째 보기를 강조해 Enter로 고를 수 있게 합니다.
   inputValue: 칸에 적힌 글자. 직접 관리할 때 씁니다.
   defaultInputValue: 처음에 적혀 있을 글자
   onInputValueChange: 칸에 적힌 글자가 바뀔 때 불립니다. 고른 보기의 이름이 적힐 때도 불리므로 찾는 일에는 `onQueryChange`를 쓰세요.

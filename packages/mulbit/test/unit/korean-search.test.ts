@@ -25,6 +25,14 @@ it("finds by initial consonants, with and without the spaces", () => {
   misses("빠른 실행", "ㅂㄹ");
 });
 
+it("takes two consonants that the keyboard has joined for the two they are", () => {
+  finds("부산", "ㅄ");
+  finds("강서구", "ㄳ", "ㄳㄱ");
+  finds("경상북도", "ㄳㅂㄷ");
+  finds("남제주", "ㄴㅈ", "ㄵ");
+  finds("과천", "ㄱㅘ");
+});
+
 it("takes the words in any order, and from any of the names", () => {
   finds("서울 강남구", "강남 서울", "ㄱㄴ 서울", " 서울 ");
   expect(isMeant(["제주국제공항", "Jeju Airport", "CJU"], "제주 airport")).toBe(true);

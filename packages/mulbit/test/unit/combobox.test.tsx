@@ -228,3 +228,52 @@ it("can be put together from its parts", async () => {
   await userEvent.type(input(), "항");
   expect(screen.getByText("그런 공항은 없어요")).toBeInTheDocument();
 });
+
+it("is focused by its label, also with an id of its own", async () => {
+  render(<ComboboxField id="city" label="도시" options={cities} />);
+  expect(input()).toHaveAttribute("id", "city");
+  await userEvent.click(screen.getByText("도시"));
+  expect(input()).toHaveFocus();
+});
+
+it("tells a server when what was typed is cleared away", async () => {
+  const asked = vi.fn();
+  render(<ComboboxField label="도시" options={cities} filter={null} clearable defaultValue="busan" onQueryChange={asked} />);
+  await userEvent.clear(input());
+  await userEvent.type(input(), "서");
+  await userEvent.click(document.querySelector<HTMLElement>("[aria-label=지우기]")!);
+  expect(asked.mock.calls.at(-1)).toEqual([""]);
+});
+
+it("opens for a click that comes without a press, as from a sheet that keeps the tap to itself", async () => {
+  render(<ComboboxField label="도시" options={cities} />);
+  fireEvent.click(input());
+  expect(await screen.findByRole("listbox")).toBeInTheDocument();
+  // One that is open stays so.
+  fireEvent.click(input());
+  expect(screen.getByRole("listbox")).toBeInTheDocument();
+});
+
+it("knows the options in groups by their own type", () => {
+  interface Person extends ComboboxOption {
+    team: string;
+  }
+  const groups = [{ label: "서울", items: [{ value: "u1", label: "고은별", team: "디자인" }] satisfies Person[] }];
+  render(
+    <Combobox.Root items={groups} filter={({ team }, query) => team.includes(query)} defaultOpen>
+      <Combobox.Input aria-label="맡을 사람" />
+      <Combobox.Content<(typeof groups)[number]>>
+        {(group) => (
+          <Combobox.Group key={group.label} label={group.label} items={group.items}>
+            {({ value, label, team }) => (
+              <Combobox.Item key={value} value={value} description={team}>
+                {label}
+              </Combobox.Item>
+            )}
+          </Combobox.Group>
+        )}
+      </Combobox.Content>
+    </Combobox.Root>,
+  );
+  expect(shown()).toEqual(["고은별디자인"]);
+});

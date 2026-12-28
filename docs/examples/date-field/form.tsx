@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { ActionButton, Callout, Card, DateField, TextField } from "@mulbit/react";
 
+const spoken = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", timeZone: "UTC" });
+
 export default function Form() {
   const [missing, setMissing] = useState(false);
   const [sent, setSent] = useState("");
@@ -8,7 +10,7 @@ export default function Form() {
   function submit(form: HTMLFormElement) {
     const day = new FormData(form).get("day");
     setMissing(!day);
-    setSent(day ? `${day}로 신청했어요` : "");
+    setSent(day ? `${spoken.format(new Date(String(day)))}로 신청했어요` : "");
     if (!day) form.querySelector<HTMLElement>("[role=combobox]")?.focus();
   }
 

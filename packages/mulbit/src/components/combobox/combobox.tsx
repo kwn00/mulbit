@@ -32,7 +32,7 @@ export interface ComboboxRootProps<Option extends ComboboxOption = ComboboxOptio
     "items" | "multiple" | "filteredItems" | "filter" | "value" | "defaultValue" | "itemToStringLabel" | "itemToStringValue" | "isItemEqualToValue" | "inline" | "virtualized" | "grid"
   > {
   /** What there is to choose from, or groups of it as `[{ label, items }]`. Keep it the same between renders where you can. */
-  items: readonly Option[] | ReadonlyArray<ComboboxOptionGroup<Option>>;
+  items: ReadonlyArray<Option | ComboboxOptionGroup<Option>>;
   /** Several can be chosen, and `value` is a list. @default false */
   multiple?: Multiple | undefined;
   /** The `value` of the chosen option, or `null`. With `multiple` it is a list. */
@@ -62,6 +62,7 @@ export function ComboboxRoot<Option extends ComboboxOption = ComboboxOption, Mul
   filter = isKnownAs,
   onQueryChange,
   onInputValueChange,
+  onOpenChange,
   onOpenChangeComplete,
   autoHighlight = true,
   multiple,
@@ -77,7 +78,10 @@ export function ComboboxRoot<Option extends ComboboxOption = ComboboxOption, Mul
   const labelOf = useCallback((value: string) => labels.current.get(value) ?? "", []);
   const shared = useMemo(() => ({ labelOf, multiple: !!multiple }), [labelOf, multiple]);
   const asked = useRef("");
+  /** What was typed is gone, and the list still shows what it has found. */
+  const over = useRef(false);
   const ask = (query: string) => {
+    over.current = false;
     if (query === asked.current) return;
     asked.current = query;
     onQueryChange?.(query);
@@ -93,8 +97,15 @@ export function ComboboxRoot<Option extends ComboboxOption = ComboboxOption, Mul
         autoHighlight={autoHighlight}
         onInputValueChange={(text, details) => {
           onInputValueChange?.(text, details);
+          if (details.isCanceled) return;
           // The label of what was chosen is written there too, and is no question.
-          if (details.reason === "input-change" && !details.isCanceled) ask(text.trim());
+          if (details.reason === "input-change" || details.reason === "clear-press") ask(text.trim());
+          else over.current = true;
+        }}
+        onOpenChange={(open, details) => {
+          onOpenChange?.(open, details);
+          // Opened again before it was closed, so that the end of that never came.
+          if (open && over.current && !details.isCanceled) ask("");
         }}
         onOpenChangeComplete={(open) => {
           onOpenChangeComplete?.(open);
@@ -122,7 +133,7 @@ export interface ComboboxInputProps extends Omit<BaseCombobox.Input.Props, "size
 
 /** The field one writes in. `ref` is the input, `className` and `style` go on the box around it. */
 export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(function ComboboxInput(
-  { prefixIcon, clearable, className, style, classNames, onCompositionStart, placeholder, ...props },
+  { prefixIcon, clearable, className, style, classNames, onClick, onCompositionStart, placeholder, ...props },
   ref,
 ) {
   const labels = useLabels();
@@ -140,6 +151,12 @@ export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(fu
       ref={ref}
       placeholder={hint}
       className={slot("input")}
+      onClick={(event) => {
+        onClick?.(event);
+        // A `BottomSheet` keeps a tap to itself and sends on a click alone. Base UI opens the list by what comes before one.
+        const input = event.currentTarget;
+        if (!event.nativeEvent.isTrusted && input.getAttribute("aria-expanded") !== "true") input.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+      }}
       onCompositionStart={(event) => {
         onCompositionStart?.(event);
         // Base UI would wait with the search until the syllable is finished, and with "서" on the screen the list
@@ -191,7 +208,7 @@ export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(fu
 
 export interface ComboboxContentProps<Option = ComboboxOption>
   extends Omit<BaseCombobox.Popup.Props, "children">,
-    Pick<BaseCombobox.Positioner.Props, "side" | "sideOffset"> {
+    Pick<BaseCombobox.Positioner.Props, "side"> {
   /** Draws an option, or with groups a `Combobox.Group` of them. */
   children: (item: Option, index: number) => ReactNode;
   /** What is said when nothing was found. @default "결과가 없어요" */
@@ -200,6 +217,8 @@ export interface ComboboxContentProps<Option = ComboboxOption>
   loading?: boolean | undefined;
   /** Which end of the field the list is level with. @default "start" */
   align?: BaseCombobox.Positioner.Props["align"];
+  /** How far the list is from the field, in px. @default 8 */
+  sideOffset?: BaseCombobox.Positioner.Props["sideOffset"];
   /** Where the list is put. @default document.body */
   container?: BaseCombobox.Portal.Props["container"];
 }

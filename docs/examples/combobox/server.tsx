@@ -36,7 +36,7 @@ export default function Server() {
         options={found.options}
         loading={found.query !== query}
         onQueryChange={setQuery}
-        empty={query ? `"${query}"로 찾은 책이 없어요` : "제목의 한 글자만 적어도 찾아드려요"}
+        empty={query ? `"${query}"에 맞는 책이 없어요` : "제목의 한 글자만 적어도 찾아드려요"}
         placeholder="책 제목"
       />
     </Card>

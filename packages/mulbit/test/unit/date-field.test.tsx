@@ -134,3 +134,16 @@ it("does not open while it is disabled", async () => {
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect([...new FormData(screen.getByTestId("form"))]).toEqual([]);
 });
+
+it("opens at the day that was chosen, wherever it opens without one", async () => {
+  render(<DateField label="처음 만난 날" defaultMonth="2019-06" />);
+  await userEvent.click(field());
+  await opened();
+  await waitFor(() => expect(day("2019-06-01")).toHaveFocus());
+  await userEvent.click(screen.getByRole("button", { name: "이전 달" }));
+  await userEvent.click(day("2019-05-10"));
+  await closed();
+  await userEvent.click(field());
+  await opened();
+  await waitFor(() => expect(day("2019-05-10")).toHaveFocus());
+});

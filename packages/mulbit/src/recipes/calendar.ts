@@ -45,6 +45,7 @@ export default defineSlotRecipe({
       borderRadius: radius.full,
       textAlign: "start",
       ...text("t5", "bold"),
+      wordBreak: "keep-all",
       _disabled: { cursor: "not-allowed" },
     },
     titleIcon: {
@@ -73,7 +74,8 @@ export default defineSlotRecipe({
     },
     // It grows and shrinks with the number of weeks, so that a month with one more does not jump.
     body: {
-      height: `calc(${HEAD} + var(--mulbit-calendar-weeks) * (${DAY} + ${GAP}))`,
+      "--mulbit-calendar-height": `calc(${HEAD} + var(--mulbit-calendar-weeks) * (${DAY} + ${GAP}))`,
+      height: "var(--mulbit-calendar-height)",
       transition: `height ${duration.morph} ${easing.standard}`,
       _reducedMotion: { transition: "none" },
     },
@@ -118,6 +120,10 @@ export default defineSlotRecipe({
       aspectRatio: "1",
       borderRadius: radius.full,
       ...text("t6"),
+      // Large letters end at the cell where there is no room for it to grow with them.
+      fontSize: `min(${vars.fontSize.t6}, 48cqi)`,
+      lineHeight: 1,
+      whiteSpace: "nowrap",
       userSelect: "none",
       transition: `scale ${duration.press} ${easing.standard}, background-color ${duration.color} ${easing.standard}, color ${duration.color} ${easing.standard}, ${FOCUS_RING_TRANSITION}`,
       // All of the cell can be pressed.
@@ -159,8 +165,8 @@ export default defineSlotRecipe({
     wheel: {
       ...focusRing("inside"),
       position: "relative",
-      height: `calc(${HEAD} + var(--mulbit-calendar-weeks) * (${DAY} + ${GAP}))`,
-      paddingBlock: `calc((${HEAD} + var(--mulbit-calendar-weeks) * (${DAY} + ${GAP}) - ${ROW}) / 2)`,
+      height: "var(--mulbit-calendar-height)",
+      paddingBlock: `calc((var(--mulbit-calendar-height) - ${ROW}) / 2)`,
       borderRadius: radius.r4,
       overflowY: "auto",
       overscrollBehavior: "contain",

@@ -3369,6 +3369,7 @@
     "fontSize": "var(--mulbit-font-size-t5)",
     "lineHeight": "var(--mulbit-line-height-t5)",
     "fontWeight": "var(--mulbit-font-weight-bold)",
+    "wordBreak": "keep-all",
     "_disabled": {
      "cursor": "not-allowed"
     }
@@ -3459,7 +3460,8 @@
     }
    },
    "body": {
-    "height": "calc(max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)) + var(--mulbit-calendar-weeks) * (max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x0_5)))",
+    "--mulbit-calendar-height": "calc(max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)) + var(--mulbit-calendar-weeks) * (max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x0_5)))",
+    "height": "var(--mulbit-calendar-height)",
     "transition": "height var(--mulbit-duration-morph) var(--mulbit-easing-standard)",
     "_reducedMotion": {
      "transition": "none"
@@ -3580,9 +3582,10 @@
     "width": "min(100%, max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)))",
     "aspectRatio": "1",
     "borderRadius": "var(--mulbit-radius-full)",
-    "fontSize": "var(--mulbit-font-size-t6)",
-    "lineHeight": "var(--mulbit-line-height-t6)",
+    "fontSize": "min(var(--mulbit-font-size-t6), 48cqi)",
+    "lineHeight": 1,
     "fontWeight": "var(--mulbit-font-weight-regular)",
+    "whiteSpace": "nowrap",
     "userSelect": "none",
     "transition": "scale var(--mulbit-duration-press) var(--mulbit-easing-standard), background-color var(--mulbit-duration-color) var(--mulbit-easing-standard), color var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard)",
     "_after": {
@@ -3675,8 +3678,8 @@
      }
     },
     "position": "relative",
-    "height": "calc(max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)) + var(--mulbit-calendar-weeks) * (max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x0_5)))",
-    "paddingBlock": "calc((max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)) + var(--mulbit-calendar-weeks) * (max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x0_5)) - max(var(--mulbit-dimension-x10), calc(var(--mulbit-line-height-t6) * 1.5))) / 2)",
+    "height": "var(--mulbit-calendar-height)",
+    "paddingBlock": "calc((var(--mulbit-calendar-height) - max(var(--mulbit-dimension-x10), calc(var(--mulbit-line-height-t6) * 1.5))) / 2)",
     "borderRadius": "var(--mulbit-radius-r4)",
     "overflowY": "auto",
     "overscrollBehavior": "contain",
@@ -5349,6 +5352,9 @@
       "opacity": 0.75
      }
     },
+    "[data-readonly] > &, [data-disabled] > &": {
+     "display": "none"
+    },
     "_hover": {
      "color": "var(--mulbit-color-fg-neutral)"
     },
@@ -5763,7 +5769,7 @@
     "transformOrigin": "var(--transform-origin)",
     "display": "flex",
     "flexDirection": "column",
-    "width": "calc(7 * var(--mulbit-dimension-x11) + 2 * var(--mulbit-dimension-x3))",
+    "width": "calc(7 * max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + 2 * var(--mulbit-dimension-x3))",
     "maxWidth": "var(--available-width)",
     "maxHeight": "var(--available-height)",
     "--mulbit-corner": "calc(var(--mulbit-dimension-x3) + var(--mulbit-dimension-x11) / 2)",
@@ -5828,6 +5834,12 @@
     },
     "& .mulbit-calendar__title": {
      "marginInlineStart": "-4px"
+    },
+    "& .mulbit-calendar__body": {
+     "--mulbit-calendar-weeks": "6"
+    },
+    "& .mulbit-calendar__body[data-wheels]": {
+     "--mulbit-calendar-height": "clamp(120px, var(--available-height) - 116px, 6 * (max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x0_5)) + max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)))"
     }
    },
    "footer": {

@@ -1,9 +1,11 @@
-import { Calendar, Card } from "@mulbit/react";
+import { Calendar, Card, enLabels, LabelsProvider } from "@mulbit/react";
 
 export default function WeekStart() {
   return (
-    <Card>
-      <Calendar weekStartsOn={1} locale="en-GB" defaultValue="2026-05-14" aria-label="Departure" />
-    </Card>
+    <LabelsProvider labels={{ ...enLabels, locale: "en-GB" }}>
+      <Card>
+        <Calendar weekStartsOn={1} defaultValue="2026-05-14" aria-label="Departure" />
+      </Card>
+    </LabelsProvider>
   );
 }

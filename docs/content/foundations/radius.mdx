@@ -19,7 +19,7 @@ keywords: ["둥글기", "라운드", "모서리", "코너", "border-radius", "ra
 | `r7` | 여백이 넓은 Card, 유리 Card, Menu의 하위 메뉴 |
 | 31px | Menu, Select, Combobox의 목록 |
 | `r8` | Popover, 여백이 넓은 유리 Card |
-| `r8`보다 큰 값 | Dialog와 Alert Dialog(36px), Bottom Sheet(위 38px, 아래 48px) |
+| `r8`보다 큰 값 | Date Field의 달력(34px), Dialog와 Alert Dialog(36px), Bottom Sheet(위 38px, 아래 48px) |
 | `full` | Action Button, Chip, Switch, 내비게이션 바 |
 
 31px과 `r8`보다 큰 것은 안에 놓인 것과 중심을 맞춰 정한 값입니다. 목록이라면 강조된 줄의 양 끝이 21px이고 여백이 10px이라 31px입니다. 직접 만드는 요소의 둥글기는 크기가 비슷한 컴포넌트를 따르세요. 높이의 절반을 넘는 값은 `full`과 같아 보입니다.
@@ -40,7 +40,7 @@ import { corners, GlassSurface } from "@mulbit/react";
 - CSS의 `corner-shape`를 아는 Chrome과 Edge에서만 이어집니다. 다른 브라우저에서는 같은 크기의 둥근 모서리로 보입니다. Safari는 이 모서리의 유리 뒤를 어긋나게 그리므로 둥근 모서리를 씁니다.
 - 양 끝이 반원인 알약 모양에는 쓰지 마세요. 끝이 네모나게 보입니다. 알약 모양의 줄이 든 목록도 마찬가지입니다. 줄의 끝과 판의 모서리 사이가 고르지 않게 됩니다.
 
-Card, Dialog, Menu, Text Field처럼 둥근 사각형인 컴포넌트와 `GlassSurface`의 `shape="rounded"`는 이미 이 모서리입니다. 굴절도 휜 모양을 그대로 따라갑니다.
+Card, Dialog, Popover, Text Field처럼 둥근 사각형인 컴포넌트와 `GlassSurface`의 `shape="rounded"`는 이미 이 모서리입니다. 굴절도 휜 모양을 그대로 따라갑니다. Menu, Select, Combobox의 목록과 Date Field의 달력은 안에 든 줄과 날짜의 끝이 반원이라 원으로 된 모서리를 씁니다.
 
 ## Concentric corners
 
@@ -64,7 +64,7 @@ import { concentric, corners } from "@mulbit/react";
 
 여백이 둥글기보다 크면 뺀 값이 0이 되어 안쪽이 각져 보입니다. 이때는 가장 작은 값을 둘째 인자로 넘기세요. `concentric(28, 6)`은 6px보다 작아지지 않습니다. 모서리가 서로 멀어서 어긋남이 보이지 않습니다.
 
-컴포넌트도 같은 방법을 씁니다. Menu의 항목은 40에서 10을 뺀 30이고, Button Group의 판은 버튼의 둥글기에 여백을 더한 값입니다. Bottom Sheet의 아래 모서리가 위보다 더 둥근 것은 휴대폰 화면의 둥근 모서리 안에 놓이기 때문입니다.
+컴포넌트도 같은 방법을 씁니다. Menu의 항목은 31에서 10을 뺀 21이고, Button Group의 판은 버튼의 둥글기에 여백을 더한 값입니다. Bottom Sheet의 아래 모서리가 위보다 더 둥근 것은 휴대폰 화면의 둥근 모서리 안에 놓이기 때문입니다.
 
 ## Radius and refraction
 

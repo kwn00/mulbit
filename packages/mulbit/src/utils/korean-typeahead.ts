@@ -6,10 +6,14 @@ const LEADS = [..."ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"];
 /** What is typed with two keys is written as two. */
 const VOWELS = "ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅗㅏ ㅗㅐ ㅗㅣ ㅛ ㅜ ㅜㅓ ㅜㅔ ㅜㅣ ㅠ ㅡ ㅡㅣ ㅣ".split(" ");
 const TAILS = " ㄱ ㄲ ㄱㅅ ㄴ ㄴㅈ ㄴㅎ ㄷ ㄹ ㄹㄱ ㄹㅁ ㄹㅂ ㄹㅅ ㄹㅌ ㄹㅍ ㄹㅎ ㅁ ㅂ ㅂㅅ ㅅ ㅆ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ".split(" ");
+/** The letters by themselves, from ㄱ on. Some keyboards join two that are typed one after the other, as ㅂ and ㅅ to ㅄ. */
+const LETTERS = [..."ㄱ ㄲ ㄱㅅ ㄴ ㄴㅈ ㄴㅎ ㄷ ㄸ ㄹ ㄹㄱ ㄹㅁ ㄹㅂ ㄹㅅ ㄹㅌ ㄹㅍ ㄹㅎ ㅁ ㅂ ㅃ ㅂㅅ ㅅ ㅆ ㅇ ㅈ ㅉ ㅊ ㅋ ㅌ ㅍ ㅎ".split(" "), ...VOWELS];
 
 function each(text: string, syllable: (lead: string, vowel: string, tail: string) => string): string {
   // File names from a Mac have their syllables taken apart, in letters that no keyboard sends.
-  return text.normalize("NFC").replace(/[가-힣]|\s+/g, (part) => {
+  return text.normalize("NFC").replace(/[가-힣ㄱ-ㅣ]|\s+/g, (part) => {
+    const letter = LETTERS[part.charCodeAt(0) - 0x3131];
+    if (letter) return letter;
     const code = part.charCodeAt(0) - 0xac00;
     if (code < 0) return "";
     return syllable(LEADS[Math.floor(code / 588)]!, VOWELS[Math.floor((code % 588) / 28)]!, TAILS[code % 28]!);

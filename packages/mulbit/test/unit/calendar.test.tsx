@@ -150,7 +150,7 @@ it("turns with a finger, which does not choose the day it lands on", async () =>
     const node = document.querySelector("[data-day]")!;
     fireEvent.pointerDown(node, { pointerType: "touch", clientX: 200, clientY: 100 });
     fireEvent.pointerUp(node, { pointerType: "touch", clientX: 200 + to, clientY: 100 + down });
-    fireEvent.click(node);
+    fireEvent.click(node, { detail: 1 });
   };
   swipe(-80);
   expect(title()).toHaveTextContent("2026년 4월");
@@ -195,4 +195,35 @@ it("knows no today on a server, which may be in another one", () => {
   const html = renderToString(<Calendar defaultValue="2026-03-14" />);
   expect(html).toContain('data-day="2026-03-14"');
   expect(html).not.toContain('aria-current="date"');
+});
+
+it("stays where it is when a range ends in the next month", async () => {
+  const month = vi.fn();
+  render(<Calendar range defaultValue={["2026-03-12", "2026-03-14"]} onMonthChange={month} />);
+  await userEvent.click(day("2026-03-25"));
+  await userEvent.click(screen.getByRole("button", { name: "다음 달" }));
+  await userEvent.click(day("2026-04-05"));
+  expect(title()).toHaveTextContent("2026년 4월");
+  expect(day("2026-04-05")).toHaveFocus();
+  expect(month.mock.calls).toEqual([["2026-04"]]);
+});
+
+it("takes back what was begun from anywhere in it", async () => {
+  render(<Calendar range />);
+  await userEvent.click(day("2026-03-25"));
+  await userEvent.click(screen.getByRole("button", { name: "다음 달" }));
+  await userEvent.keyboard("{Escape}");
+  await userEvent.click(screen.getByRole("button", { name: "이전 달" }));
+  expect(chosen()).toEqual([]);
+});
+
+it("takes a key after a finger has turned it", () => {
+  const change = vi.fn();
+  render(<Calendar onValueChange={change} />);
+  const node = document.querySelector("[data-day]")!;
+  fireEvent.pointerDown(node, { pointerType: "touch", clientX: 200, clientY: 100 });
+  fireEvent.pointerUp(node, { pointerType: "touch", clientX: 100, clientY: 100 });
+  // A browser sends no click after that. This is what Enter makes.
+  fireEvent.click(day("2026-04-10"), { detail: 0 });
+  expect(change).toHaveBeenCalledExactlyOnceWith("2026-04-10");
 });

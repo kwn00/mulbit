@@ -17,7 +17,7 @@
       opacity: 1;
       transition: opacity var(--mulbit-duration-enter) var(--mulbit-easing-enter), scale var(--mulbit-duration-enter) var(--mulbit-easing-enter);
       transform-origin: var(--transform-origin);
-      width: calc(7 * var(--mulbit-dimension-x11) + 2 * var(--mulbit-dimension-x3));
+      width: calc(7 * max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + 2 * var(--mulbit-dimension-x3));
       max-width: var(--available-width);
       max-height: var(--available-height);
       --mulbit-corner: calc(var(--mulbit-dimension-x3) + var(--mulbit-dimension-x11) / 2);
@@ -143,6 +143,14 @@
 
     .mulbit-date-field__body .mulbit-calendar__title {
       margin-inline-start: -4px;
+    }
+
+    .mulbit-date-field__body .mulbit-calendar__body {
+      --mulbit-calendar-weeks: 6;
+    }
+
+    .mulbit-date-field__body .mulbit-calendar__body[data-wheels] {
+      --mulbit-calendar-height: clamp(120px, var(--available-height) - 116px, 6 * (max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x0_5)) + max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)));
     }
 
     .mulbit-date-field__footer {

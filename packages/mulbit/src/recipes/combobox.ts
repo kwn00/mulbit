@@ -111,6 +111,7 @@ export default defineSlotRecipe({
       _starting: { opacity: 0 },
       _ending: { opacity: 0 },
       _onGlass: { color: color.fg.onGlassMuted, "& > svg": { opacity: 0.75 } },
+      "[data-readonly] > &, [data-disabled] > &": { display: "none" },
       _hover: { color: color.fg.neutral },
       _active: { color: color.fg.neutral },
     },

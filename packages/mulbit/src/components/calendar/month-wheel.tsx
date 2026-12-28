@@ -23,9 +23,11 @@ function Wheel({ label, options, value, onValueChange }: { label: string; option
   const placed = useRef(false);
   const index = options.findIndex((option) => option.value === value);
 
+  /** As it is laid out, and not rounded as `offsetHeight` is: a hundred years would add that up to a whole row. */
+  const heightOf = (node: HTMLElement) => (node.scrollHeight - node.clientHeight) / Math.max(1, options.length - 1) || 1;
   useLayoutEffect(() => {
     const node = list.current!;
-    const top = index * (node.firstElementChild as HTMLElement).offsetHeight;
+    const top = index * heightOf(node);
     // The first time it is there already.
     if (placed.current && node.scrollTo) node.scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     else node.scrollTop = top;
@@ -44,10 +46,13 @@ function Wheel({ label, options, value, onValueChange }: { label: string; option
   function settle() {
     const node = list.current;
     if (!node) return;
-    const height = (node.firstElementChild as HTMLElement).offsetHeight;
+    const height = heightOf(node);
     // Turned to one that cannot be chosen, it goes back.
     if (take(Math.round(node.scrollTop / height))?.value === value) node.scrollTo?.({ top: index * height, behavior: "smooth" });
   }
+  // The timer outlives the render it was set in, and with it what the other list stood at.
+  const settled = useRef(settle);
+  useLayoutEffect(() => void (settled.current = settle));
   function onKeyDown(event: KeyboardEvent) {
     const steps: Record<string, number> = { ArrowUp: index - 1, ArrowDown: index + 1, PageUp: index - 5, PageDown: index + 5, Home: 0, End: options.length - 1 };
     const next = steps[event.key];
@@ -66,7 +71,7 @@ function Wheel({ label, options, value, onValueChange }: { label: string; option
       onKeyDown={onKeyDown}
       onScroll={() => {
         clearTimeout(timer.current);
-        timer.current = setTimeout(settle, SETTLED);
+        timer.current = setTimeout(() => settled.current(), SETTLED);
       }}
     >
       {options.map((option, i) => (
@@ -118,17 +123,22 @@ export function MonthWheel({ month, now, min, max, locale, onMonthChange }: Mont
       parts.indexOf("year") < parts.indexOf("month"),
     ];
   }, [locale, max, min, now, year]);
-  const to = (nextYear: number, nextMonth: number) => {
-    const next = `${String(nextYear).padStart(4, "0")}-${String(nextMonth).padStart(2, "0")}`;
-    onMonthChange(min && next < monthOf(min) ? monthOf(min) : max && next > monthOf(max) ? monthOf(max) : next);
+  // Both lists can come to a stop before the calendar has been drawn again.
+  const latest = useRef(month);
+  useLayoutEffect(() => void (latest.current = month));
+  const to = (place: "year" | "month", value: number) => {
+    const [oldYear, oldMonth] = latest.current.split("-") as [string, string];
+    const next = place === "year" ? `${String(value).padStart(4, "0")}-${oldMonth}` : `${oldYear}-${String(value).padStart(2, "0")}`;
+    latest.current = min && next < monthOf(min) ? monthOf(min) : max && next > monthOf(max) ? monthOf(max) : next;
+    onMonthChange(latest.current);
   };
   const isOut = (value: number) => {
     const each = `${month.slice(0, 4)}-${String(value).padStart(2, "0")}`;
     return (!!min && each < monthOf(min)) || (!!max && each > monthOf(max));
   };
   const wheels = [
-    <Wheel key="year" label={labels.year} options={years} value={year} onValueChange={(next) => to(next, number)} />,
-    <Wheel key="month" label={labels.month} options={months.map((each) => ({ ...each, disabled: isOut(each.value) }))} value={number} onValueChange={(next) => to(year, next)} />,
+    <Wheel key="year" label={labels.year} options={years} value={year} onValueChange={(next) => to("year", next)} />,
+    <Wheel key="month" label={labels.month} options={months.map((each) => ({ ...each, disabled: isOut(each.value) }))} value={number} onValueChange={(next) => to("month", next)} />,
   ];
   return <div className={classes.wheels}>{yearFirst ? wheels : wheels.reverse()}</div>;
 }

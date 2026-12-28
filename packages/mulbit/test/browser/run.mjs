@@ -337,6 +337,52 @@ async function checkAdaptation(refraction) {
   await page.close();
 }
 
+/** What only a page that is laid out can tell of the calendar. */
+async function checkCalendar() {
+  const start = async (size, letters) => {
+    const page = await open("calendar", {}, size);
+    if (letters) await page.addStyleTag({ content: `html{font-size:${letters}}` });
+    return page;
+  };
+  const title = (page) => page.getByTestId("calendar").locator("[aria-expanded]");
+  const month = async (page) => (await title(page).innerText()).split(",")[0].trim();
+  /** What stands in the middle of a list, where the pill is. */
+  const inPill = (page) => page.evaluate(() => [...document.querySelectorAll("[role=listbox]")].map((list) => {
+    const { left, top, width, height } = list.getBoundingClientRect();
+    return document.elementFromPoint(left + width / 2, top + height / 2).textContent;
+  }).join(" "));
+  for (const letters of ["16px", "20px", "24px"]) {
+    const page = await start({ width: 1000, height: 1000 }, letters);
+    await title(page).click();
+    await page.waitForTimeout(700);
+    if ((await inPill(page)) !== (await month(page))) report(`calendar: with letters of ${letters} the pill has ${await inPill(page)} for ${await month(page)}`);
+    // The month is turned while the year still comes to a stop.
+    const [years, months] = [page.getByRole("listbox").first(), page.getByRole("listbox").last()];
+    await years.hover();
+    await page.mouse.wheel(0, -400);
+    await page.waitForTimeout(60);
+    await months.hover();
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(1500);
+    const now = await month(page);
+    if ((await inPill(page)) !== now || now.startsWith("2026") || now.endsWith(" 3월")) report(`calendar: turned both lists with letters of ${letters}, and it says ${now} with ${await inPill(page)} in the pill`);
+    await page.close();
+  }
+  // Over its field the pane grows upwards. The arrow has to stay under the finger all the same.
+  const page = await start({ width: 500, height: 700 });
+  const field = page.getByTestId("range");
+  await field.evaluate((node) => (document.getElementById("root").style.marginTop = `${600 - node.getBoundingClientRect().top}px`));
+  await field.click();
+  await page.waitForTimeout(800);
+  const { x, y, width, height } = await page.getByRole("dialog").getByRole("button", { name: "다음 달" }).boundingBox();
+  for (let i = 0; i < 4; i++) {
+    await page.mouse.click(x + width / 2, y + height / 2);
+    await page.waitForTimeout(400);
+  }
+  if (!(await page.locator('[role=dialog] [data-day="2026-07-01"]').count())) report("calendar: pressing the arrow four times does not go four months on");
+  await page.close();
+}
+
 try {
   // Two at a time: more would only wait for each other.
   const queue = [...scenes];
@@ -348,6 +394,7 @@ try {
     await checkCut("glass-surface", ".mulbit-glass--material_clear");
   }
   if (scenes.includes("glass-group")) await checkCut("glass-group", ".mulbit-glass-group__pane");
+  if (scenes.includes("calendar")) await checkCalendar();
   if (scenes.includes("adaptive")) await Promise.all([checkAdaptation("on"), checkAdaptation("off")]);
 } finally {
   await browser.close();

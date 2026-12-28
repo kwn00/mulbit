@@ -88,7 +88,7 @@ export const DateField = forwardRef(function DateField(
   const popOut = usePopOut();
   const { anchor, anchorRef } = useAnchor();
   const edges = useSoftEdges();
-  const calendar = { range, value: chosen, onValueChange: change, defaultMonth, min, max, isDateDisabled, weekStartsOn, locale, readOnly } as object;
+  const calendar = { range, value: chosen, onValueChange: change, defaultMonth: from ? undefined : defaultMonth, min, max, isDateDisabled, weekStartsOn, locale, readOnly } as object;
 
   return (
     <Field {...fieldProps} className={className} style={style}>
