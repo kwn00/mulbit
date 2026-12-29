@@ -592,7 +592,7 @@
       inset-inline-end: calc(max(var(--mulbit-dimension-x12), calc(var(--mulbit-line-height-t3) + var(--mulbit-line-height-t2) + var(--mulbit-dimension-x2))) + var(--mulbit-dimension-x2));
     }
 
-    [data-minimized] > :has( > [data-trailing] > :nth-child(2)) > .mulbit-bottom-navigation__accessory {
+    [data-minimized] > :has( > [data-trailing] > :not([data-base-ui-focus-guard], [aria-owns], [hidden]) ~ :not([data-base-ui-focus-guard], [aria-owns], [hidden])) > .mulbit-bottom-navigation__accessory {
       inset-inline-end: calc((max(var(--mulbit-dimension-x12), calc(var(--mulbit-line-height-t3) + var(--mulbit-line-height-t2) + var(--mulbit-dimension-x2))) + var(--mulbit-dimension-x2)) * 2);
     }
 

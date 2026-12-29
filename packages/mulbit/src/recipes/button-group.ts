@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { FOCUS_RING_TRANSITION, focusRing, iconSlot, lineBox, merge, softSides, text } from "./utils/index.ts";
+import { FOCUS_RING_TRANSITION, focusRing, iconSlot, ITEM, lineBox, merge, softSides, text } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, scale } = vars;
 
@@ -19,8 +19,6 @@ const size = (item: string, wide: string, space: string, gap: string, step: "t3"
   button: { "--mulbit-button-group-button": button },
 });
 
-/** An item, or what the page has put around one, such as a badge. Not what is hidden, nor what Base UI puts beside the button of an open menu. */
-const ITEM = ":not([data-base-ui-focus-guard],[aria-owns],[hidden])";
 /** One with another beside it. */
 const BESIDE = `${ITEM} ~ *, :has(~ ${ITEM})`;
 

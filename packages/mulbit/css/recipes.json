@@ -2315,7 +2315,7 @@
     "[data-minimized] > :has(> [data-trailing] > :first-child) > &": {
      "insetInlineEnd": "calc(max(var(--mulbit-dimension-x12), calc(var(--mulbit-line-height-t3) + var(--mulbit-line-height-t2) + var(--mulbit-dimension-x2))) + var(--mulbit-dimension-x2))"
     },
-    "[data-minimized] > :has(> [data-trailing] > :nth-child(2)) > &": {
+    "[data-minimized] > :has(> [data-trailing] > :not([data-base-ui-focus-guard],[aria-owns],[hidden]) ~ :not([data-base-ui-focus-guard],[aria-owns],[hidden])) > &": {
      "insetInlineEnd": "calc((max(var(--mulbit-dimension-x12), calc(var(--mulbit-line-height-t3) + var(--mulbit-line-height-t2) + var(--mulbit-dimension-x2))) + var(--mulbit-dimension-x2)) * 2)"
     }
    },

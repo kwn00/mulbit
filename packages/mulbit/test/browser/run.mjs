@@ -987,6 +987,22 @@ async function checkDock() {
   await page.close();
 }
 
+/** What stands beside a small dock keeps its size while a menu of the button on its other side is open. */
+async function checkDockMenu() {
+  const page = await open("bottom-navigation-phone", { trailing: "menu" }, { width: 390, height: 700 });
+  await page.evaluate(() => scrollTo(0, 400));
+  await page.waitForSelector("[data-minimized]");
+  await page.waitForTimeout(1200);
+  const width = () => page.evaluate(() => document.querySelector(".mulbit-bottom-navigation__accessory").offsetWidth);
+  const before = await width();
+  await page.getByRole("button", { name: "더 보기" }).click();
+  await page.waitForSelector("[role=menu]");
+  await page.waitForTimeout(900);
+  const during = await width();
+  if (during !== before) report(`bottom-navigation-phone: what stands beside the small dock is ${before}px wide, and ${during}px while a menu is open`);
+  await page.close();
+}
+
 /**
  * What the keyboard goes back to comes to a stop below a bar at the top of the page. The bar is sticky: with room for it
  * at the top of the page a browser would scroll that for a button in the bar, and with every letter typed there.
@@ -1202,7 +1218,7 @@ try {
     await checkChosenDay();
   }
   if (scenes.includes("sidebar")) await checkSidebar();
-  if (scenes.includes("bottom-navigation-phone")) await Promise.all([checkDock(), checkLamp("brand", 2.7), checkLamp("neutral", 3.5)]);
+  if (scenes.includes("bottom-navigation-phone")) await Promise.all([checkDock(), checkDockMenu(), checkLamp("brand", 2.7), checkLamp("neutral", 3.5)]);
   if (scenes.includes("navigation")) await checkTopBar();
   if (scenes.includes("snackbar")) await checkAboveButton();
   if (scenes.includes("button-group")) await checkWhole();

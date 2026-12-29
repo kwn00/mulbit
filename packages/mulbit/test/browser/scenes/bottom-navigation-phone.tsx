@@ -1,11 +1,12 @@
 import { type CSSProperties, useState } from "react";
 import { ActionButton } from "../../../src/components/action-button/index.ts";
 import { BottomNavigation } from "../../../src/components/bottom-navigation/index.ts";
+import { Menu } from "../../../src/components/menu/index.ts";
 import { NotificationBadge } from "../../../src/components/notification-badge/index.ts";
 import { SearchIcon } from "../../../src/icons.tsx";
 
 /**
- * A page that scrolls under the bar, as on a phone: `&items=4&trailing=search|button|none&accessory=none&tone=neutral`.
+ * A page that scrolls under the bar, as on a phone: `&items=4&trailing=search|button|menu|none&accessory=none&tone=neutral`.
  */
 // As an image: axe takes a plain colour behind the bar for what its words stand on.
 const PAGE = "linear-gradient(var(--mulbit-color-bg-layer-default), var(--mulbit-color-bg-layer-default))";
@@ -74,6 +75,13 @@ export default function Scene() {
             <BottomNavigation.Search placeholder="노래, 가수, 가사" value={words} onValueChange={setWords} />
           ) : trailing === "button" ? (
             <BottomNavigation.IconButton icon={<SearchIcon />} aria-label="검색" />
+          ) : trailing === "menu" ? (
+            <Menu.Root>
+              <Menu.Trigger render={<BottomNavigation.IconButton icon={<Fill d={NEW} />} aria-label="더 보기" />} />
+              <Menu.Content>
+                <Menu.Item>재생 목록에 담기</Menu.Item>
+              </Menu.Content>
+            </Menu.Root>
           ) : undefined
         }
       >

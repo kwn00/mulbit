@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe, type StyleObject } from "../recipe/define.ts";
-import { FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, magnified, merge, onHighlight, PLAIN_SETTING, raisedDrop, raisedFromPane, resetButton, text, truncate, underLens, unmarked, worn } from "./utils/index.ts";
+import { FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, ITEM, magnified, merge, onHighlight, PLAIN_SETTING, raisedDrop, raisedFromPane, resetButton, text, truncate, underLens, unmarked, worn } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, material, radius, zIndex } = vars;
 
@@ -260,7 +260,7 @@ export default defineSlotRecipe({
         transition: `translate calc(${duration.morph} * 1.5) ${easing.settle} ${duration.d1}, inset-inline-start ${MORPH}, inset-inline-end ${MORPH}`,
       },
       "[data-minimized] > :has(> [data-trailing] > :first-child) > &": { insetInlineEnd: `calc(${SMALL} + ${BETWEEN})` },
-      "[data-minimized] > :has(> [data-trailing] > :nth-child(2)) > &": { insetInlineEnd: `calc((${SMALL} + ${BETWEEN}) * 2)` },
+      [`[data-minimized] > :has(> [data-trailing] > ${ITEM} ~ ${ITEM}) > &`]: { insetInlineEnd: `calc((${SMALL} + ${BETWEEN}) * 2)` },
     },
     // It keeps its room while the button in it gets smaller, or the items would move.
     trailing: {
