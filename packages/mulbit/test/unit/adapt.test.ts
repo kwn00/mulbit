@@ -436,9 +436,33 @@ describe("a calm ground", () => {
     await over({ ...DARK, least: 0, most: 0.05 });
     await later(600);
     expect(theme(dock)).toBe("dark");
+    await later(1000);
     expect(dock).toHaveAttribute("data-calm");
     undo.splice(0).forEach((each) => each());
     expect(dock).not.toHaveAttribute("data-calm");
+  });
+
+  it("ends at once, and is calm again only after a while, so that a list that passes by does not change the colours on the pane again and again", async () => {
+    const [plain, picture] = [{ ...LIGHT, least: 0.9, most: 1 }, { ...LIGHT, least: 0.2, most: 1 }];
+    sense.ground = plain;
+    const node = pane();
+    await later(100);
+    expect(node).toHaveAttribute("data-calm");
+    const changes: boolean[] = [];
+    const watcher = new MutationObserver(() => changes.push(node.hasAttribute("data-calm")));
+    watcher.observe(node, { attributeFilter: ["data-calm"] });
+    for (let i = 0; i < 12; i++) {
+      sense.ground = i % 2 ? plain : picture;
+      document.dispatchEvent(new Event("scroll"));
+      await later(300);
+    }
+    expect(changes).toEqual([false]);
+    // The page rests, and nobody looks any more.
+    await later(1000);
+    expect(changes).toEqual([false]);
+    await later(500);
+    expect(changes).toEqual([false, true]);
+    watcher.disconnect();
   });
 
   it("is no matter of the theme of the page for a pane with one of its own, and never comes to a large light one over black", async () => {

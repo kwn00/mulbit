@@ -31,6 +31,11 @@ const FULL = 0.72;
  * light glass, or dark under dark glass. Then colours on it can be read that would not stand out from every ground.
  */
 const CALM = "data-calm";
+/**
+ * Milliseconds the ground has to be like that before the pane is calm again. It ends at once. While a list with dark
+ * pictures passes by, the colours that go by it change once and not with each of them.
+ */
+const STEADY = 1500;
 /** What `least` has to be above for that under light glass, and `most` below under dark glass: to begin with, and to stay so. */
 export const BRIGHT = [0.68, 0.63] as const;
 export const DEEP = [0.12, 0.15] as const;
@@ -69,6 +74,9 @@ interface Pane {
   over: Over;
   text: number;
   calm: boolean;
+  /** When something behind it was against its theme last, and what waits for the end of the time after that. */
+  stirred: number;
+  lull: ReturnType<typeof setTimeout> | undefined;
   coloured: Coloured;
   around: Scheme | undefined;
   /** Until the ground has been seen once there is nothing to change from. */
@@ -158,7 +166,15 @@ function plan(pane: Pane, view: GroundView, around: Scheme): Plan {
   const said = pane.put ? null : host.getAttribute(THEME);
   const theme = put ?? (said === "light" || said === "dark" ? said : around);
   const now = pane.calm ? 1 : 0;
-  const calm = view.sure > 0.99 && (theme === "light" ? view.least > BRIGHT[now] : view.most < DEEP[now]);
+  const isCalm = view.sure > 0.99 && (theme === "light" ? view.least > BRIGHT[now] : view.most < DEEP[now]);
+  const time = performance.now();
+  if (!isCalm) pane.stirred = time;
+  // Nobody has seen what was behind it before.
+  else if (view.fresh) pane.stirred = -Infinity;
+  const rest = pane.stirred + STEADY - time;
+  const calm = isCalm && rest <= 0;
+  // A page that has come to rest is not looked at again.
+  if (isCalm && !calm) pane.lull ??= setTimeout(() => (pane.lull = void ask(pane, pane.view!)), rest);
   const reached = COLOURS.findIndex(([name]) => name === pane.coloured);
   const coloured = COLOURS.find(([, from], i) => view.vivid > (reached >= 0 && i >= reached ? from - 0.01 : from))?.[0];
   return { put, over, text, calm, coloured };
@@ -277,6 +293,10 @@ function halt(pane: Pane): void {
 
 /** The last that has been seen under each pane, and not been acted on yet. */
 const queue = new Map<Pane, GroundView>();
+function ask(pane: Pane, view: GroundView): void {
+  if (!queue.size) queueMicrotask(settle);
+  queue.set(pane, view);
+}
 /** No more panes than this begin to turn in one frame. Each of them takes on some hundred tokens of the other theme. */
 const AT_ONCE = 5;
 
@@ -379,6 +399,8 @@ export function attachAdaptation(node: HTMLElement, { flip, host: given, size, s
     over: undefined,
     text: 0,
     calm: false,
+    stirred: -Infinity,
+    lull: undefined,
     coloured: undefined,
     around: undefined,
     settled: seen,
@@ -391,17 +413,10 @@ export function attachAdaptation(node: HTMLElement, { flip, host: given, size, s
     view: undefined,
   };
   pane.band?.panes.add(pane);
-  const stop = watchGround(
-    node,
-    (view) => {
-      if (!queue.size) queueMicrotask(settle);
-      queue.set(pane, view);
-    },
-    host,
-    seen,
-  );
+  const stop = watchGround(node, (view) => ask(pane, view), host, seen);
   return () => {
     stop();
+    clearTimeout(pane.lull);
     halt(pane);
     pane.band?.panes.delete(pane);
     queue.delete(pane);
