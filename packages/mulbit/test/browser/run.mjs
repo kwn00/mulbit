@@ -13,6 +13,7 @@
  * on adaptive, that glass turns dark over dark content and back, also without a lens, on behind, that it sees grounds
  * that are hard to see, what comes behind it and what it comes to, and looks at nothing else, on sidebar and
  * bottom-navigation-phone, that the bars leave room for each other, for the keyboard and for what can be read on them, on
+ * navigation, that the keyboard stops below the bar at the top and nothing in that bar moves the page, on
  * top-navigation-tabs, that the mark of the chosen one can be told from the glass around it, on snackbar, that the
  * distances in the docs keep it clear of a button,
  * and, on glass-surface, that the lens is there, bends what is behind it, and goes when it is switched off. There and
@@ -263,6 +264,16 @@ async function check(scene) {
     await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
     for (const each of await askAxe(page)) report(`${scene}/${theme} axe: ${each}`);
     if (await closeDialog(page)) for (const each of await askAxe(page)) report(`${scene}/${theme}/closed axe: ${each}`);
+    // What the chosen one wears until its mark is measured must not fade above that.
+    const fading = await page.evaluate(() => [...document.querySelectorAll("[data-marked][data-mark]")].flatMap((row) => {
+      const all = () => row.getAnimations({ subtree: true }).filter(({ transitionProperty }) => transitionProperty?.startsWith("background"));
+      const mark = row.getAttribute("data-mark");
+      row.removeAttribute("data-mark");
+      all().forEach((each) => each.finish());
+      row.setAttribute("data-mark", mark);
+      return all().map(({ effect }) => effect.target.className.split(" ")[0]);
+    }));
+    for (const each of new Set(fading)) report(`${scene}/${theme}: ${each} has a shade that fades above the mark`);
     if (theme === "light") {
       await holdEach(page, async (part, lens) => {
         const bends = await page.evaluate((name) => [...document.querySelectorAll(name)].some((node) => getComputedStyle(node).visibility === "visible" && getComputedStyle(node).backdropFilter.includes("url(")), lens);
@@ -848,6 +859,44 @@ async function checkDock() {
   await page.close();
 }
 
+/**
+ * What the keyboard goes back to comes to a stop below a bar at the top of the page. The bar is sticky: with room for it
+ * at the top of the page a browser would scroll that for a button in the bar, and with every letter typed there.
+ */
+async function checkTopBar() {
+  const page = await open("navigation", {}, { width: 390, height: 700 });
+  await page.evaluate(() => {
+    document.querySelector("header h1").replaceWith(Object.assign(document.createElement("input"), { ariaLabel: "찾기", style: "width:80px" }));
+    const button = (_, i) => Object.assign(document.createElement("button"), { textContent: `글 ${i}`, style: "display:block;height:44px;margin-top:24px" });
+    document.querySelector("[role=tabpanel]").append(...Array.from({ length: 30 }, button));
+    [...document.querySelectorAll("[role=tabpanel] button")].at(-1).focus();
+  });
+  for (let i = 0; i < 24; i++) {
+    await page.keyboard.press("Shift+Tab");
+    await page.waitForTimeout(20);
+    const under = await page.evaluate(() => document.querySelector("header").getBoundingClientRect().bottom - document.activeElement.getBoundingClientRect().top);
+    if (under > 0) report(`navigation: ${under}px of what has the focus is under the bar at the top`);
+  }
+  const moved = async (what, act) => {
+    await page.evaluate(() => scrollTo(0, 600));
+    await act();
+    await page.waitForTimeout(100);
+    const by = (await page.evaluate(() => scrollY)) - 600;
+    if (by) report(`navigation: ${what} in the bar at the top moves the page by ${by}px`);
+  };
+  const { x, y } = await page.getByLabel("찾기").boundingBox();
+  // Not `click()`, which scrolls by itself.
+  await moved("a press on a field", () => page.mouse.click(x + 20, y + 5));
+  await moved("a letter", () => page.keyboard.type("a"));
+  await moved("Tab to a button", () => page.keyboard.press("Tab"));
+  const over = () => page.evaluate(() => document.querySelector("header").hasAttribute("data-over-page"));
+  if (!(await over())) report("navigation: the bar at the top does not know that the page scrolls under it");
+  await page.addStyleTag({ content: "header{display:none!important}" });
+  await page.waitForTimeout(200);
+  if (await over()) report("navigation: a bar that is not shown takes room at the top");
+  await page.close();
+}
+
 /** The distances that the docs give for a snackbar over a floating button: 8px or more between them, on any phone and with large letters. */
 async function checkAboveButton() {
   const read = (name) => readFileSync(path.join(import.meta.dirname, "../../../../docs/content/components", `${name}.mdx`), "utf8");
@@ -881,17 +930,30 @@ async function checkWhole() {
   await page.close();
 }
 
-/** A picker in a table keeps its width from 9 to 10 to 100, and one that the page has made wider has its buttons at both ends. */
+/**
+ * A picker in a table keeps its width from 9 to 10 to 100, and so does one beside a long text from 9 to 10. Three share
+ * a row evenly, and one that the page has made wider has its buttons at both ends.
+ */
 async function checkPickers() {
   const page = await open("quantity-picker", {}, { width: 390, height: 1000 });
-  const widths = [];
-  for (const value of ["9", "10", "100"]) {
-    const input = page.getByRole("textbox", { name: "장바구니 수량" });
-    await input.fill(value);
-    await input.blur();
-    widths.push(await input.evaluate((node) => Math.round(node.closest("[class*=quantity-picker__root]").getBoundingClientRect().width)));
+  const widthOf = (input) => input.evaluate((node) => Math.round(node.closest("[class*=quantity-picker__root]").getBoundingClientRect().width));
+  for (const [name, where, values] of [["장바구니 수량", "in a table", ["9", "10", "100"]], ["감귤 수량", "beside a long text", ["9", "10"]]]) {
+    const widths = [];
+    for (const value of values) {
+      const input = page.getByRole("textbox", { name });
+      await input.fill(value);
+      await input.blur();
+      widths.push(await widthOf(input));
+    }
+    if (new Set(widths).size > 1) report(`quantity-picker: ${where} it is ${widths.join(", ")}px wide with ${values.join(", ")} in it`);
   }
-  if (new Set(widths).size > 1) report(`quantity-picker: in a table it is ${widths.join(", ")}px wide with 9, 10 and 100 in it`);
+  for (const width of [375, 360, 320]) {
+    await page.setViewportSize({ width, height: 1000 });
+    const three = await Promise.all(["시간", "분", "초"].map((name) => widthOf(page.getByRole("textbox", { name, exact: true }))));
+    const most = Math.floor((width - 16) / 3);
+    if (Math.max(...three) - Math.min(...three) > 1 || three[0] > most + 1) report(`quantity-picker: on a screen of ${width}px three in a row are ${three.join(", ")}px wide, and ${most}px each would fit`);
+  }
+  await page.setViewportSize({ width: 390, height: 1000 });
   const free = await page.getByRole("textbox", { name: "넓은 수량" }).evaluate((node) => {
     const pane = node.closest("[class*=quantity-picker__root]");
     return pane.getBoundingClientRect().right - pane.querySelector("button:last-of-type").getBoundingClientRect().right;
@@ -1007,6 +1069,7 @@ try {
   }
   if (scenes.includes("sidebar")) await checkSidebar();
   if (scenes.includes("bottom-navigation-phone")) await Promise.all([checkDock(), checkLamp("brand", 2.7), checkLamp("neutral", 3.5)]);
+  if (scenes.includes("navigation")) await checkTopBar();
   if (scenes.includes("snackbar")) await checkAboveButton();
   if (scenes.includes("button-group")) await checkWhole();
   if (scenes.includes("quantity-picker")) await checkPickers();

@@ -1,8 +1,8 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { disabledText, FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, lineBox, magnified, merge, onHighlight, raisedDrop, raisedFromPane, sunkenTrack, text, truncate, underLens, unmarked } from "./utils/index.ts";
+import { disabledText, FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, lineBox, magnified, merge, onHighlight, raisedDrop, raisedFromPane, sunkenTrack, text, truncate, underLens, unmarked, worn } from "./utils/index.ts";
 
-const { color, dimension, duration, easing, material, radius, shadow } = vars;
+const { color, dimension, duration, easing, material, radius } = vars;
 
 /** An icon alone is larger than one beside a label. */
 const icon = (size: string, alone: string) => ({ ...iconSlot(size), "&:only-child": { width: alone, height: alone } });
@@ -52,7 +52,6 @@ export default defineSlotRecipe({
       _checked: { color: color.fg.onGlass, _forcedColors: onHighlight },
       ...underLens(color.fg.onGlass, color.fg.onGlassMuted),
       _disabled: { ...disabledText, cursor: "not-allowed" },
-      [unmarked]: { _checked: { background: material.drop.mark, boxShadow: material.drop.markRim, _forcedColors: { background: "Highlight" } } },
     },
     content: merge(magnified, { display: "inline-flex", alignItems: "center", minWidth: 0 }),
     icon: { "&:not(:last-child)": { marginInlineEnd: dimension.x1_5 } },
@@ -60,7 +59,10 @@ export default defineSlotRecipe({
     lens: heldLens,
   },
   variants: {
-    variant: { filled: {}, glass: { indicator: raisedFromPane, item: { _disabled: { color: color.fg.onGlassDisabled }, [unmarked]: { _checked: { background: material.drop.markOnPane, boxShadow: shadow.none, _forcedColors: { background: "Highlight" } } } } } },
+    variant: {
+      filled: { item: { [unmarked]: { _checked: { ...worn(material.drop.mark), boxShadow: material.drop.markRim } } } },
+      glass: { indicator: raisedFromPane, item: { _disabled: { color: color.fg.onGlassDisabled }, [unmarked]: { _checked: worn(material.drop.markOnPane) } } },
+    },
     size: {
       small: { item: { height: lineBox(dimension.x9, "t4"), "--mulbit-segmented-control-room": dimension.x2, ...text("t4", "semibold") }, icon: icon(dimension.x4, dimension.x5) },
       medium: { item: { height: lineBox(dimension.x10, "t5"), "--mulbit-segmented-control-room": dimension.x3, ...text("t5", "semibold") }, icon: icon(dimension.x4_5, dimension.x6) },

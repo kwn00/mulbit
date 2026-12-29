@@ -1,6 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe, type StyleObject } from "../recipe/define.ts";
-import { FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, magnified, merge, onHighlight, PLAIN_SETTING, raisedDrop, raisedFromPane, resetButton, text, truncate, underLens, unmarked } from "./utils/index.ts";
+import { FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, magnified, merge, onHighlight, PLAIN_SETTING, raisedDrop, raisedFromPane, resetButton, text, truncate, underLens, unmarked, worn } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, material, radius, zIndex } = vars;
 
@@ -168,7 +168,7 @@ export default defineSlotRecipe({
       _selected: { color: "var(--mulbit-dock-accent)", _forcedColors: onHighlight },
       ...underLens("var(--mulbit-dock-accent)", color.fg.onGlass),
       _disabled: { color: color.fg.onGlassDisabled, cursor: "not-allowed", _forcedColors: { color: "GrayText" } },
-      [unmarked.replace(" >", `:not(${SMALL_DOCK}) >`)]: { _selected: { background: material.drop.markOnPane, _forcedColors: { background: "Highlight" } } },
+      [unmarked.replace(" >", `:not(${SMALL_DOCK}) >`)]: { _selected: worn(material.drop.markOnPane) },
       [DRAWN_IN]: { opacity: 0, filter: "blur(6px)", transition: `opacity ${GONE}, filter ${GONE}, translate ${GLIDE}` },
       // The one that is left goes to the middle of the circle, with its icon and without its label.
       [STAYS]: {

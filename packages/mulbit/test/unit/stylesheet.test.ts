@@ -51,8 +51,8 @@ it("hides the marks that travel together with the page they are on", () => {
 it("leaves the last word about how the page scrolls to the page", () => {
   // Without layers it is the weight that decides, and `html { scroll-padding-bottom: 0 }` weighs next to nothing.
   const own = [...css("styles.unlayered.css").matchAll(/([^{}]*:root[^{}]*)\{[^{}]*scroll-padding[^{}]*\}/g)].map(([, selector]) => selector!.trim());
-  expect(own).toHaveLength(1);
-  expect(own[0]).toMatch(/^:where\(:root:has\(.*\)\)$/);
+  expect(own).toHaveLength(2);
+  for (const each of own) expect(each).toMatch(/^:where\(:root:has\(.*\)\)$/);
 });
 
 it("says of both directions how they scroll", () => {

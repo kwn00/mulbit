@@ -137,6 +137,8 @@ it.each(WAYS.flatMap((way) => MARKS.map((mark) => [...way, ...mark] as const)))(
   }
   // Whatever lies there: a lamp in a dark picture makes the shade of dark glass lighter still.
   expect(least(read("color.fg.on-glass", theme).rgb, mark)).toBeGreaterThanOrEqual(material === "thick" ? 4.5 : 3.5);
+  // The name in the sidebar has the colour of the brand (`tone`).
+  if (material === "thick") expect(least(read("color.fg.brand-contrast", theme).rgb, mark)).toBeGreaterThanOrEqual(3.5);
 });
 
 const FLAT = ["color.bg.on-glass-weak", "color.bg.on-glass-weak-pressed", "color.bg.on-glass-raised"];

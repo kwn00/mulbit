@@ -67,6 +67,9 @@ export const underLens = (one: string, others: string): StyleObject => ({
 
 /** What the chosen one wears until the mark has been measured: on the server and in the first frame. */
 export const unmarked = "[data-marked]:not([data-mark]) > &";
+const flat = (fill: string) => `linear-gradient(${fill}, ${fill})`;
+/** What it wears: a picture and not a colour, which would take its time to go and lie over the mark for as long. */
+export const worn = (fill: string): StyleObject => ({ background: flat(fill), _forcedColors: { background: flat("Highlight") } });
 
 /** How far the lens reaches out over the mark: to the sides, and above and below. A row that is low beside its mark sets it. */
 const REACH = { x: "9px", y: "var(--mulbit-mark-reach, 7px)" };
