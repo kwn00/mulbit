@@ -191,7 +191,10 @@ function placeOf(node: Element, from: DOMRect): number[] {
   const { left, top, width, height } = boxOf(node);
   return [left - from.left, top - from.top, width, height, ...(node === document.documentElement ? [] : [node.scrollLeft, node.scrollTop])];
 }
-const isInPlace = ({ places }: Trail, box: DOMRect) => places.every(([each, ...was]) => placeOf(each, box).every((value, i) => Math.abs(value - was[i]!) < 0.6));
+const isSame = (one: number, other: number) => Math.abs(one - other) < 0.6;
+/** All of them are where they were, and the element is as large: a line that has become longer lies over more than it did. */
+const isInPlace = ({ box: was, places }: Trail, box: DOMRect) =>
+  isSame(box.width, was.width) && isSame(box.height, was.height) && places.every(([each, ...place]) => placeOf(each, box).every((value, i) => isSame(value, place[i]!)));
 /**
  * Whether all that lay behind the element has come along with it: a button in a page that scrolls. Something that stays
  * where it is on the screen, such as a header that sticks to its edge, tells nobody when they come to lie over it. So

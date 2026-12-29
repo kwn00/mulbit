@@ -959,6 +959,15 @@ describe("looking again", () => {
     document.documentElement.scrollTop = 0;
   });
 
+  it("asks again when the element has become longer, though nothing else has moved", () => {
+    page();
+    put(document.body, "background-color: rgb(0, 0, 0)", box(200, 0, 200, 300));
+    const line = put(document.body, "", box(100, 100, 40, 20));
+    expect(ground(line)!.brightness).toBeCloseTo(1);
+    boxes.set(line, box(100, 100, 300, 20));
+    expect(again(line).brightness).toBeLessThan(0.4);
+  });
+
   it("notices what has stayed on the screen while the pane has come there, also when the pointer goes through it", () => {
     for (const through of ["", "; pointer-events: none"]) {
       document.body.replaceChildren();

@@ -936,6 +936,34 @@ describe("watching", () => {
     expect(theme(below)).toBe("dark");
   });
 
+  /** A title on a bar, without glass of its own. */
+  const words = (tell: () => void) => {
+    const bar = document.body.appendChild(document.createElement("header"));
+    const line = bar.appendChild(document.createElement("span"));
+    line.textContent = "방";
+    undo.push(watchGround(line, tell, bar, false, true));
+    return line;
+  };
+
+  it("looks when words that are watched for become others, of which no observer tells", async () => {
+    sense.ground = LIGHT;
+    const node = pane();
+    const tell = vi.fn();
+    const line = words(tell);
+    await later();
+    for (const change of [() => (line.firstChild!.nodeValue = "바다가 보이는 방"), () => (line.textContent = "마당")]) {
+      tell.mockClear();
+      change();
+      await later(400);
+      expect(tell).toHaveBeenCalled();
+    }
+    // Glass that draws something in itself is no news.
+    const before = sense.looks;
+    node.append("담기");
+    await later();
+    expect(sense.looks).toBe(before);
+  });
+
   it("stops when it is told to", async () => {
     sense.ground = DARK;
     const node = document.body.appendChild(document.createElement("div"));
@@ -946,6 +974,12 @@ describe("watching", () => {
     stop();
     tell.mockClear();
     document.dispatchEvent(new Event("scroll"));
+    await later();
+    expect(tell).not.toHaveBeenCalled();
+    // Also by one that is told in the same look.
+    let end: (() => void) | undefined;
+    undo.push(watchGround(document.body.appendChild(document.createElement("div")), () => end?.()));
+    end = watchGround(node, tell);
     await later();
     expect(tell).not.toHaveBeenCalled();
   });
