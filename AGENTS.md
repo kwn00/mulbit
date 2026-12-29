@@ -95,7 +95,7 @@ What a pane says about itself. Read it in a recipe, never write it, and put a ne
 - Built-in words come from `useLabels()`. Built-in icons from `src/icons.tsx`, replaceable by a prop.
 - Behaviour comes from Base UI (`@base-ui/react/<part>`). Don't rebuild what it has.
 - What a finger drags to the side has `data-base-ui-swipe-ignore="x"`, or a sheet around it would go along with a finger that is not quite level.
-- A finger moves a `Slider` by its thumb alone, within 48px (`reach`), and scrolls the page from all else of it. A mouse may press anywhere on it. What is told and when is in `use-slider-touch.ts`: keep to it in anything that is slid, and give a value that matters another way beside it, for those who cannot drag.
+- A finger moves a `Slider` by its thumb alone, within 48px (`reach`), and scrolls the page from all else of it. A mouse may press anywhere on it. One finger at a time: Base UI knows only one, so it must not hear of another while a thumb is held. What is told and when is in `use-slider-touch.ts`: keep to it in anything that is slid, and give a value that matters another way beside it, for those who cannot drag.
 - Props have a JSDoc line where the name does not say it all, with `@default`. They end up in the docs. Plain English, short sentences, no history.
 - Optional props are typed `?: X | undefined`.
 

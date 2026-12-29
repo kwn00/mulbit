@@ -128,13 +128,13 @@ export default defineSlotRecipe({
     lens: dropLens("plain"),
     /**
      * What a finger takes the thumb by. It ends where the slider does: beyond that it would make a page wider, and lie
-     * over what is beside it. That of the upper thumb goes no further than half way to the lower one.
+     * over what is beside it. Between two thumbs it ends half way to the other one.
      */
     reach: {
       position: "absolute",
       insetBlock: REACH,
-      insetInlineStart: `max(${REACH}, var(--mulbit-slider-at) * -100cqw, 50% - var(--mulbit-slider-between, 1) * 50cqw)`,
-      insetInlineEnd: `max(${REACH}, (var(--mulbit-slider-at) - 1) * 100cqw)`,
+      insetInlineStart: `max(${REACH}, var(--mulbit-slider-at) * -100cqw, 50% - var(--mulbit-slider-below, 1) * 50cqw)`,
+      insetInlineEnd: `max(${REACH}, (var(--mulbit-slider-at) - 1) * 100cqw, 50% - var(--mulbit-slider-above, 1) * 50cqw)`,
       pointerEvents: "auto",
       // To the side it moves the thumb, and up and down the page.
       touchAction: "pan-y",

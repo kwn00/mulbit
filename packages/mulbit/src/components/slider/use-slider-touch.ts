@@ -4,7 +4,7 @@ import type { Slider } from "@base-ui/react/slider";
 import { type RefCallback, useCallback, useInsertionEffect, useRef } from "react";
 import { detailsOf } from "../../utils/event-details.ts";
 import { calm } from "../../utils/liquid-drop.ts";
-import { type Drops, isBeside, isFinger } from "./use-slider-drops.ts";
+import { isBeside, isFinger, type Told } from "./use-slider-drops.ts";
 
 type Change = NonNullable<Slider.Root.Props["onValueChange"]>;
 type Commit = NonNullable<Slider.Root.Props["onValueCommitted"]>;
@@ -40,7 +40,7 @@ interface SliderTouch {
   value: Value;
   change: Change;
   commit: Commit | undefined;
-  drops: Pick<Drops, "letGo" | "coast">;
+  drops: Told;
 }
 
 /**
@@ -60,7 +60,8 @@ function speedOf({ path }: Touch, time: number): number {
  * What a finger or a pen does to a slider. It has to take hold of a thumb: beside one it does nothing, and the page
  * scrolls. From a thumb it slides to the side, and scrolls up and down until it has rested. Base UI moves the value from
  * the first px on, and goes on after the browser has taken the finger away. Here nothing is told until it slides.
- * A mouse and the keyboard are not held up. `ref` is for the part that is pressed.
+ * A mouse and the keyboard are not held up. While a finger has hold of a thumb the slider does not hear of any other,
+ * as it only knows one at a time. `ref` is for the part that is pressed.
  */
 export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLElement>; onValueChange: Change; onValueCommitted: Commit } {
   const latest = useRef(given);
@@ -77,11 +78,13 @@ export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLEleme
     const page = control.ownerDocument;
     let during: AbortController | undefined;
     const forget = () => during?.abort();
+    let other = false;
     const onDown = (event: PointerEvent) => {
       const finger = isFinger(event);
       // A mouse drags from anywhere, and a sheet around it stays where it is. A finger beside the thumbs pulls the sheet.
       control.toggleAttribute("data-base-ui-swipe-ignore", !finger);
-      if (isBeside(event)) return;
+      other = latest.current.drops.isOther(event);
+      if (isBeside(event) || other) return;
       forget();
       touch.current = undefined;
       if (!finger || control.hasAttribute("data-disabled")) return;
@@ -96,6 +99,8 @@ export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLEleme
       // And before a sheet around it.
       page.defaultView!.addEventListener("touchmove", onTouchMove, { ...first, passive: false });
     };
+    // The slider would go by the last finger that it has heard of here.
+    const onTouchStart = (event: TouchEvent) => other && event.stopPropagation();
     const onMove = (event: PointerEvent) => {
       const now = touch.current;
       if (event.pointerId !== now?.pointer) return;
@@ -129,20 +134,24 @@ export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLEleme
       now.told = false;
       latest.current.change(now.before, detailsOf(event));
     };
-    // Of any finger: the slider ends with the first that is lifted.
-    const onUp = ({ timeStamp, pointerId, pointerType, clientY }: PointerEvent) => {
+    const onUp = (event: PointerEvent) => {
       const now = touch.current;
+      const { timeStamp, pointerId, pointerType, clientY } = event;
+      // The slider would end with the first finger that is lifted. It looks among these for its own, and waits for that.
+      if (pointerId !== now?.pointer) return void Object.assign(event, { changedTouches: [] });
       forget();
-      if (now?.does !== "slide" || calm()) return;
+      if (now.does !== "slide" || calm()) return;
       const speed = speedOf(now, timeStamp);
       const clientX = Math.abs(speed) < SLOW ? undefined : latest.current.drops.coast(speed * COAST);
       // For the slider the finger goes there before it is lifted. It knows the steps, tells the page, and commits that.
       if (clientX !== undefined) page.dispatchEvent(new PointerEvent("pointermove", { pointerId, pointerType, buttons: 1, clientX, clientY }));
     };
     control.addEventListener("pointerdown", onDown);
+    control.addEventListener("touchstart", onTouchStart, { capture: true, passive: true });
     off.current = () => {
       forget();
       control.removeEventListener("pointerdown", onDown);
+      control.removeEventListener("touchstart", onTouchStart, true);
     };
   }, []);
 

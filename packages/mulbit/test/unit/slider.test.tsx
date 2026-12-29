@@ -234,6 +234,7 @@ it("lets go of the thumb when it is disabled under the finger, and can be held a
 /**
  * A finger or a pen on a slider with a track of 200px, 2px for each of a hundred. It comes down so many px from the
  * middle of a thumb, or, without one, on the track. The slider hears of it twice, and of the second kind to the very end.
+ * `other` is a second one on the same screen, and `next` one that comes when there is no other.
  */
 function touched(slider: ReactElement<ComponentProps<typeof Slider>>, by: "touch" | "pen" = "touch") {
   withLayout();
@@ -249,40 +250,42 @@ function touched(slider: ReactElement<ComponentProps<typeof Slider>>, by: "touch
     }),
   );
   let time = 1000;
-  let target: Element;
-  const send = (type: "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel" | "touchStart" | "touchMove" | "touchEnd", x: number, y: number) => {
-    const touch = [{ identifier: 1, target, clientX: x, clientY: y } as unknown as Touch];
-    const init = type.startsWith("touch")
-      ? { changedTouches: touch, targetTouches: touch }
-      : { pointerId: 1, pointerType: by, button: 0, buttons: type === "pointerUp" ? 0 : 1, clientX: x, clientY: y };
-    const event = createEvent[type](target, init);
-    Object.defineProperty(event, "timeStamp", { value: time });
-    return fireEvent(target, event);
+  const hand = (id: number) => {
+    let target: Element;
+    const send = (type: "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel" | "touchStart" | "touchMove" | "touchEnd", x: number, y: number) => {
+      const touch = [{ identifier: id, target, clientX: x, clientY: y } as unknown as Touch];
+      const init = type.startsWith("touch")
+        ? { changedTouches: touch, targetTouches: touch }
+        : { pointerId: id, isPrimary: id !== 2, pointerType: by, button: 0, buttons: type === "pointerUp" ? 0 : 1, clientX: x, clientY: y };
+      const event = createEvent[type](target, init);
+      Object.defineProperty(event, "timeStamp", { value: time });
+      return fireEvent(target, event);
+    };
+    return {
+      down(x: number, y: number, thumb?: number) {
+        target = thumb === undefined ? container.querySelector(".mulbit-slider__control")! : container.querySelectorAll(".mulbit-slider__reach")[thumb]!;
+        const left = send("pointerDown", x, y);
+        send("touchStart", x, y);
+        // Whether it is left to the page.
+        return left;
+      },
+      /** After so many ms. Says whether the page may scroll by it. */
+      move(x: number, y: number, after = 16) {
+        time += after;
+        send("pointerMove", x, y);
+        return send("touchMove", x, y);
+      },
+      taken: () => send("pointerCancel", 0, 0),
+      // After that there are only these.
+      drift: (x: number, y: number) => send("touchMove", x, y),
+      up(x: number, y: number, after = 200) {
+        time += after;
+        send("pointerUp", x, y);
+        send("touchEnd", x, y);
+      },
+    };
   };
-  const finger = {
-    down(x: number, y: number, thumb?: number) {
-      target = thumb === undefined ? container.querySelector(".mulbit-slider__control")! : container.querySelectorAll(".mulbit-slider__reach")[thumb]!;
-      const left = send("pointerDown", x, y);
-      send("touchStart", x, y);
-      // Whether it is left to the page.
-      return left;
-    },
-    /** After so many ms. Says whether the page may scroll by it. */
-    move(x: number, y: number, after = 16) {
-      time += after;
-      send("pointerMove", x, y);
-      return send("touchMove", x, y);
-    },
-    taken: () => send("pointerCancel", 0, 0),
-    // After that there are only these.
-    drift: (x: number, y: number) => send("touchMove", x, y),
-    up(x: number, y: number, after = 200) {
-      time += after;
-      send("pointerUp", x, y);
-      send("touchEnd", x, y);
-    },
-  };
-  return { told, finger, container };
+  return { told, finger: hand(1), other: hand(2), next: hand(3), container };
 }
 
 it.each(["touch", "pen"] as const)("does nothing for a %s beside its thumb", async (by) => {
@@ -409,6 +412,63 @@ it("goes on no further than to its end, to the other thumb, or to the next step"
   expect(steps.told).toEqual([]);
   fling(steps.finger, 50, 5, 4);
   expect(steps.told).toEqual(["2", "saved 2"]);
+});
+
+it.each([
+  ["the lower thumb", 0, 30, "50,65"],
+  ["the lower thumb", 0, -30, "35,50"],
+  ["the upper thumb", 1, 30, "50,65"],
+  ["the upper thumb", 1, -30, "35,50"],
+])("draws two in the same place apart, whichever lies on top: %s (%i) by %ipx", (_, top, by, expected) => {
+  const { told, finger } = touched(<Slider aria-label="가격대" defaultValue={[50, 50]} />);
+  finger.down(100, 10, top);
+  finger.move(100 + by, 10, 300);
+  finger.up(100 + by, 10);
+  expect(told).toEqual([expected, `saved ${expected}`]);
+  // From there on they push each other again, also when they meet with the finger still on one of them.
+  const [low, high] = expected.split(",").map((value) => +value * 2) as [number, number];
+  finger.down(low, 10, 0);
+  finger.move(high, 10, 300);
+  finger.move(high + 20, 10);
+  finger.up(high + 20, 10);
+  expect(told.at(-1)).toBe(`saved ${high / 2 + 10},${high / 2 + 10}`);
+});
+
+it("hears only of the finger that has hold of a thumb, and saves what is seen", () => {
+  const { told, finger, other } = touched(<Slider aria-label="가격대" defaultValue={[40, 60]} />);
+  finger.down(80, 10, 0);
+  finger.move(60, 10);
+  // On the other thumb, on the same one, and beside them.
+  for (const thumb of [1, 0, undefined]) {
+    other.down(120, 10, thumb);
+    other.move(150, 10);
+    finger.move(58, 10);
+    other.up(150, 10);
+  }
+  finger.move(40, 10, 300);
+  other.down(120, 10, 1);
+  finger.up(40, 10);
+  other.move(170, 10);
+  other.up(170, 10);
+  expect(told).toEqual(["30,60", "29,60", "20,60", "saved 20,60"]);
+  // Another finger that is on the screen first does not keep it from being taken.
+  other.down(180, 10);
+  finger.down(120, 10, 1);
+  finger.move(140, 10, 300);
+  finger.up(140, 10);
+  expect(told.slice(-2)).toEqual(["20,70", "saved 20,70"]);
+});
+
+it("can be taken again when the page has not been told that the finger is gone", () => {
+  // jsdom only knows the pointer of a mouse.
+  vi.spyOn(HTMLElement.prototype, "setPointerCapture").mockReturnValue();
+  const { told, finger, next } = touched(<Slider aria-label="음량" defaultValue={40} />);
+  finger.down(80, 10, 0);
+  finger.move(100, 10, 300);
+  next.down(100, 10, 0);
+  next.move(120, 10, 300);
+  next.up(120, 10);
+  expect(told).toEqual(["50", "60", "saved 60"]);
 });
 
 it("does not go on for a reader who wants less motion, nor against the will of the page", () => {

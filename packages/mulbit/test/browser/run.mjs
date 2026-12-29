@@ -17,8 +17,9 @@
  * distances in the docs keep it clear of a button,
  * and, on glass-surface, that the lens is there, bends what is behind it, and goes when it is switched off. There and
  * on glass-group, that a pane which the window cuts off looks like the rest of it, on a screen with a device ratio of 2.
- * On slider, that a finger moves the thumb alone, and scrolls the page from all else of it, on toolbar, that a finger,
- * the wheel and the keyboard bring all of a crowded group into view, and on bottom-sheet, that the sheet stays where it is
+ * On slider, that a finger moves the thumb alone, and scrolls the page from all else of it, and that either of two thumbs
+ * can be taken where they are close to each other, on toolbar, that a finger, the wheel and the keyboard bring all of a
+ * crowded group into view, and on bottom-sheet, that the sheet stays where it is
  * while something in it is dragged to the side. On slider and switch, that more contrast draws their edges.
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -496,6 +497,59 @@ async function checkFingerOnSlider() {
   if (held.value || held.down || !held.lifted) report(`slider: a finger that has rested on its thumb does ${JSON.stringify(held)}`);
   const slid = await change(thumb, 0.5, [-20, -20], [-60, 30]);
   if (!(slid.value < 0) || slid.down || slid.aside || !slid.lifted) report(`slider: a finger that goes to the side on its thumb does ${JSON.stringify(slid)}`);
+  await page.close();
+}
+
+/** Two thumbs with less than the width of one between them, of which either was used last and lies on top. And another finger on the page. */
+async function checkCloseThumbs() {
+  for (const dir of ["ltr", "rtl"]) {
+    for (const last of [0, 1]) {
+      const { page, drag } = await openOnPhone("slider", { dir });
+      const control = page.locator(".mulbit-slider__control", { has: page.getByRole("slider", { name: "가까운 둘 최솟값" }) });
+      await control.evaluate((node) => scrollTo(0, node.getBoundingClientRect().top + scrollY - 300));
+      const look = () => control.evaluate((node) => [...node.querySelectorAll("input")].map((each) => +each.value));
+      const which = `slider, ${dir}, the ${last ? "upper" : "lower"} thumb used last`;
+      const use = () => control.getByRole("slider").nth(last).evaluate((node) => (node.focus(), node.blur()));
+      await use();
+      const start = await look();
+      for (const thumb of [0, 1]) {
+        const { x, y } = await middleOf(control.locator(".mulbit-slider__thumb").nth(thumb));
+        // Towards the other one, but nearer to this one.
+        const out = (thumb ? 1 : -1) * (dir === "rtl" ? -1 : 1);
+        await page.mouse.click(x + out * 4, y);
+        if (`${await look()}` !== `${start}`) report(`${which}: a mouse that is only pressed on the ${thumb ? "upper" : "lower"} one makes ${await look()} of ${start}`);
+        await use();
+        const from = await look();
+        await drag({ x: x - out * 6, y }, [out * 60, 0]);
+        const to = await look();
+        if (to[1 - thumb] !== from[1 - thumb] || (to[thumb] - from[thumb]) * (thumb ? 1 : -1) < 10) report(`${which}: a finger that takes the ${thumb ? "upper" : "lower"} one outwards makes ${to} of ${from}`);
+        await page.reload();
+        await page.waitForSelector("html[data-ready]");
+        await page.waitForTimeout(350);
+        await control.evaluate((node) => scrollTo(0, node.getBoundingClientRect().top + scrollY - 300));
+        await use();
+      }
+      await page.close();
+    }
+  }
+  const { page } = await openOnPhone("slider", {});
+  const input = await page.context().newCDPSession(page);
+  const slider = page.getByRole("slider", { name: "이름 없는 슬라이더" });
+  await slider.evaluate((node) => scrollTo(0, node.getBoundingClientRect().top + scrollY - 300));
+  const { x, y } = await middleOf(page.locator(".mulbit-slider__thumb", { has: slider }));
+  const send = (type, ...touchPoints) => input.send("Input.dispatchTouchEvent", { type, touchPoints });
+  const first = (by) => ({ id: 1, x: x + by, y });
+  const other = { id: 2, x: x + 10, y: y + 6 };
+  await send("touchStart", first(0));
+  await send("touchMove", first(-20));
+  await send("touchStart", first(-20), other);
+  await send("touchEnd", other);
+  const before = +(await slider.inputValue());
+  await send("touchMove", first(-60));
+  await send("touchMove", first(-61));
+  const after = +(await slider.inputValue());
+  if (!(after < before - 5)) report(`slider: the finger on the thumb takes it from ${before} to ${after} once another one has come and gone`);
+  await send("touchEnd", first(-61));
   await page.close();
 }
 
@@ -995,6 +1049,7 @@ try {
   }
   if (scenes.includes("slider")) {
     await checkFingerOnSlider();
+    await checkCloseThumbs();
     await checkEdges("slider", [".mulbit-slider__track", "::before"], [".mulbit-slider__range", "::before"], [".mulbit-slider__thumb", "::after"]);
   }
   if (scenes.includes("switch")) await checkEdges("switch", [".mulbit-switch__track", "::before"], [".mulbit-switch__thumb", "::after"]);
