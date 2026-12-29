@@ -920,17 +920,30 @@ async function checkWhole() {
   await page.close();
 }
 
-/** A picker in a table keeps its width from 9 to 10 to 100, and one that the page has made wider has its buttons at both ends. */
+/**
+ * A picker in a table keeps its width from 9 to 10 to 100, and so does one beside a long text from 9 to 10. Three share
+ * a row evenly, and one that the page has made wider has its buttons at both ends.
+ */
 async function checkPickers() {
   const page = await open("quantity-picker", {}, { width: 390, height: 1000 });
-  const widths = [];
-  for (const value of ["9", "10", "100"]) {
-    const input = page.getByRole("textbox", { name: "장바구니 수량" });
-    await input.fill(value);
-    await input.blur();
-    widths.push(await input.evaluate((node) => Math.round(node.closest("[class*=quantity-picker__root]").getBoundingClientRect().width)));
+  const widthOf = (input) => input.evaluate((node) => Math.round(node.closest("[class*=quantity-picker__root]").getBoundingClientRect().width));
+  for (const [name, where, values] of [["장바구니 수량", "in a table", ["9", "10", "100"]], ["감귤 수량", "beside a long text", ["9", "10"]]]) {
+    const widths = [];
+    for (const value of values) {
+      const input = page.getByRole("textbox", { name });
+      await input.fill(value);
+      await input.blur();
+      widths.push(await widthOf(input));
+    }
+    if (new Set(widths).size > 1) report(`quantity-picker: ${where} it is ${widths.join(", ")}px wide with ${values.join(", ")} in it`);
   }
-  if (new Set(widths).size > 1) report(`quantity-picker: in a table it is ${widths.join(", ")}px wide with 9, 10 and 100 in it`);
+  for (const width of [375, 360, 320]) {
+    await page.setViewportSize({ width, height: 1000 });
+    const three = await Promise.all(["시간", "분", "초"].map((name) => widthOf(page.getByRole("textbox", { name, exact: true }))));
+    const most = Math.floor((width - 16) / 3);
+    if (Math.max(...three) - Math.min(...three) > 1 || three[0] > most + 1) report(`quantity-picker: on a screen of ${width}px three in a row are ${three.join(", ")}px wide, and ${most}px each would fit`);
+  }
+  await page.setViewportSize({ width: 390, height: 1000 });
   const free = await page.getByRole("textbox", { name: "넓은 수량" }).evaluate((node) => {
     const pane = node.closest("[class*=quantity-picker__root]");
     return pane.getBoundingClientRect().right - pane.querySelector("button:last-of-type").getBoundingClientRect().right;

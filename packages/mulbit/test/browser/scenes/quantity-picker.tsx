@@ -14,6 +14,12 @@ export default function Scene() {
           <QuantityPicker key={size} aria-label="수량" variant="glass" size={size} defaultValue={2} max={99} />
         ))}
       </div>
+      {/* From one edge of the screen to the other, where there is just room for three with large letters. */}
+      <div style={{ display: "flex", gap: 8, width: "100vw", maxWidth: 528, marginInline: -24 }}>
+        <QuantityPicker aria-label="시간" defaultValue={1} max={23} />
+        <QuantityPicker aria-label="분" defaultValue={5} max={59} />
+        <QuantityPicker aria-label="초" defaultValue={0} max={59} />
+      </div>
       <div style={card}>
         <div style={row}>
           {sizes.map((size) => (
