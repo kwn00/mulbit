@@ -78,7 +78,7 @@ export interface BottomNavigationRootProps
   accessory?: ReactNode | ((state: { minimized: boolean }) => ReactNode);
   /**
    * Makes room while one scrolls down, in the way `minimizeMode` says. All of it comes back on the way up, at the top of
-   * the page, on a press and with the focus of the keyboard.
+   * the page, with the focus of the keyboard, and on a press: on the item that is left, or with `scale` on another one.
    * @default false
    */
   minimizeOnScroll?: boolean | undefined;

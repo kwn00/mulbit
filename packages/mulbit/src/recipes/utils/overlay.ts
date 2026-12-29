@@ -86,9 +86,9 @@ export const answers: StyleObject = {
   "& > :nth-child(n)": { flex: `1 1 calc(50% - ${dimension.x2} / 2)`, minWidth: "fit-content" },
   // Where a page puts them in a column, that would be their height.
   "& > .mulbit-action-button__root": { minHeight: "var(--mulbit-button-height)" },
-  // The dots of `truncate` need `nowrap`, and then `fit-content` is never less than the whole label. This may break anywhere,
-  // and shows one line of it.
-  "& > .mulbit-action-button__root .mulbit-action-button__text": { display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 1, whiteSpace: "normal", wordBreak: "break-all" },
+  // The dots of `truncate` need `nowrap`, and then `fit-content` is never less than the whole label. Such a grid is as wide
+  // as what is in it where there is room, and may be next to nothing.
+  "& > .mulbit-action-button__root > .mulbit-action-button__label": { display: "inline-grid", gridAutoFlow: "column", gridAutoColumns: "minmax(0, max-content)" },
 };
 
 /** The round button in the corner of a pane. */

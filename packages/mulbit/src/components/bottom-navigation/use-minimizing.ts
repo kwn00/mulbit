@@ -32,16 +32,20 @@ export function useMinimizing(
     let last = where();
     /** Where it was turned round the last time. */
     let turn = last;
+    let was = latest.current.minimized;
     const scrolled = (event: Event) => {
       const at = where();
       if (at === last) return;
       const { minimized: now, tell: say } = latest.current;
-      if (at > last !== last > turn) turn = last;
+      // Brought back by a press, it stays for as long as at the top of the page.
+      if (at > last !== last > turn || (was && !now)) turn = last;
+      was = now;
       last = at;
       if (now ? at === 0 || turn - at > UP : at - turn > DOWN) {
         // Somebody is going through the items with the keyboard.
         if (!now && bar.current?.querySelector(":focus-visible")) return;
-        say(!now, event);
+        was = !now;
+        say(was, event);
       }
     };
     target.addEventListener("scroll", scrolled, { passive: true });

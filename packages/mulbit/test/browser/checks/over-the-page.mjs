@@ -92,7 +92,7 @@ async function checkLongAnswers({ open, report }) {
         const { left, right, height } = last.getBoundingClientRect();
         const text = last.querySelector("[class*=__text]");
         const { lineHeight } = getComputedStyle(text);
-        return { out: Math.max(pane.left - left, right - pane.right), height, cut: text.scrollHeight > text.clientHeight + 1, lines: text.clientHeight / parseFloat(lineHeight) };
+        return { out: Math.max(pane.left - left, right - pane.right), height, cut: text.scrollWidth > text.clientWidth, lines: text.clientHeight / parseFloat(lineHeight) };
       });
       if (out > 0) report(`${scene}: with letters of ${letters} on ${width}px an answer goes ${out}px too far`);
       if (Math.abs(height - high) > 1 || Math.abs(lines - 1) > 0.1) report(`${scene}: with letters of ${letters} on ${width}px an answer is ${height}px high with ${lines} lines, and not ${high}px with one`);

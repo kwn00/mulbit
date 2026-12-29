@@ -5,6 +5,7 @@
  *   - a picture in a card has the shape it is given, and is where the page has put it
  *   - in a table a date has one line, and a calendar is not squeezed
  *   - a sheet is glass at every height that leaves some of the page in sight
+ *   - a button in the footer of a dialog shows the badge in its label
  *   - a drop that is held bends what is under it in WebKit, on its own elements, and nothing does so in Firefox
  * `npx playwright install firefox webkit` fetches both. `run.mjs` checks much more, in Chromium.
  */
@@ -77,6 +78,16 @@ for (const scene of scenes) {
       if (scene === "card") {
         const wrong = await wrongPictures(page);
         if (wrong.length) report(`${scene}: a picture is ${wrong.join(", ")}`);
+      }
+      if (scene === "dialog" && theme === "light") {
+        const dialog = await open(scene, theme, { width: 390, height: 700 }, { open: "counted" });
+        const whole = await dialog.evaluate(() => {
+          const badge = document.querySelector("[data-open] [class*=__footer] [class*=badge__root]");
+          const [{ right, top, bottom }, text] = [badge.getBoundingClientRect(), badge.closest("[class*=__text]").getBoundingClientRect()];
+          return right <= text.right + 0.5 && bottom <= text.bottom + 0.5 && top >= text.top - 0.5;
+        });
+        if (!whole) report(`${scene}: the badge in the label of an answer is cut off`);
+        await dialog.close();
       }
       if (scene === "bottom-sheet" && theme === "light") {
         const sheet = await open(scene, theme, { width: 390, height: 844 }, { open: "snap", points: "0.5,0.7,0.9" });

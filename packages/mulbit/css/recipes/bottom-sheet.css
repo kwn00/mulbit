@@ -345,12 +345,10 @@
       min-height: var(--mulbit-button-height);
     }
 
-    .mulbit-bottom-sheet__footer > .mulbit-action-button__root .mulbit-action-button__text {
-      -webkit-line-clamp: 1;
-      white-space: normal;
-      word-break: break-all;
-      -webkit-box-orient: vertical;
-      display: -webkit-box;
+    .mulbit-bottom-sheet__footer > .mulbit-action-button__root > .mulbit-action-button__label {
+      grid-auto-columns: minmax(0, max-content);
+      grid-auto-flow: column;
+      display: inline-grid;
     }
 
     .mulbit-bottom-sheet__close {

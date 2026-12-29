@@ -1157,12 +1157,10 @@
     "& > .mulbit-action-button__root": {
      "minHeight": "var(--mulbit-button-height)"
     },
-    "& > .mulbit-action-button__root .mulbit-action-button__text": {
-     "display": "-webkit-box",
-     "WebkitBoxOrient": "vertical",
-     "WebkitLineClamp": 1,
-     "whiteSpace": "normal",
-     "wordBreak": "break-all"
+    "& > .mulbit-action-button__root > .mulbit-action-button__label": {
+     "display": "inline-grid",
+     "gridAutoFlow": "column",
+     "gridAutoColumns": "minmax(0, max-content)"
     },
     "paddingInline": "var(--mulbit-dimension-x3_5)",
     "[data-open] &": {
@@ -2850,12 +2848,10 @@
     "& > .mulbit-action-button__root": {
      "minHeight": "var(--mulbit-button-height)"
     },
-    "& > .mulbit-action-button__root .mulbit-action-button__text": {
-     "display": "-webkit-box",
-     "WebkitBoxOrient": "vertical",
-     "WebkitLineClamp": 1,
-     "whiteSpace": "normal",
-     "wordBreak": "break-all"
+    "& > .mulbit-action-button__root > .mulbit-action-button__label": {
+     "display": "inline-grid",
+     "gridAutoFlow": "column",
+     "gridAutoColumns": "minmax(0, max-content)"
     },
     "paddingInline": "var(--mulbit-dimension-x5)"
    },
@@ -6432,12 +6428,10 @@
     "& > .mulbit-action-button__root": {
      "minHeight": "var(--mulbit-button-height)"
     },
-    "& > .mulbit-action-button__root .mulbit-action-button__text": {
-     "display": "-webkit-box",
-     "WebkitBoxOrient": "vertical",
-     "WebkitLineClamp": 1,
-     "whiteSpace": "normal",
-     "wordBreak": "break-all"
+    "& > .mulbit-action-button__root > .mulbit-action-button__label": {
+     "display": "inline-grid",
+     "gridAutoFlow": "column",
+     "gridAutoColumns": "minmax(0, max-content)"
     },
     "paddingInline": "var(--mulbit-dimension-x6)"
    },

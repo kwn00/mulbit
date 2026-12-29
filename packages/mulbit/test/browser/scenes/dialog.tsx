@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ActionButton } from "../../../src/components/action-button/index.ts";
 import { AlertDialog } from "../../../src/components/alert-dialog/index.ts";
+import { Badge } from "../../../src/components/badge/index.ts";
 import { Checkbox } from "../../../src/components/checkbox/index.ts";
 import { ComboboxField } from "../../../src/components/combobox/index.ts";
 import { DateField } from "../../../src/components/date-field/index.ts";
@@ -153,6 +154,21 @@ export default function Scene() {
               내일 도착
             </div>
             <Dialog.Close render={<ActionButton>결제하기</ActionButton>} />
+          </Dialog.Footer>
+        </Dialog.Content>
+      </Dialog.Root>
+      <Dialog.Root defaultOpen={first === "counted"}>
+        {opener("개수가 있는 버튼")}
+        <Dialog.Content size="small" title="담을까요?">
+          <Dialog.Footer>
+            <Dialog.Close render={<ActionButton variant="neutralWeak">취소</ActionButton>} />
+            <Dialog.Close
+              render={
+                <ActionButton>
+                  담기 <Badge>12</Badge>
+                </ActionButton>
+              }
+            />
           </Dialog.Footer>
         </Dialog.Content>
       </Dialog.Root>

@@ -315,6 +315,22 @@ it("only gets smaller in the mode for that, with every item to press", async () 
   undo();
 });
 
+it("stays for 40px once a press has brought it back, also far down the page", () => {
+  const undo = tallPage();
+  const { container } = render(<Example defaultValue="home" minimizeOnScroll minimizeMode="scale" />);
+  const isScaled = () => !!container.querySelector("[data-scaled]");
+  scrollTo(400);
+  expect(isScaled()).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "나" }));
+  for (const top of [401, 410, 440]) {
+    scrollTo(top);
+    expect(isScaled(), `${top}`).toBe(false);
+  }
+  scrollTo(441);
+  expect(isScaled()).toBe(true);
+  undo();
+});
+
 it("opens its search in full size, whatever the mode is", async () => {
   const { container } = render(<Example defaultValue="home" minimizeMode="scale" defaultMinimized trailing={<BottomNavigation.Search />} />);
   expect(container.querySelector("[data-scaled]")).not.toBeNull();

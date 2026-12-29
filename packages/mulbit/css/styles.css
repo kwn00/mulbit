@@ -7388,12 +7388,10 @@
       min-height: var(--mulbit-button-height);
     }
 
-    .mulbit-dialog__footer > .mulbit-action-button__root .mulbit-action-button__text {
-      -webkit-line-clamp: 1;
-      white-space: normal;
-      word-break: break-all;
-      -webkit-box-orient: vertical;
-      display: -webkit-box;
+    .mulbit-dialog__footer > .mulbit-action-button__root > .mulbit-action-button__label {
+      grid-auto-columns: minmax(0, max-content);
+      grid-auto-flow: column;
+      display: inline-grid;
     }
 
     .mulbit-dialog__close {
@@ -7716,12 +7714,10 @@
       min-height: var(--mulbit-button-height);
     }
 
-    .mulbit-alert-dialog__footer > .mulbit-action-button__root .mulbit-action-button__text {
-      -webkit-line-clamp: 1;
-      white-space: normal;
-      word-break: break-all;
-      -webkit-box-orient: vertical;
-      display: -webkit-box;
+    .mulbit-alert-dialog__footer > .mulbit-action-button__root > .mulbit-action-button__label {
+      grid-auto-columns: minmax(0, max-content);
+      grid-auto-flow: column;
+      display: inline-grid;
     }
 
     [data-open] .mulbit-alert-dialog__footer {
@@ -8132,12 +8128,10 @@
       min-height: var(--mulbit-button-height);
     }
 
-    .mulbit-bottom-sheet__footer > .mulbit-action-button__root .mulbit-action-button__text {
-      -webkit-line-clamp: 1;
-      white-space: normal;
-      word-break: break-all;
-      -webkit-box-orient: vertical;
-      display: -webkit-box;
+    .mulbit-bottom-sheet__footer > .mulbit-action-button__root > .mulbit-action-button__label {
+      grid-auto-columns: minmax(0, max-content);
+      grid-auto-flow: column;
+      display: inline-grid;
     }
 
     .mulbit-bottom-sheet__close {
