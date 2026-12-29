@@ -249,6 +249,12 @@ export function attachPopOut(pane: HTMLElement, { far = false }: PopOutOptions =
       fade,
       animate(content, [{ filter: now && now.blur !== "none" ? now.blur : open ? soft : sharp }, { filter: open ? sharp : soft, offset: at.blur }, { filter: open ? sharp : soft }], { duration }),
     ];
+    // Something in it gets the focus now, and the page would scroll to where that is: in a wide pane far down, as large as
+    // the pane. So the content lies where it will be for as long as it is not seen yet.
+    if (open && !now) {
+      const atRest = { transform: `translate(${px(own.left - from.left)}, ${px(own.top - from.top)})` };
+      running.push(animate(content, [atRest, atRest], { duration: duration * starts, fill: "none" }));
+    }
     const ours = running;
     // Not after so many ms: on a busy page the pane is still behind, and other rows would lie under the pointer.
     if (open) fade.finished.then(() => running === ours && pane.setAttribute(MOVING, ""), () => {});

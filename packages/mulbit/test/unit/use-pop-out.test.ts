@@ -9,6 +9,7 @@ interface Played {
   node: Element;
   frames: Keyframe[];
   pseudo: string | undefined;
+  duration: number;
   cancel: ReturnType<typeof vi.fn>;
   finish: () => void;
 }
@@ -51,7 +52,7 @@ beforeEach(() => {
     let finish = () => {};
     const finished = new Promise<void>((done) => (finish = done));
     const cancel = vi.fn();
-    played.push({ node: this, frames: frames as Keyframe[], pseudo: (options as KeyframeAnimationOptions).pseudoElement ?? undefined, cancel, finish });
+    played.push({ node: this, frames: frames as Keyframe[], pseudo: (options as KeyframeAnimationOptions).pseudoElement ?? undefined, duration: Number((options as KeyframeAnimationOptions).duration), cancel, finish });
     return { finished, cancel } as unknown as Animation;
   };
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
@@ -237,4 +238,21 @@ it("keeps a popup where it is while its button is almost still", () => {
   for (left of [133.8, 134.1]) box();
   expect(box().left).toBeCloseTo(134.1, 1);
   restsAt(opener);
+});
+
+it("has its content where it will be when that gets the focus, for as long as it is not seen", async () => {
+  // A wide field with a narrower pane under it.
+  const { pane, content } = scene({ button: [100, 20, 900, 52], popup: [100, 80, 300, 360] });
+  await attach(pane);
+  const moves = played.filter((each) => each.node === content && "transform" in each.frames[0]!);
+  expect(moves).toHaveLength(2);
+  const [grows, waits] = moves as [Played, Played];
+  expect(grows.frames[0]!.transform).toMatch(/scale\(3\.0000\)$/);
+  // The last one wins. It starts in the box of the field, 60px above where the pane comes to rest.
+  expect(waits.frames.map(({ transform }) => transform)).toEqual(Array(2).fill("translate(0.00px, 60.00px)"));
+  const fade = fades(content)!;
+  expect(fade.frames[1]).toMatchObject({ opacity: "0" });
+  expect(waits.duration).toBeCloseTo(fade.duration * Number(fade.frames[1]!.offset));
+  await close(pane);
+  expect(played.filter((each) => each.node === content && "transform" in each.frames[0]!)).toHaveLength(3);
 });
