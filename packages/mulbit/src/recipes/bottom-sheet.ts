@@ -192,7 +192,8 @@ export default defineSlotRecipe({
           "--mulbit-sheet-moved": `calc(${moved})`,
           "--mulbit-sheet-cut": "min(var(--mulbit-sheet-moved), 100dvh - var(--mulbit-sheet-top) - var(--mulbit-sheet-lowest, 0px))",
           // The arc turns the share of two lengths into a number, which not every browser can do in a division.
-          "--mulbit-sheet-risen": "clamp(0, 1 - tan(atan2(max(0px, var(--mulbit-sheet-moved)), max(1px, 100dvh - var(--mulbit-sheet-top) - var(--mulbit-sheet-below, 0px)))), 1)",
+          "--mulbit-sheet-way": "max(1px, 100dvh - var(--mulbit-sheet-top) - var(--mulbit-sheet-below, 0px))",
+          "--mulbit-sheet-risen": "clamp(0, 1 - tan(atan2(max(0px, var(--mulbit-sheet-moved)), var(--mulbit-sheet-way))), 1)",
           "--mulbit-sheet-gap": `calc(${GAP} * ${floats})`,
           display: "block",
           height: "100%",

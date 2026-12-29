@@ -3,6 +3,7 @@
  *   - each runs without an error in both themes, draws something and fits a screen of 320px
  *   - what opens a dialog, a menu or a list does so, and Escape closes it
  *   - a picture in a card has the shape it is given
+ *   - a sheet is glass at every height that leaves some of the page in sight
  *   - a drop that is held bends what is under it in WebKit, on its own elements, and nothing does so in Firefox
  * `npx playwright install firefox webkit` fetches both. `run.mjs` checks much more, in Chromium.
  */
@@ -37,14 +38,14 @@ function report(problem) {
   problems.add(problem);
 }
 
-async function open(scene, theme, size) {
+async function open(scene, theme, size, options = {}) {
   const page = await browser.newPage({ viewport: size });
   page.setDefaultTimeout(20_000);
   page.on("pageerror", (error) => report(`${scene}: ${error.message.split("\n")[0]}`));
   page.on("console", (message) => {
     if (message.type() === "error" && !/Failed to load resource/.test(message.text())) report(`${scene}: ${message.text().slice(0, 300)}`);
   });
-  await page.goto(`http://127.0.0.1:${port}/?${new URLSearchParams({ scene, theme })}`);
+  await page.goto(`http://127.0.0.1:${port}/?${new URLSearchParams({ scene, theme, ...options })}`);
   await page.waitForSelector("html[data-ready]");
   await page.waitForTimeout(300);
   return page;
@@ -78,6 +79,16 @@ for (const scene of scenes) {
           return Math.abs(width / ratio - height) > 1 ? [`${width}x${height} and not ${ratio}`] : [];
         }));
         if (wrong.length) report(`${scene}: a picture is ${wrong.join(", ")}`);
+      }
+      if (scene === "bottom-sheet" && theme === "light") {
+        const sheet = await open(scene, theme, { width: 390, height: 844 }, { open: "snap", points: "0.5,0.7,0.9" });
+        for (const key of ["Home", "ArrowUp", "End"]) {
+          await sheet.locator("[role=dialog] [role=slider]").press(key);
+          await sheet.waitForTimeout(900);
+          const opaque = await sheet.evaluate(() => getComputedStyle(document.querySelector(".mulbit-bottom-sheet__pane"), "::after").opacity);
+          if (opaque > 0.01) report(`${scene}: is ${opaque} opaque at a height that leaves some of the page in sight (${key})`);
+        }
+        await sheet.close();
       }
       if (HOLDS[scene]) {
         const target = page.locator(HOLDS[scene]).first();

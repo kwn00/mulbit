@@ -178,23 +178,39 @@ it("does not travel to its height when a sheet is open from the start, and does 
 it("takes parts of a low screen from 600px, also for the reader's larger letters, and tells the page of its own numbers", async () => {
   const height = vi.spyOn(window, "innerHeight", "get").mockReturnValue(390);
   const change = vi.fn();
-  render(<Sheet defaultOpen snapPoints={[0.5, "20rem", 1]} onSnapPointChange={change} />);
-  const lowest = () => screen.getByTestId("sheet").parentElement!.style.getPropertyValue("--mulbit-sheet-lowest");
-  expect(lowest()).toBe("min(300px, 20rem, 100dvh)");
-  expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "1/3");
-  root.style.fontSize = "32px";
-  act(() => void dispatchEvent(new Event("resize")));
-  expect(lowest()).toBe("min(600px, 20rem, 100dvh)");
-  root.style.fontSize = "";
-  height.mockReturnValue(844);
-  act(() => void dispatchEvent(new Event("resize")));
-  expect(lowest()).toBe("min(50dvh, 20rem, 100dvh)");
-  height.mockReturnValue(390);
-  act(() => void dispatchEvent(new Event("resize")));
+  render(<Sheet defaultOpen snapPoints={[0.5, 0.9, "20rem", 1]} onSnapPointChange={change} />);
+  /** What it rests at, in px, where that is a part of the screen, and otherwise as it was said. */
+  const heights = (screenHeight: number, letters = "") => {
+    height.mockReturnValue(screenHeight);
+    root.style.fontSize = letters;
+    act(() => void dispatchEvent(new Event("resize")));
+    const said = screen.getByTestId("sheet").parentElement!.style.getPropertyValue("--mulbit-sheet-lowest");
+    return said.slice(4, -1).split(", ").map((each) => (each.endsWith("dvh") ? Math.round((parseFloat(each) / 100) * screenHeight) : each));
+  };
+  expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "1/4");
+  expect(heights(844)).toEqual([422, 760, "20rem", 844]);
+  expect(heights(844, "32px")).toEqual([600, 760, "20rem", 844]);
+  // None but the last covers the screen: up to four fifths of it, or as much as was asked for.
+  expect(heights(320)).toEqual([256, 288, "20rem", 320]);
+  expect(heights(390, "32px")).toEqual([312, 351, "20rem", 390]);
+  expect(heights(390)).toEqual([300, 351, "20rem", 390]);
   // Closing takes it back to the first one, which Base UI knows by another name now.
   await userEvent.keyboard("{Escape}");
   expect(change).toHaveBeenCalledWith(0.5, expect.anything());
   await gone("dialog");
+});
+
+it("goes to the next height on a low screen where the one below rests at the very part that the next one is called", async () => {
+  // 0.5 of 600px is 0.75 of 400px.
+  vi.spyOn(window, "innerHeight", "get").mockReturnValue(400);
+  const change = vi.fn();
+  render(<Sheet defaultOpen snapPoints={[0.5, 0.75, 1]} onSnapPointChange={change} />);
+  const grabber = screen.getByRole("slider");
+  for (const [at, point] of [[2, 0.75], [3, 1]]) {
+    fireEvent.keyDown(grabber, { key: "ArrowUp" });
+    expect(change).toHaveBeenLastCalledWith(point, expect.anything());
+    expect(grabber).toHaveAttribute("aria-valuenow", `${at}`);
+  }
 });
 
 it("says how far up the buttons of the uppermost open sheet reach", async () => {

@@ -245,14 +245,31 @@ async function checkRests({ open, report }) {
     const seen = await page.evaluate(() => {
       const box = (part) => document.querySelector(`.mulbit-bottom-sheet__${part}`).getBoundingClientRect();
       const { top, bottom } = box("body");
-      return { rows: [...document.querySelectorAll(".mulbit-bottom-sheet__body li")].filter((row) => row.getBoundingClientRect().bottom <= bottom + 2 && row.getBoundingClientRect().top >= top).length, out: box("footer").bottom - box("pane").bottom, title: box("title").top };
+      const opaque = getComputedStyle(document.querySelector(".mulbit-bottom-sheet__pane"), "::after").opacity;
+      return { opaque, rows: [...document.querySelectorAll(".mulbit-bottom-sheet__body li")].filter((row) => row.getBoundingClientRect().bottom <= bottom + 2 && row.getBoundingClientRect().top >= top).length, out: box("footer").bottom - box("pane").bottom, title: box("title").top };
     });
-    if (seen.rows < (height < 350 ? 1 : 2) || seen.out > -8 || seen.title < 0) report(`bottom-sheet: on a screen of ${width} × ${height} it shows ${JSON.stringify(seen)}`);
+    if (seen.rows < (height < 350 ? 1 : 2) || seen.out > -8 || seen.title < 0 || seen.opaque > 0.01) report(`bottom-sheet: on a screen of ${width} × ${height} it shows ${JSON.stringify(seen)}`);
     // Turned upright it is half of the screen again.
     await page.setViewportSize({ width: height, height: 844 });
     await page.waitForTimeout(900);
     const top = await page.evaluate(() => Math.round(document.querySelector(".mulbit-bottom-sheet__pane").getBoundingClientRect().top));
     if (top !== 422) report(`bottom-sheet: turned upright it stands at ${top}px`);
+    await page.close();
+  }
+  // As much of the page stays in sight as the highest height leaves of it, and it is glass there.
+  for (const [width, height, letters] of [[844, 390, "100%"], [390, 844, "200%"]]) {
+    const page = await open("bottom-sheet", { open: "snap", points: "0.5,0.9" }, { width, height });
+    await page.evaluate((letters) => {
+      document.documentElement.style.fontSize = letters;
+      dispatchEvent(new Event("resize"));
+    }, letters);
+    await page.getByRole("slider").press("End");
+    await page.waitForTimeout(900);
+    const [top, opaque] = await page.evaluate(() => {
+      const pane = document.querySelector(".mulbit-bottom-sheet__pane");
+      return [pane.getBoundingClientRect().top, getComputedStyle(pane, "::after").opacity];
+    });
+    if (Math.abs(top - height / 10) > 1 || opaque > 0.01) report(`bottom-sheet: at 0.9 of ${width} × ${height} with letters of ${letters} it stands at ${top}px and is ${opaque} opaque`);
     await page.close();
   }
 }

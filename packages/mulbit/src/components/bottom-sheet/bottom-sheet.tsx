@@ -45,21 +45,24 @@ const ModelessContext = createContext(false);
 
 /** A part of the screen is a part of one that is at least this high, in px with letters of 16px. */
 const LEAST = 600;
+/** That makes no part more of the screen than this. A greater one stays what it is, so that as much of the page stays in sight as was asked for. */
+const MOST = 0.8;
 const onResize = (tell: () => void) => {
   addEventListener("resize", tell);
   return () => removeEventListener("resize", tell);
 };
-/** The height that parts of the screen are taken from where the screen is lower than that, and otherwise 0. */
-function leastHeight(): number {
+/** How many times the height of the screen the one is from which parts of it are taken. */
+function tooLow(): number {
   const least = LEAST * Math.max(1, (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16);
-  return innerHeight < least ? least : 0;
+  return Math.max(1, least / innerHeight);
 }
 
 export interface BottomSheetRootProps<Payload = unknown> extends Omit<Drawer.Root.Props<Payload>, "swipeDirection" | "snapToSequentialPoints"> {
   /**
    * The heights it can rest at, from low to high: parts of the screen (`0.5`), or a length in px or rem
    * (`"320px"`). It opens at the first. Left out, it is as high as what is in it. On a screen lower than 600px, as of a
-   * phone on its side, a part is that of 600px, or there would be no room between the title and the buttons.
+   * phone on its side, a part is that of 600px, or there would be no room between the title and the buttons. That raises
+   * none of them above four fifths of the screen.
    */
   snapPoints?: SnapPoint[] | undefined;
 }
@@ -81,21 +84,22 @@ export function BottomSheetRoot<Payload = unknown>({
   const first = defaultSnapPoint ?? snapPoints?.[0] ?? null;
   const [own, setOwn] = useState<SnapPoint | null>(first);
   const closing = useRef(false);
-  const least = useSyncExternalStore(onResize, () => (snapPoints ? leastHeight() : 0), () => 0);
-  const rest = (point: SnapPoint): SnapPoint => (least && typeof point === "number" && point < 1 ? `${Math.round(point * least)}px` : point);
+  const times = useSyncExternalStore(onResize, () => (snapPoints ? tooLow() : 1), () => 1);
+  const rest = (point: SnapPoint): SnapPoint => (typeof point === "number" && point < 1 ? Math.max(point, Math.min(point * times, MOST)) : point);
   const active = snapPoint !== undefined ? snapPoint : own !== null && snapPoints?.includes(own) ? own : first;
-  const change = (given: SnapPoint | null, details: SnapDetails) => {
-    const next = snapPoints?.find((point) => rest(point) === given) ?? given;
+  const change = (next: SnapPoint | null, details: SnapDetails) => {
     onSnapPointChange?.(next, details);
     // Closing sets it back to the first at once. It keeps the height it has on its way out, or its content would jump.
     if (!details.isCanceled && next !== null && !closing.current) setOwn(next);
     closing.current = false;
   };
+  /** The point of the page that rests there. On a low screen two of them can be equally high, and then it stays the same one. */
+  const named = (given: SnapPoint | null) => [active, ...(snapPoints ?? [])].find((point) => point !== null && rest(point) === given) ?? given;
   const latest = useRef(change);
   latest.current = change;
   const snapping = useMemo<Snapping | null>(
     () => (snapPoints?.length ? { points: snapPoints, rests: snapPoints.map(rest), active, change: (...given) => latest.current(...given) } : null),
-    [snapPoints, active, least],
+    [snapPoints, active, times],
   );
   return (
     <LayerProvider value={layer}>
@@ -103,7 +107,11 @@ export function BottomSheetRoot<Payload = unknown>({
         <ModelessContext.Provider value={props.modal !== undefined && props.modal !== true}>
           <Drawer.Root<Payload>
             {...props}
-            {...(snapping ? { snapPoints: snapping.rests, snapPoint: active === null ? null : rest(active), onSnapPointChange: change } : {})}
+            {...(snapping && {
+              snapPoints: snapping.rests,
+              snapPoint: active === null ? null : rest(active),
+              onSnapPointChange: (given: SnapPoint | null, details: SnapDetails) => change(named(given), details),
+            })}
             onOpenChange={(open, details) => {
               if (!isKept(open, details)) onOpenChange?.(open, details);
               closing.current = !open && !details.isCanceled;

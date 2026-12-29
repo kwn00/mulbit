@@ -52,6 +52,12 @@
   inherits: true;
   initial-value: 0px;
 }
+/* How far down the highest height lies that leaves some of the page in sight. As a length it is worked out in px: of any other unit WebKit takes a wrong arc. */
+@property --mulbit-sheet-way {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
 
 /* How much of a scroll edge is there before the page has scrolled. */
 @property --mulbit-edge-least {
