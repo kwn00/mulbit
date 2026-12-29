@@ -38,9 +38,9 @@ export default defineSlotRecipe({
       justifyContent: "center",
       minWidth: 0,
       paddingInline: dimension.x1_5,
-      // The room beside the label. It gives way before the label does.
-      _before: { content: '""', flex: "0 999 auto", width: "var(--mulbit-segmented-control-room)" },
-      _after: { content: '""', flex: "0 999 auto", width: "var(--mulbit-segmented-control-room)" },
+      // The room beside the label. It gives way before the label does, which loses a letter as soon as a hundredth of a px is missing.
+      _before: { content: '""', flex: "0 99999 auto", width: "var(--mulbit-segmented-control-room)" },
+      _after: { content: '""', flex: "0 99999 auto", width: "var(--mulbit-segmented-control-room)" },
       borderRadius: radius.full,
       color: color.fg.onGlassMuted,
       textAlign: "center",
@@ -61,7 +61,7 @@ export default defineSlotRecipe({
   variants: {
     variant: {
       filled: { item: { [unmarked]: { _checked: { ...worn(material.drop.mark), boxShadow: material.drop.markRim } } } },
-      glass: { indicator: raisedFromPane, item: { _disabled: { color: color.fg.onGlassDisabled }, [unmarked]: { _checked: worn(material.drop.markOnPane) } } },
+      glass: { indicator: raisedFromPane, item: { _disabled: { color: color.fg.onGlassDisabled, _forcedColors: { color: "GrayText" } }, [unmarked]: { _checked: worn(material.drop.markOnPane) } } },
     },
     size: {
       small: { item: { height: lineBox(dimension.x9, "t4"), "--mulbit-segmented-control-room": dimension.x2, ...text("t4", "semibold") }, icon: icon(dimension.x4, dimension.x5) },
