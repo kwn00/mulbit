@@ -315,7 +315,7 @@ export const vars = {
       onGlassWeak: "var(--mulbit-color-bg-on-glass-weak)",
       /** `#00000024` / `#ffffff29` */
       onGlassWeakPressed: "var(--mulbit-color-bg-on-glass-weak-pressed)",
-      /** 큰 유리 위에서 선택된 줄. 이름은 색과 굵기로도 구별한다 `#0000001a` / `#ffffff24` */
+      /** 큰 유리 위에서 선택된 줄. 이름은 색과 굵기로도 구별한다 `#0000001a` / `#ffffff20` */
       onGlassSelected: "var(--mulbit-color-bg-on-glass-selected)",
       /** 유리 위에서 떠오른 면. 선택된 칸 `#ffffffd9` / `#ffffff2b` */
       onGlassRaised: "var(--mulbit-color-bg-on-glass-raised)",

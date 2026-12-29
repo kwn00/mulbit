@@ -262,8 +262,8 @@
       touch-action: pan-y;
       position: absolute;
       inset-block: min(0px, 50% - 24px);
-      inset-inline-start: max(min(0px, 50% - 24px), var(--mulbit-slider-at) * -100cqw, 50% - var(--mulbit-slider-between, 1) * 50cqw);
-      inset-inline-end: max(min(0px, 50% - 24px), (var(--mulbit-slider-at) - 1) * 100cqw);
+      inset-inline-start: max(min(0px, 50% - 24px), var(--mulbit-slider-at) * -100cqw, 50% - var(--mulbit-slider-below, 1) * 50cqw);
+      inset-inline-end: max(min(0px, 50% - 24px), (var(--mulbit-slider-at) - 1) * 100cqw, 50% - var(--mulbit-slider-above, 1) * 50cqw);
     }
 
     [data-disabled] > .mulbit-slider__reach {

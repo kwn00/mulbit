@@ -22,6 +22,10 @@
       pointer-events: auto;
     }
 
+    :where(:root:has(.mulbit-top-navigation__root[data-over-page]):has(:focus-visible):not(:has(.mulbit-top-navigation__root :focus-visible))) {
+      scroll-padding-top: calc(max(var(--mulbit-dimension-x2), env(safe-area-inset-top)) + max(64px, 20px + 2.5em));
+    }
+
     .mulbit-top-navigation__leading {
       border-radius: var(--mulbit-radius-full);
       touch-action: pinch-zoom;
@@ -408,12 +412,12 @@
     }
 
     [data-marked]:not([data-mark]) > .mulbit-top-navigation__tab:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
-      background: var(--mulbit-material-drop-mark-on-pane);
+      background: linear-gradient(var(--mulbit-material-drop-mark-on-pane), var(--mulbit-material-drop-mark-on-pane));
     }
 
     @media (forced-colors: active) {
       [data-marked]:not([data-mark]) > .mulbit-top-navigation__tab:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
-        background: highlight;
+        background: linear-gradient(highlight, highlight);
       }
     }
 

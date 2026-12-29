@@ -53,7 +53,10 @@ export interface GroundView extends Ground {
   known: boolean;
   /** The element has just come on the screen, so nobody has seen what it was before. */
   fresh: boolean;
+  /** The page has another theme since it was seen last, and nothing can be seen of it now. It will be told as soon as it can. */
+  blind?: boolean;
 }
+const UNSEEN: GroundView = { brightness: 0.5, sure: 0, least: 0, most: 1, text: 0, even: false, vivid: 0, pending: false, moving: false, dark: undefined, known: false, fresh: false, blind: true };
 
 interface Watch {
   node: Element;
@@ -196,11 +199,16 @@ function look(): void {
     isFirst &&= !watch.known;
     waiting.delete(watch);
     if (!watch.near || !watch.node.isConnected) continue;
-    const ground = senseGround(watch.node, watch.own, hasty && watch.known);
+    let ground = senseGround(watch.node, watch.own, hasty && watch.known);
+    isCovered ||= ground === undefined;
+    // The colours of what was there can still be read, unless the page has been changed as well.
+    if (ground === undefined && isBetweenViews()) {
+      ground = senseGround(watch.node, watch.own, false, true);
+      if (!ground && !watch.known) views.push([watch, UNSEEN]);
+    }
     // What was on it before is worth nothing once it comes back.
     if (ground === null) [watch.known, watch.away] = [false, true];
     if (ground) views.push([watch, judge(watch, ground)]);
-    isCovered ||= ground === undefined;
   }
   if (round) {
     last = performance.now();

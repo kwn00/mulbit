@@ -576,7 +576,7 @@
     --mulbit-color-bg-neutral-alpha-pressed: #d8e6ff2e;
     --mulbit-color-bg-on-glass-weak: #ffffff1a;
     --mulbit-color-bg-on-glass-weak-pressed: #ffffff29;
-    --mulbit-color-bg-on-glass-selected: #ffffff24;
+    --mulbit-color-bg-on-glass-selected: #ffffff20;
     --mulbit-color-bg-on-glass-raised: #ffffff2b;
     --mulbit-color-bg-transparent: #d8e6ff00;
     --mulbit-color-bg-transparent-pressed: #d8e6ff1c;
@@ -800,7 +800,7 @@
   --mulbit-color-bg-neutral-alpha-pressed: #d8e6ff2e;
   --mulbit-color-bg-on-glass-weak: #ffffff1a;
   --mulbit-color-bg-on-glass-weak-pressed: #ffffff29;
-  --mulbit-color-bg-on-glass-selected: #ffffff24;
+  --mulbit-color-bg-on-glass-selected: #ffffff20;
   --mulbit-color-bg-on-glass-raised: #ffffff2b;
   --mulbit-color-bg-transparent: #d8e6ff00;
   --mulbit-color-bg-transparent-pressed: #d8e6ff1c;
@@ -3862,20 +3862,20 @@
   flex-shrink: 1;
 }
 
-.mulbit-button-group__bar > [role="group"]:has( > * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item) {
+.mulbit-button-group__bar > [role="group"]:has( > * > :not([data-base-ui-focus-guard], [aria-owns], [hidden]) ~ :not([data-base-ui-focus-guard], [aria-owns], [hidden]), .mulbit-button-group__item ~ .mulbit-button-group__item) {
   --mulbit-button-group-least: var(--mulbit-dimension-x7);
   flex-shrink: 9999;
 }
 
-.mulbit-button-group__bar > [role="group"]:has( > * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item):has(.mulbit-button-group__text) {
+.mulbit-button-group__bar > [role="group"]:has( > * > :not([data-base-ui-focus-guard], [aria-owns], [hidden]) ~ :not([data-base-ui-focus-guard], [aria-owns], [hidden]), .mulbit-button-group__item ~ .mulbit-button-group__item):has(.mulbit-button-group__text) {
   flex-shrink: 99;
 }
 
-.mulbit-button-group__bar[data-orientation="horizontal"] > [role="group"]:has( > * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item) {
+.mulbit-button-group__bar[data-orientation="horizontal"] > [role="group"]:has( > * > :not([data-base-ui-focus-guard], [aria-owns], [hidden]) ~ :not([data-base-ui-focus-guard], [aria-owns], [hidden]), .mulbit-button-group__item ~ .mulbit-button-group__item) {
   min-width: var(--mulbit-dimension-x12);
 }
 
-.mulbit-button-group__bar[data-orientation="horizontal"] > [role="group"]:has( > * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item):has(.mulbit-button-group__text) {
+.mulbit-button-group__bar[data-orientation="horizontal"] > [role="group"]:has( > * > :not([data-base-ui-focus-guard], [aria-owns], [hidden]) ~ :not([data-base-ui-focus-guard], [aria-owns], [hidden]), .mulbit-button-group__item ~ .mulbit-button-group__item):has(.mulbit-button-group__text) {
   min-width: calc(var(--mulbit-button-group-item) * 1.6);
 }
 
@@ -4036,7 +4036,7 @@
   --mulbit-button-group-give: var(--mulbit-dimension-x7);
 }
 
-.mulbit-button-group__items > .mulbit-button-group__item--layout_withText:not(:only-child) {
+.mulbit-button-group__items > .mulbit-button-group__item--layout_withText:is(:not([data-base-ui-focus-guard], [aria-owns], [hidden]) ~ *, :has( ~ :not([data-base-ui-focus-guard], [aria-owns], [hidden]))) {
   flex-shrink: 0;
 }
 
@@ -4056,7 +4056,7 @@
   content: none;
 }
 
-.mulbit-button-group__item--layout_iconOnly:only-child {
+.mulbit-button-group__item--layout_iconOnly:not(:not([data-base-ui-focus-guard], [aria-owns], [hidden]) ~ *, :has( ~ :not([data-base-ui-focus-guard], [aria-owns], [hidden]))) {
   grid-template-columns: minmax(0, var(--mulbit-button-group-item));
 }
 
@@ -9022,6 +9022,10 @@ li > .mulbit-sidebar__item {
   pointer-events: auto;
 }
 
+:where(:root:has(.mulbit-top-navigation__root[data-over-page]):has(:focus-visible):not(:has(.mulbit-top-navigation__root :focus-visible))) {
+  scroll-padding-top: calc(max(var(--mulbit-dimension-x2), env(safe-area-inset-top)) + max(64px, 20px + 2.5em));
+}
+
 .mulbit-top-navigation__leading {
   border-radius: var(--mulbit-radius-full);
   touch-action: pinch-zoom;
@@ -9408,12 +9412,12 @@ li > .mulbit-sidebar__item {
 }
 
 [data-marked]:not([data-mark]) > .mulbit-top-navigation__tab:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
-  background: var(--mulbit-material-drop-mark-on-pane);
+  background: linear-gradient(var(--mulbit-material-drop-mark-on-pane), var(--mulbit-material-drop-mark-on-pane));
 }
 
 @media (forced-colors: active) {
   [data-marked]:not([data-mark]) > .mulbit-top-navigation__tab:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
-    background: highlight;
+    background: linear-gradient(highlight, highlight);
   }
 }
 
@@ -10252,12 +10256,12 @@ li > .mulbit-sidebar__item {
 }
 
 [data-marked]:not([data-mark]):not(:is([data-small], :where(:has( + [data-trailing] > [data-open])))) > .mulbit-bottom-navigation__item:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
-  background: var(--mulbit-material-drop-mark-on-pane);
+  background: linear-gradient(var(--mulbit-material-drop-mark-on-pane), var(--mulbit-material-drop-mark-on-pane));
 }
 
 @media (forced-colors: active) {
   [data-marked]:not([data-mark]):not(:is([data-small], :where(:has( + [data-trailing] > [data-open])))) > .mulbit-bottom-navigation__item:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
-    background: highlight;
+    background: linear-gradient(highlight, highlight);
   }
 }
 
@@ -11202,12 +11206,12 @@ li > .mulbit-sidebar__item {
 }
 
 [data-marked]:not([data-mark]) > .mulbit-tabs__trigger--variant_pill:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
-  background: var(--mulbit-material-drop-mark-on-pane);
+  background: linear-gradient(var(--mulbit-material-drop-mark-on-pane), var(--mulbit-material-drop-mark-on-pane));
 }
 
 @media (forced-colors: active) {
   [data-marked]:not([data-mark]) > .mulbit-tabs__trigger--variant_pill:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
-    background: highlight;
+    background: linear-gradient(highlight, highlight);
   }
 }
 
@@ -11522,17 +11526,6 @@ li > .mulbit-sidebar__item {
   }
 }
 
-[data-marked]:not([data-mark]) > .mulbit-segmented-control__item:is([data-checked], [aria-checked="true"]) {
-  background: var(--mulbit-material-drop-mark);
-  box-shadow: var(--mulbit-material-drop-mark-rim);
-}
-
-@media (forced-colors: active) {
-  [data-marked]:not([data-mark]) > .mulbit-segmented-control__item:is([data-checked], [aria-checked="true"]) {
-    background: highlight;
-  }
-}
-
 .mulbit-segmented-control__content {
   transition: scale var(--mulbit-duration-d3) var(--mulbit-easing-standard);
   align-items: center;
@@ -11637,6 +11630,17 @@ li > .mulbit-sidebar__item {
   display: none;
 }
 
+[data-marked]:not([data-mark]) > .mulbit-segmented-control__item--variant_filled:is([data-checked], [aria-checked="true"]) {
+  background: linear-gradient(var(--mulbit-material-drop-mark), var(--mulbit-material-drop-mark));
+  box-shadow: var(--mulbit-material-drop-mark-rim);
+}
+
+@media (forced-colors: active) {
+  [data-marked]:not([data-mark]) > .mulbit-segmented-control__item--variant_filled:is([data-checked], [aria-checked="true"]) {
+    background: linear-gradient(highlight, highlight);
+  }
+}
+
 .mulbit-segmented-control__indicator--variant_glass {
   --mulbit-mark-fill: var(--mulbit-material-drop-mark-on-pane);
   box-shadow: var(--mulbit-shadow-none);
@@ -11674,13 +11678,12 @@ li > .mulbit-sidebar__item {
 }
 
 [data-marked]:not([data-mark]) > .mulbit-segmented-control__item--variant_glass:is([data-checked], [aria-checked="true"]) {
-  background: var(--mulbit-material-drop-mark-on-pane);
-  box-shadow: var(--mulbit-shadow-none);
+  background: linear-gradient(var(--mulbit-material-drop-mark-on-pane), var(--mulbit-material-drop-mark-on-pane));
 }
 
 @media (forced-colors: active) {
   [data-marked]:not([data-mark]) > .mulbit-segmented-control__item--variant_glass:is([data-checked], [aria-checked="true"]) {
-    background: highlight;
+    background: linear-gradient(highlight, highlight);
   }
 }
 
@@ -12514,8 +12517,8 @@ label:has([data-disabled]) .mulbit-switch__description {
   touch-action: pan-y;
   position: absolute;
   inset-block: min(0px, 50% - 24px);
-  inset-inline-start: max(min(0px, 50% - 24px), var(--mulbit-slider-at) * -100cqw, 50% - var(--mulbit-slider-between, 1) * 50cqw);
-  inset-inline-end: max(min(0px, 50% - 24px), (var(--mulbit-slider-at) - 1) * 100cqw);
+  inset-inline-start: max(min(0px, 50% - 24px), var(--mulbit-slider-at) * -100cqw, 50% - var(--mulbit-slider-below, 1) * 50cqw);
+  inset-inline-end: max(min(0px, 50% - 24px), (var(--mulbit-slider-at) - 1) * 100cqw, 50% - var(--mulbit-slider-above, 1) * 50cqw);
 }
 
 [data-disabled] > .mulbit-slider__reach {
@@ -13150,7 +13153,16 @@ label:has([data-disabled]) .mulbit-radio-group__description {
 
 .mulbit-quantity-picker__field.mulbit-quantity-picker__field {
   width: auto;
+  min-width: max(2 * var(--mulbit-quantity-picker-height) - 2 * var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch, min(2 * var(--mulbit-quantity-picker-grown) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch, var(--mulbit-quantity-picker-share, max(2 * var(--mulbit-quantity-picker-height) - 2 * var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch + var(--mulbit-dimension-x1), 50% - var(--mulbit-dimension-x2)))));
   max-width: 100%;
+}
+
+:is(td, th) .mulbit-quantity-picker__field {
+  --mulbit-quantity-picker-share: 99rem;
+}
+
+:has( > .mulbit-quantity-picker__field ~ .mulbit-quantity-picker__field ~ .mulbit-quantity-picker__field) > .mulbit-quantity-picker__field {
+  --mulbit-quantity-picker-share: 0px;
 }
 
 .mulbit-quantity-picker__root {
@@ -13158,7 +13170,9 @@ label:has([data-disabled]) .mulbit-radio-group__description {
   color: var(--mulbit-color-fg-neutral);
   transition: background-color var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
   --mulbit-quantity-picker-most: calc(2 * var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch);
+  grid-template-columns: minmax(calc(var(--mulbit-quantity-picker-height) - 2 * var(--mulbit-dimension-x1)), calc(var(--mulbit-quantity-picker-grown) - 2 * var(--mulbit-dimension-x1))) minmax(calc(var(--mulbit-quantity-picker-written) * 1ch), var(--mulbit-quantity-picker-most)) minmax(calc(var(--mulbit-quantity-picker-height) - 2 * var(--mulbit-dimension-x1)), calc(var(--mulbit-quantity-picker-grown) - 2 * var(--mulbit-dimension-x1)));
   max-width: 100%;
+  height: var(--mulbit-quantity-picker-grown);
   padding: var(--mulbit-dimension-x1);
   border-radius: var(--mulbit-radius-full);
   justify-content: space-between;
@@ -13368,19 +13382,8 @@ label:has([data-disabled]) .mulbit-radio-group__description {
   font-size: var(--mulbit-font-size-t4);
   line-height: var(--mulbit-line-height-t4);
   font-weight: var(--mulbit-font-weight-semibold);
-}
-
-.mulbit-quantity-picker__field--size_small.mulbit-quantity-picker__field--size_small {
-  min-width: max(calc(2 * var(--mulbit-dimension-x9) - var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), min(calc(2 * max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch), 50% - var(--mulbit-dimension-x2)));
-}
-
-:is(td, th) .mulbit-quantity-picker__field--size_small.mulbit-quantity-picker__field--size_small {
-  min-width: calc(2 * max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch);
-}
-
-.mulbit-quantity-picker__root--size_small {
-  height: max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5));
-  grid-template-columns: minmax(calc(var(--mulbit-dimension-x9) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) - 2 * var(--mulbit-dimension-x1))) minmax(calc(var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), var(--mulbit-quantity-picker-most)) minmax(calc(var(--mulbit-dimension-x9) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) - 2 * var(--mulbit-dimension-x1)));
+  --mulbit-quantity-picker-height: var(--mulbit-dimension-x9);
+  --mulbit-quantity-picker-grown: max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5));
 }
 
 .mulbit-quantity-picker__icon--size_small {
@@ -13402,19 +13405,8 @@ label:has([data-disabled]) .mulbit-radio-group__description {
   font-size: var(--mulbit-font-size-t5);
   line-height: var(--mulbit-line-height-t5);
   font-weight: var(--mulbit-font-weight-semibold);
-}
-
-.mulbit-quantity-picker__field--size_medium.mulbit-quantity-picker__field--size_medium {
-  min-width: max(calc(2 * var(--mulbit-dimension-x11) - var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), min(calc(2 * max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch), 50% - var(--mulbit-dimension-x2)));
-}
-
-:is(td, th) .mulbit-quantity-picker__field--size_medium.mulbit-quantity-picker__field--size_medium {
-  min-width: calc(2 * max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch);
-}
-
-.mulbit-quantity-picker__root--size_medium {
-  height: max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5));
-  grid-template-columns: minmax(calc(var(--mulbit-dimension-x11) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) - 2 * var(--mulbit-dimension-x1))) minmax(calc(var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), var(--mulbit-quantity-picker-most)) minmax(calc(var(--mulbit-dimension-x11) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) - 2 * var(--mulbit-dimension-x1)));
+  --mulbit-quantity-picker-height: var(--mulbit-dimension-x11);
+  --mulbit-quantity-picker-grown: max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5));
 }
 
 .mulbit-quantity-picker__icon--size_medium {
@@ -13436,19 +13428,8 @@ label:has([data-disabled]) .mulbit-radio-group__description {
   font-size: var(--mulbit-font-size-t6);
   line-height: var(--mulbit-line-height-t6);
   font-weight: var(--mulbit-font-weight-semibold);
-}
-
-.mulbit-quantity-picker__field--size_large.mulbit-quantity-picker__field--size_large {
-  min-width: max(calc(2 * var(--mulbit-dimension-x13) - var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), min(calc(2 * max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch), 50% - var(--mulbit-dimension-x2)));
-}
-
-:is(td, th) .mulbit-quantity-picker__field--size_large.mulbit-quantity-picker__field--size_large {
-  min-width: calc(2 * max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch);
-}
-
-.mulbit-quantity-picker__root--size_large {
-  height: max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5));
-  grid-template-columns: minmax(calc(var(--mulbit-dimension-x13) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5)) - 2 * var(--mulbit-dimension-x1))) minmax(calc(var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), var(--mulbit-quantity-picker-most)) minmax(calc(var(--mulbit-dimension-x13) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5)) - 2 * var(--mulbit-dimension-x1)));
+  --mulbit-quantity-picker-height: var(--mulbit-dimension-x13);
+  --mulbit-quantity-picker-grown: max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5));
 }
 
 .mulbit-quantity-picker__icon--size_large {

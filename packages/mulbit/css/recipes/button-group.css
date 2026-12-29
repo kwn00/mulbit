@@ -204,20 +204,20 @@
       flex-shrink: 1;
     }
 
-    .mulbit-button-group__bar > [role="group"]:has( > * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item) {
+    .mulbit-button-group__bar > [role="group"]:has( > * > :not([data-base-ui-focus-guard], [aria-owns], [hidden]) ~ :not([data-base-ui-focus-guard], [aria-owns], [hidden]), .mulbit-button-group__item ~ .mulbit-button-group__item) {
       --mulbit-button-group-least: var(--mulbit-dimension-x7);
       flex-shrink: 9999;
     }
 
-    .mulbit-button-group__bar > [role="group"]:has( > * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item):has(.mulbit-button-group__text) {
+    .mulbit-button-group__bar > [role="group"]:has( > * > :not([data-base-ui-focus-guard], [aria-owns], [hidden]) ~ :not([data-base-ui-focus-guard], [aria-owns], [hidden]), .mulbit-button-group__item ~ .mulbit-button-group__item):has(.mulbit-button-group__text) {
       flex-shrink: 99;
     }
 
-    .mulbit-button-group__bar[data-orientation="horizontal"] > [role="group"]:has( > * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item) {
+    .mulbit-button-group__bar[data-orientation="horizontal"] > [role="group"]:has( > * > :not([data-base-ui-focus-guard], [aria-owns], [hidden]) ~ :not([data-base-ui-focus-guard], [aria-owns], [hidden]), .mulbit-button-group__item ~ .mulbit-button-group__item) {
       min-width: var(--mulbit-dimension-x12);
     }
 
-    .mulbit-button-group__bar[data-orientation="horizontal"] > [role="group"]:has( > * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item):has(.mulbit-button-group__text) {
+    .mulbit-button-group__bar[data-orientation="horizontal"] > [role="group"]:has( > * > :not([data-base-ui-focus-guard], [aria-owns], [hidden]) ~ :not([data-base-ui-focus-guard], [aria-owns], [hidden]), .mulbit-button-group__item ~ .mulbit-button-group__item):has(.mulbit-button-group__text) {
       min-width: calc(var(--mulbit-button-group-item) * 1.6);
     }
 
@@ -378,7 +378,7 @@
       --mulbit-button-group-give: var(--mulbit-dimension-x7);
     }
 
-    .mulbit-button-group__items > .mulbit-button-group__item--layout_withText:not(:only-child) {
+    .mulbit-button-group__items > .mulbit-button-group__item--layout_withText:is(:not([data-base-ui-focus-guard], [aria-owns], [hidden]) ~ *, :has( ~ :not([data-base-ui-focus-guard], [aria-owns], [hidden]))) {
       flex-shrink: 0;
     }
 
@@ -398,7 +398,7 @@
       content: none;
     }
 
-    .mulbit-button-group__item--layout_iconOnly:only-child {
+    .mulbit-button-group__item--layout_iconOnly:not(:not([data-base-ui-focus-guard], [aria-owns], [hidden]) ~ *, :has( ~ :not([data-base-ui-focus-guard], [aria-owns], [hidden]))) {
       grid-template-columns: minmax(0, var(--mulbit-button-group-item));
     }
 

@@ -11,7 +11,7 @@
  *   - with forced colours one can see what has the focus
  *   - `styles.unlayered.css` makes the same of it as `styles.css`
  * on adaptive, that glass turns dark over dark content and back, also without a lens, on behind, that it sees grounds
- * that are hard to see, what comes behind it and what it comes to, and looks at nothing else, on sidebar and
+ * that are hard to see and no others, what comes behind it and what it comes to, and looks at nothing else, on sidebar and
  * bottom-navigation-phone, that the bars leave room for each other, for the keyboard and for what can be read on them, on
  * navigation, that the keyboard stops below the bar at the top and nothing in that bar moves the page, on
  * top-navigation-tabs, that the mark of the chosen one can be told from the glass around it, on snackbar, that the
@@ -425,7 +425,7 @@ async function checkAdaptation(refraction) {
 
 /** What only a page that is laid out and drawn can tell of what lies behind a pane. */
 async function checkBehind() {
-  for (const show of ["rows", "short", "modal"]) {
+  for (const show of ["rows", "levels", "folded", "short", "screen", "modal"]) {
     const page = await open("behind", { bg: "plain", show }, { width: 390, height: 700 });
     // The first chip is cut off in half.
     if (show === "rows") await page.evaluate(() => (document.querySelector("[data-behind]").scrollLeft = 30));
@@ -439,6 +439,12 @@ async function checkBehind() {
           return themeOf(node) === behind && (!around || themeOf(around) === "light") ? [] : `${node.parentElement.textContent} is not ${behind}`;
         });
       });
+    if (show === "screen") {
+      await page.locator(".mulbit-glass[data-mulbit-theme=dark]").waitFor();
+      await page.getByRole("button").click();
+      await page.waitForTimeout(500);
+      if (!(await page.evaluate(() => !!document.fullscreenElement))) report("behind/screen: the page does not fill the screen");
+    }
     // A busy machine turns them later.
     for (let i = 0; i < 12 && (i < 3 || (await wrong()).length); i++) await page.waitForTimeout(500);
     for (const each of await wrong()) report(`behind/${show}: ${each}`);
@@ -705,6 +711,40 @@ async function checkDragsInSheet() {
       await drag(await middleOf(sheet.locator(part)), [0, 60], look, 250);
       if (moved > 1) report(`bottom-sheet: it goes ${Math.round(moved)}px along with a thumb that is held`);
     }
+    await page.close();
+  }
+}
+
+/** That a pane sees what stays on the screen while it scrolls over that and away from it again, though nothing on the page says so. */
+async function checkSticky() {
+  const page = await open("behind", { bg: "plain", show: "sticky" }, { width: 390, height: 700 });
+  const pane = page.locator(".mulbit-glass");
+  await page.waitForTimeout(1000);
+  await page.mouse.move(200, 400);
+  for (const [by, theme] of [[40, "dark"], [-40, null]]) {
+    if ((await pane.getAttribute("data-mulbit-theme")) === theme) report(`behind/sticky: it is ${theme ?? "light"} before it has come there`);
+    for (let i = 0; i < 9; i++) {
+      await page.mouse.wheel(0, by);
+      await page.waitForTimeout(50);
+    }
+    for (let i = 0; i < 20 && (await pane.getAttribute("data-mulbit-theme")) !== theme; i++) await page.waitForTimeout(100);
+    if ((await pane.getAttribute("data-mulbit-theme")) === theme) continue;
+    report(`behind/sticky: it does not turn ${theme ?? "light"} when it scrolls there`);
+    break;
+  }
+  await page.close();
+}
+
+/** That what lies on a bar is not in the colour for a dark page any more while the page goes over into a light one, with the same things on it or others. */
+async function checkThemeInView() {
+  for (const others of [{}, { new: "" }]) {
+    const page = await open("behind", { bg: "plain", show: "theme", theme: "dark", ...others }, { width: 390, height: 700 });
+    const edge = page.locator("[data-over-dark]");
+    await edge.waitFor({ state: "attached" });
+    await page.getByRole("button").click();
+    for (let i = 0; i < 15 && (await edge.count()); i++) await page.waitForTimeout(100);
+    if (!(await page.evaluate(() => document.documentElement.matches(":active-view-transition")))) report("behind/theme: the view transition is over too soon");
+    if (await edge.count()) report(`behind/theme: the bar takes its ground for dark until the view transition is over${"new" in others ? ", with other things on it" : ""}`);
     await page.close();
   }
 }
@@ -1140,6 +1180,8 @@ try {
   if (scenes.includes("glass-group")) await checkCut("glass-group", ".mulbit-glass-group__pane");
   if (scenes.includes("behind")) {
     await checkBehind();
+    await checkSticky();
+    await checkThemeInView();
     for (const dots of [0, 1, 150]) await checkStirred(dots);
     for (const show of ["box", "cut"]) await checkBox(show);
   }

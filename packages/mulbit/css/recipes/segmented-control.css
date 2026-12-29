@@ -221,17 +221,6 @@
       }
     }
 
-    [data-marked]:not([data-mark]) > .mulbit-segmented-control__item:is([data-checked], [aria-checked="true"]) {
-      background: var(--mulbit-material-drop-mark);
-      box-shadow: var(--mulbit-material-drop-mark-rim);
-    }
-
-    @media (forced-colors: active) {
-      [data-marked]:not([data-mark]) > .mulbit-segmented-control__item:is([data-checked], [aria-checked="true"]) {
-        background: highlight;
-      }
-    }
-
     .mulbit-segmented-control__content {
       transition: scale var(--mulbit-duration-d3) var(--mulbit-easing-standard);
       align-items: center;
@@ -336,6 +325,17 @@
       display: none;
     }
 
+    [data-marked]:not([data-mark]) > .mulbit-segmented-control__item--variant_filled:is([data-checked], [aria-checked="true"]) {
+      background: linear-gradient(var(--mulbit-material-drop-mark), var(--mulbit-material-drop-mark));
+      box-shadow: var(--mulbit-material-drop-mark-rim);
+    }
+
+    @media (forced-colors: active) {
+      [data-marked]:not([data-mark]) > .mulbit-segmented-control__item--variant_filled:is([data-checked], [aria-checked="true"]) {
+        background: linear-gradient(highlight, highlight);
+      }
+    }
+
     .mulbit-segmented-control__indicator--variant_glass {
       --mulbit-mark-fill: var(--mulbit-material-drop-mark-on-pane);
       box-shadow: var(--mulbit-shadow-none);
@@ -373,13 +373,12 @@
     }
 
     [data-marked]:not([data-mark]) > .mulbit-segmented-control__item--variant_glass:is([data-checked], [aria-checked="true"]) {
-      background: var(--mulbit-material-drop-mark-on-pane);
-      box-shadow: var(--mulbit-shadow-none);
+      background: linear-gradient(var(--mulbit-material-drop-mark-on-pane), var(--mulbit-material-drop-mark-on-pane));
     }
 
     @media (forced-colors: active) {
       [data-marked]:not([data-mark]) > .mulbit-segmented-control__item--variant_glass:is([data-checked], [aria-checked="true"]) {
-        background: highlight;
+        background: linear-gradient(highlight, highlight);
       }
     }
 

@@ -295,12 +295,12 @@
     }
 
     [data-marked]:not([data-mark]):not(:is([data-small], :where(:has( + [data-trailing] > [data-open])))) > .mulbit-bottom-navigation__item:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
-      background: var(--mulbit-material-drop-mark-on-pane);
+      background: linear-gradient(var(--mulbit-material-drop-mark-on-pane), var(--mulbit-material-drop-mark-on-pane));
     }
 
     @media (forced-colors: active) {
       [data-marked]:not([data-mark]):not(:is([data-small], :where(:has( + [data-trailing] > [data-open])))) > .mulbit-bottom-navigation__item:is([data-active], [data-selected], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
-        background: highlight;
+        background: linear-gradient(highlight, highlight);
       }
     }
 

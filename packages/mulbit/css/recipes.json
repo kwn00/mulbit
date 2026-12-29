@@ -2076,9 +2076,9 @@
     },
     "[data-marked]:not([data-mark]):not(:is([data-small], :where(:has(+ [data-trailing] > [data-open])))) > &": {
      "_selected": {
-      "background": "var(--mulbit-material-drop-mark-on-pane)",
+      "background": "linear-gradient(var(--mulbit-material-drop-mark-on-pane), var(--mulbit-material-drop-mark-on-pane))",
       "_forcedColors": {
-       "background": "Highlight"
+       "background": "linear-gradient(Highlight, Highlight)"
       }
      }
     },
@@ -3127,18 +3127,18 @@
     "& > :not([role=group])": {
      "flexShrink": 1
     },
-    "& > [role=group]:has(> * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item)": {
+    "& > [role=group]:has(> * > :not([data-base-ui-focus-guard],[aria-owns],[hidden]) ~ :not([data-base-ui-focus-guard],[aria-owns],[hidden]), .mulbit-button-group__item ~ .mulbit-button-group__item)": {
      "flexShrink": 9999,
      "--mulbit-button-group-least": "var(--mulbit-dimension-x7)"
     },
-    "& > [role=group]:has(> * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item):has(.mulbit-button-group__text)": {
+    "& > [role=group]:has(> * > :not([data-base-ui-focus-guard],[aria-owns],[hidden]) ~ :not([data-base-ui-focus-guard],[aria-owns],[hidden]), .mulbit-button-group__item ~ .mulbit-button-group__item):has(.mulbit-button-group__text)": {
      "flexShrink": 99
     },
     "_horizontal": {
-     "& > [role=group]:has(> * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item)": {
+     "& > [role=group]:has(> * > :not([data-base-ui-focus-guard],[aria-owns],[hidden]) ~ :not([data-base-ui-focus-guard],[aria-owns],[hidden]), .mulbit-button-group__item ~ .mulbit-button-group__item)": {
       "minWidth": "var(--mulbit-dimension-x12)"
      },
-     "& > [role=group]:has(> * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item):has(.mulbit-button-group__text)": {
+     "& > [role=group]:has(> * > :not([data-base-ui-focus-guard],[aria-owns],[hidden]) ~ :not([data-base-ui-focus-guard],[aria-owns],[hidden]), .mulbit-button-group__item ~ .mulbit-button-group__item):has(.mulbit-button-group__text)": {
       "minWidth": "calc(var(--mulbit-button-group-item) * 1.6)"
      }
     },
@@ -3295,7 +3295,7 @@
    "layout": {
     "withText": {
      "item": {
-      ".mulbit-button-group__items > &:not(:only-child)": {
+      ".mulbit-button-group__items > &:is(:not([data-base-ui-focus-guard],[aria-owns],[hidden]) ~ *, :has(~ :not([data-base-ui-focus-guard],[aria-owns],[hidden])))": {
        "flexShrink": 0
       },
       "_vertical": {
@@ -3313,7 +3313,7 @@
       "&::before, &::after": {
        "content": "none"
       },
-      "&:only-child": {
+      "&:not(:not([data-base-ui-focus-guard],[aria-owns],[hidden]) ~ *, :has(~ :not([data-base-ui-focus-guard],[aria-owns],[hidden])))": {
        "gridTemplateColumns": "minmax(0, var(--mulbit-button-group-item))"
       },
       "_vertical": {
@@ -9263,7 +9263,14 @@
    "field": {
     "&&": {
      "width": "auto",
+     "minWidth": "max(2 * var(--mulbit-quantity-picker-height) - 2 * var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch, min(2 * var(--mulbit-quantity-picker-grown) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch, var(--mulbit-quantity-picker-share, max(2 * var(--mulbit-quantity-picker-height) - 2 * var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch + var(--mulbit-dimension-x1), 50% - var(--mulbit-dimension-x2)))))",
      "maxWidth": "100%"
+    },
+    ":is(td, th) &": {
+     "--mulbit-quantity-picker-share": "99rem"
+    },
+    ":has(> & ~ & ~ &) > &": {
+     "--mulbit-quantity-picker-share": "0px"
     }
    },
    "root": {
@@ -9331,9 +9338,11 @@
     },
     "--mulbit-quantity-picker-most": "calc(2 * var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch)",
     "display": "inline-grid",
+    "gridTemplateColumns": "minmax(calc(var(--mulbit-quantity-picker-height) - 2 * var(--mulbit-dimension-x1)), calc(var(--mulbit-quantity-picker-grown) - 2 * var(--mulbit-dimension-x1))) minmax(calc(var(--mulbit-quantity-picker-written) * 1ch), var(--mulbit-quantity-picker-most)) minmax(calc(var(--mulbit-quantity-picker-height) - 2 * var(--mulbit-dimension-x1)), calc(var(--mulbit-quantity-picker-grown) - 2 * var(--mulbit-dimension-x1)))",
     "justifyContent": "space-between",
     "alignSelf": "flex-start",
     "maxWidth": "100%",
+    "height": "var(--mulbit-quantity-picker-grown)",
     "padding": "var(--mulbit-dimension-x1)",
     "borderRadius": "var(--mulbit-radius-full)"
    },
@@ -9453,16 +9462,8 @@
       "fontSize": "var(--mulbit-font-size-t4)",
       "lineHeight": "var(--mulbit-line-height-t4)",
       "fontWeight": "var(--mulbit-font-weight-semibold)",
-      "&&": {
-       "minWidth": "max(calc(2 * var(--mulbit-dimension-x9) - var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), min(calc(2 * max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch), 50% - var(--mulbit-dimension-x2)))"
-      },
-      ":is(td, th) &&": {
-       "minWidth": "calc(2 * max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch)"
-      }
-     },
-     "root": {
-      "height": "max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5))",
-      "gridTemplateColumns": "minmax(calc(var(--mulbit-dimension-x9) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) - 2 * var(--mulbit-dimension-x1))) minmax(calc(var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), var(--mulbit-quantity-picker-most)) minmax(calc(var(--mulbit-dimension-x9) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5)) - 2 * var(--mulbit-dimension-x1)))"
+      "--mulbit-quantity-picker-height": "var(--mulbit-dimension-x9)",
+      "--mulbit-quantity-picker-grown": "max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5))"
      },
      "icon": {
       "display": "inline-flex",
@@ -9483,16 +9484,8 @@
       "fontSize": "var(--mulbit-font-size-t5)",
       "lineHeight": "var(--mulbit-line-height-t5)",
       "fontWeight": "var(--mulbit-font-weight-semibold)",
-      "&&": {
-       "minWidth": "max(calc(2 * var(--mulbit-dimension-x11) - var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), min(calc(2 * max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch), 50% - var(--mulbit-dimension-x2)))"
-      },
-      ":is(td, th) &&": {
-       "minWidth": "calc(2 * max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch)"
-      }
-     },
-     "root": {
-      "height": "max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5))",
-      "gridTemplateColumns": "minmax(calc(var(--mulbit-dimension-x11) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) - 2 * var(--mulbit-dimension-x1))) minmax(calc(var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), var(--mulbit-quantity-picker-most)) minmax(calc(var(--mulbit-dimension-x11) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) - 2 * var(--mulbit-dimension-x1)))"
+      "--mulbit-quantity-picker-height": "var(--mulbit-dimension-x11)",
+      "--mulbit-quantity-picker-grown": "max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5))"
      },
      "icon": {
       "display": "inline-flex",
@@ -9513,16 +9506,8 @@
       "fontSize": "var(--mulbit-font-size-t6)",
       "lineHeight": "var(--mulbit-line-height-t6)",
       "fontWeight": "var(--mulbit-font-weight-semibold)",
-      "&&": {
-       "minWidth": "max(calc(2 * var(--mulbit-dimension-x13) - var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), min(calc(2 * max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch), 50% - var(--mulbit-dimension-x2)))"
-      },
-      ":is(td, th) &&": {
-       "minWidth": "calc(2 * max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x2) + var(--mulbit-quantity-picker-longest) * 1ch)"
-      }
-     },
-     "root": {
-      "height": "max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5))",
-      "gridTemplateColumns": "minmax(calc(var(--mulbit-dimension-x13) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5)) - 2 * var(--mulbit-dimension-x1))) minmax(calc(var(--mulbit-dimension-x1) + var(--mulbit-quantity-picker-written) * 1ch), var(--mulbit-quantity-picker-most)) minmax(calc(var(--mulbit-dimension-x13) - 2 * var(--mulbit-dimension-x1)), calc(max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5)) - 2 * var(--mulbit-dimension-x1)))"
+      "--mulbit-quantity-picker-height": "var(--mulbit-dimension-x13)",
+      "--mulbit-quantity-picker-grown": "max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5))"
      },
      "icon": {
       "display": "inline-flex",
@@ -10330,15 +10315,6 @@
       "color": "GrayText"
      },
      "cursor": "not-allowed"
-    },
-    "[data-marked]:not([data-mark]) > &": {
-     "_checked": {
-      "background": "var(--mulbit-material-drop-mark)",
-      "boxShadow": "var(--mulbit-material-drop-mark-rim)",
-      "_forcedColors": {
-       "background": "Highlight"
-      }
-     }
     }
    },
    "content": {
@@ -10427,7 +10403,19 @@
   },
   "variants": {
    "variant": {
-    "filled": {},
+    "filled": {
+     "item": {
+      "[data-marked]:not([data-mark]) > &": {
+       "_checked": {
+        "background": "linear-gradient(var(--mulbit-material-drop-mark), var(--mulbit-material-drop-mark))",
+        "_forcedColors": {
+         "background": "linear-gradient(Highlight, Highlight)"
+        },
+        "boxShadow": "var(--mulbit-material-drop-mark-rim)"
+       }
+      }
+     }
+    },
     "glass": {
      "indicator": {
       "--mulbit-mark-fill": "var(--mulbit-material-drop-mark-on-pane)",
@@ -10454,10 +10442,9 @@
       },
       "[data-marked]:not([data-mark]) > &": {
        "_checked": {
-        "background": "var(--mulbit-material-drop-mark-on-pane)",
-        "boxShadow": "var(--mulbit-shadow-none)",
+        "background": "linear-gradient(var(--mulbit-material-drop-mark-on-pane), var(--mulbit-material-drop-mark-on-pane))",
         "_forcedColors": {
-         "background": "Highlight"
+         "background": "linear-gradient(Highlight, Highlight)"
         }
        }
       }
@@ -12134,8 +12121,8 @@
    "reach": {
     "position": "absolute",
     "insetBlock": "min(0px, 50% - 24px)",
-    "insetInlineStart": "max(min(0px, 50% - 24px), var(--mulbit-slider-at) * -100cqw, 50% - var(--mulbit-slider-between, 1) * 50cqw)",
-    "insetInlineEnd": "max(min(0px, 50% - 24px), (var(--mulbit-slider-at) - 1) * 100cqw)",
+    "insetInlineStart": "max(min(0px, 50% - 24px), var(--mulbit-slider-at) * -100cqw, 50% - var(--mulbit-slider-below, 1) * 50cqw)",
+    "insetInlineEnd": "max(min(0px, 50% - 24px), (var(--mulbit-slider-at) - 1) * 100cqw, 50% - var(--mulbit-slider-above, 1) * 50cqw)",
     "pointerEvents": "auto",
     "touchAction": "pan-y",
     "[data-disabled] > &": {
@@ -13387,9 +13374,9 @@
       },
       "[data-marked]:not([data-mark]) > &": {
        "_selected": {
-        "background": "var(--mulbit-material-drop-mark-on-pane)",
+        "background": "linear-gradient(var(--mulbit-material-drop-mark-on-pane), var(--mulbit-material-drop-mark-on-pane))",
         "_forcedColors": {
-         "background": "Highlight"
+         "background": "linear-gradient(Highlight, Highlight)"
         }
        }
       }
@@ -14792,6 +14779,9 @@
     "pointerEvents": "none",
     "& > :not([aria-hidden])": {
      "pointerEvents": "auto"
+    },
+    ":where(:root:has(&[data-over-page]):has(:focus-visible):not(:has(& :focus-visible)))": {
+     "scrollPaddingTop": "calc(max(var(--mulbit-dimension-x2), env(safe-area-inset-top)) + max(64px, 20px + 2.5em))"
     }
    },
    "leading": {
@@ -15091,9 +15081,9 @@
     },
     "[data-marked]:not([data-mark]) > &": {
      "_selected": {
-      "background": "var(--mulbit-material-drop-mark-on-pane)",
+      "background": "linear-gradient(var(--mulbit-material-drop-mark-on-pane), var(--mulbit-material-drop-mark-on-pane))",
       "_forcedColors": {
-       "background": "Highlight"
+       "background": "linear-gradient(Highlight, Highlight)"
       }
      }
     },

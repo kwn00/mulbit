@@ -413,7 +413,14 @@ export function attachAdaptation(node: HTMLElement, { flip, host: given, size, s
     view: undefined,
   };
   pane.band?.panes.add(pane);
-  const stop = watchGround(node, (view) => ask(pane, view), host, seen);
+  const stop = watchGround(
+    node,
+    (view) => {
+      if (!view.blind) ask(pane, view);
+    },
+    host,
+    seen,
+  );
   return () => {
     stop();
     clearTimeout(pane.lull);
