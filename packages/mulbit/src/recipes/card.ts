@@ -58,7 +58,16 @@ export default defineSlotRecipe({
       },
     },
     header: { display: "flex", alignItems: "flex-start", gap: dimension.x3 },
-    heading: { display: "flex", flexDirection: "column", flex: "1 1 0", gap: dimension.x1, minWidth: 0 },
+    heading: {
+      display: "flex",
+      flexDirection: "column",
+      flex: "1 1 0",
+      gap: dimension.x1,
+      minWidth: 0,
+      // The longest word of the title stays whole, and a badge beside it ends in an ellipsis before that. The width is nothing but
+      // the limit of this minimum, or a title that is an address would leave the badge no room.
+      "&:has(+ * > .mulbit-badge__root)": { minWidth: "auto", width: "min(45%, 4.5em)" },
+    },
     title: { margin: 0, ...text("t6", "semibold"), wordBreak: "keep-all", overflowWrap: "break-word", textWrap: "pretty" },
     description: {
       margin: 0,
@@ -76,8 +85,8 @@ export default defineSlotRecipe({
       gap: dimension.x1,
       flexShrink: 0,
       height: lineHeight.t6,
-      // A badge leaves the title some seven letters, or half of the line, and ends in an ellipsis. Buttons take what they need.
-      "&:has(> .mulbit-badge__root)": { maxWidth: "max(50%, 100% - 8em)", "& > .mulbit-badge__root": { flexShrink: 1, minWidth: 0 } },
+      // Only a badge gets narrower. Buttons take what they need.
+      "&:has(> .mulbit-badge__root), & > .mulbit-badge__root": { flexShrink: 1, minWidth: 0 },
     },
     // It takes the room that is left, so that the footers of cards in a row line up.
     body: { flex: "1 1 auto", minWidth: 0, ...text("t5"), wordBreak: "keep-all", overflowWrap: "break-word" },
@@ -103,8 +112,13 @@ export default defineSlotRecipe({
       // Straight in the card it reaches out to the edges, and its corners have the same centre as the card's.
       ".mulbit-card__root > &": {
         "--mulbit-card-media-corner": corner("(var(--mulbit-card-radius) - var(--mulbit-card-media-inset))"),
-        // It would be as wide without that. But WebKit works out the height of a `ratio` from a width without the margins.
-        width: "calc(100% + 2 * (var(--mulbit-card-padding) - var(--mulbit-card-media-inset)))",
+        // WebKit works out the height of a `ratio` from a width without the margins, and the least height that the content needs
+        // from the whole width. The latter counts where the overflow is clipped. Only for pictures, which fill the height that is
+        // there: anything else could make it higher than the ratio.
+        "@supports (-webkit-nbsp-mode: normal)": {
+          "&:has(> :is(img,video,picture))": { overflow: "clip" },
+          "& > picture": { display: "contents" },
+        },
         marginInline: "calc(var(--mulbit-card-media-inset) - var(--mulbit-card-padding))",
         borderRadius: 0,
         "&:first-child": {
