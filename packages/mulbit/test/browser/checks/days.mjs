@@ -1,9 +1,17 @@
+import { createRequire } from "node:module";
+
+const FONT = createRequire(import.meta.url).resolve("pretendard/dist/web/variable/woff2/PretendardVariable.woff2");
+
 /** What only a browser that lays it out can tell of `Calendar` and `DateField`. */
 async function checkDays({ open, middleOf, report }) {
-  const start = async (show, size, letters) => {
+  const start = async (show, size, letters, spacing) => {
     const page = await open("calendar", { show }, size);
+    // How many lines a date takes is up to the font, and until ours is there every machine has another one. So it is waited for.
+    await page.addStyleTag({ content: `@font-face{font-family:checked;font-weight:45 920;src:url("/@fs${FONT}")}html{--mulbit-font-family-sans:checked,sans-serif!important}` });
+    await page.evaluate(() => document.fonts.load("16px checked"));
     if (letters) await page.addStyleTag({ content: `html{font-size:${letters}}` });
-    await page.waitForTimeout(letters ? 300 : 0);
+    if (spacing) await page.addStyleTag({ content: `[class*=mulbit-]{letter-spacing:${spacing}!important}` });
+    await page.waitForTimeout(letters ? 300 : 50);
     return page;
   };
   /** As a person does it: a press takes its time. */
@@ -34,10 +42,44 @@ async function checkDays({ open, middleOf, report }) {
     await page.close();
   }
 
+  // In a box that is as wide as what is in it a field has one line, and a calendar is as wide as the words of its title need.
+  const boxes = await start("narrow", { width: 800, height: 900 });
+  for (const name of ["table", "row", "column"]) {
+    const { field, over } = await boxes.getByTestId(name).evaluate((box) => {
+      const title = box.querySelector("button[aria-expanded]:not([role])");
+      return { field: box.querySelector("[role=combobox]").offsetHeight, over: title.scrollWidth - title.clientWidth };
+    });
+    if (field !== 52) report(`calendar: a field in a ${name} is ${field}px high, though there is room for one line`);
+    if (over > 1) report(`calendar: a calendar in a ${name} is so narrow that its title goes ${over}px out of its place`);
+  }
+  await boxes.close();
+
+  // Of two days in a language that is read from the right the first is on the right, whatever the page says.
+  const arabic = await start("arabic", { width: 390, height: 600 });
+  const apart = await arabic.getByRole("combobox").evaluateAll((all) =>
+    all.map((field) => {
+      const nodes = document.createTreeWalker(field.querySelector("[class*=__value]"), NodeFilter.SHOW_TEXT);
+      const first = nodes.nextNode();
+      let last = first;
+      while (nodes.nextNode()) last = nodes.currentNode;
+      const [day, year] = [[first, 0], [last, last.length - 1]].map(([node, at]) => {
+        const letter = document.createRange();
+        letter.setStart(node, at);
+        letter.setEnd(node, at + 1);
+        return letter.getBoundingClientRect().left;
+      });
+      return day - year;
+    }),
+  );
+  if (apart.some((px) => px < 0)) report(`calendar: the first of two days in Arabic begins ${apart}px to the right of where the last one ends`);
+  await arabic.close();
+
   // Names and arrows keep clear of each other, however large the letters are, and with letters as they are all is as it was.
-  for (const letters of ["16px", "32px"]) {
-    for (const width of [320, 390]) {
-      const page = await start("english", { width, height: 900 }, letters);
+  // The last one is as with a font of wider letters, where a title may take two lines.
+  for (const [letters, widths, spacing] of [["16px", [320, 390]], ["32px", [320, 390]], ["32px", [320], "0.08em"]]) {
+    for (const width of widths) {
+      const page = await start("english", { width, height: 900 }, letters, spacing);
+      const where = `at ${width}px with ${spacing ? "wide " : ""}letters of ${letters}`;
       const read = () =>
         page.evaluate(() => {
           const boxOf = (node) => {
@@ -49,15 +91,17 @@ async function checkDays({ open, middleOf, report }) {
           const heads = [...document.querySelectorAll("[role=columnheader]")].map(boxOf);
           const gaps = heads.slice(1).map((head, i) => head.left - heads[i].right);
           const beside = document.querySelector("[aria-label='Previous month']").getBoundingClientRect().left - document.querySelector("[aria-expanded] svg").getBoundingClientRect().right;
-          return { sizes, gap: Math.min(...gaps), beside, top: document.querySelector("[role=grid]").getBoundingClientRect().top };
+          const title = document.querySelector("[aria-live]");
+          return { sizes, gap: Math.min(...gaps), beside, lines: boxOf(title).height / parseFloat(getComputedStyle(title).fontSize) / 1.5, top: document.querySelector("[role=grid]").getBoundingClientRect().top };
         });
       const september = await read();
-      if (september.gap < 2) report(`calendar: at ${width}px with letters of ${letters} there are ${september.gap}px between two weekdays`);
-      if (september.beside < 0) report(`calendar: at ${width}px with letters of ${letters} the title goes ${-september.beside}px into the arrow beside it`);
+      if (september.gap < 2) report(`calendar: ${where} there are ${september.gap}px between two weekdays`);
+      if (september.beside < 0) report(`calendar: ${where} the title goes ${-september.beside}px into the arrow beside it`);
       if (letters === "16px" && september.sizes !== "16px 13px") report(`calendar: at ${width}px the letters are ${september.sizes}`);
+      if (september.lines > 2.1) report(`calendar: ${where} the title is as high as ${september.lines} lines`);
       for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Previous month" }).click();
       const may = await read();
-      if (may.top !== september.top || may.sizes !== september.sizes) report(`calendar: at ${width}px with letters of ${letters} May has another title than September: ${JSON.stringify([may, september])}`);
+      if ((may.top !== september.top && !spacing) || may.sizes !== september.sizes) report(`calendar: ${where} May has another title than September: ${JSON.stringify([may, september])}`);
       await page.locator("[aria-expanded]").click();
       await page.waitForTimeout(500);
       const cut = await page.getByRole("option").evaluateAll((all) =>
@@ -67,7 +111,7 @@ async function checkDays({ open, middleOf, report }) {
           return words.getBoundingClientRect().width > option.parentElement.clientWidth ? option.textContent : [];
         }),
       );
-      if (cut.length) report(`calendar: at ${width}px with letters of ${letters} the lists cut ${cut}`);
+      if (cut.length) report(`calendar: ${where} the lists cut ${cut}`);
       await page.close();
     }
   }

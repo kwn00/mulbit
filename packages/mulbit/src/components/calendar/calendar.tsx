@@ -265,7 +265,7 @@ export const Calendar = forwardRef(function Calendar(
           </div>
         )}
       </div>
-      <div className={classes.body} data-wheels={picksMonth ? "" : undefined}>
+      <div className={classes.body} data-title={title} data-wheels={picksMonth ? "" : undefined}>
         {picksMonth && month ? (
           <MonthWheel month={month} now={now} min={min} max={max} locale={locale} onMonthChange={show} />
         ) : (
