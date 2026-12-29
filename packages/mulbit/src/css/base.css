@@ -105,6 +105,23 @@
 }
 
 /*
+ * What is chosen is told by what it is filled with, and that is left out on paper to save ink. Only this is printed all
+ * the same. What is not chosen would have letters as white as the paper when they are made for a dark page.
+ */
+@media print {
+  :is(.mulbit-checkbox__control, .mulbit-radio-group__control, .mulbit-switch__control, .mulbit-chip__root, .mulbit-toggle-button__root):is([data-checked], [data-indeterminate], [data-pressed]),
+  .mulbit-calendar__day[data-selected],
+  .mulbit-calendar__cell[data-band]::before,
+  .mulbit-pagination__item[aria-current],
+  .mulbit-segmented-control__indicator,
+  .mulbit-tabs__indicator,
+  .mulbit-slider__track,
+  .mulbit-progress-bar__track {
+    print-color-adjust: exact;
+  }
+}
+
+/*
  * What a pane works out for itself, some of it anew in every frame while it grows, comes or is pressed. It sets
  * all of them, so a pane in it never took them over anyway. Said here, the browser knows that nothing in the pane
  * has to be looked at again.

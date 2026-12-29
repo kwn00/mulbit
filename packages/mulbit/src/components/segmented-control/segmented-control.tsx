@@ -11,6 +11,7 @@ import {
 import { useGlass } from "../../glass/use-glass.ts";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { useDisabled } from "../../utils/use-disabled.ts";
 import { LENS, TRACK, useTravellingMark } from "../../utils/use-travelling-mark.ts";
 import { FieldPart } from "../field/field.tsx";
 import { useFieldValue, useKeptChecks } from "../field/use-field-value.ts";
@@ -36,13 +37,15 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
   const node = useRef<HTMLDivElement>(null);
   const [chosen, setChosen] = useFieldValue<string | null>(value, defaultValue, node);
   useKeptChecks(node, chosen);
+  const [disabled, within] = useDisabled(rest.disabled);
   return (
     <Classes.Provider value={classes}>
       <RadioGroup<string | null>
         // A sheet around it leaves a finger that goes to the side alone.
         data-base-ui-swipe-ignore="x"
         {...(rest as RadioGroup.Props<string | null>)}
-        ref={useMergedRefs<HTMLDivElement>(node, ref, mark)}
+        disabled={disabled}
+        ref={useMergedRefs<HTMLDivElement>(node, ref, within, mark)}
         className={withClass(classes.root, className)}
         value={chosen}
         onValueChange={(next, details) => {

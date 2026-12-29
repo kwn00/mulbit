@@ -40,6 +40,8 @@ export default defineSlotRecipe({
   slots: ["group", "root", "body", "label", "text", "icon", "remove"],
   base: {
     group: {
+      // The inputs that are hidden in it scroll along with it.
+      position: "relative",
       display: "flex",
       flexWrap: "wrap",
       gap: dimension.spacingX.betweenChips,

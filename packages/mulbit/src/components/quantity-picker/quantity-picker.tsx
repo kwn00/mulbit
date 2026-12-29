@@ -1,7 +1,8 @@
 "use client";
 
 import { NumberField } from "@base-ui/react/number-field";
-import { type CSSProperties, forwardRef, useRef } from "react";
+import { type ComponentPropsWithRef, type CSSProperties, type FocusEvent, forwardRef, type KeyboardEvent, useRef } from "react";
+import { flushSync } from "react-dom";
 import {
   quantityPicker,
   type QuantityPickerSlot,
@@ -71,6 +72,20 @@ export const QuantityPicker = forwardRef<HTMLInputElement, QuantityPickerProps>(
   } as CSSProperties;
   const slot = (name: QuantityPickerSlot) => cx(classes[name], classNames?.[name]);
   const steps = useFingerSteps(onValueCommitted);
+  /** What Base UI does with the input as the focus comes and goes. */
+  const focus = useRef<Pick<ComponentPropsWithRef<"input">, "onFocus" | "onBlur">>({});
+  /**
+   * Base UI puts the number right as the focus leaves, and Enter sends it from within. So this is a way out and back, of
+   * which neither the page nor the keyboard of a phone hears.
+   */
+  const settle = (event: KeyboardEvent<HTMLInputElement>) => {
+    // Enter also ends the composition of a syllable. Safari only tells by the key code.
+    if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return;
+    const { onBlur, onFocus } = focus.current;
+    const as = event as unknown as FocusEvent<HTMLInputElement>;
+    flushSync(() => onBlur?.(as));
+    onFocus?.(as);
+  };
 
   return (
     <Field {...fieldProps} className={cx(slot("field"), className)} style={{ ...digits, ...style }}>
@@ -88,6 +103,8 @@ export const QuantityPicker = forwardRef<HTMLInputElement, QuantityPickerProps>(
         onValueChange={(next, details) => {
           // An empty input is somebody about to write another number. If they don't, the last one comes back.
           if (next === null) return details.cancel();
+          // Too much of it is written, and it is still the number there is.
+          if (next === number) return;
           onValueChange?.(next, details);
           if (details.isCanceled) return;
           setNumber(next);
@@ -102,6 +119,11 @@ export const QuantityPicker = forwardRef<HTMLInputElement, QuantityPickerProps>(
         </NumberField.Decrement>
         <NumberField.Input
           ref={useMergedRefs(node, ref)}
+          render={(props) => {
+            focus.current = props;
+            return <input {...props} />;
+          }}
+          onKeyDown={settle}
           className={slot("input")}
           aria-label={ariaLabel}
           aria-describedby={ariaDescribedBy}

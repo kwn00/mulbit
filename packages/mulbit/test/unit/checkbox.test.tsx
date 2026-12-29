@@ -145,3 +145,11 @@ it("stays as it is when a change is refused", async () => {
   await userEvent.click(screen.getByRole("checkbox"));
   expect(states()).toEqual(["false"]);
 });
+
+it("has a hidden input without a size, which can make no page longer, until something is wrong with it", () => {
+  render(<Checkbox aria-label="동의" name="agree" required />);
+  const input = document.querySelector("input")!;
+  expect([input.style.width, input.style.height]).toEqual(["0px", "0px"]);
+  input.checkValidity();
+  expect([input.style.width, input.style.height]).toEqual(["1px", "1px"]);
+});

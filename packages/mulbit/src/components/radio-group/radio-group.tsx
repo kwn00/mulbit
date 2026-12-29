@@ -7,6 +7,7 @@ import { createContext, type CSSProperties, forwardRef, type ReactNode, useConte
 import { radioGroup, type RadioGroupSlot, type RadioGroupVariants } from "../../generated/recipes/radio-group.ts";
 import { cx } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { useDisabled } from "../../utils/use-disabled.ts";
 import { Field, type FieldProps, splitFieldProps, warnWithoutName } from "../field/field.tsx";
 import { useFieldValue, useKeptChecks } from "../field/use-field-value.ts";
 
@@ -70,6 +71,7 @@ export const RadioGroupItem = forwardRef<HTMLElement, RadioGroupItemProps>(funct
 ) {
   const classes = useContext(Classes);
   const id = useId();
+  const [disabled, within] = useDisabled(props.disabled);
   const Row = label || description ? "label" : "span";
   return (
     // Keeps the item apart from the label and the id that belong to the group.
@@ -78,7 +80,8 @@ export const RadioGroupItem = forwardRef<HTMLElement, RadioGroupItemProps>(funct
         aria-labelledby={label && !props["aria-label"] ? `${id}-label` : undefined}
         aria-describedby={description ? `${id}-description` : undefined}
         {...props}
-        ref={ref}
+        disabled={disabled}
+        ref={useMergedRefs<HTMLElement>(ref, within)}
         className={classes.control}
       >
         <Radio.Indicator keepMounted className={classes.dot} />

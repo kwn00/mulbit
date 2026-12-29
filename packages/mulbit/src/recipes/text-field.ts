@@ -92,12 +92,26 @@ const beside: StyleObject = {
   ":has(> :disabled) > &": { color: "inherit" },
 };
 
+const HEIGHT = "var(--mulbit-text-field-height)";
+/** What is above and below a line of it. */
+const SPARE = `calc((${HEIGHT} - 1lh) / 2)`;
+/** Before or after the text, and in a line of its own where there is no room beside it. */
+const affix: StyleObject = { ...beside, maxWidth: "100%", overflowWrap: "anywhere", unicodeBidi: "plaintext" };
+
 export default defineSlotRecipe({
   name: "text-field",
   description: "짧은 글자를 입력받는 필드입니다.",
   slots: ["root", "input", "prefixIcon", "prefix", "suffix", "suffixIcon", "clear"],
   base: {
-    root: { ...fieldBox("&:has(input:focus)"), display: "flex", alignItems: "center", width: "100%", cursor: "text" },
+    root: {
+      ...fieldBox("&:has(input:focus)"),
+      display: "flex",
+      alignItems: "center",
+      width: "100%",
+      height: HEIGHT,
+      cursor: "text",
+      "&[data-affix]": { flexWrap: "wrap", rowGap: 0, height: "auto", paddingBlock: SPARE },
+    },
     input: {
       ...fieldInput,
       flex: "1 1 0",
@@ -106,10 +120,19 @@ export default defineSlotRecipe({
       alignSelf: "stretch",
       textOverflow: "ellipsis",
       "&::-webkit-search-cancel-button": { display: "none" },
+      "[data-affix] > &": {
+        // It can be pressed as high as the box is, and takes a line of it like what stands before and after it.
+        minHeight: HEIGHT,
+        marginBlock: `calc(${SPARE} * -1)`,
+        // With large letters some of what is written can always be read. With others it gives way, as in every field.
+        flexBasis: "clamp(0px, (1em - 18px) * 99, 7ch)",
+        // The button that empties it lies on its end, and never goes to the next line alone.
+        "&:has(+ button)": { paddingInlineEnd: "34px" },
+      },
     },
     // "https://" keeps its order on a page that is read from right to left.
-    prefix: { ...beside, whiteSpace: "nowrap", unicodeBidi: "plaintext" },
-    suffix: { ...beside, whiteSpace: "nowrap", unicodeBidi: "plaintext" },
+    prefix: affix,
+    suffix: affix,
     prefixIcon: beside,
     suffixIcon: beside,
     clear: {
@@ -124,6 +147,8 @@ export default defineSlotRecipe({
       height: dimension.x6,
       // The round mark ends where the text would, and sits in the middle of the end of a pill.
       marginInlineEnd: "-4px",
+      "[data-affix] > &": { marginInlineStart: "-34px" },
+      _disabled: { display: "none" },
       borderRadius: radius.full,
       color: color.fg.neutralSubtle,
       userSelect: "none",
@@ -143,17 +168,17 @@ export default defineSlotRecipe({
     },
     size: {
       medium: {
-        root: { height: lineBox(dimension.x11, "t5"), paddingInline: dimension.x3_5, gap: dimension.x2, ...corners(radius.r3), ...text("t5") },
+        root: { "--mulbit-text-field-height": lineBox(dimension.x11, "t5"), paddingInline: dimension.x3_5, gap: dimension.x2, ...corners(radius.r3), ...text("t5") },
         prefixIcon: iconSlot(dimension.x4_5),
         suffixIcon: iconSlot(dimension.x4_5),
       },
       large: {
-        root: { height: lineBox(dimension.x13, "t5"), paddingInline: dimension.x4_5, gap: dimension.x2_5, ...corners(radius.r4), ...text("t5") },
+        root: { "--mulbit-text-field-height": lineBox(dimension.x13, "t5"), paddingInline: dimension.x4_5, gap: dimension.x2_5, ...corners(radius.r4), ...text("t5") },
         prefixIcon: iconSlot(dimension.x5),
         suffixIcon: iconSlot(dimension.x5),
       },
     },
-    shape: { rounded: {}, pill: { root: { borderRadius: radius.full, cornerShape: "round" } } },
+    shape: { rounded: {}, pill: { root: { borderRadius: radius.full, cornerShape: "round", "&[data-affix]": { borderRadius: `calc(${HEIGHT} / 2)` } } } },
   },
   defaultVariants: { variant: "filled", size: "large", shape: "rounded" },
 });

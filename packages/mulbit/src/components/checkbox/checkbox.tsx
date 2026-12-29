@@ -6,6 +6,7 @@ import { createContext, type CSSProperties, forwardRef, type ReactNode, useConte
 import { checkbox, type CheckboxVariants } from "../../generated/recipes/checkbox.ts";
 import { cx } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { useDisabled } from "../../utils/use-disabled.ts";
 import { Field, FieldPart, type FieldProps, splitFieldProps, warnWithoutName } from "../field/field.tsx";
 import { useChecked, useFieldValue, useKeptChecks } from "../field/use-field-value.ts";
 
@@ -34,6 +35,7 @@ export const Checkbox = forwardRef<HTMLElement, CheckboxProps>(function Checkbox
   const group = useContext(Group);
   const classes = checkbox({ size: variants.size ?? group.size, tone: variants.tone ?? group.tone });
   const checked = useChecked(rest);
+  const [disabled, within] = useDisabled(rest.disabled);
   const id = useId();
   const alone = !label && !description;
   const control = (
@@ -43,7 +45,8 @@ export const Checkbox = forwardRef<HTMLElement, CheckboxProps>(function Checkbox
       aria-describedby={description ? `${id}-description` : undefined}
       {...rest}
       {...checked}
-      ref={ref}
+      disabled={disabled}
+      ref={useMergedRefs<HTMLElement>(ref, within)}
       className={cx(classes.control, alone && className)}
       style={alone ? style : undefined}
     >

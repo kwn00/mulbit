@@ -586,3 +586,19 @@ it("waits at its start while there is nothing to choose from", () => {
   expect(thumb).toBeEnabled();
   expect(thumb).toHaveAttribute("aria-valuenow", "74");
 });
+
+it("keeps a mouse that slides from marking text, and leaves alone what the browser makes of a tap", () => {
+  const { container, rerender } = render(<Slider aria-label="음량" defaultValue={40} />);
+  const control = container.querySelector(".mulbit-slider__control")!;
+  /** Whether the browser goes on with it: marks text, and takes the focus away from where it is. */
+  const goesOn = (pointerType: string) => {
+    fireEvent.pointerDown(control, { pointerId: 1, pointerType, button: 0, buttons: 1, clientX: 90, clientY: 10 });
+    const does = fireEvent.mouseDown(control, { button: 0, clientX: 90, clientY: 10 });
+    fireEvent.pointerUp(control, { pointerId: 1, pointerType, clientX: 90, clientY: 10 });
+    return does;
+  };
+  expect(goesOn("mouse")).toBe(false);
+  expect(goesOn("touch")).toBe(true);
+  rerender(<Slider aria-label="음량" defaultValue={40} disabled />);
+  expect(goesOn("mouse")).toBe(true);
+});

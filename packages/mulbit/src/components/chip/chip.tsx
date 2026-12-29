@@ -25,6 +25,7 @@ import { buttonProps } from "../../utils/button-props.ts";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import type { RenderProps } from "../../utils/types.ts";
+import { useDisabled } from "../../utils/use-disabled.ts";
 import { useOverflowFade } from "../../utils/use-overflow-fade.ts";
 import { useFieldValue, useKeptChecks } from "../field/use-field-value.ts";
 import { usePressed } from "../toggle-button/use-pressed.ts";
@@ -110,12 +111,15 @@ export interface ChipProps extends RenderProps<"button">, Looks {
 
 /** A small button for a value or a suggestion. For one that stays on, see `ToggleChip` and `ChipGroup`. */
 export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
-  { prefixIcon, suffixIcon, onRemove, disabled = false, render, className, style, children, onClick, ...props },
+  { prefixIcon, suffixIcon, onRemove, disabled: own = false, render, className, style, children, onClick, ...props },
   ref,
 ) {
   const labels = useLabels();
   const id = useId();
   const [root, going] = useSuccession();
+  const [off, within] = useDisabled(own);
+  // A fieldset turns off its buttons, and not the links in it.
+  const disabled = render ? own : off;
   const [variants, rest] = chip.split(props);
   const classes = chip({ ...variants, disabled });
   const pressable = !onRemove || !!onClick || !!render;
@@ -124,7 +128,7 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
   const body = useRender({
     defaultTagName: pressable ? ("button" as const) : ("span" as const),
     render,
-    ref: onRemove ? (pressable ? ref : undefined) : [ref, pane.ref],
+    ref: onRemove ? (pressable ? ref : undefined) : [ref, within, pane.ref],
     props: {
       ...(pressable ? buttonProps({ ...rest, onClick, disabled }, { render }) : disabled && { "data-disabled": "" }),
       ...(onRemove ? { "data-body": "", className: classes.body } : outer),
@@ -135,7 +139,7 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
       ),
     },
   });
-  const merged = useMergedRefs<HTMLSpanElement>(root, pane.ref);
+  const merged = useMergedRefs<HTMLSpanElement>(root, within, pane.ref);
   if (!onRemove) return body;
 
   const remove = () => {
@@ -182,10 +186,11 @@ export interface ToggleChipProps extends Omit<Toggle.Props<string>, "value" | "c
 
 /** A chip that is on or off by itself, such as a filter. */
 export const ToggleChip = forwardRef<HTMLButtonElement, ToggleChipProps>(function ToggleChip(
-  { prefixIcon, suffixIcon, pressed, defaultPressed, onPressedChange, disabled = false, className, children, ...props },
+  { prefixIcon, suffixIcon, pressed, defaultPressed, onPressedChange, disabled: own, className, children, ...props },
   ref,
 ) {
   const [variants, rest] = chip.split(props);
+  const [disabled, within] = useDisabled(own);
   const classes = chip({ ...variants, disabled });
   const state = usePressed({ pressed, defaultPressed, onPressedChange });
   const pane = usePane(variants, { on: state.pressed, disabled });
@@ -193,7 +198,7 @@ export const ToggleChip = forwardRef<HTMLButtonElement, ToggleChipProps>(functio
     <Toggle
       {...rest}
       {...state}
-      ref={useMergedRefs<HTMLButtonElement>(ref, pane.ref)}
+      ref={useMergedRefs<HTMLButtonElement>(ref, within, pane.ref)}
       disabled={disabled}
       className={withClass(cx(pane.className, classes.root), className)}
     >
@@ -245,19 +250,20 @@ export type ChipGroupProps = ChipGroupSingleProps | ChipGroupMultipleProps;
  * each chip is on or off. Give it an `aria-label`, or a label with `aria-labelledby`.
  */
 export const ChipGroup = forwardRef<HTMLDivElement, ChipGroupProps>(function ChipGroup(
-  { multiple = false, disabled = false, value, defaultValue, onValueChange, className, ...props },
+  { multiple = false, disabled: own, value, defaultValue, onValueChange, className, ...props },
   ref,
 ) {
   const [looks, rest] = chip.split(props);
   const node = useRef<HTMLDivElement>(null);
   const [chosen, setChosen] = useFieldValue<string | readonly string[] | null>(value, defaultValue ?? (multiple ? [] : null), node);
   useKeptChecks(node, chosen);
+  const [disabled, within] = useDisabled(own);
   const fade = useOverflowFade();
   const change = (next: string | string[], details: RadioGroup.ChangeEventDetails) => {
     (onValueChange as ((value: string | string[], details: RadioGroup.ChangeEventDetails) => void) | undefined)?.(next, details);
     if (!details.isCanceled) setChosen(next);
   };
-  const common = { ...rest, ref: useMergedRefs(node, ref, looks.overflow === "scroll" ? fade : undefined), disabled, onValueChange: change, className: cx(chip(looks).group, className) };
+  const common = { ...rest, ref: useMergedRefs<HTMLDivElement>(node, ref, within, looks.overflow === "scroll" ? fade : undefined), disabled, onValueChange: change, className: cx(chip(looks).group, className) };
   const list = chosen === null ? [] : typeof chosen === "string" ? [chosen] : chosen;
   return (
     <GroupContext.Provider value={{ looks, multiple, disabled, chosen: list }}>

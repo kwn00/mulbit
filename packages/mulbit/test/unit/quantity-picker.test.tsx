@@ -273,3 +273,56 @@ it("does nothing under a finger while it is disabled or only to be read", async 
   await rest();
   expect(change).not.toHaveBeenCalled();
 });
+
+it("sends with Enter the number that then is in the field", async () => {
+  const change = vi.fn();
+  const commit = vi.fn();
+  const left = vi.fn();
+  const sent: unknown[] = [];
+  render(
+    <form
+      onBlur={left}
+      onSubmit={(event) => {
+        event.preventDefault();
+        sent.push([new FormData(event.currentTarget).get("count"), (input() as HTMLInputElement).value]);
+      }}
+    >
+      <QuantityPicker label="수량" name="count" min={1} max={10} defaultValue={2} onValueChange={(value) => change(value)} onValueCommitted={(value) => commit(value)} />
+      <button type="submit">주문하기</button>
+    </form>,
+  );
+  for (const [typed, number] of [["99", 10], ["0", 1], ["3.6", 4], ["", 4], ["7", 7]] as const) {
+    await userEvent.clear(input());
+    if (typed) await userEvent.type(input(), typed);
+    await userEvent.type(input(), "{Enter}");
+    expect(sent.pop()).toEqual([`${number}`, `${number}`]);
+  }
+  expect(commit.mock.calls.flat()).toEqual([10, 1, 4, 7]);
+  // Once for each, however it is written: 99 is still 10, and so is what is put right at the end.
+  expect(change.mock.calls.flat()).toEqual([9, 10, 1, 3, 4, 7]);
+  expect(input()).toHaveFocus();
+  expect(left).not.toHaveBeenCalled();
+  // There is nothing new to tell.
+  await userEvent.type(input(), "{Enter}");
+  expect(commit).toHaveBeenCalledTimes(4);
+});
+
+it("leaves the Enter alone that ends a syllable", async () => {
+  render(<QuantityPicker label="수량" max={10} defaultValue={2} />);
+  await userEvent.clear(input());
+  await userEvent.type(input(), "99");
+  fireEvent.keyDown(input(), { key: "Enter", isComposing: true });
+  fireEvent.keyDown(input(), { key: "Enter", keyCode: 229 });
+  expect(input()).toHaveValue("99");
+  fireEvent.keyDown(input(), { key: "Enter" });
+  expect(input()).toHaveValue("10");
+});
+
+it("tells of one number once when the field is left", async () => {
+  const change = vi.fn();
+  render(<QuantityPicker label="수량" min={1} max={10} defaultValue={2} onValueChange={(value) => change(value)} />);
+  await userEvent.clear(input());
+  await userEvent.type(input(), "99");
+  await userEvent.tab();
+  expect(change.mock.calls.flat()).toEqual([9, 10]);
+});

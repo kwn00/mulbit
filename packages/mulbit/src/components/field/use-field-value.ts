@@ -53,6 +53,12 @@ interface CheckedProps<Details> {
   inputRef?: Ref<HTMLInputElement> | undefined;
 }
 
+/**
+ * Outside a row of its own nothing holds the hidden input, and it would make a page longer that only scrolls in a part of
+ * its own. Without a size it does not. Base UI gives it one as soon as the browser has to point at it.
+ */
+const flat = (node: HTMLInputElement | null) => void (node && Object.assign(node.style, { width: 0, height: 0 }));
+
 /** The same for a control that is on or off: gives back the props that take the place of these. */
 export function useChecked<Details extends { isCanceled: boolean }>({
   checked, defaultChecked = false, onCheckedChange, inputRef,
@@ -66,7 +72,7 @@ export function useChecked<Details extends { isCanceled: boolean }>({
       onCheckedChange?.(next, details);
       if (!details.isCanceled) setOn(next);
     },
-    inputRef: useMergedRefs(input, inputRef),
+    inputRef: useMergedRefs(input, inputRef, flat),
   };
 }
 

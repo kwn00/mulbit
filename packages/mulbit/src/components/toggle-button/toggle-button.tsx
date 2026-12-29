@@ -6,6 +6,7 @@ import { type ToggleButtonVariants, toggleButton } from "../../generated/recipes
 import { useGlass } from "../../glass/use-glass.ts";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { useDisabled } from "../../utils/use-disabled.ts";
 import { warnOnce } from "../../utils/warn.ts";
 import { usePressed } from "./use-pressed.ts";
 
@@ -25,10 +26,11 @@ export interface ToggleButtonProps
  * already told, on the screen and to screen readers.
  */
 export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(function ToggleButton(
-  { prefixIcon, icon, pressedIcon, pressed, defaultPressed, onPressedChange, disabled = false, className, children, ...props },
+  { prefixIcon, icon, pressedIcon, pressed, defaultPressed, onPressedChange, disabled: own, className, children, ...props },
   ref,
 ) {
   const [variants, rest] = toggleButton.split(props);
+  const [disabled, within] = useDisabled(own);
   const classes = toggleButton({ ...variants, layout: icon ? "iconOnly" : "withText", disabled });
   const state = usePressed({ pressed, defaultPressed, onPressedChange });
   const pane = useGlass({
@@ -44,7 +46,7 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(fun
     <Toggle
       {...rest}
       {...state}
-      ref={useMergedRefs<HTMLButtonElement>(ref, pane.ref)}
+      ref={useMergedRefs<HTMLButtonElement>(ref, within, pane.ref)}
       disabled={disabled}
       className={withClass(cx(pane.className, classes.root), className)}
     >
