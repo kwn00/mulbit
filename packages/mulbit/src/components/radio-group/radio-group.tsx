@@ -66,7 +66,7 @@ export interface RadioGroupItemProps extends Omit<Radio.Root.Props<string>, "ren
 }
 
 export const RadioGroupItem = forwardRef<HTMLElement, RadioGroupItemProps>(function RadioGroupItem(
-  { label, description, className, style, ...props },
+  { label, description, className, style, hidden, ...props },
   ref,
 ) {
   const classes = useContext(Classes);
@@ -75,7 +75,7 @@ export const RadioGroupItem = forwardRef<HTMLElement, RadioGroupItemProps>(funct
   const Row = label || description ? "label" : "span";
   return (
     // Keeps the item apart from the label and the id that belong to the group.
-    <BaseField.Item render={<Row />} className={cx(classes.item, className)} style={style}>
+    <BaseField.Item render={<Row />} className={cx(classes.item, className)} style={style} hidden={hidden}>
       <Radio.Root
         aria-labelledby={label && !props["aria-label"] ? `${id}-label` : undefined}
         aria-describedby={description ? `${id}-description` : undefined}

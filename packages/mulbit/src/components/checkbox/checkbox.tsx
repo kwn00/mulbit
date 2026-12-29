@@ -28,7 +28,7 @@ export interface CheckboxProps
 }
 
 export const Checkbox = forwardRef<HTMLElement, CheckboxProps>(function Checkbox(
-  { label, description, className, style, ...props },
+  { label, description, className, style, hidden, ...props },
   ref,
 ) {
   const [variants, rest] = checkbox.split(props);
@@ -49,6 +49,7 @@ export const Checkbox = forwardRef<HTMLElement, CheckboxProps>(function Checkbox
       ref={useMergedRefs<HTMLElement>(ref, within)}
       className={cx(classes.control, alone && className)}
       style={alone ? style : undefined}
+      hidden={alone ? hidden : undefined}
     >
       <BaseCheckbox.Indicator
         keepMounted
@@ -64,7 +65,7 @@ export const Checkbox = forwardRef<HTMLElement, CheckboxProps>(function Checkbox
   );
   if (alone) return control;
   return (
-    <label className={cx(classes.root, className)} style={style}>
+    <label className={cx(classes.root, className)} style={style} hidden={hidden}>
       <FieldPart>{control}</FieldPart>
       <span className={classes.text}>
         {label && (

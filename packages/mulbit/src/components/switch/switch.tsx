@@ -19,7 +19,7 @@ export interface SwitchProps extends Omit<BaseSwitch.Root.Props, "render" | "chi
 }
 
 export const Switch = forwardRef<HTMLElement, SwitchProps>(function Switch(
-  { label, description, className, style, ...props },
+  { label, description, className, style, hidden, ...props },
   ref,
 ) {
   const [variants, rest] = switchRecipe.split(props);
@@ -41,6 +41,7 @@ export const Switch = forwardRef<HTMLElement, SwitchProps>(function Switch(
       ref={useMergedRefs<HTMLElement>(ref, within, useSwitchDrop())}
       className={cx(classes.control, alone && className)}
       style={alone ? style : undefined}
+      hidden={alone ? hidden : undefined}
     >
       <span className={classes.track} />
       <BaseSwitch.Thumb className={classes.thumb}>
@@ -50,7 +51,7 @@ export const Switch = forwardRef<HTMLElement, SwitchProps>(function Switch(
   );
   if (alone) return control;
   return (
-    <label className={cx(classes.root, className)} style={style}>
+    <label className={cx(classes.root, className)} style={style} hidden={hidden}>
       <FieldPart>{control}</FieldPart>
       <span className={classes.text}>
         {label && (
