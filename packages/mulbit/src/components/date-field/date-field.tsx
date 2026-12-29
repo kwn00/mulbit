@@ -10,7 +10,7 @@ import { CalendarIcon } from "../../icons.tsx";
 import { useLabels } from "../../labels.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx } from "../../utils/class-name.ts";
-import { dayFormat } from "../../utils/days.ts";
+import { dayFormat, directionOf } from "../../utils/days.ts";
 import { useInLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { useAnchor, usePopOut } from "../../utils/use-pop-out.ts";
@@ -85,7 +85,7 @@ export const DateField = forwardRef(function DateField(
   // `format` is most often written on the spot, and is a new object each time.
   const wanted = JSON.stringify(format ?? (range ? DAY : { ...DAY, weekday: "long" }));
   const write = useMemo(() => dayFormat(locale, JSON.parse(wanted) as Intl.DateTimeFormatOptions), [locale, wanted]);
-  const [written, end] = !from ? [] : from === to ? [write.of(from)] : write.between(from, to);
+  const [written, end = ""] = !from ? [] : from === to ? [write.of(from)] : write.between(from, to);
 
   const change = (next: CalendarValue) => {
     (onValueChange as ((value: CalendarValue) => void) | undefined)?.(next);
@@ -125,13 +125,19 @@ export const DateField = forwardRef(function DateField(
             </span>
           )}
           {/* Servers and browsers do not always agree on the spaces in a date. */}
-          <span className={cx(looks.value, classes.value, !written && looks.placeholder)} suppressHydrationWarning>
-            {written || placeholder || "\u00a0"}
-            {/* A line ends before all of it, and not within it. */}
-            {end && (
-              <span style={{ display: "inline-block" }} suppressHydrationWarning>
-                {end}
+          <span className={cx(looks.value, classes.value, !written && looks.placeholder)}>
+            {written ? (
+              <span dir={directionOf(`${written}${end}`)} suppressHydrationWarning>
+                {written}
+                {/* A line ends before all of it, and not within it. */}
+                {end && (
+                  <span style={{ display: "inline-block" }} suppressHydrationWarning>
+                    {end}
+                  </span>
+                )}
               </span>
+            ) : (
+              placeholder || "\u00a0"
             )}
           </span>
           {/* The arrow of a `Select` turns round when it is open. */}

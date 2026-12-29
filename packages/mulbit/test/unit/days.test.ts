@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { addDays, addMonths, besideWeeks, clamp, dayFormat, isDay, lastOf, today, weekdayOf, weeksOf } from "../../src/utils/days.ts";
+import { addDays, addMonths, besideWeeks, clamp, dayFormat, directionOf, isDay, lastOf, today, weekdayOf, weeksOf } from "../../src/utils/days.ts";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -56,6 +56,12 @@ it("writes two days in two parts", () => {
   }
   // Both are the same in what is asked for.
   expect(dayFormat("ko-KR", { month: "long" }).between("2026-05-13", "2026-05-16")).toEqual(["5월", ""]);
+});
+
+it("knows which way a day is read by its letters", () => {
+  const long = { year: "numeric", month: "long", day: "numeric" } as const;
+  for (const [locale, way] of [["ar-EG", "rtl"], ["fa-IR", "rtl"], ["he-IL", "rtl"], ["ko-KR", "ltr"], ["ja-JP", "ltr"], ["de-DE", "ltr"]]) expect(directionOf(dayFormat(locale!, long).of("2026-05-13")), locale).toBe(way);
+  for (const numbers of ["13.5.2026", "2026. 5. 13.", "05/13/2026"]) expect(directionOf(numbers), numbers).toBeUndefined();
 });
 
 it("knows whose months are those of the weeks", () => {
