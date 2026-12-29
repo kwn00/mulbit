@@ -63,6 +63,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
         {...theme}
         ref={pane.ref}
         className={cx(pane.className, slot("root"))}
+        data-affix={prefix || suffix ? "" : undefined}
         // Pressing beside the text puts the cursor into it, as pressing a field does everywhere.
         onMouseDown={(event: MouseEvent) => {
           const at = event.target as Element;
