@@ -32,8 +32,8 @@ const mask: StyleObject = {
 
 /**
  * How vivid the light is. Beside a white or grey page it has been mixed with that and is pale. Over a picture it is not,
- * nor where the page has a colour itself: that would glow. The more of one it has, the less is made of it. A dark page
- * is dark enough whatever its colour is.
+ * nor where the page has a colour itself, or may have one that nobody can read: that would glow. The more of one it has,
+ * the less is made of it. A dark page is dark enough whatever its colour is.
  */
 const VIVID = "--mulbit-ambience-vivid";
 const { saturatePlain, saturateColoured } = material.ambience;

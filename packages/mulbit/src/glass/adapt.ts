@@ -394,6 +394,7 @@ export function attachAdaptation(node: HTMLElement, { flip, host: given, size, s
   const stop = watchGround(
     node,
     (view) => {
+      if (view.blind) return;
       if (!queue.size) queueMicrotask(settle);
       queue.set(pane, view);
     },

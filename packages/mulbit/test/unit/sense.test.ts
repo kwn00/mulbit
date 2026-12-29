@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cellAt, copyOf, copyOfCanvas, gradientAt, measure, shadeOf, split } from "../../src/glass/paint.ts";
+import { cellAt, copyOf, copyOfCanvas, gradientAt, isLeftBy, measure, shadeOf, split } from "../../src/glass/paint.ts";
 import { forgetSurfaces, senseGround, startLook, stirUp } from "../../src/glass/sense.ts";
 
 const box = (left: number, top: number, width: number, height: number) =>
@@ -91,12 +91,22 @@ describe("what CSS paints", () => {
     expect(gradientAt("paint(checks)", 0, 0, 10, 10)).toBeUndefined();
   });
 
-  it("keeps the brightness of a picture, cell by cell", () => {
-    pixels = [255, 255, 255, 255, 0, 0, 0, 255];
+  it("knows what a clip-path leaves", () => {
+    const left = (clip: string, x: number, y: number) => isLeftBy(clip, x, y, 200, 100);
+    expect([left("inset(0px)", 100, 50), left("inset(0px 0px 100%)", 100, 1), left("inset(10px 50% 0px 0px round 8px)", 90, 20), left("inset(10px 50% 0px 0px round 8px)", 110, 20)]).toEqual([true, false, true, false]);
+    expect([left("circle(0% at 100% 0px)", 199, 1), left("circle(40px at 50px 50%)", 80, 60), left("circle(40px at 50px 50%)", 95, 60), left("circle()", 100, 5), left("circle()", 45, 50)]).toEqual([false, true, false, true, false]);
+    expect([left("ellipse(25% 50% at 50% 50%)", 145, 50), left("ellipse(25% 50% at 50% 50%)", 155, 50)]).toEqual([true, false]);
+    expect([left("polygon(0% 0%, 100% 0px, 0px 100%)", 50, 50), left("polygon(0% 0%, 100% 0px, 0px 100%)", 150, 50), left("polygon(0px 0px, 0px 0px, 0px 0px)", 0, 0)]).toEqual([true, false, false]);
+    expect(left('path("M 0 0 L 9 9")', 100, 50)).toBe(true);
+  });
+
+  it("keeps the brightness of a picture and how much of a colour it has, cell by cell", () => {
+    pixels = [255, 255, 255, 255, 0, 0, 0, 255, 255, 0, 0, 255];
     const copy = copyOf(document.createElement("img"), 48, 24)!;
     expect(copy).toMatchObject({ columns: 24, rows: 12 });
-    expect(cellAt(copy, 0, 0)).toEqual([1, 1]);
-    expect(cellAt(copy, 1.5 / 24, 0)).toEqual([0, 1]);
+    expect(cellAt(copy, 0, 0)).toEqual([1, 1, 0]);
+    expect(cellAt(copy, 1.5 / 24, 0)).toEqual([0, 1, 0]);
+    expect(cellAt(copy, 2.5 / 24, 0)[2]).toBe(1);
   });
 });
 
@@ -121,8 +131,8 @@ describe("a canvas", () => {
     pixel = [0, 0, 0, 255];
     expect(at(node)).toBeNull();
     pixel = [255, 255, 255, 255];
-    expect(at(node)).toEqual([1, 1]);
-    for (pixel of [[0, 0, 0, 255], [0, 0, 0, 0]]) expect(at(node)).toEqual([1, 1]);
+    expect(at(node)).toEqual([1, 1, 0]);
+    for (pixel of [[0, 0, 0, 255], [0, 0, 0, 0]]) expect(at(node)).toEqual([1, 1, 0]);
   });
 
   it("in two dimensions is what it is, also black or wiped, and one nobody has drawn on is not asked", () => {
@@ -131,9 +141,9 @@ describe("a canvas", () => {
     expect(at(node)).toBeNull();
     expect(asked).not.toHaveBeenCalled();
     pixel = [0, 0, 0, 255];
-    expect(at(node)).toEqual([0, 1]);
+    expect(at(node)).toEqual([0, 1, 0]);
     pixel = [0, 0, 0, 0];
-    expect(at(node)).toEqual([0, 0]);
+    expect(at(node)).toEqual([0, 0, 0]);
   });
 });
 
@@ -243,6 +253,36 @@ describe("senseGround", () => {
     expect(ground(pane)).toMatchObject({ brightness: 0, sure: 1 });
   });
 
+  it("believes how bright the page says it is, and takes its colour from its background", () => {
+    const pane = put(document.body, "", PANE);
+    const water = put(document.body, "background-color: rgb(181, 232, 238)", box(0, 0, 500, 500), { "data-mulbit-ground": "light" });
+    document.body.append(pane);
+    expect(ground(pane)).toMatchObject({ brightness: 1, sure: 1, least: 1, most: 1 });
+    expect(ground(pane)!.vivid).toBeCloseTo(0.22);
+    // What it draws on that is not read, for that takes long, and has the colour of what it lies on.
+    const read = vi.spyOn(HTMLCanvasElement.prototype, "getContext");
+    const canvas = put(water, "", box(0, 0, 500, 500), {}, "canvas");
+    expect(ground(pane)).toMatchObject({ brightness: 1, sure: 1, moving: false });
+    expect(ground(pane)!.vivid).toBeCloseTo(0.22);
+    // Without a background it may have any, whatever the page behind it has.
+    water.style.backgroundColor = "";
+    expect(ground(pane)!.vivid).toBeGreaterThan(0.13);
+    expect(ground(pane)).toMatchObject({ brightness: 1, sure: 1 });
+    expect(read).not.toHaveBeenCalled();
+    canvas.style.backgroundColor = "rgb(255, 255, 255)";
+    expect(ground(pane)!.vivid).toBe(0);
+    // Where there is no picture in it, it has the colour of the page.
+    canvas.remove();
+    expect(ground(pane)!.vivid).toBe(0);
+    water.setAttribute("data-mulbit-ground", "dark");
+    expect(ground(pane)).toMatchObject({ brightness: 0, sure: 1, vivid: 0 });
+  });
+
+  it("takes a picture that it cannot read to have a colour", () => {
+    put(document.body, "", box(0, 0, 500, 500), { src: "https://pictures.example/sea.jpg" }, "img");
+    expect(ground(put(document.body, "", PANE))!.vivid).toBeGreaterThan(0.13);
+  });
+
   it("sees what a filter makes of a picture, of what is in it, and in which order", () => {
     const dim = put(document.body, "filter: brightness(0.5)", box(0, 0, 500, 500));
     const inner = put(dim, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
@@ -291,6 +331,86 @@ describe("senseGround", () => {
     expect(ground(pane)!.brightness).toBe(0);
   });
 
+  it("keeps a level within what it is in, wherever CSS does", () => {
+    const row = put(document.body, "", box(0, 0, 500, 500));
+    const track = put(row, "", box(0, 0, 500, 500));
+    const slide = put(track, "", box(0, 0, 500, 500));
+    const pane = put(row, "position: absolute; pointer-events: none", PANE, { class: "mulbit-glass" });
+    const under = (around: string, css = "position: relative") => {
+      track.style.cssText = around;
+      slide.style.cssText = `${css}; z-index: 1; background-color: rgb(0, 0, 0)`;
+      return ground(pane)!.brightness < 0.5;
+    };
+    const closed = ["will-change: transform", "will-change: left, opacity", "contain: paint", "contain: layout", "mask-image: linear-gradient(#000, #000)", "mix-blend-mode: multiply", "isolation: isolate", "position: sticky", "position: fixed", "clip-path: inset(0px)", "filter: blur(1px)", "perspective: 200px", "transform-style: preserve-3d", "view-transition-name: track", "content-visibility: auto", "position: relative; z-index: 0", "opacity: 0.9"];
+    expect(closed.filter((css) => !under(css))).toEqual([]);
+    const open = ["", "will-change: left", "will-change: scroll-position", "contain: size", "position: relative", "overflow: hidden", "container-type: inline-size", "display: block"];
+    expect(open.filter((css) => under(css))).toEqual([]);
+    // What lies in a grid or in a row has a level without a position, and nothing else has.
+    expect([under("display: grid", ""), under("display: inline-flex", ""), under("", "")]).toEqual([false, false, true]);
+  });
+
+  it("does not take what lies under a card for its ground, wherever it stands", () => {
+    const page = put(document.body, "", box(0, 0, 500, 500));
+    put(page, "", box(0, 0, 500, 60));
+    const night = put(page, "position: absolute; pointer-events: none; background-color: rgb(0, 0, 0)", box(0, 0, 500, 500));
+    const card = put(page, "position: relative; background-color: rgb(255, 255, 255)", box(50, 80, 300, 200));
+    const pane = put(card, "", PANE, { class: "mulbit-glass" });
+    expect(ground(pane)!.brightness).toBeCloseTo(1);
+    // The card is no longer placed, and drawn before what is.
+    card.style.position = "";
+    expect(ground(pane)!.brightness).toBe(0);
+    night.style.zIndex = "-1";
+    expect(ground(pane)!.brightness).toBeCloseTo(1);
+  });
+
+  it("does not see what is folded away", () => {
+    const page = put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const fold = put(page, "", box(0, 90, 500, 0));
+    const photo = put(fold, "pointer-events: none; background-color: rgb(0, 0, 0)", box(0, 90, 500, 200));
+    const pane = put(page, "", PANE, { class: "mulbit-glass" });
+    expect(ground(pane)!.brightness).toBe(0);
+    for (const css of ["overflow: hidden", "overflow: clip", "contain: paint", "content-visibility: hidden", "clip-path: inset(0px 0px 100%)", "mask-image: linear-gradient(#000, #000)"]) {
+      fold.style.cssText = css;
+      expect([css, ground(pane)!.brightness > 0.9]).toEqual([css, true]);
+    }
+    // What is placed by something further up hangs out of it, and what is fixed to the screen even more so.
+    fold.style.cssText = "overflow: hidden";
+    for (const [position, around, isSeen] of [["absolute", "", true], ["absolute", "position: relative", false], ["absolute", "transform: scale(1)", false], ["fixed", "position: relative", true], ["fixed", "transform: scale(1)", false], ["fixed", "clip-path: circle(0% at 100% 0px)", false]] as const) {
+      photo.style.position = position;
+      fold.style.cssText = `overflow: hidden; ${around}`;
+      expect([position, around, ground(pane)!.brightness < 0.5]).toEqual([position, around, isSeen]);
+    }
+    fold.remove();
+    const details = put(page, "", box(0, 90, 500, 20), {}, "details") as HTMLDetailsElement;
+    page.prepend(details);
+    details.append(photo);
+    photo.style.position = "absolute";
+    expect(ground(pane)!.brightness).toBeCloseTo(1);
+    details.open = true;
+    boxes.set(details, box(0, 90, 500, 220));
+    expect(ground(pane)!.brightness).toBe(0);
+  });
+
+  it("finds what the page has told of among however many", () => {
+    const row = put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const all = Array.from({ length: 41 }, () => put(row, "", box(0, 0, 0, 0), {}, "i"));
+    const pane = put(row, "", PANE, { class: "mulbit-glass" });
+    const night = "position: absolute; pointer-events: none; background-color: rgb(0, 0, 0)";
+    all[20]!.replaceWith(put(row, night, box(0, 0, 500, 500), { "data-mulbit-ground": "dark" }));
+    expect(ground(pane)).toMatchObject({ brightness: 0, sure: 1 });
+    // The same in something without a box of its own, and in one that ends before the window does.
+    row.children[20]!.remove();
+    const holder = put(row, "", box(0, 0, 0, 0));
+    for (let i = 0; i < 80; i++) put(holder, "", box(0, 0, 0, 0), {}, "i");
+    all[30]!.replaceWith(holder);
+    holder.children[40]!.append(put(row, night, box(0, 0, 500, 500), { "data-mulbit-ground": "dark" }));
+    expect(ground(pane)!.brightness).toBe(0);
+    row.style.backgroundColor = "";
+    boxes.set(row, box(0, 0, 500, 20));
+    document.body.append(pane);
+    expect(ground(pane)!.brightness).toBe(0);
+  });
+
   it("finds what the pointer goes through", () => {
     const section = put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
     put(section, "pointer-events: none; position: absolute; background-color: rgb(0, 0, 0)", box(0, 0, 500, 500));
@@ -303,7 +423,7 @@ describe("senseGround", () => {
     const bar = put(document.body, "pointer-events: none; position: fixed", box(0, 90, 500, 80));
     put(bar, "pointer-events: none; z-index: -1; background-color: rgba(0, 0, 0, 0.6)", box(0, 90, 500, 80));
     const pane = put(bar, "", PANE);
-    put(bar, "pointer-events: none; background-color: rgb(0, 0, 0)", box(0, 90, 500, 80));
+    put(bar, "pointer-events: none; position: absolute; background-color: rgb(0, 0, 0)", box(0, 90, 500, 80));
     expect(ground(pane)!.brightness).toBeCloseTo(0.4);
   });
 
@@ -325,7 +445,7 @@ describe("senseGround", () => {
     deep.append(photo, pane);
     expect(ground(pane)!.brightness).toBe(0);
     // An ornament that its section cuts off is not there, and neither is a drawer that is closed.
-    deep.style.overflow = "hidden";
+    deep.style.cssText = "position: relative; overflow: hidden";
     document.body.append(pane);
     app.append(put(document.body, "pointer-events: none", box(0, 0, 500, 500), { inert: "" }));
     app.lastElementChild!.textContent = "메뉴";
@@ -511,17 +631,64 @@ describe("looking again", () => {
     return senseGround(node, node, hasty)!;
   };
 
-  it("asks nothing when all that lies behind a pane has come along with it", () => {
+  it("asks at one place while all that lies behind a pane comes along with it, and at all of them once they rest", () => {
     const parts = page();
+    parts[0].style.backgroundColor = "";
     const pane = put(document.body, "", box(100, 200, 100, 44), { class: "mulbit-glass" });
     const calls = asked();
     const first = ground(pane)!;
     expect(first.brightness).toBeCloseTo(1);
     expect(calls()).toBeGreaterThan(0);
-    move([...parts, pane, document.body, document.documentElement].filter((node) => boxes.has(node)), -40);
-    for (const node of [document.body, document.documentElement]) boxes.set(node, box(0, -40, innerWidth, innerHeight));
-    expect(again(pane)).toBe(first);
+    for (let i = 1; i < 4; i++) {
+      move([...parts, pane], -10);
+      for (const node of [document.body, document.documentElement]) boxes.set(node, box(0, -10 * i, innerWidth, innerHeight));
+      document.documentElement.scrollTop = 10 * i;
+      expect(again(pane, true)).toBe(first);
+      expect(calls()).toBe(1);
+    }
+    expect(again(pane)).toEqual(first);
+    expect(calls()).toBeGreaterThan(1);
+    expect(again(pane)).toEqual(first);
     expect(calls()).toBe(0);
+    document.documentElement.scrollTop = 0;
+  });
+
+  it("notices what has stayed on the screen while the pane has come there, also when the pointer goes through it", () => {
+    for (const through of ["", "; pointer-events: none"]) {
+      document.body.replaceChildren();
+      const [light, dark] = page();
+      const bar = put(light, `position: sticky; background-color: rgb(0, 0, 0)${through}`, box(0, 0, 400, 100));
+      const pane = put(document.body, "", box(100, 200, 100, 44), { class: "mulbit-glass" });
+      expect(ground(pane)!.brightness).toBeCloseTo(1);
+      const scroll = (by: number) => {
+        move([light, dark, pane], by);
+        for (const node of [document.body, document.documentElement]) boxes.set(node, box(0, boxes.get(light)!.top, innerWidth, innerHeight));
+      };
+      scroll(-170);
+      expect(boxes.get(bar)!.top).toBe(0);
+      expect(again(pane, true).brightness).toBe(0);
+      scroll(170);
+      expect(again(pane, true).brightness).toBeCloseTo(1);
+      // At rest, though nobody has looked on the way.
+      scroll(-170);
+      expect(again(pane).brightness).toBe(0);
+      for (const node of [document.body, document.documentElement]) boxes.delete(node);
+    }
+  });
+
+  it("reads the new colours of what was there while the browser tells nothing, unless it has moved", () => {
+    const [light, dark] = page();
+    const pane = put(document.body, "", box(100, 200, 100, 44), { class: "mulbit-glass" });
+    ground(pane);
+    document.elementsFromPoint = () => [document.documentElement];
+    light.style.backgroundColor = "rgb(0, 0, 0)";
+    forgetSurfaces();
+    startLook();
+    expect(senseGround(pane)).toBeUndefined();
+    expect(senseGround(pane, pane, false, true)!.brightness).toBe(0);
+    move([light, dark], -40);
+    startLook();
+    expect(senseGround(pane, pane, false, true)).toBeUndefined();
   });
 
   it("asks again when the page passes beneath, when something in it is scrolled, and when anything has changed", () => {

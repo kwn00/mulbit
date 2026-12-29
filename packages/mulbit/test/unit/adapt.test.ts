@@ -3,12 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readTokens } from "../../scripts/lib/tokens.ts";
 import type { Ground } from "../../src/glass/sense.ts";
 
-const sense = vi.hoisted(() => ({ ground: undefined as Partial<Ground> | undefined, own: new Map<Element, Partial<Ground>>(), looks: 0, look: () => {} }));
+const sense = vi.hoisted(() => ({ ground: undefined as Partial<Ground> | undefined, kept: undefined as Partial<Ground> | undefined, own: new Map<Element, Partial<Ground>>(), looks: 0, look: () => {} }));
 const pictures = vi.hoisted(() => ({ loaded: () => {} }));
 vi.mock("../../src/glass/paint.ts", async (original) => ({ ...(await original<object>()), whenLoaded: (call: () => void) => (pictures.loaded = call) }));
 vi.mock("../../src/glass/sense.ts", async (original) => ({
   ...(await original<object>()),
-  senseGround: (node: Element) => {
+  senseGround: (node: Element, _own: Element, _hasty: boolean, blind = false) => {
+    if (blind) return sense.kept && { brightness: 0.5, sure: 1, text: 0, even: false, pending: false, moving: false, ...sense.kept };
     sense.looks++;
     sense.look();
     const ground = sense.own.get(node) ?? sense.ground;
@@ -675,6 +676,32 @@ describe("watching", () => {
     const before = sense.looks;
     await later(3000);
     expect(sense.looks).toBe(before);
+    view.mockRestore();
+  });
+
+  it("goes by what was there while a view transition brings another theme, and says when nobody knows", async () => {
+    sense.ground = DARK;
+    const node = pane();
+    const told: Array<boolean | undefined> = [];
+    const bar = document.body.appendChild(document.createElement("div"));
+    undo.push(watchGround(bar, ({ blind, dark }) => told.push(blind ? undefined : dark)));
+    await later();
+    expect(theme(node)).toBe("dark");
+    const matches = document.documentElement.matches.bind(document.documentElement);
+    const view = vi.spyOn(document.documentElement, "matches").mockImplementation((selector: string) => selector === ":active-view-transition" || matches(selector));
+    sense.ground = undefined;
+    document.documentElement.setAttribute("data-mulbit-theme", "dark");
+    await later(17);
+    expect(told.at(-1)).toBeUndefined();
+    // Glass keeps what it is meanwhile: the theme of the page is right for it as a rule.
+    expect(theme(node)).toBe("dark");
+    sense.kept = LIGHT;
+    await later(200);
+    expect(told.at(-1)).toBe(false);
+    expect(theme(node)).toBeNull();
+    sense.kept = undefined;
+    document.documentElement.removeAttribute("data-mulbit-theme");
+    await later();
     view.mockRestore();
   });
 

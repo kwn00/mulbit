@@ -1,4 +1,5 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { ActionButton } from "../../../src/components/action-button/index.ts";
 import { Badge } from "../../../src/components/badge/index.ts";
 import { BottomNavigation } from "../../../src/components/bottom-navigation/index.ts";
@@ -10,7 +11,7 @@ import { HStack } from "../../../src/components/stack/index.ts";
 import { CalendarIcon, SearchIcon, UserIcon } from "../../../src/icons.tsx";
 
 /**
- * Grounds that are hard to see, in a light page: `&show=rows|short|modal|stirred|box`. `data-behind` says what the panes
+ * Grounds that are hard to see, in a light page: `&show=rows|levels|folded|short|screen|modal|sticky|theme|stirred|box`. `data-behind` says what the panes
  * in it are to be, and `run.mjs` looks whether they are. On `stirred` it brings the dark thing behind each pane first, one
  * after the other, by the change its row is named after, while a dot goes on moving elsewhere, or as many as `&dots=150`.
  */
@@ -96,6 +97,127 @@ const Rows = () => (
     </Row>
   </>
 );
+
+const LEVELS: Record<string, CSSProperties> = {
+  "will-change": { willChange: "transform" },
+  contain: { contain: "paint" },
+  mask: { maskImage: "linear-gradient(#000, #000)", WebkitMaskImage: "linear-gradient(#000, #000)" },
+  sticky: { position: "sticky", top: 0 },
+  blend: { mixBlendMode: "multiply" },
+};
+/** The dark thing has a `z-index`, and what it is in keeps that to itself. The pointer goes through the glass, or through what is dark. */
+const Levels = () => (
+  <>
+    {Object.entries(LEVELS).map(([name, style], i) => (
+      <Row key={name} is="dark">
+        <div style={{ height: 48, background: "#fff", ...style }}>
+          <div style={{ position: "relative", zIndex: 1, height: 48, background: NIGHT, pointerEvents: i % 2 ? "none" : undefined }} />
+        </div>
+        <GlassSurface shape="pill" style={{ ...pill, position: "absolute", left: 16, top: 16, pointerEvents: i % 2 ? undefined : "none" }}>
+          {name}
+        </GlassSurface>
+      </Row>
+    ))}
+    <Row is="dark" style={{ display: "grid", justifyItems: "start" }}>
+      <div style={{ ...all, zIndex: 1, background: NIGHT, pointerEvents: "none" }} />
+      <GlassSurface shape="pill" style={{ ...pill, zIndex: 2 }}>
+        grid
+      </GlassSurface>
+    </Row>
+    <Row is="light">
+      <div style={{ height: 1 }} />
+      <div style={{ ...all, background: NIGHT, pointerEvents: "none" }} />
+      <div style={{ position: "relative", height: 48, background: "#fff" }}>
+        <GlassSurface shape="pill" style={pill}>
+          카드
+        </GlassSurface>
+      </div>
+    </Row>
+    <Row is="dark">
+      {Array.from({ length: 41 }, (_, i) =>
+        i === 20 ? <div key={i} data-mulbit-ground="dark" style={{ ...all, background: NIGHT, pointerEvents: "none" }} /> : <i key={i} />,
+      )}
+      <GlassSurface shape="pill" style={{ ...pill, position: "relative" }}>
+        마흔한 개
+      </GlassSurface>
+    </Row>
+  </>
+);
+
+/** Dark pictures that are folded away over a white ground, where the glass is. */
+function Folded() {
+  const photo = <div style={{ width: 380, height: 80, background: NIGHT, pointerEvents: "none" }} />;
+  const FOLDS: Record<string, ReactNode> = {
+    height: <div style={{ height: 0, overflow: "hidden" }}>{photo}</div>,
+    grid: (
+      <div style={{ display: "grid", gridTemplateRows: "0fr" }}>
+        <div style={{ overflow: "hidden", minHeight: 0 }}>{photo}</div>
+      </div>
+    ),
+    side: <aside style={{ position: "absolute", width: 0, overflow: "hidden" }}>{photo}</aside>,
+    "clip-path": <div style={{ ...all, background: NIGHT, pointerEvents: "none", clipPath: "circle(0% at 100% 0)" }} />,
+    until: (
+      <div style={{ position: "absolute", contentVisibility: "hidden" } as CSSProperties}>
+        {photo}
+      </div>
+    ),
+    details: (
+      <details style={{ position: "absolute", left: 200 }}>
+        <summary>사진 보기</summary>
+        <div style={{ position: "absolute", left: -200, top: -8, width: 400, height: 64, background: NIGHT, pointerEvents: "none" }} />
+      </details>
+    ),
+  };
+  return Object.entries(FOLDS).map(([name, fold]) => (
+    <Row key={name} is="light" style={{ background: "none" }}>
+      {fold}
+      <GlassSurface shape="pill" style={{ ...pill, position: "relative" }}>
+        {name}
+      </GlassSurface>
+    </Row>
+  ));
+}
+
+/** The background is that of the page itself, which then fills the screen. */
+const Screen = () => (
+  <main data-behind="dark">
+    <style>{`body{background:${NIGHT}!important}`}</style>
+    <GlassSurface shape="pill" style={pill}>
+      12명
+    </GlassSurface>
+    <button onClick={() => void document.documentElement.requestFullscreen()}>전체 화면</button>
+  </main>
+);
+
+/** Glass that scrolls with the page, and comes to lie over what stays at its top. */
+const Sticky = () => (
+  <main style={{ position: "relative", height: 2400, background: "#fff" }}>
+    <div style={{ position: "sticky", top: 0, height: 260, background: NIGHT }} />
+    <GlassSurface shape="pill" style={{ ...pill, position: "absolute", left: 40, top: 500 }}>
+      500번
+    </GlassSurface>
+  </main>
+);
+
+/** A dark page under a bar, and `&new` for what else is there once it has become light. */
+function Theme() {
+  const [isLight, setIsLight] = useState(false);
+  const change = () => {
+    document.documentElement.dataset.mulbitTheme = "light";
+    flushSync(() => setIsLight(true));
+  };
+  return (
+    <main key={String(isLight && new URLSearchParams(location.search).has("new"))} style={{ minHeight: 1500, background: isLight ? "#fff" : NIGHT }}>
+      <style>{"::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:3s}"}</style>
+      <header style={{ position: "sticky", top: 0, height: 60 }}>
+        <ScrollEdge />
+        <button style={{ position: "relative" }} onClick={() => void document.startViewTransition(change)}>
+          밝게
+        </button>
+      </header>
+    </main>
+  );
+}
 
 /** The page ends before the window does, and its background is fixed. */
 const Short = () => (
@@ -203,7 +325,7 @@ const Box = () => (
   </div>
 );
 
-const SHOWS = { rows: Rows, short: Short, modal: Modal, stirred: Stirred, box: Box };
+const SHOWS = { rows: Rows, levels: Levels, folded: Folded, short: Short, screen: Screen, modal: Modal, sticky: Sticky, theme: Theme, stirred: Stirred, box: Box };
 export default function Scene() {
   const Show = SHOWS[(new URLSearchParams(location.search).get("show") ?? "rows") as keyof typeof SHOWS];
   return <Show />;

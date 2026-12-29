@@ -1,9 +1,6 @@
-/** Reads what CSS says is painted: colours, gradients and pictures, as brightness alone. */
+/** Reads what CSS says is painted: colours, gradients and pictures, as brightness, and how far they are from grey. */
 
-/**
- * How bright a spot is, how much of what lies under it it covers, and how far it is from grey, all from 0 to 1. Of a
- * picture nobody has asked for the last one yet.
- */
+/** How bright a spot is, how much of what lies under it it covers, and how far it is from grey, all from 0 to 1. */
 export type Shade = readonly [light: number, alpha: number, vivid?: number];
 
 const LUMA = [0.2126, 0.7152, 0.0722] as const;
@@ -190,7 +187,37 @@ export function gradientAt(css: string, x: number, y: number, width: number, hei
   return stops && along(stops, Math.hypot(dx / (radii[0] || 1), dy / (radii[1] || 1)), !!repeats);
 }
 
-/** A small copy of a picture: the brightness and the alpha of each cell. */
+/** Whether a spot `x`, `y` in a box is in what a `clip-path` leaves of it. One that is not known here leaves all of it. */
+export function isLeftBy(clip: string, x: number, y: number, width: number, height: number): boolean {
+  const [, kind, inner = ""] = /^([a-z]+)\((.*)\)/s.exec(clip) ?? [];
+  if (kind === "inset") {
+    const [top = "0", right = top, bottom = top, left = right] = split(inner.split(" round ")[0]!, " ");
+    return x >= measure(left, width) && x < width - measure(right, width) && y >= measure(top, height) && y < height - measure(bottom, height);
+  }
+  if (kind === "circle" || kind === "ellipse") {
+    const [shape = "", position = "center"] = inner.split(/\bat\b/).map((each) => each.trim());
+    const [left, top] = placeOf(position, width, height);
+    const sides = [[left, width - left], [top, height - top]] as const;
+    const sizes = split(shape, " ");
+    const radius = (size = "closest-side", near: readonly number[], whole: number) =>
+      size === "closest-side" ? Math.min(...near) : size === "farthest-side" ? Math.max(...near) : measure(size, whole);
+    const [across, down] = kind === "circle"
+      ? Array<number>(2).fill(radius(sizes[0], sides.flat(), Math.hypot(width, height) / Math.SQRT2))
+      : [radius(sizes[0], sides[0], width), radius(sizes[1], sides[1], height)];
+    return Math.hypot((x - left) / across!, (y - top) / down!) < 1;
+  }
+  if (kind !== "polygon") return true;
+  const corners = split(inner).filter((each) => !/^(?:evenodd|nonzero)$/.test(each)).map((corner) => placeOf(corner, width, height));
+  // How often a line from there to the right goes over an edge.
+  return corners.reduce((isIn, [left, top], i) => {
+    const [nextLeft, nextTop] = corners[(i + 1) % corners.length]!;
+    return top > y !== nextTop > y && x < left + ((nextLeft - left) * (y - top)) / (nextTop - top) ? !isIn : isIn;
+  }, false);
+}
+
+/** Numbers that are kept of each cell. */
+const KEPT = 3;
+/** A small copy of a picture: the brightness and the alpha of each cell, and how far it is from grey. */
 export interface Picture {
   /** Its own size in px, for `cover` and `contain`. */
   width: number;
@@ -221,13 +248,15 @@ export function copyOf(source: Source, width: number, height: number): Picture |
     first.drawImage(source, 0, 0, columns, rows);
     if (first !== brush) brush.drawImage(first.canvas, 0, 0);
     const { data } = brush.getImageData(0, 0, columns, rows);
-    const cells = new Uint8ClampedArray(columns * rows * 2);
+    const cells = new Uint8ClampedArray(columns * rows * KEPT);
     for (let i = 0; i < columns * rows; i++) {
-      cells[i * 2] = lightOf(data[i * 4]!, data[i * 4 + 1]!, data[i * 4 + 2]!);
-      cells[i * 2 + 1] = data[i * 4 + 3]!;
+      const [red, green, blue] = [data[i * 4]!, data[i * 4 + 1]!, data[i * 4 + 2]!];
+      cells[i * KEPT] = lightOf(red, green, blue);
+      cells[i * KEPT + 1] = data[i * 4 + 3]!;
+      cells[i * KEPT + 2] = vividOf(red, green, blue) * 255;
     }
     // Of a video there may be nothing to see yet.
-    if (source instanceof HTMLVideoElement && cells.every((value, i) => i % 2 === 0 || !value)) return null;
+    if (source instanceof HTMLVideoElement && cells.every((value, i) => i % KEPT !== 1 || !value)) return null;
     return { width, height, columns, rows, cells };
   } catch {
     // It comes from another site. What it has been drawn on is spoilt for reading.
@@ -257,7 +286,7 @@ export function copyOfCanvas(canvas: HTMLCanvasElement): Picture | null {
   if (!copy) return null;
   const last = drawn.get(canvas);
   const { cells } = copy;
-  const isEmpty = cells.every((value, i) => value === (i % 2 ? cells[1] : 0));
+  const isEmpty = cells.every((value, i) => value === (i % KEPT === 1 ? cells[1] : 0));
   if (isEmpty && !((cells[1] || last) && isFlat(canvas))) return last ?? null;
   drawn.set(canvas, copy);
   return copy;
@@ -267,8 +296,8 @@ export function copyOfCanvas(canvas: HTMLCanvasElement): Picture | null {
 export function cellAt({ columns, rows, cells }: Picture, x: number, y: number): Shade {
   const column = Math.min(columns - 1, Math.floor(clamp(x) * columns));
   const row = Math.min(rows - 1, Math.floor(clamp(y) * rows));
-  const i = (row * columns + column) * 2;
-  return [cells[i]! / 255, cells[i + 1]! / 255];
+  const i = (row * columns + column) * KEPT;
+  return [cells[i]! / 255, cells[i + 1]! / 255, cells[i + 2]! / 255];
 }
 
 const copies = new Map<string, Picture | null>();
