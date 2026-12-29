@@ -8,12 +8,13 @@ import { ArrowLeftIcon } from "../../icons.tsx";
 import { useLabels } from "../../labels.tsx";
 import { buttonProps } from "../../utils/button-props.ts";
 import { cx } from "../../utils/class-name.ts";
-import { useMergedRefs } from "../../utils/refs.ts";
+import { useAttached, useMergedRefs } from "../../utils/refs.ts";
 import type { RenderProps } from "../../utils/types.ts";
 import { useOverflowFade } from "../../utils/use-overflow-fade.ts";
 import { LENS, ROOM, useTravellingMark } from "../../utils/use-travelling-mark.ts";
 import { warnOnce } from "../../utils/warn.ts";
 import { ScrollEdge } from "../scroll-edge/scroll-edge.tsx";
+import { watchPage } from "./watch-page.ts";
 
 export interface TopNavigationRootProps
   extends Omit<ComponentPropsWithoutRef<"header">, "title">,
@@ -59,7 +60,7 @@ export const TopNavigationRoot = forwardRef<HTMLElement, TopNavigationRootProps>
   const classes = topNavigation({ ...variants, withSubtitle: filled(subtitle), bare: !heading });
   const Heading = `h${headingLevel}` as const;
   return (
-    <header data-mulbit-together="" {...rest} ref={ref} className={cx(classes.root, className)}>
+    <header data-mulbit-together="" {...rest} ref={useMergedRefs<HTMLElement>(ref, useAttached(watchPage))} className={cx(classes.root, className)}>
       {scrollEdge && <ScrollEdge variant={scrollEdge === "hard" ? "hard" : "soft"} />}
       {filled(leading) && <Capsule className={classes.leading}>{leading}</Capsule>}
       {heading && (

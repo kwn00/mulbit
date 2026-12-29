@@ -6,6 +6,18 @@ import { TopNavigation, type TopNavigationTabsProps } from "../../src/components
 import { enLabels, LabelsProvider } from "../../src/labels.tsx";
 import { expectAccessible } from "./a11y.ts";
 
+/** Who wants to know when an element has another size. */
+const looks = vi.hoisted(() => new Map<Element, () => (() => void) | void>());
+vi.mock("../../src/glass/together.ts", async (original) => ({
+  ...(await original<object>()),
+  sizes: {
+    observe(node: Element, look: () => (() => void) | void) {
+      looks.set(node, look);
+      return () => void looks.delete(node);
+    },
+  },
+}));
+
 it("has a heading between its buttons", async () => {
   const back = vi.fn();
   render(
@@ -43,6 +55,36 @@ it("takes another level, and names its button in the language of the labels", ()
   );
   expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Walks");
   expect(screen.getByRole("link", { name: "Back" })).not.toHaveAttribute("type");
+});
+
+it("knows whether the page itself scrolls under it", async () => {
+  let width = 390;
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(() => width);
+  const sticky = { position: "sticky" } as const;
+  const { unmount } = render(
+    <>
+      <TopNavigation.Root data-testid="page" title="소식" style={sticky} />
+      <TopNavigation.Root data-testid="static" title="소식" style={{ position: "static" }} />
+      <div style={{ overflowY: "auto" }}>
+        <TopNavigation.Root data-testid="box" title="소식" style={sticky} />
+      </div>
+      <div style={{ position: "fixed" }}>
+        <TopNavigation.Root data-testid="layer" title="소식" style={sticky} />
+      </div>
+    </>,
+  );
+  const over = () => {
+    for (const look of [...looks.values()]) look()?.();
+    return Array.from(document.querySelectorAll("[data-over-page]"), (bar) => bar.getAttribute("data-testid"));
+  };
+  expect(over()).toEqual(["page"]);
+  // Not shown any more, as on a wide screen.
+  width = 0;
+  expect(over()).toEqual([]);
+  unmount();
+  await Promise.resolve();
+  expect(looks.size).toBe(0);
+  vi.restoreAllMocks();
 });
 
 it("passes on its ref, class name and style", () => {

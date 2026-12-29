@@ -13,6 +13,7 @@
  * on adaptive, that glass turns dark over dark content and back, also without a lens, on behind, that it sees grounds
  * that are hard to see, what comes behind it and what it comes to, and looks at nothing else, on sidebar and
  * bottom-navigation-phone, that the bars leave room for each other, for the keyboard and for what can be read on them, on
+ * navigation, that the keyboard stops below the bar at the top and nothing in that bar moves the page, on
  * top-navigation-tabs, that the mark of the chosen one can be told from the glass around it, on snackbar, that the
  * distances in the docs keep it clear of a button,
  * and, on glass-surface, that the lens is there, bends what is behind it, and goes when it is switched off. There and
@@ -848,6 +849,44 @@ async function checkDock() {
   await page.close();
 }
 
+/**
+ * What the keyboard goes back to comes to a stop below a bar at the top of the page. The bar is sticky: with room for it
+ * at the top of the page a browser would scroll that for a button in the bar, and with every letter typed there.
+ */
+async function checkTopBar() {
+  const page = await open("navigation", {}, { width: 390, height: 700 });
+  await page.evaluate(() => {
+    document.querySelector("header h1").replaceWith(Object.assign(document.createElement("input"), { ariaLabel: "찾기", style: "width:80px" }));
+    const button = (_, i) => Object.assign(document.createElement("button"), { textContent: `글 ${i}`, style: "display:block;height:44px;margin-top:24px" });
+    document.querySelector("[role=tabpanel]").append(...Array.from({ length: 30 }, button));
+    [...document.querySelectorAll("[role=tabpanel] button")].at(-1).focus();
+  });
+  for (let i = 0; i < 24; i++) {
+    await page.keyboard.press("Shift+Tab");
+    await page.waitForTimeout(20);
+    const under = await page.evaluate(() => document.querySelector("header").getBoundingClientRect().bottom - document.activeElement.getBoundingClientRect().top);
+    if (under > 0) report(`navigation: ${under}px of what has the focus is under the bar at the top`);
+  }
+  const moved = async (what, act) => {
+    await page.evaluate(() => scrollTo(0, 600));
+    await act();
+    await page.waitForTimeout(100);
+    const by = (await page.evaluate(() => scrollY)) - 600;
+    if (by) report(`navigation: ${what} in the bar at the top moves the page by ${by}px`);
+  };
+  const { x, y } = await page.getByLabel("찾기").boundingBox();
+  // Not `click()`, which scrolls by itself.
+  await moved("a press on a field", () => page.mouse.click(x + 20, y + 5));
+  await moved("a letter", () => page.keyboard.type("a"));
+  await moved("Tab to a button", () => page.keyboard.press("Tab"));
+  const over = () => page.evaluate(() => document.querySelector("header").hasAttribute("data-over-page"));
+  if (!(await over())) report("navigation: the bar at the top does not know that the page scrolls under it");
+  await page.addStyleTag({ content: "header{display:none!important}" });
+  await page.waitForTimeout(200);
+  if (await over()) report("navigation: a bar that is not shown takes room at the top");
+  await page.close();
+}
+
 /** The distances that the docs give for a snackbar over a floating button: 8px or more between them, on any phone and with large letters. */
 async function checkAboveButton() {
   const read = (name) => readFileSync(path.join(import.meta.dirname, "../../../../docs/content/components", `${name}.mdx`), "utf8");
@@ -1007,6 +1046,7 @@ try {
   }
   if (scenes.includes("sidebar")) await checkSidebar();
   if (scenes.includes("bottom-navigation-phone")) await Promise.all([checkDock(), checkLamp("brand", 2.7), checkLamp("neutral", 3.5)]);
+  if (scenes.includes("navigation")) await checkTopBar();
   if (scenes.includes("snackbar")) await checkAboveButton();
   if (scenes.includes("button-group")) await checkWhole();
   if (scenes.includes("quantity-picker")) await checkPickers();
