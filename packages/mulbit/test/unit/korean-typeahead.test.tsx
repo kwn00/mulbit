@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Avatar } from "../../src/components/avatar/index.ts";
 import { Menu } from "../../src/components/menu/index.ts";
 import { beginsWith, initialsOf, keysOf } from "../../src/utils/korean-typeahead.ts";
 
@@ -85,6 +86,73 @@ describe("in a menu", () => {
     // Letters that lead nowhere do not make it jump about.
     key("ㅂ");
     expect(focused()).toBe("공유");
+  });
+
+  it("goes through all rows with the same letter pressed over and over, one that begins with it twice too", async () => {
+    const regions = ["강원", "경기", "경남", "광주", "대구"];
+    await show(regions.map((name) => <Menu.Item key={name}>{name}</Menu.Item>));
+    screen.getByRole("menuitem", { name: "대구" }).focus();
+    const seen = Array.from({ length: 6 }, () => (key("ㄱ"), focused()));
+    expect(seen).toEqual(["강원", "경기", "경남", "광주", "강원", "경기"]);
+    // Another letter goes on with the word from there.
+    key("ㄴ");
+    expect(focused()).toBe("경남");
+    await pause();
+    // Twice is a word where there is one.
+    screen.getByRole("menuitem", { name: "광주" }).focus();
+    key("ㄱ");
+    key("ㄱ");
+    expect(focused()).toBe("경기");
+  });
+
+  describe("with icons that have letters", () => {
+    const row = (name: string) => screen.getByRole("menuitem", { name });
+    /** A shortcut ends a search, and the next letter begins one of its own. */
+    const find = (letters: string) => {
+      key("c", { ctrlKey: true });
+      for (const letter of letters) key(letter);
+    };
+
+    it("finds a row by its name alone", async () => {
+      await show(
+        <>
+          <Menu.Item prefixIcon="🍐">배</Menu.Item>
+          <Menu.Item prefixIcon={<Avatar fallback="김" />}>김가람</Menu.Item>
+          <Menu.Item prefixIcon={<Avatar fallback="김" alt="김여울" />}>김여울</Menu.Item>
+          <Menu.Item prefixIcon="🍎">사과</Menu.Item>
+          <Menu.Item>🇰🇷 한국</Menu.Item>
+          <Menu.Item>
+            <Avatar fallback="이" /> 정하늘
+          </Menu.Item>
+        </>,
+      );
+      find("ㄱㅇㅇ");
+      expect(row("김여울")).toHaveFocus();
+      find("ㅅ");
+      expect(row("사과")).toHaveFocus();
+      find("ㅎ");
+      expect(row("🇰🇷 한국")).toHaveFocus();
+      find("ㅈ");
+      expect(focused()).toContain("정하늘");
+    });
+
+    it("finds it by Latin letters and numbers too", async () => {
+      await show(
+        <>
+          <Menu.Item prefixIcon={<b>A</b>} suffix="⌘P">Plum</Menu.Item>
+          <Menu.Item prefixIcon="🍏">Apple</Menu.Item>
+          <Menu.CheckboxItem prefixIcon="🍋">{2} Lemons</Menu.CheckboxItem>
+        </>,
+      );
+      key("a");
+      await waitFor(() => expect(row("Apple")).toHaveFocus());
+      await pause();
+      key("p");
+      await waitFor(() => expect(row("Plum")).toHaveFocus());
+      await pause();
+      key("2");
+      await waitFor(() => expect(screen.getByRole("menuitemcheckbox")).toHaveFocus());
+    });
   });
 
   it("takes a space for a part of the search, and leaves Latin letters and shortcuts alone", async () => {

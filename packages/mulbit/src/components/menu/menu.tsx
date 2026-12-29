@@ -2,6 +2,7 @@
 
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import {
+  Children,
   type ComponentPropsWithoutRef,
   createContext,
   forwardRef,
@@ -17,7 +18,7 @@ import { useGlass } from "../../glass/use-glass.ts";
 import { CheckIcon, ChevronRightIcon } from "../../icons.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
-import { useKoreanTypeahead } from "../../utils/korean-typeahead.ts";
+import { lettersOf, useKoreanTypeahead } from "../../utils/korean-typeahead.ts";
 import { useInLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { over, useAnchor, usePopOut } from "../../utils/use-pop-out.ts";
@@ -169,6 +170,15 @@ export interface MenuItemContentProps {
 type Named = MenuItemContentProps & { children?: ReactNode; "aria-label"?: string | undefined; label?: string | undefined };
 
 /**
+ * What Base UI finds a row by, for Latin letters. By itself it takes all that is in the row, with the letters of its
+ * icon in front. What a component draws as the label cannot be known here, so that is left to it.
+ */
+function labelOf(children: ReactNode): string | undefined {
+  const parts = Children.toArray(children);
+  return parts.every((part) => typeof part !== "object") ? lettersOf(parts.join("")) || undefined : undefined;
+}
+
+/**
  * The inside of a row. Its name is the label alone: the description and the suffix are read after it,
  * and typing the first letters finds the row.
  */
@@ -183,6 +193,7 @@ function useRow(
     "aria-label": name,
     "aria-labelledby": described && !name ? `${id}-label` : undefined,
     "aria-describedby": described || undefined,
+    label: label ?? labelOf(children),
     // For `useKoreanTypeahead`. Base UI keeps it to itself.
     "data-label": label,
     children: (
