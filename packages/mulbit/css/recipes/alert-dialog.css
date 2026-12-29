@@ -221,10 +221,11 @@
     .mulbit-alert-dialog__footer > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly) {
       height: auto;
       min-height: var(--mulbit-button-height);
+      align-self: flex-start;
       padding-block: .25lh;
     }
 
-    .mulbit-alert-dialog__footer .mulbit-action-button__text {
+    .mulbit-alert-dialog__footer > .mulbit-action-button__root .mulbit-action-button__text {
       white-space: normal;
       word-break: keep-all;
       overflow-wrap: anywhere;

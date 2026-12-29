@@ -1155,11 +1155,12 @@
      "minWidth": "fit-content"
     },
     "& > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly)": {
+     "alignSelf": "flex-start",
      "height": "auto",
      "minHeight": "var(--mulbit-button-height)",
      "paddingBlock": ".25lh"
     },
-    "& .mulbit-action-button__text": {
+    "& > .mulbit-action-button__root .mulbit-action-button__text": {
      "whiteSpace": "normal",
      "wordBreak": "keep-all",
      "overflowWrap": "anywhere",
@@ -1392,6 +1393,7 @@
     "borderRadius": "var(--mulbit-avatar-radius)",
     "background": "none",
     "color": "inherit",
+    "fontSize": "min(var(--mulbit-avatar-step), var(--mulbit-avatar-letters, var(--mulbit-avatar-size) * .46))",
     "verticalAlign": "middle",
     "userSelect": "none",
     "&:is(a,button)": {
@@ -1478,7 +1480,6 @@
     "width": "100%",
     "height": "100%",
     "whiteSpace": "nowrap",
-    "fontSize": "min(1em, var(--mulbit-avatar-letters, var(--mulbit-avatar-size) * .46))",
     "lineHeight": 1,
     "& > svg": {
      "width": "58%",
@@ -1514,6 +1515,7 @@
    },
    "group": {
     "--mulbit-avatar-letters": "max(11px, var(--mulbit-avatar-size) * .375)",
+    "fontSize": "min(var(--mulbit-avatar-step), var(--mulbit-avatar-letters, var(--mulbit-avatar-size) * .46))",
     "display": "inline-flex",
     "alignItems": "center",
     "verticalAlign": "middle",
@@ -1523,7 +1525,6 @@
     "display": "grid",
     "placeItems": "center",
     "flexShrink": 0,
-    "fontSize": "min(1em, var(--mulbit-avatar-letters, var(--mulbit-avatar-size) * .46))",
     "lineHeight": 1,
     "minWidth": "var(--mulbit-avatar-size)",
     "height": "var(--mulbit-avatar-size)",
@@ -1546,7 +1547,7 @@
       "--mulbit-avatar-size": "var(--mulbit-dimension-x6)",
       "--mulbit-avatar-corner": "var(--mulbit-radius-r2)",
       "--mulbit-avatar-badge": "var(--mulbit-dimension-x2)",
-      "fontSize": "var(--mulbit-font-size-t1)",
+      "--mulbit-avatar-step": "var(--mulbit-font-size-t1)",
       "lineHeight": "var(--mulbit-line-height-t1)",
       "fontWeight": "var(--mulbit-font-weight-semibold)"
      },
@@ -1554,7 +1555,7 @@
       "--mulbit-avatar-size": "var(--mulbit-dimension-x6)",
       "--mulbit-avatar-corner": "var(--mulbit-radius-r2)",
       "--mulbit-avatar-badge": "var(--mulbit-dimension-x2)",
-      "fontSize": "var(--mulbit-font-size-t1)",
+      "--mulbit-avatar-step": "var(--mulbit-font-size-t1)",
       "lineHeight": "var(--mulbit-line-height-t1)",
       "fontWeight": "var(--mulbit-font-weight-semibold)"
      }
@@ -1564,7 +1565,7 @@
       "--mulbit-avatar-size": "var(--mulbit-dimension-x8)",
       "--mulbit-avatar-corner": "var(--mulbit-radius-r2_5)",
       "--mulbit-avatar-badge": "var(--mulbit-dimension-x2_5)",
-      "fontSize": "var(--mulbit-font-size-t2)",
+      "--mulbit-avatar-step": "var(--mulbit-font-size-t2)",
       "lineHeight": "var(--mulbit-line-height-t2)",
       "fontWeight": "var(--mulbit-font-weight-semibold)"
      },
@@ -1572,7 +1573,7 @@
       "--mulbit-avatar-size": "var(--mulbit-dimension-x8)",
       "--mulbit-avatar-corner": "var(--mulbit-radius-r2_5)",
       "--mulbit-avatar-badge": "var(--mulbit-dimension-x2_5)",
-      "fontSize": "var(--mulbit-font-size-t2)",
+      "--mulbit-avatar-step": "var(--mulbit-font-size-t2)",
       "lineHeight": "var(--mulbit-line-height-t2)",
       "fontWeight": "var(--mulbit-font-weight-semibold)"
      }
@@ -1582,7 +1583,7 @@
       "--mulbit-avatar-size": "var(--mulbit-dimension-x10)",
       "--mulbit-avatar-corner": "var(--mulbit-radius-r3)",
       "--mulbit-avatar-badge": "var(--mulbit-dimension-x3_5)",
-      "fontSize": "var(--mulbit-font-size-t4)",
+      "--mulbit-avatar-step": "var(--mulbit-font-size-t4)",
       "lineHeight": "var(--mulbit-line-height-t4)",
       "fontWeight": "var(--mulbit-font-weight-semibold)"
      },
@@ -1590,7 +1591,7 @@
       "--mulbit-avatar-size": "var(--mulbit-dimension-x10)",
       "--mulbit-avatar-corner": "var(--mulbit-radius-r3)",
       "--mulbit-avatar-badge": "var(--mulbit-dimension-x3_5)",
-      "fontSize": "var(--mulbit-font-size-t4)",
+      "--mulbit-avatar-step": "var(--mulbit-font-size-t4)",
       "lineHeight": "var(--mulbit-line-height-t4)",
       "fontWeight": "var(--mulbit-font-weight-semibold)"
      }
@@ -1600,7 +1601,7 @@
       "--mulbit-avatar-size": "var(--mulbit-dimension-x14)",
       "--mulbit-avatar-corner": "var(--mulbit-radius-r4)",
       "--mulbit-avatar-badge": "var(--mulbit-dimension-x4_5)",
-      "fontSize": "var(--mulbit-font-size-t6)",
+      "--mulbit-avatar-step": "var(--mulbit-font-size-t6)",
       "lineHeight": "var(--mulbit-line-height-t6)",
       "fontWeight": "var(--mulbit-font-weight-semibold)"
      },
@@ -1608,7 +1609,7 @@
       "--mulbit-avatar-size": "var(--mulbit-dimension-x14)",
       "--mulbit-avatar-corner": "var(--mulbit-radius-r4)",
       "--mulbit-avatar-badge": "var(--mulbit-dimension-x4_5)",
-      "fontSize": "var(--mulbit-font-size-t6)",
+      "--mulbit-avatar-step": "var(--mulbit-font-size-t6)",
       "lineHeight": "var(--mulbit-line-height-t6)",
       "fontWeight": "var(--mulbit-font-weight-semibold)"
      }
@@ -1618,7 +1619,7 @@
       "--mulbit-avatar-size": "80px",
       "--mulbit-avatar-corner": "var(--mulbit-radius-r6)",
       "--mulbit-avatar-badge": "var(--mulbit-dimension-x6)",
-      "fontSize": "var(--mulbit-font-size-t9)",
+      "--mulbit-avatar-step": "var(--mulbit-font-size-t9)",
       "lineHeight": "var(--mulbit-line-height-t9)",
       "fontWeight": "var(--mulbit-font-weight-semibold)",
       "letterSpacing": "-0.02em"
@@ -1627,7 +1628,7 @@
       "--mulbit-avatar-size": "80px",
       "--mulbit-avatar-corner": "var(--mulbit-radius-r6)",
       "--mulbit-avatar-badge": "var(--mulbit-dimension-x6)",
-      "fontSize": "var(--mulbit-font-size-t9)",
+      "--mulbit-avatar-step": "var(--mulbit-font-size-t9)",
       "lineHeight": "var(--mulbit-line-height-t9)",
       "fontWeight": "var(--mulbit-font-weight-semibold)",
       "letterSpacing": "-0.02em"
@@ -2845,11 +2846,12 @@
      "minWidth": "fit-content"
     },
     "& > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly)": {
+     "alignSelf": "flex-start",
      "height": "auto",
      "minHeight": "var(--mulbit-button-height)",
      "paddingBlock": ".25lh"
     },
-    "& .mulbit-action-button__text": {
+    "& > .mulbit-action-button__root .mulbit-action-button__text": {
      "whiteSpace": "normal",
      "wordBreak": "keep-all",
      "overflowWrap": "anywhere",
@@ -2952,7 +2954,8 @@
      "popup": {
       "--mulbit-sheet-moved": "calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px))",
       "--mulbit-sheet-cut": "min(var(--mulbit-sheet-moved), 100dvh - var(--mulbit-sheet-top) - var(--mulbit-sheet-lowest, 0px))",
-      "--mulbit-sheet-risen": "clamp(0, 1 - tan(atan2(max(0px, var(--mulbit-sheet-moved)), max(1px, 100dvh - var(--mulbit-sheet-top) - var(--mulbit-sheet-below, 0px)))), 1)",
+      "--mulbit-sheet-way": "max(1px, 100dvh - var(--mulbit-sheet-top) - var(--mulbit-sheet-below, 0px))",
+      "--mulbit-sheet-risen": "clamp(0, 1 - tan(atan2(max(0px, var(--mulbit-sheet-moved)), var(--mulbit-sheet-way))), 1)",
       "--mulbit-sheet-gap": "calc(var(--mulbit-dimension-x2) * clamp(0, 1 - var(--mulbit-sheet-risen) / 0.75, 1))",
       "display": "block",
       "height": "100%",
@@ -4293,7 +4296,11 @@
     "flexDirection": "column",
     "flex": "1 1 0",
     "gap": "var(--mulbit-dimension-x1)",
-    "minWidth": 0
+    "minWidth": 0,
+    "&:has(+ * > .mulbit-badge__root)": {
+     "minWidth": "auto",
+     "width": "min(45%, 4.5em)"
+    }
    },
    "title": {
     "margin": 0,
@@ -4323,12 +4330,9 @@
     "gap": "var(--mulbit-dimension-x1)",
     "flexShrink": 0,
     "height": "var(--mulbit-line-height-t6)",
-    "&:has(> .mulbit-badge__root)": {
-     "maxWidth": "max(50%, 100% - 8em)",
-     "& > .mulbit-badge__root": {
-      "flexShrink": 1,
-      "minWidth": 0
-     }
+    "&:has(> .mulbit-badge__root), & > .mulbit-badge__root": {
+     "flexShrink": 1,
+     "minWidth": 0
     }
    },
    "body": {
@@ -4372,7 +4376,14 @@
     },
     ".mulbit-card__root > &": {
      "--mulbit-card-media-corner": "calc((var(--mulbit-card-radius) - var(--mulbit-card-media-inset)) * var(--mulbit-corner-reach))",
-     "width": "calc(100% + 2 * (var(--mulbit-card-padding) - var(--mulbit-card-media-inset)))",
+     "@supports (-webkit-nbsp-mode: normal)": {
+      "&:has(> :is(img,video,picture))": {
+       "overflow": "clip"
+      },
+      "& > picture": {
+       "display": "contents"
+      }
+     },
      "marginInline": "calc(var(--mulbit-card-media-inset) - var(--mulbit-card-padding))",
      "borderRadius": 0,
      "&:first-child": {
@@ -6411,11 +6422,12 @@
      "minWidth": "fit-content"
     },
     "& > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly)": {
+     "alignSelf": "flex-start",
      "height": "auto",
      "minHeight": "var(--mulbit-button-height)",
      "paddingBlock": ".25lh"
     },
-    "& .mulbit-action-button__text": {
+    "& > .mulbit-action-button__root .mulbit-action-button__text": {
      "whiteSpace": "normal",
      "wordBreak": "keep-all",
      "overflowWrap": "anywhere",
@@ -7934,6 +7946,13 @@
       "flexBasis": "min(6em, 100% - 64px - var(--mulbit-dimension-x3))"
      },
      "& > :last-child": {
+      "minWidth": "min-content",
+      "maxWidth": "clamp(50%, (14em - 100%) * 999, 100%)"
+     },
+     "& > :has([role=combobox])": {
+      "minWidth": 0
+     },
+     "& > :last-child:has(> :is(a,button) ~ :is(a,button))": {
       "flexWrap": "wrap",
       "maxWidth": "100%"
      }
@@ -11459,6 +11478,14 @@
     "alignItems": "center",
     "justifyContent": "space-between",
     "gap": "var(--mulbit-dimension-x2)",
+    "& > .mulbit-sidebar__label:has(> *)": {
+     "display": "flex",
+     "alignItems": "center",
+     "justifyContent": "space-between",
+     "gap": "var(--mulbit-dimension-x2)",
+     "margin": "-4px",
+     "padding": "4px"
+    },
     "width": "100%",
     "minHeight": "var(--mulbit-dimension-touch-target)",
     "paddingInline": "var(--mulbit-dimension-x2_5) var(--mulbit-dimension-x3)",

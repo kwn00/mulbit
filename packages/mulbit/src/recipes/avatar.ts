@@ -5,15 +5,17 @@ import { FOCUS_RING_TRANSITION, focusRing, text, touchTarget } from "./utils/ind
 const { color, dimension, duration, easing, radius, scale } = vars;
 
 const SIZE = "var(--mulbit-avatar-size)";
-/** The letters grow with the reader's, but no further than two of them have room for. */
-const letters = { fontSize: `min(1em, var(--mulbit-avatar-letters, ${SIZE} * .46))`, lineHeight: 1 };
+/** The letters grow with the reader's, but no further than two of them have room for. A page that gives them a size of its own has that. */
+const letters = { fontSize: `min(var(--mulbit-avatar-step), var(--mulbit-avatar-letters, ${SIZE} * .46))` };
 
 const size = (side: string, corner: string, badge: string, step: Parameters<typeof text>[0]) => {
+  const { fontSize, ...rest } = text(step, "semibold");
   const style = {
     "--mulbit-avatar-size": side,
     "--mulbit-avatar-corner": corner,
     "--mulbit-avatar-badge": badge,
-    ...text(step, "semibold"),
+    "--mulbit-avatar-step": fontSize,
+    ...rest,
   };
   return { root: style, group: style };
 };
@@ -40,6 +42,7 @@ export default defineSlotRecipe({
       borderRadius: "var(--mulbit-avatar-radius)",
       background: "none",
       color: "inherit",
+      ...letters,
       verticalAlign: "middle",
       userSelect: "none",
       "&:is(a,button)": {
@@ -94,7 +97,7 @@ export default defineSlotRecipe({
       width: "100%",
       height: "100%",
       whiteSpace: "nowrap",
-      ...letters,
+      lineHeight: 1,
       "& > svg": { width: "58%", height: "58%" },
       // The next one covers a quarter of it, so it moves into the middle of what is left.
       ".mulbit-avatar__group > :not(:last-child) &": { translate: "-11% 0", "[dir=rtl] &": { translate: "11% 0" } },
@@ -114,12 +117,12 @@ export default defineSlotRecipe({
       _forcedColors: { forcedColorAdjust: "none" },
     },
     // The next one lies over a quarter of the circle.
-    group: { "--mulbit-avatar-letters": `max(11px, ${SIZE} * .375)`, display: "inline-flex", alignItems: "center", verticalAlign: "middle", isolation: "isolate" },
+    group: { "--mulbit-avatar-letters": `max(11px, ${SIZE} * .375)`, ...letters, display: "inline-flex", alignItems: "center", verticalAlign: "middle", isolation: "isolate" },
     rest: {
       display: "grid",
       placeItems: "center",
       flexShrink: 0,
-      ...letters,
+      lineHeight: 1,
       minWidth: "var(--mulbit-avatar-size)",
       height: "var(--mulbit-avatar-size)",
       // From three digits on it grows into a pill.

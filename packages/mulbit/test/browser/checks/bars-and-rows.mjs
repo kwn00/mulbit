@@ -1,7 +1,7 @@
 /**
  * What stands in bars and rows, on a narrow phone, with letters twice as large, beside a notch and on pages that change:
  * nothing covers anything, nothing is cut off, a title can be read on what is right behind it, and a bar follows the
- * screen that scrolls.
+ * screen that scrolls. And a picture in a card is where the page has put it.
  */
 const scene = "bars-and-rows";
 /** Everything gets another size at once, which is more than the observers in a page can tell in one frame. */
@@ -32,16 +32,18 @@ async function checkRows({ open, report }) {
       const badge = document.querySelector("[data-in-column]");
       const [button, count] = [box(badge.querySelector("button")), box(badge.querySelector("[class*=__badge]"))];
       if (count.left > button.right) found.push(`the badge of a button in a column is ${count.left - button.right}px beside it`);
-      const beside = Object.fromEntries(["long", "switch", "more", "value"].map((id) => {
+      const beside = Object.fromEntries(["long", "switch", "more", "value", "text-button", "link", "select-button"].map((id) => {
         const row = document.getElementById(id);
         const [content, suffix] = [".mulbit-list__content", ".mulbit-list__suffix"].map((part) => row.querySelector(part));
         for (const text of content.children) {
           for (const each of suffix.children.length ? suffix.children : [suffix]) if (meet(words(text), box(each))) found.push(`"${each.textContent}" covers "${text.textContent}"`);
         }
         for (const each of suffix.children) if (box(each).right > box(row).right + 0.5) found.push(`"${each.textContent}" is out of its row`);
-        return [id, box(suffix).top < box(content).bottom - 1];
+        // Where the buttons end, and how much of the row they take with what is beside them.
+        const share = suffix.offsetWidth / (box(row).right - 16 - box(content).left);
+        return [id, box(suffix).top < box(content).bottom - 1 ? { share, end: box(row).right - box(suffix.lastElementChild ?? suffix).right } : { below: true, share }];
       }));
-      for (const id of ["switch", "more", "value"]) if (!beside[id]) found.push(`what stands at the end of "${id}" has gone below the text`);
+      for (const id of ["switch", "more", "value"]) if (beside[id].below) found.push(`what stands at the end of "${id}" has gone below the text`);
       const [title, suffix] = [".mulbit-list__headerTitle", ".mulbit-list__headerSuffix"].map((part) => words(document.querySelector(part)));
       if (meet(title, suffix)) found.push("the title of a list lies over what is beside it");
       for (const node of document.querySelectorAll(".mulbit-avatar__fallback")) {
@@ -53,11 +55,19 @@ async function checkRows({ open, report }) {
       }
       for (const card of document.querySelectorAll(".mulbit-card__header")) {
         const [heading, ...trailing] = [card.querySelector(".mulbit-card__heading"), ...card.querySelector(".mulbit-card__trailing").children];
-        // Three words, of which none is broken.
-        const longest = parseFloat(getComputedStyle(document.documentElement).fontSize) * 2.2;
+        const { fontSize } = getComputedStyle(document.documentElement);
+        // The words of the title are not broken.
+        const longest = Math.min(parseFloat(fontSize) * 2.2, words(heading.firstElementChild).width - 1);
         if (heading.offsetWidth < longest) found.push(`"${trailing[0].textContent}" leaves the title of a card ${heading.offsetWidth}px`);
+        // One that leaves it room, or is a single long word, does not cost the badge more than it has to.
+        const label = card.closest("[data-short]") && trailing[0].querySelector(".mulbit-badge__label");
+        if (label && (fontSize === "16px" ? label.scrollWidth > label.clientWidth : label.clientWidth < 20)) found.push(`"${label.textContent}" is cut to ${label.clientWidth}px beside "${heading.textContent}"`);
         if (trailing.some((each) => box(each).right > box(card).right + 0.5)) found.push(`"${trailing[0].textContent}" is out of its card`);
         if (trailing.some((each) => each.matches("button") && each.scrollWidth > each.clientWidth)) found.push("a button in a card is cut off");
+      }
+      for (const node of document.querySelectorAll(".mulbit-avatar__fallback, .mulbit-avatar__rest")) {
+        const [given, got] = [node.closest("[class*=mulbit-avatar][style*=font-size]")?.style.fontSize, getComputedStyle(node).fontSize];
+        if (given && given !== got) found.push(`the page gives an avatar letters of ${given}, and they are ${got}`);
       }
       for (const node of document.querySelectorAll("[data-hidden] *, li[hidden]")) if (box(node).width && !node.closest("[hidden]")) found.push(`${node.className.split(" ")[0]} is hidden and can be seen`);
       if (document.querySelector("[data-hidden]").offsetHeight || document.querySelector("li[hidden]").offsetHeight) found.push("what is hidden takes room");
@@ -66,7 +76,13 @@ async function checkRows({ open, report }) {
       return { found, beside };
     });
     for (const each of found.found) report(`${scene}, ${at}: ${each}`);
-    if (width === 390 && size === "16px" && !found.beside.long) report(`${scene}, ${at}: buttons have gone below the text although there is room beside it`);
+    if (width === 390 && size === "16px" && found.beside.long.below) report(`${scene}, ${at}: buttons have gone below the text although there is room beside it`);
+    // A value beside a button is written in more lines, a field gets narrower. With large letters they need the whole line.
+    for (const id of ["text-button", "link", "select-button"]) {
+      const { below, share, end } = found.beside[id];
+      if (size === "16px" && (below || share > 0.51 || Math.abs(end - 16) > 0.5)) report(`${scene}, ${at}: what stands at the end of "${id}" is not in its half of the row (${JSON.stringify(found.beside[id])})`);
+      if (size === "32px" && !(below && share > 0.9)) report(`${scene}, ${at}: what stands at the end of "${id}" does not have the line below the text to itself (${JSON.stringify(found.beside[id])})`);
+    }
     await page.close();
   }
   // What the browser hides itself, but may find, has its box.
@@ -77,6 +93,25 @@ async function checkRows({ open, report }) {
     return getComputedStyle(node).display;
   });
   if (shown === "none") report(`${scene}: what a search in the page may find cannot be found`);
+  await page.close();
+}
+
+/** What is wrong with the pictures in cards: another shape than they are given, out of the card, or over its text. Also asked in other engines. */
+export const wrongPictures = (page) =>
+  page.evaluate(() => {
+    const box = (node) => node.getBoundingClientRect();
+    return [...document.querySelectorAll("[style*='--mulbit-card-media-ratio']")].flatMap((node) => {
+      const [picture, card, text] = [box(node), box(node.closest(".mulbit-card__root")), node.parentElement.querySelector(":scope > .mulbit-card__header .mulbit-card__heading")];
+      const ratio = Number(node.style.getPropertyValue("--mulbit-card-media-ratio"));
+      const name = `${picture.width}x${picture.height}`;
+      if (Math.abs(picture.width / ratio - picture.height) > 1) return [`${name} and not ${ratio}`];
+      if (picture.left < card.left - 0.5 || picture.right > card.right + 0.5) return [`${name} and sticks out of its card`];
+      return text && Math.min(picture.right, box(text).right) - Math.max(picture.left, box(text).left) > 0.5 && Math.min(picture.bottom, box(text).bottom) - Math.max(picture.top, box(text).top) > 0.5 ? [`${name} and over "${text.textContent}"`] : [];
+    });
+  });
+async function checkCards({ open, report }) {
+  const page = await open("card", {}, { width: 390, height: 900 });
+  for (const each of await wrongPictures(page)) report(`card: a picture is ${each}`);
   await page.close();
 }
 
@@ -209,6 +244,12 @@ async function checkDrawer({ open, report }) {
     await letters(page, size);
     const cut = await page.evaluate(() => [...document.querySelectorAll("button.mulbit-sidebar__groupLabel")].filter((row) => row.lastElementChild.getBoundingClientRect().right > row.getBoundingClientRect().right).map((row) => row.textContent));
     if (cut.length) report(`${scene}: with letters of ${size} the arrow of "${cut.join('" and "')}" is out of its row`);
+    // A label of several things has them at its two ends.
+    const ends = await page.evaluate(() => [...document.querySelectorAll(".mulbit-sidebar__label:has(> :last-child)")].filter((label) => label.closest(".mulbit-sidebar__groupLabel")).map((label) => {
+      const [row, last, arrow] = [label.parentElement, label.lastElementChild, label.nextElementSibling].map((node) => node?.getBoundingClientRect());
+      return { name: label.textContent, off: (arrow ? arrow.left - 8 : row.right - 12) - last.right };
+    }));
+    if (ends.length !== 2 || ends.some(({ off }) => Math.abs(off) > 0.5)) report(`${scene}: with letters of ${size} what stands in the label of a group is not at its end (${JSON.stringify(ends)})`);
   }
   await page.close();
 }
@@ -238,6 +279,7 @@ async function checkWayBack({ openOnPhone, report }) {
 }
 
 export const checks = {
+  card: checkCards,
   async [scene](tools) {
     await checkRows(tools);
     await checkTitle(tools);

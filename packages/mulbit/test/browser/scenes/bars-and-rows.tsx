@@ -7,6 +7,7 @@ import { Card, CardHeader } from "../../../src/components/card/index.ts";
 import { Chip } from "../../../src/components/chip/index.ts";
 import { List, ListHeader, ListItem } from "../../../src/components/list/index.ts";
 import { NotificationBadge } from "../../../src/components/notification-badge/index.ts";
+import { SelectField } from "../../../src/components/select/index.ts";
 import { Sidebar } from "../../../src/components/sidebar/index.ts";
 import { HStack, VStack } from "../../../src/components/stack/index.ts";
 import { Switch } from "../../../src/components/switch/index.ts";
@@ -27,6 +28,7 @@ const page = { padding: 16, background: "var(--mulbit-color-bg-layer-default)" }
 function Rows() {
   const face = <Avatar fallback="서연" />;
   const know = "함께 아는 친구 3명";
+  const change = <ActionButton size="small" variant="neutralWeak">변경</ActionButton>;
   return (
     <VStack gap="x5" style={page}>
       <NotificationBadge count={3} data-in-column="">
@@ -42,6 +44,9 @@ function Rows() {
           <ListItem id="switch" title="밀물 알림 받기" description="물때 한 시간 전에 알려드려요" suffix={<Switch aria-label="밀물 알림 받기" />} />
           <ListItem id="more" prefix={face} title="안개 호수의 아침" description="사진 48장" suffix={<ActionButton size="small" variant="ghost" icon={<MoreIcon />} aria-label="더 보기" />} />
           <ListItem id="value" title="알림 소리" suffix={<>켬 <ChevronRightIcon /></>} />
+          <ListItem id="text-button" title="이메일" suffix={<>{mail}{change}</>} />
+          <ListItem id="link" title="메일" suffix={<a href={`mailto:${mail}`}>{mail}</a>} />
+          <ListItem id="select-button" title="반복" suffix={<><SelectField aria-label="반복" options={[{ value: "week", label: "평일에만 받아요" }]} defaultValue="week" />{change}</>} />
         </List>
       </div>
       <HStack gap="x3" wrap>
@@ -54,10 +59,20 @@ function Rows() {
             <Avatar alt="이서연" fallback="서연" />
           </AvatarGroup>
         ))}
+        <Avatar alt="김하늘" fallback="하늘" style={{ width: 96, height: 96, fontSize: 40 }} />
+        <AvatarGroup max={1} aria-label="참여자 2명" total={2} style={{ fontSize: 20 }}>
+          <Avatar alt="김하늘" fallback="하" style={{ fontSize: 20 }} />
+        </AvatarGroup>
       </HStack>
       {[<Badge tone="warning">결제가 아직 확인되지 않았어요</Badge>, <Badge tone="warning">입금 전</Badge>, <><ActionButton size="small">신청</ActionButton><ActionButton size="small" variant="neutralWeak">담기</ActionButton></>].map((trailing, at) => (
         <Card key={at}>
           <CardHeader title="해 질 녘 바다 산책" description="두 시간쯤 천천히 걸어요." trailing={trailing} />
+        </Card>
+      ))}
+      {/* Beside each other on a phone of 390px, of 320px, and with a title that is one long word. */}
+      {([[171, "1번", <Badge>배송 준비 중</Badge>], [288, "모임", <Badge>참가 신청을 받고 있어요</Badge>], [288, "주문 24", <><Badge>배송 준비 중</Badge><ActionButton size="small">배송 조회</ActionButton></>], [288, mail, <Badge>확인 필요</Badge>]] as const).map(([width, title, trailing]) => (
+        <Card key={title} data-short="" style={{ width }}>
+          <CardHeader title={title} trailing={trailing} />
         </Card>
       ))}
       <div data-hidden="">
@@ -159,6 +174,16 @@ function Drawer() {
               </Sidebar.Item>
             ))}
           </Sidebar.Group>
+          {!rail && (
+            <>
+              <Sidebar.Group label={<>앨범<ActionButton size="small" variant="ghost" icon={icon} aria-label="새 앨범" /></>}>
+                <Sidebar.Item value="album">바다</Sidebar.Item>
+              </Sidebar.Group>
+              <Sidebar.Group collapsible label={<><span>태그</span><span>12</span></>}>
+                <Sidebar.Item value="tag">여름</Sidebar.Item>
+              </Sidebar.Group>
+            </>
+          )}
           {!rail &&
             folders.map((name) => (
               <Sidebar.Group key={name} label={name} collapsible>

@@ -68,7 +68,11 @@ export default defineSlotRecipe({
         // As much above them as there is below, where they reach into the padding.
         rowGap: dimension.x3_5,
         "& > :first-child": { flexBasis: `min(6em, 100% - 64px - ${dimension.x3})` },
-        "& > :last-child": { flexWrap: "wrap", maxWidth: "100%" },
+        // Beside the text it takes half of the row, with what is written in it in more lines, but it never cuts a button off.
+        // Where the letters are too large for two such halves, it is below the text and may take the whole line.
+        "& > :last-child": { minWidth: "min-content", maxWidth: "clamp(50%, (14em - 100%) * 999, 100%)" },
+        "& > :has([role=combobox])": { minWidth: 0 },
+        "& > :last-child:has(> :is(a,button) ~ :is(a,button))": { flexWrap: "wrap", maxWidth: "100%" },
       },
     },
     content: {

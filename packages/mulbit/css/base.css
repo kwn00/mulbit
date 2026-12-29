@@ -48,6 +48,12 @@
       initial-value: 0;
     }
 
+    @property --mulbit-sheet-way {
+      syntax: "<length>";
+      inherits: true;
+      initial-value: 0;
+    }
+
     @property --mulbit-edge-least {
       syntax: "<number>";
       inherits: false;

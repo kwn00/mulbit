@@ -48,6 +48,12 @@
       initial-value: 0;
     }
 
+    @property --mulbit-sheet-way {
+      syntax: "<length>";
+      inherits: true;
+      initial-value: 0;
+    }
+
     @property --mulbit-edge-least {
       syntax: "<number>";
       inherits: false;
@@ -7372,10 +7378,11 @@
     .mulbit-dialog__footer > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly) {
       height: auto;
       min-height: var(--mulbit-button-height);
+      align-self: flex-start;
       padding-block: .25lh;
     }
 
-    .mulbit-dialog__footer .mulbit-action-button__text {
+    .mulbit-dialog__footer > .mulbit-action-button__root .mulbit-action-button__text {
       white-space: normal;
       word-break: keep-all;
       overflow-wrap: anywhere;
@@ -7702,10 +7709,11 @@
     .mulbit-alert-dialog__footer > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly) {
       height: auto;
       min-height: var(--mulbit-button-height);
+      align-self: flex-start;
       padding-block: .25lh;
     }
 
-    .mulbit-alert-dialog__footer .mulbit-action-button__text {
+    .mulbit-alert-dialog__footer > .mulbit-action-button__root .mulbit-action-button__text {
       white-space: normal;
       word-break: keep-all;
       overflow-wrap: anywhere;
@@ -8120,10 +8128,11 @@
     .mulbit-bottom-sheet__footer > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly) {
       height: auto;
       min-height: var(--mulbit-button-height);
+      align-self: flex-start;
       padding-block: .25lh;
     }
 
-    .mulbit-bottom-sheet__footer .mulbit-action-button__text {
+    .mulbit-bottom-sheet__footer > .mulbit-action-button__root .mulbit-action-button__text {
       white-space: normal;
       word-break: keep-all;
       overflow-wrap: anywhere;
@@ -8224,7 +8233,8 @@
     .mulbit-bottom-sheet__popup--snapping_true {
       --mulbit-sheet-moved: calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px));
       --mulbit-sheet-cut: min(var(--mulbit-sheet-moved), 100dvh - var(--mulbit-sheet-top) - var(--mulbit-sheet-lowest, 0px));
-      --mulbit-sheet-risen: clamp(0, 1 - tan(atan2(max(0px, var(--mulbit-sheet-moved)), max(1px, 100dvh - var(--mulbit-sheet-top) - var(--mulbit-sheet-below, 0px)))), 1);
+      --mulbit-sheet-way: max(1px, 100dvh - var(--mulbit-sheet-top) - var(--mulbit-sheet-below, 0px));
+      --mulbit-sheet-risen: clamp(0, 1 - tan(atan2(max(0px, var(--mulbit-sheet-moved)), var(--mulbit-sheet-way))), 1);
       --mulbit-sheet-gap: calc(var(--mulbit-dimension-x2) * clamp(0, 1 - var(--mulbit-sheet-risen) / .75, 1));
       height: 100%;
       max-width: calc(480px + 2 * var(--mulbit-dimension-x2));
@@ -8471,6 +8481,15 @@
       border: 0;
       margin: 0;
       text-decoration: none;
+      display: flex;
+    }
+
+    .mulbit-sidebar__groupLabel > .mulbit-sidebar__label:has( > *) {
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--mulbit-dimension-x2);
+      margin: -4px;
+      padding: 4px;
       display: flex;
     }
 
@@ -14527,6 +14546,7 @@
       height: var(--mulbit-avatar-size);
       border-radius: var(--mulbit-avatar-radius);
       color: inherit;
+      font-size: min(var(--mulbit-avatar-step), var(--mulbit-avatar-letters, var(--mulbit-avatar-size) * .46));
       vertical-align: middle;
       -webkit-user-select: none;
       user-select: none;
@@ -14639,10 +14659,9 @@
 
     .mulbit-avatar__fallback {
       white-space: nowrap;
+      place-items: center;
       width: 100%;
       height: 100%;
-      font-size: min(1em, var(--mulbit-avatar-letters, var(--mulbit-avatar-size) * .46));
-      place-items: center;
       line-height: 1;
       display: grid;
     }
@@ -14689,6 +14708,7 @@
 
     .mulbit-avatar__group {
       --mulbit-avatar-letters: max(11px, var(--mulbit-avatar-size) * .375);
+      font-size: min(var(--mulbit-avatar-step), var(--mulbit-avatar-letters, var(--mulbit-avatar-size) * .46));
       vertical-align: middle;
       isolation: isolate;
       align-items: center;
@@ -14696,7 +14716,6 @@
     }
 
     .mulbit-avatar__rest {
-      font-size: min(1em, var(--mulbit-avatar-letters, var(--mulbit-avatar-size) * .46));
       min-width: var(--mulbit-avatar-size);
       height: var(--mulbit-avatar-size);
       border-radius: var(--mulbit-radius-full);
@@ -14722,7 +14741,7 @@
       --mulbit-avatar-size: var(--mulbit-dimension-x6);
       --mulbit-avatar-corner: var(--mulbit-radius-r2);
       --mulbit-avatar-badge: var(--mulbit-dimension-x2);
-      font-size: var(--mulbit-font-size-t1);
+      --mulbit-avatar-step: var(--mulbit-font-size-t1);
       line-height: var(--mulbit-line-height-t1);
       font-weight: var(--mulbit-font-weight-semibold);
     }
@@ -14731,7 +14750,7 @@
       --mulbit-avatar-size: var(--mulbit-dimension-x8);
       --mulbit-avatar-corner: var(--mulbit-radius-r2_5);
       --mulbit-avatar-badge: var(--mulbit-dimension-x2_5);
-      font-size: var(--mulbit-font-size-t2);
+      --mulbit-avatar-step: var(--mulbit-font-size-t2);
       line-height: var(--mulbit-line-height-t2);
       font-weight: var(--mulbit-font-weight-semibold);
     }
@@ -14740,7 +14759,7 @@
       --mulbit-avatar-size: var(--mulbit-dimension-x10);
       --mulbit-avatar-corner: var(--mulbit-radius-r3);
       --mulbit-avatar-badge: var(--mulbit-dimension-x3_5);
-      font-size: var(--mulbit-font-size-t4);
+      --mulbit-avatar-step: var(--mulbit-font-size-t4);
       line-height: var(--mulbit-line-height-t4);
       font-weight: var(--mulbit-font-weight-semibold);
     }
@@ -14749,7 +14768,7 @@
       --mulbit-avatar-size: var(--mulbit-dimension-x14);
       --mulbit-avatar-corner: var(--mulbit-radius-r4);
       --mulbit-avatar-badge: var(--mulbit-dimension-x4_5);
-      font-size: var(--mulbit-font-size-t6);
+      --mulbit-avatar-step: var(--mulbit-font-size-t6);
       line-height: var(--mulbit-line-height-t6);
       font-weight: var(--mulbit-font-weight-semibold);
     }
@@ -14758,7 +14777,7 @@
       --mulbit-avatar-size: 80px;
       --mulbit-avatar-corner: var(--mulbit-radius-r6);
       --mulbit-avatar-badge: var(--mulbit-dimension-x6);
-      font-size: var(--mulbit-font-size-t9);
+      --mulbit-avatar-step: var(--mulbit-font-size-t9);
       line-height: var(--mulbit-line-height-t9);
       font-weight: var(--mulbit-font-weight-semibold);
       letter-spacing: -.02em;
@@ -15346,6 +15365,11 @@
       display: flex;
     }
 
+    .mulbit-card__heading:has( + * > .mulbit-badge__root) {
+      width: min(45%, 4.5em);
+      min-width: auto;
+    }
+
     .mulbit-card__title {
       font-size: var(--mulbit-font-size-t6);
       line-height: var(--mulbit-line-height-t6);
@@ -15379,11 +15403,7 @@
       display: flex;
     }
 
-    .mulbit-card__trailing:has( > .mulbit-badge__root) {
-      max-width: max(50%, 100% - 8em);
-    }
-
-    .mulbit-card__trailing:has( > .mulbit-badge__root) > .mulbit-badge__root {
+    .mulbit-card__trailing:has( > .mulbit-badge__root), .mulbit-card__trailing > .mulbit-badge__root {
       flex-shrink: 1;
       min-width: 0;
     }
@@ -15435,9 +15455,18 @@
 
     .mulbit-card__root > .mulbit-card__media {
       --mulbit-card-media-corner: calc((var(--mulbit-card-radius) - var(--mulbit-card-media-inset)) * var(--mulbit-corner-reach));
-      width: calc(100% + 2 * (var(--mulbit-card-padding) - var(--mulbit-card-media-inset)));
       margin-inline: calc(var(--mulbit-card-media-inset) - var(--mulbit-card-padding));
       border-radius: 0;
+    }
+
+    @supports (-webkit-nbsp-mode: normal) {
+      .mulbit-card__root > .mulbit-card__media:has( > :is(img, video, picture)) {
+        overflow: clip;
+      }
+
+      .mulbit-card__root > .mulbit-card__media > picture {
+        display: contents;
+      }
     }
 
     .mulbit-card__root > .mulbit-card__media:first-child {
@@ -15962,6 +15991,15 @@
     }
 
     .mulbit-list__body:has( > .mulbit-list__suffix :is(a, button):not([role="combobox"])) > :last-child {
+      min-width: min-content;
+      max-width: clamp(50%, 13986em - 99900%, 100%);
+    }
+
+    .mulbit-list__body:has( > .mulbit-list__suffix :is(a, button):not([role="combobox"])) > :has([role="combobox"]) {
+      min-width: 0;
+    }
+
+    .mulbit-list__body:has( > .mulbit-list__suffix :is(a, button):not([role="combobox"])) > :last-child:has( > :is(a, button) ~ :is(a, button)) {
       flex-wrap: wrap;
       max-width: 100%;
     }

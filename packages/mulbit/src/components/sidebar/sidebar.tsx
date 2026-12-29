@@ -74,7 +74,10 @@ export interface SidebarRootProps extends Omit<ComponentPropsWithoutRef<"div">, 
   /** @default true */
   defaultOpen?: boolean | undefined;
   onOpenChange?: ((open: boolean, details: { event: Event }) => void) | undefined;
-  /** The item of the page that is shown. `null` when the page belongs to none of them. */
+  /**
+   * The item of the page that is shown. `null` when the page belongs to none of them. From over a narrow page the sidebar
+   * goes when this becomes another one, but not when it was `null` before.
+   */
   value?: string | null | undefined;
   /** The item that is chosen at first. */
   defaultValue?: string | undefined;
@@ -138,11 +141,12 @@ export const SidebarRoot = forwardRef<HTMLDivElement, SidebarRootProps>(function
 
   const [ownValue, setOwnValue] = useState<string | null>(defaultValue);
   const current = value === undefined ? ownValue : value;
-  // Another page has come, also by the way back of the browser. The reader wants to see it.
-  const [page, setPage] = useState(current);
-  if (page !== current) {
-    setPage(current);
-    setOver(false);
+  // Another page has come, also by the way back of the browser. The reader wants to see it. Not while the press that opens the
+  // drawer changes the page too, nor where no page was known until now.
+  const [last, setLast] = useState({ page: current, over });
+  if (last.page !== current || last.over !== over) {
+    setLast({ page: current, over });
+    if (last.over && last.page !== null && last.page !== current) setOver(false);
   }
 
   const show = (next: boolean, event: Event) => {

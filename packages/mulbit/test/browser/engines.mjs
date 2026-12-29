@@ -2,7 +2,7 @@
  * The scenes in the engines of Firefox and Safari:  node test/browser/engines.mjs firefox|webkit [scene,…] [--port 5241] [--shard 1/2]
  *   - each runs without an error in both themes, draws something and fits a screen of 320px
  *   - what opens a dialog, a menu or a list does so, and Escape closes it
- *   - a picture in a card has the shape it is given
+ *   - a picture in a card has the shape it is given, and is where the page has put it
  *   - in a table a date has one line, and a calendar is not squeezed
  *   - a sheet is glass at every height that leaves some of the page in sight
  *   - a drop that is held bends what is under it in WebKit, on its own elements, and nothing does so in Firefox
@@ -12,6 +12,7 @@ import { readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { createServer } from "vite";
+import { wrongPictures } from "./checks/bars-and-rows.mjs";
 
 const playwright = createRequire(import.meta.url)("playwright");
 const [engine, ...args] = process.argv.slice(2);
@@ -74,11 +75,7 @@ for (const scene of scenes) {
         await settled(false).catch(() => report(`${scene}: Escape does not close it again`));
       }
       if (scene === "card") {
-        const wrong = await page.evaluate(() => [...document.querySelectorAll("[style*='--mulbit-card-media-ratio']")].flatMap((node) => {
-          const { width, height } = node.getBoundingClientRect();
-          const ratio = Number(node.style.getPropertyValue("--mulbit-card-media-ratio"));
-          return Math.abs(width / ratio - height) > 1 ? [`${width}x${height} and not ${ratio}`] : [];
-        }));
+        const wrong = await wrongPictures(page);
         if (wrong.length) report(`${scene}: a picture is ${wrong.join(", ")}`);
       }
       if (scene === "bottom-sheet" && theme === "light") {

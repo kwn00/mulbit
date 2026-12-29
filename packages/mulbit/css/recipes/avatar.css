@@ -9,6 +9,7 @@
       height: var(--mulbit-avatar-size);
       border-radius: var(--mulbit-avatar-radius);
       color: inherit;
+      font-size: min(var(--mulbit-avatar-step), var(--mulbit-avatar-letters, var(--mulbit-avatar-size) * .46));
       vertical-align: middle;
       -webkit-user-select: none;
       user-select: none;
@@ -121,10 +122,9 @@
 
     .mulbit-avatar__fallback {
       white-space: nowrap;
+      place-items: center;
       width: 100%;
       height: 100%;
-      font-size: min(1em, var(--mulbit-avatar-letters, var(--mulbit-avatar-size) * .46));
-      place-items: center;
       line-height: 1;
       display: grid;
     }
@@ -171,6 +171,7 @@
 
     .mulbit-avatar__group {
       --mulbit-avatar-letters: max(11px, var(--mulbit-avatar-size) * .375);
+      font-size: min(var(--mulbit-avatar-step), var(--mulbit-avatar-letters, var(--mulbit-avatar-size) * .46));
       vertical-align: middle;
       isolation: isolate;
       align-items: center;
@@ -178,7 +179,6 @@
     }
 
     .mulbit-avatar__rest {
-      font-size: min(1em, var(--mulbit-avatar-letters, var(--mulbit-avatar-size) * .46));
       min-width: var(--mulbit-avatar-size);
       height: var(--mulbit-avatar-size);
       border-radius: var(--mulbit-radius-full);
@@ -204,7 +204,7 @@
       --mulbit-avatar-size: var(--mulbit-dimension-x6);
       --mulbit-avatar-corner: var(--mulbit-radius-r2);
       --mulbit-avatar-badge: var(--mulbit-dimension-x2);
-      font-size: var(--mulbit-font-size-t1);
+      --mulbit-avatar-step: var(--mulbit-font-size-t1);
       line-height: var(--mulbit-line-height-t1);
       font-weight: var(--mulbit-font-weight-semibold);
     }
@@ -213,7 +213,7 @@
       --mulbit-avatar-size: var(--mulbit-dimension-x8);
       --mulbit-avatar-corner: var(--mulbit-radius-r2_5);
       --mulbit-avatar-badge: var(--mulbit-dimension-x2_5);
-      font-size: var(--mulbit-font-size-t2);
+      --mulbit-avatar-step: var(--mulbit-font-size-t2);
       line-height: var(--mulbit-line-height-t2);
       font-weight: var(--mulbit-font-weight-semibold);
     }
@@ -222,7 +222,7 @@
       --mulbit-avatar-size: var(--mulbit-dimension-x10);
       --mulbit-avatar-corner: var(--mulbit-radius-r3);
       --mulbit-avatar-badge: var(--mulbit-dimension-x3_5);
-      font-size: var(--mulbit-font-size-t4);
+      --mulbit-avatar-step: var(--mulbit-font-size-t4);
       line-height: var(--mulbit-line-height-t4);
       font-weight: var(--mulbit-font-weight-semibold);
     }
@@ -231,7 +231,7 @@
       --mulbit-avatar-size: var(--mulbit-dimension-x14);
       --mulbit-avatar-corner: var(--mulbit-radius-r4);
       --mulbit-avatar-badge: var(--mulbit-dimension-x4_5);
-      font-size: var(--mulbit-font-size-t6);
+      --mulbit-avatar-step: var(--mulbit-font-size-t6);
       line-height: var(--mulbit-line-height-t6);
       font-weight: var(--mulbit-font-weight-semibold);
     }
@@ -240,7 +240,7 @@
       --mulbit-avatar-size: 80px;
       --mulbit-avatar-corner: var(--mulbit-radius-r6);
       --mulbit-avatar-badge: var(--mulbit-dimension-x6);
-      font-size: var(--mulbit-font-size-t9);
+      --mulbit-avatar-step: var(--mulbit-font-size-t9);
       line-height: var(--mulbit-line-height-t9);
       font-weight: var(--mulbit-font-weight-semibold);
       letter-spacing: -.02em;

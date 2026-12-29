@@ -94,6 +94,11 @@
       display: flex;
     }
 
+    .mulbit-card__heading:has( + * > .mulbit-badge__root) {
+      width: min(45%, 4.5em);
+      min-width: auto;
+    }
+
     .mulbit-card__title {
       font-size: var(--mulbit-font-size-t6);
       line-height: var(--mulbit-line-height-t6);
@@ -127,11 +132,7 @@
       display: flex;
     }
 
-    .mulbit-card__trailing:has( > .mulbit-badge__root) {
-      max-width: max(50%, 100% - 8em);
-    }
-
-    .mulbit-card__trailing:has( > .mulbit-badge__root) > .mulbit-badge__root {
+    .mulbit-card__trailing:has( > .mulbit-badge__root), .mulbit-card__trailing > .mulbit-badge__root {
       flex-shrink: 1;
       min-width: 0;
     }
@@ -183,9 +184,18 @@
 
     .mulbit-card__root > .mulbit-card__media {
       --mulbit-card-media-corner: calc((var(--mulbit-card-radius) - var(--mulbit-card-media-inset)) * var(--mulbit-corner-reach));
-      width: calc(100% + 2 * (var(--mulbit-card-padding) - var(--mulbit-card-media-inset)));
       margin-inline: calc(var(--mulbit-card-media-inset) - var(--mulbit-card-padding));
       border-radius: 0;
+    }
+
+    @supports (-webkit-nbsp-mode: normal) {
+      .mulbit-card__root > .mulbit-card__media:has( > :is(img, video, picture)) {
+        overflow: clip;
+      }
+
+      .mulbit-card__root > .mulbit-card__media > picture {
+        display: contents;
+      }
     }
 
     .mulbit-card__root > .mulbit-card__media:first-child {

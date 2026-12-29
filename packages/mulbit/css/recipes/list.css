@@ -113,6 +113,15 @@
     }
 
     .mulbit-list__body:has( > .mulbit-list__suffix :is(a, button):not([role="combobox"])) > :last-child {
+      min-width: min-content;
+      max-width: clamp(50%, 13986em - 99900%, 100%);
+    }
+
+    .mulbit-list__body:has( > .mulbit-list__suffix :is(a, button):not([role="combobox"])) > :has([role="combobox"]) {
+      min-width: 0;
+    }
+
+    .mulbit-list__body:has( > .mulbit-list__suffix :is(a, button):not([role="combobox"])) > :last-child:has( > :is(a, button) ~ :is(a, button)) {
       flex-wrap: wrap;
       max-width: 100%;
     }

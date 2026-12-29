@@ -344,10 +344,11 @@
     .mulbit-bottom-sheet__footer > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly) {
       height: auto;
       min-height: var(--mulbit-button-height);
+      align-self: flex-start;
       padding-block: .25lh;
     }
 
-    .mulbit-bottom-sheet__footer .mulbit-action-button__text {
+    .mulbit-bottom-sheet__footer > .mulbit-action-button__root .mulbit-action-button__text {
       white-space: normal;
       word-break: keep-all;
       overflow-wrap: anywhere;
@@ -448,7 +449,8 @@
     .mulbit-bottom-sheet__popup--snapping_true {
       --mulbit-sheet-moved: calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px));
       --mulbit-sheet-cut: min(var(--mulbit-sheet-moved), 100dvh - var(--mulbit-sheet-top) - var(--mulbit-sheet-lowest, 0px));
-      --mulbit-sheet-risen: clamp(0, 1 - tan(atan2(max(0px, var(--mulbit-sheet-moved)), max(1px, 100dvh - var(--mulbit-sheet-top) - var(--mulbit-sheet-below, 0px)))), 1);
+      --mulbit-sheet-way: max(1px, 100dvh - var(--mulbit-sheet-top) - var(--mulbit-sheet-below, 0px));
+      --mulbit-sheet-risen: clamp(0, 1 - tan(atan2(max(0px, var(--mulbit-sheet-moved)), var(--mulbit-sheet-way))), 1);
       --mulbit-sheet-gap: calc(var(--mulbit-dimension-x2) * clamp(0, 1 - var(--mulbit-sheet-risen) / .75, 1));
       height: 100%;
       max-width: calc(480px + 2 * var(--mulbit-dimension-x2));
