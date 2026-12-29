@@ -7,7 +7,8 @@ async function checkDays({ open, middleOf, report }) {
   const start = async (show, size, letters, spacing) => {
     const page = await open("calendar", { show }, size);
     // How many lines a date takes is up to the font, and until ours is there every machine has another one. So it is waited for.
-    await page.addStyleTag({ content: `@font-face{font-family:checked;font-weight:45 920;src:url("/@fs${FONT}")}html{--mulbit-font-family-sans:checked,sans-serif!important}` });
+    // Some machines also fit its letters to their pixels, which makes them up to 3% wider.
+    await page.addStyleTag({ content: `@font-face{font-family:checked;font-weight:45 920;src:url("/@fs${FONT}")}html{--mulbit-font-family-sans:checked,sans-serif!important}*{text-rendering:geometricPrecision!important}` });
     await page.evaluate(() => document.fonts.load("16px checked"));
     if (letters) await page.addStyleTag({ content: `html{font-size:${letters}}` });
     if (spacing) await page.addStyleTag({ content: `[class*=mulbit-]{letter-spacing:${spacing}!important}` });
