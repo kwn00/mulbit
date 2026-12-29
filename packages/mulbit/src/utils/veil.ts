@@ -37,8 +37,8 @@ function look({ documentElement: root, body }: Document): void {
     backgroundImage: [...(pictures.length ? [backgroundImage] : []), `linear-gradient(${plain}, ${plain})`].join(),
     backgroundRepeat: [...pictures.map((_, i) => repeats[i % repeats.length]), "repeat"].join(),
   };
-  // It may just be on its way to another colour.
-  const turning = owner.getAnimations();
+  // It may just be on its way to another colour. What is over and holds its end does not count.
+  const turning = owner.getAnimations().filter(({ playState }) => playState === "running");
   // An animation leaves nothing behind in the style of the page.
   shade = owner.animate([], { fill: "forwards" });
   draw();

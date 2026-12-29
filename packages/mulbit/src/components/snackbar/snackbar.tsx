@@ -181,7 +181,7 @@ export interface SnackbarRegionProps
   max?: number | undefined;
   /**
    * How much further from the edge, in px or as a CSS length: the height of a bar or a button of your own that is there.
-   * At the bottom it is over a fixed `BottomNavigation` without it. @default 0
+   * At the bottom it is over a fixed `BottomNavigation` and the footer of an open `BottomSheet` without it. @default 0
    */
   offset?: number | string | undefined;
   /** Where the region is put. @default document.body */

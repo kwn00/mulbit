@@ -85,7 +85,7 @@ export const answers: StyleObject = {
   // Weightier than the class of a button, which has a smaller least width.
   "& > :nth-child(n)": { flex: `1 1 calc(50% - ${dimension.x2} / 2)`, minWidth: "fit-content" },
   // As high as it was with one line, and with as much above and below them with more.
-  "& > .mulbit-action-button__root": { height: "auto", minHeight: "var(--mulbit-button-height)", paddingBlock: ".25lh" },
+  "& > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly)": { height: "auto", minHeight: "var(--mulbit-button-height)", paddingBlock: ".25lh" },
   "& .mulbit-action-button__text": { whiteSpace: "normal", wordBreak: "keep-all", overflowWrap: "anywhere", textAlign: "center", textWrap: "balance" },
 };
 

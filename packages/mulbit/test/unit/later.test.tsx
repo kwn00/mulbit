@@ -142,6 +142,8 @@ describe("the first script", () => {
     expect(all).toContain("components/menu/menu.tsx");
     for (const name of ["life", "sense", "paint", "ground", "adapt", "touch", "recede"]) expect(all).not.toContain(`glass/${name}.ts`);
     expect(all).not.toContain("utils/pop-out.ts");
+    // Nor this, for scroll bars that take room.
+    expect(all).not.toContain("utils/veil.ts");
     // Only WebKit ever asks for this one.
     expect(all).not.toContain("glass/own.ts");
   });

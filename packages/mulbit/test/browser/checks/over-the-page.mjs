@@ -108,7 +108,8 @@ async function checkStrip({ browser, report }, scene, name, options = {}) {
     const page = await own.newPage({ viewport: size });
     await page.goto(`http://127.0.0.1:${process.env.SCENE_PORT}/?${new URLSearchParams({ scene, open: "none", bg: "plain", ...options })}`);
     await page.waitForSelector("html[data-ready]");
-    await page.addStyleTag({ content: "#root{min-height:200vh}main{background:none!important}" });
+    // The page has come in with an animation that holds its end.
+    await page.addStyleTag({ content: "#root{min-height:200vh}main{background:none!important}body{animation:in .1s both}@keyframes in{from{opacity:.9}}" });
     await page.waitForTimeout(400);
     /** The colour of the page beside the strip, and that of the strip. */
     const look = async () => {
@@ -148,7 +149,7 @@ async function checkStrip({ browser, report }, scene, name, options = {}) {
     await page.waitForTimeout(900);
     const [after] = await look();
     if (after.join() !== before.join()) report(`${what} the page is ${after} once it is closed, and was ${before}`);
-    const left = await page.evaluate(() => [document.documentElement, document.body].flatMap((node) => node.getAnimations()).length);
+    const left = await page.evaluate(() => [document.documentElement, document.body].flatMap((node) => node.getAnimations()).filter(({ animationName }) => !animationName).length);
     if (left) report(`${what} something is left at the page`);
   } finally {
     await own.close();
