@@ -1,5 +1,5 @@
 import { onRefresh } from "./attach.ts";
-import { readAtOnce, whenLoaded } from "./paint.ts";
+import { blendCells, readAtOnce, whenLoaded } from "./paint.ts";
 import { forgetShown, forgetSurfaces, forgetSurfacesOf, forgetTrail, type Ground, senseGround, startLook, stirUp, turnedSince } from "./sense.ts";
 import { seeAhead } from "./sight.ts";
 import { PLAIN_QUERIES } from "./support.ts";
@@ -197,6 +197,7 @@ function look(): void {
   for (const watch of [...waiting].sort((one, other) => Number(one.known) - Number(other.known))) {
     // Before the first look nothing has been painted yet, so it is worth to wait for.
     readAtOnce(!watch.known);
+    blendCells(watch.words);
     // One of the others has its turn in every frame, whatever else there is to do, or it might never come.
     if (watch.known && !isFirst && performance.now() - ready > SLICE) break;
     isFirst &&= !watch.known;
@@ -624,8 +625,8 @@ function start(): () => void {
  * Tells what lies behind an element, at once in the next frame and again whenever it may have changed: while the
  * page scrolls, when its size, its place, the document or the theme changes, when pictures have been loaded. Only while
  * it is on the screen. `own` is what does not count, with all that is in it. `seen` says that it has been on the screen
- * already, so that the first look need not hurry. `words` says that it is no glass. Returns a function that
- * ends it.
+ * already, so that the first look need not hurry. `words` says that it is no glass, and what lies there in a picture is read
+ * closer. Returns a function that ends it.
  */
 export function watchGround(node: Element, tell: (ground: GroundView) => void, own: Element = node, seen = false, words = false): () => void {
   if (typeof IntersectionObserver === "undefined" || typeof ResizeObserver === "undefined" || typeof document.elementsFromPoint !== "function") return () => {};

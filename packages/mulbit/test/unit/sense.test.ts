@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cellAt, copyOf, copyOfCanvas, gradientAt, isLeftBy, measure, shadeOf, split } from "../../src/glass/paint.ts";
+import { blendCells, cellAt, copyOf, copyOfCanvas, gradientAt, isLeftBy, measure, shadeOf, split } from "../../src/glass/paint.ts";
 import { forgetShown, forgetSurfaces, senseGround, startLook, stirUp, turnedSince } from "../../src/glass/sense.ts";
 
 const box = (left: number, top: number, width: number, height: number) =>
@@ -107,8 +107,11 @@ describe("what CSS paints", () => {
     expect(cellAt(copy, 0, 0)).toEqual([1, 1, 0]);
     expect(cellAt(copy, 1.5 / 24, 0)).toEqual([0, 1, 0]);
     expect(cellAt(copy, 2.5 / 24, 0)[2]).toBe(1);
-    // Half way between white and black. One cell of a wide picture may be larger than what lies over it.
+    // Half way between white and black it is the one or the other, but for words, over which one cell of a wide picture may reach.
+    expect([0.99, 1.01].map((x) => cellAt(copy, x / 24, 0)[0])).toEqual([1, 0]);
+    blendCells(true);
     expect(cellAt(copy, 1 / 24, 0)[0]).toBeCloseTo(0.5);
+    blendCells(false);
   });
 });
 

@@ -20,6 +20,7 @@ vi.mock("../../src/glass/sense.ts", async (original) => ({
 import { attachAdaptation } from "../../src/glass/adapt.ts";
 import { watchGround } from "../../src/glass/ground.ts";
 import { refreshLenses } from "../../src/glass/attach.ts";
+import { cellAt } from "../../src/glass/paint.ts";
 
 const undo: Array<() => void> = [];
 function pane({ flip = true, size = 44, className = "mulbit-glass", parent = document.body as Element, ...more } = {}) {
@@ -944,6 +945,21 @@ describe("watching", () => {
     undo.push(watchGround(line, tell, bar, false, true));
     return line;
   };
+
+  it("reads a picture between its cells for words, and the nearest one for glass", async () => {
+    sense.ground = LIGHT;
+    const lights = new Set<number>();
+    // Just beside the middle of a picture that is white and black.
+    sense.look = () => lights.add(cellAt({ width: 2, height: 1, columns: 2, rows: 1, cells: new Uint8ClampedArray([255, 255, 0, 0, 255, 0]) }, 0.49, 0)[0]);
+    pane();
+    await later();
+    expect([...lights]).toEqual([1]);
+    lights.clear();
+    words(() => {});
+    pane();
+    await later();
+    expect([...lights].sort()).toEqual([expect.closeTo(0.52), 1]);
+  });
 
   it("looks when words that are watched for become others, of which no observer tells", async () => {
     sense.ground = LIGHT;
