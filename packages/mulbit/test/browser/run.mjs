@@ -773,6 +773,34 @@ async function checkPanel() {
   await page.close();
 }
 
+/** That what comes behind a pane by a rule of the page is noticed each time, also when the same attribute has changed often. */
+async function checkRule() {
+  const page = await open("behind", { bg: "plain", show: "rule" }, { width: 390, height: 700 });
+  await page.waitForTimeout(1500);
+  const tabs = page.getByRole("tab");
+  for (const at of [1, 0, 1, 2, 3, 0, 1]) {
+    // Not by the pointer, which tells of a change as well.
+    await tabs.nth(at).evaluate((tab) => tab.click());
+    const isRight = async () => ((await page.locator(".mulbit-glass").getAttribute("data-mulbit-theme")) === "dark") === !!(at % 2);
+    for (let i = 0; i < 15 && !(await isRight()); i++) await page.waitForTimeout(100);
+    if (!(await isRight())) report(`behind/rule: does not notice what a rule of the page has ${at % 2 ? "brought" : "taken away"}`);
+    await page.waitForTimeout(500);
+  }
+  await page.close();
+}
+
+/** That glass goes on looking behind itself after a view transition that has come in the middle of a look at a film. */
+async function checkFilm() {
+  const page = await open("behind", { bg: "plain", show: "film" }, { width: 390, height: 700 });
+  await page.waitForTimeout(1500);
+  await page.getByRole("button").click();
+  const light = () => page.locator(".mulbit-glass:not([data-mulbit-theme=dark])").count();
+  // One of the two is half on the canvas.
+  for (let i = 0; i < 40 && (await light()) > 1; i++) await page.waitForTimeout(100);
+  if ((await light()) > 1) report("behind/film: glass does not look behind itself any more after a view transition");
+  await page.close();
+}
+
 /** That what lies on a bar is not in the colour for a dark page any more while the page goes over into a light one, with the same things on it or others. */
 async function checkThemeInView() {
   for (const others of [{}, { new: "" }]) {
@@ -842,7 +870,8 @@ async function checkBox(show, again = true) {
       const side = box.scrollWidth > box.clientWidth ? "scrollLeft" : "scrollTop";
       for (let last = -1; box[side] !== last; ) {
         last = box[side];
-        box[side] += 140;
+        // Half of how far the glass looks ahead: a pane is near for one whole frame at least before it can be seen.
+        box[side] += 120;
         // What is painted is there once the frame is over.
         await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
         const around = box.getBoundingClientRect();
@@ -1247,6 +1276,8 @@ try {
     for (const show of ["sticky", "fixed"]) await checkSticky(show);
     await checkShades();
     await checkPanel();
+    await checkRule();
+    await checkFilm();
     await checkThemeInView();
     for (const dots of [0, 1, 150]) await checkStirred(dots);
     for (const show of ["box", "cut"]) await checkBox(show);

@@ -216,8 +216,6 @@ function look(): void {
     if (isWhole) lastWhole = last;
     cost += last - start;
   }
-  // Nothing says when it is over: the last event comes while the page still cannot be reached.
-  if (isCovered && isBetweenViews()) lookAgain(SCROLL);
   if (waiting.size) nextFrame();
   else {
     // One that has taken much longer than those before has been held up by something else.
@@ -228,6 +226,9 @@ function look(): void {
     if (hurried) lookAgain(SCROLL);
     hurried = false;
   }
+  // Nothing says when it is over: the last event comes while the page still cannot be reached. Asked for once this round
+  // has ended, as it may begin the next one.
+  if (isCovered && isBetweenViews()) lookAgain(SCROLL);
   // Everything has been read before anything is written.
   for (const [watch, view] of views) watch.tell(view);
   if (views.some(([, view]) => view.moving) && !document.hidden) film ??= setTimeout(lookAtFilms, FILM);
@@ -268,6 +269,8 @@ function isRare<What>(list: { get(what: What): Often | undefined; set(what: What
 }
 /** Something has changed that a rule of the page may go by, for any other element. */
 let doubted = false;
+/** It was an attribute, and something new may have come by it: each pane asks one place whether that is so. */
+let asks = false;
 /** So much has changed that all of it is read anew when the next round begins, and until then in every frame. */
 let crowd = false;
 /** The same with attributes alone. Nobody listens to them until everything is read anew. */
@@ -326,10 +329,10 @@ const concerned = new Set<Watch>();
 /** Finds them. In a frame, where one can ask where everything is, and before anything is believed that was known. */
 function sift(): void {
   if (doubted && !whole) {
-    const hasTurned = turnedSince();
+    const hasTurned = turnedSince(asks);
     for (const watch of near(({ node }) => hasTurned(node))) concerned.add(watch);
   }
-  doubted = false;
+  doubted = asks = false;
   if (!stirred.size && !marked.size) return;
   // Each of them is asked, to know the next time what it was.
   const isApart = !Array.from(stirred, ([node, styled]) => !styled || isWithin(node)).includes(false);
@@ -371,6 +374,7 @@ function wonder(nodes: readonly object[], names: readonly string[], patience = D
   const isNew = nodes.filter((node) => isRare(lately, node)).length > 0;
   const isNews = names.filter((name) => isRare(kinds, name, LULL)).length > 0 && isNew;
   doubted ||= isNew;
+  asks ||= isNew && !names.some((name) => ENDS.includes(name));
   // They are about to be looked at anyway.
   if (isNews && whole) return changed();
   const rest = Math.min(price * RARE, 2 * DOUBT);
@@ -588,7 +592,7 @@ function start(): () => void {
     film = undefined;
     cancelAnimationFrame(frame);
     frame = 0;
-    round = begins = whole = crowd = priced = doubted = false;
+    round = begins = whole = crowd = priced = doubted = asks = false;
     listen = undefined;
     kinds.clear();
     before.clear();

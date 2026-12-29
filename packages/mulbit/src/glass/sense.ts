@@ -180,16 +180,19 @@ function hasStayed(node: Element, box: DOMRect, own: Element, hasty: boolean): G
   const [across, down] = [box.left - trail.box.left, box.top - trail.box.top];
   // It rests as well when the page passes by beneath it, and that may bring something between it and what lies behind it.
   if (!across && !down && trail.scrolled === scrollX + scrollY) return trail.ground;
-  if (!hasty) return;
+  return hasty && isSameThere(trail, node, across, down) ? trail.ground : undefined;
+}
+/** Asks one of the places, by turns, whether the same things are there as when it was looked at. */
+function isSameThere(trail: Trail, node: Element, across: number, down: number): boolean {
   trail.turn = (trail.turn + 1) % trail.columns.length;
   const { x, y, passed, depth } = trail.columns[trail.turn]!;
   const point = [x + across, y + down] as const;
   const list = pile(node.getRootNode() as Document | ShadowRoot, ...point);
-  const start = behind(list, own, ...point);
+  const start = behind(list, trail.own, ...point);
   // Where something has cut it off nobody sees what is there.
-  if (start === undefined) return trail.ground;
+  if (start === undefined) return true;
   const now = presentAt(list.slice(start, start + depth), ...point);
-  return now.length === passed.length && now.every((each, i) => each === passed[i]) ? trail.ground : undefined;
+  return now.length === passed.length && now.every((each, i) => each === passed[i]);
 }
 const isWhole = ({ left, top, right, bottom }: DOMRect) => left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight;
 
@@ -592,14 +595,18 @@ export function stirUp(roots: ReadonlySet<Element>): ((node: Element, own: Eleme
 
 /**
  * Tells of a pane whether something that lay behind it when it was looked at last has other colours by now, or another
- * place. That takes far less than to look, and finds what a rule of the page has changed from afar, but nothing new there.
+ * place. That takes far less than to look, and finds what a rule of the page has changed from afar. What is new there is
+ * only found with `asks`, at one place of the pane.
  */
-export function turnedSince(): (node: Element) => boolean {
+export function turnedSince(asks = false): (node: Element) => boolean {
   const known = new Map<Element, boolean>();
   const isOther = (node: Element, { of }: Trail) => {
     let answer = known.get(node);
     if (answer === undefined) {
-      known.set(node, (answer = of.get(node)?.sign !== signOf(styleOf(node))));
+      const [was, style] = [of.get(node), styleOf(node)];
+      // The shade of a card is mostly drawn by its `::after`.
+      const veil = node instanceof SVGElement ? undefined : (veilOf(node, "::after", style) ?? veilOf(node, "::before", style));
+      known.set(node, (answer = was?.sign !== signOf(style) || was?.veil?.sign !== veil?.sign));
       if (answer) forgetSurfacesOf([node]);
     }
     return answer;
@@ -607,7 +614,10 @@ export function turnedSince(): (node: Element) => boolean {
   return (node) => {
     const trail = trails.get(node);
     if (!trail) return false;
-    const turned = [...trail.met].filter((each) => isOther(each, trail)).length > 0 || !isInPlace(trail, boxOf(node));
+    const box = boxOf(node);
+    // All of them are read, also after the first that is another.
+    const isOld = [...trail.met].filter((each) => isOther(each, trail)).length > 0 || !isInPlace(trail, box);
+    const turned = isOld || (asks && !isSameThere(trail, node, box.left - trail.box.left, box.top - trail.box.top));
     if (turned) trail.lasts = false;
     return turned;
   };

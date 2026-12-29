@@ -605,6 +605,29 @@ describe("a change in one element", () => {
     expect(senseGround(pane)!.brightness).toBeGreaterThan(0.9);
   });
 
+  it("is asked for the shade of a card and, if that is wanted, for what is new at one place", () => {
+    const sheet = document.head.appendChild(document.createElement("style"));
+    const page = put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const card = put(page, "width: 100px; height: 100px", box(90, 90, 100, 100), { class: "card" });
+    const veil = put(page, "display: none; background-color: rgb(0, 0, 0)", box(0, 0, 0, 0));
+    const pane = put(page, "", PANE, { class: "mulbit-glass" });
+    const turned = (asks = false) => {
+      startLook();
+      return turnedSince(asks)(pane);
+    };
+    ground(pane);
+    expect([turned(), turned(true)]).toEqual([false, false]);
+    sheet.textContent = '.card::after{content:"";position:absolute;width:100px;height:100px;background-color:rgb(0,0,0)}';
+    expect(turned()).toBe(true);
+    sheet.textContent = "";
+    ground(pane);
+    veil.style.display = "block";
+    boxes.set(veil, box(90, 90, 100, 100));
+    expect([turned(), turned(true)]).toEqual([false, true]);
+    expect(card).toBeInTheDocument();
+    sheet.remove();
+  });
+
   it("looks for what hangs out of a drawing that does not cut it off", () => {
     const drawing = document.body.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "svg"));
     boxes.set(drawing, box(300, 300, 20, 20));

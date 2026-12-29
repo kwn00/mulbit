@@ -36,6 +36,8 @@ const CALM = "data-calm";
  * pictures passes by, the colours that go by it change once and not with each of them.
  */
 const STEADY = 1500;
+/** For so long after the page has changed its theme nothing of that counts, as the page may fade from one into the other. */
+const TURNING = 1000;
 /** What `least` has to be above for that under light glass, and `most` below under dark glass: to begin with, and to stay so. */
 export const BRIGHT = [0.68, 0.63] as const;
 export const DEEP = [0.12, 0.15] as const;
@@ -76,6 +78,8 @@ interface Pane {
   calm: boolean;
   /** When something behind it was against its theme last, and what waits for the end of the time after that. */
   stirred: number;
+  /** When the page has changed its theme last. */
+  renewed: number;
   lull: ReturnType<typeof setTimeout> | undefined;
   coloured: Coloured;
   around: Scheme | undefined;
@@ -168,7 +172,9 @@ function plan(pane: Pane, view: GroundView, around: Scheme): Plan {
   const now = pane.calm ? 1 : 0;
   const isCalm = view.sure > 0.99 && (theme === "light" ? view.least > BRIGHT[now] : view.most < DEEP[now]);
   const time = performance.now();
-  if (!isCalm) pane.stirred = Infinity;
+  // A page that fades from one theme into the other is on its way.
+  if ((pane.around ?? around) !== around) pane.renewed = time;
+  if (!isCalm) pane.stirred = time - pane.renewed < TURNING ? pane.stirred : Infinity;
   // Nobody has seen what was behind it before.
   else if (view.fresh) pane.stirred = -Infinity;
   // From when it came to rest, and not from when it was seen stirred last: that may have been long ago.
@@ -402,6 +408,7 @@ export function attachAdaptation(node: HTMLElement, { flip, host: given, size, s
     text: 0,
     calm: false,
     stirred: -Infinity,
+    renewed: -Infinity,
     lull: undefined,
     coloured: undefined,
     around: undefined,

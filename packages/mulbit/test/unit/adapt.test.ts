@@ -482,6 +482,25 @@ describe("a calm ground", () => {
     watcher.disconnect();
   });
 
+  it("lasts while the page fades from one theme into the other", async () => {
+    sense.ground = { ...LIGHT, least: 0.9, most: 1 };
+    const node = pane();
+    await later(3000);
+    expect(node).toHaveAttribute("data-calm");
+    document.documentElement.style.setProperty("--mulbit-material-tone-regular", "dark");
+    document.documentElement.setAttribute("data-mulbit-theme", "dark");
+    for (const at of [0.8, 0.5, 0.2, 0.02]) {
+      sense.ground = { ...(at < 0.4 ? DARK : LIGHT), least: at, most: at };
+      refreshLenses();
+      await later(80);
+    }
+    // At once with the new theme, and not a second and a half after it.
+    await later(500);
+    expect(node).toHaveAttribute("data-calm");
+    document.documentElement.removeAttribute("data-mulbit-theme");
+    document.documentElement.removeAttribute("style");
+  });
+
   it("is no matter of the theme of the page for a pane with one of its own, and never comes to a large light one over black", async () => {
     sense.ground = { ...DARK, least: 0, most: 0 };
     const chosen = pane({ "data-mulbit-theme": "dark" } as object);

@@ -11,7 +11,7 @@ import { HStack } from "../../../src/components/stack/index.ts";
 import { CalendarIcon, SearchIcon, UserIcon } from "../../../src/icons.tsx";
 
 /**
- * Grounds that are hard to see, in a light page: `&show=rows|levels|folded|short|screen|modal|sticky|fixed|theme|stirred|shades|panel|box|cut`. `data-behind` says what the panes
+ * Grounds that are hard to see, in a light page: `&show=rows|levels|folded|short|screen|modal|sticky|fixed|theme|stirred|shades|panel|rule|film|box|cut`. `data-behind` says what the panes
  * in it are to be, and `run.mjs` looks whether they are. On `stirred` it brings the dark thing behind each pane first, one
  * after the other, by the change its row is named after, while a dot goes on moving elsewhere, or as many as `&dots=150`.
  */
@@ -272,6 +272,56 @@ function Panel() {
   );
 }
 
+/** What is dark is brought by a rule of the page that goes by an attribute of something else. */
+function Rule() {
+  const [chosen, setChosen] = useState(0);
+  return (
+    <main role="tablist" aria-label="보기" style={{ minHeight: "100vh", background: "#fff" }}>
+      <style>{"[data-dark]{display:none}[role=tab][data-night][aria-selected=true] ~ [data-dark]{display:block}"}</style>
+      {["낮", "밤", "아침", "새벽"].map((name, i) => (
+        <button key={name} role="tab" aria-selected={i === chosen} data-night={i % 2 ? "" : undefined} onClick={() => setChosen(i)}>
+          {name}
+        </button>
+      ))}
+      <div data-dark style={{ position: "fixed", inset: "60px 0 0", background: NIGHT }} />
+      <GlassSurface shape="pill" style={{ ...pill, position: "fixed", left: 40, top: 120 }}>
+        물가
+      </GlassSurface>
+    </main>
+  );
+}
+
+/** Glass over a canvas that goes on being painted, in a page that goes over into another view. */
+function Film() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const page = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const brush = canvas.current!.getContext("2d")!;
+    let id = requestAnimationFrame(function step(now) {
+      brush.fillStyle = now % 200 < 100 ? "#fff" : "#fefefe";
+      brush.fillRect(0, 0, 60, 60);
+      id = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const go = async () => {
+    await document.startViewTransition(() => {}).finished;
+    setTimeout(() => (page.current!.style.background = NIGHT), 300);
+  };
+  return (
+    <main ref={page} style={{ position: "relative", minHeight: "100vh", background: "#fff" }}>
+      <style>{"::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:1.3s}"}</style>
+      <canvas ref={canvas} width={60} height={60} style={{ position: "absolute", left: 0, top: 60 }} />
+      <button onClick={() => void go()}>다음</button>
+      {[20, 200].map((left) => (
+        <GlassSurface key={left} shape="pill" style={{ ...pill, position: "absolute", left, top: 70 }}>
+          물결
+        </GlassSurface>
+      ))}
+    </main>
+  );
+}
+
 /** A dark page under a bar, and `&new` for what else is there once it has become light. */
 function Theme() {
   const [isLight, setIsLight] = useState(false);
@@ -404,7 +454,7 @@ const Box = ({ around, row }: { around?: CSSProperties; row?: CSSProperties }) =
 /** The same in boxes that cut them off and do not scroll themselves, past which no observer looks ahead. */
 const Cut = () => <Box around={{ overflow: "clip" }} row={{ contain: "paint" }} />;
 
-const SHOWS = { rows: Rows, levels: Levels, folded: Folded, short: Short, screen: Screen, modal: Modal, sticky: Sticky, fixed: Fixed, theme: Theme, stirred: Stirred, shades: Shades, panel: Panel, box: Box, cut: Cut };
+const SHOWS = { rows: Rows, levels: Levels, folded: Folded, short: Short, screen: Screen, modal: Modal, sticky: Sticky, fixed: Fixed, theme: Theme, stirred: Stirred, shades: Shades, panel: Panel, rule: Rule, film: Film, box: Box, cut: Cut };
 export default function Scene() {
   const Show = SHOWS[(new URLSearchParams(location.search).get("show") ?? "rows") as keyof typeof SHOWS];
   return <Show />;
