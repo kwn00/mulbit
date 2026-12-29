@@ -115,6 +115,14 @@
 }
 
 /*
+ * What the page hides is gone, whatever box it is. Any `display` of ours would weigh more than that of the browser.
+ * What a search in the page may find (`until-found`) has a box, and the browser hides what is in it.
+ */
+[class*="mulbit-"][hidden]:not([hidden="until-found"]) {
+  display: none !important;
+}
+
+/*
  * What a pane works out for itself, some of it anew in every frame while it grows, comes or is pressed. It sets
  * all of them, so a pane in it never took them over anyway. Said here, the browser knows that nothing in the pane
  * has to be looked at again.

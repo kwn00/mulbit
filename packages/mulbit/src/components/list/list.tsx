@@ -101,11 +101,11 @@ export interface ListItemProps
 }
 
 /**
- * A row. `className` and `style` go to the row, and everything else, `ref` too, to the button or link in
+ * A row. `className`, `style` and `hidden` go to the row, and everything else, `ref` too, to the button or link in
  * it if it has one.
  */
 export const ListItem = forwardRef<HTMLElement, ListItemProps>(function ListItem(
-  { title, description, prefix, suffix, onClick, href, target, rel, disabled = false, selected, render, className, style, ...props },
+  { title, description, prefix, suffix, onClick, href, target, rel, disabled = false, selected, render, className, style, hidden, ...props },
   ref,
 ) {
   const classes = useContext(Classes);
@@ -146,6 +146,7 @@ export const ListItem = forwardRef<HTMLElement, ListItemProps>(function ListItem
       className={cx(classes.item, className)}
       data-disabled={disabled ? "" : undefined}
       style={style}
+      hidden={hidden}
     >
       {prefix && <div className={classes.prefix}>{prefix}</div>}
       <div className={classes.body}>
