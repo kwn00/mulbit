@@ -83,6 +83,27 @@ export default function Scene() {
           </Card>
         </HStack>
       ))}
+      {/* Laid out by the page: a picture in line with the text, in a grid, and in a row where it has only a height. */}
+      <HStack gap="x5" align="start" wrap>
+        <Card style={column}>
+          <CardHeader title="글과 나란한 사진" />
+          <CardMedia ratio={2} style={{ marginInline: 0, borderRadius: 12 }}>
+            <img src="/reef.webp" alt="산호" />
+          </CardMedia>
+        </Card>
+        <Card style={{ ...column, display: "grid", gridTemplateColumns: "96px 1fr" }}>
+          <CardMedia ratio={1} style={{ margin: 0, borderRadius: 12 }}>
+            <img src="/leaf.webp" alt="잎" />
+          </CardMedia>
+          <CardHeader title="격자에 놓은 사진" description="사진 옆에 글이 있어요" />
+        </Card>
+        <Card style={{ ...column, flexDirection: "row", alignItems: "flex-start", gap: 32 }}>
+          <CardMedia ratio={1} style={{ height: 96 }}>
+            <img src="/dawn.webp" alt="동틀 무렵" />
+          </CardMedia>
+          <CardHeader style={{ flex: 1 }} title="줄에 놓은 사진" description="높이만 정했어요" />
+        </Card>
+      </HStack>
     </VStack>
   );
 }
