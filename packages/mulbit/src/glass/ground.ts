@@ -1,5 +1,5 @@
 import { onRefresh } from "./attach.ts";
-import { readAtOnce, whenLoaded } from "./paint.ts";
+import { blendCells, readAtOnce, whenLoaded } from "./paint.ts";
 import { forgetShown, forgetSurfaces, forgetSurfacesOf, forgetTrail, type Ground, senseGround, startLook, stirUp, turnedSince } from "./sense.ts";
 import { seeAhead } from "./sight.ts";
 import { PLAIN_QUERIES } from "./support.ts";
@@ -63,6 +63,8 @@ interface Watch {
   node: Element;
   own: Element;
   tell(ground: GroundView): void;
+  /** It is words, and not glass. */
+  words: boolean;
   /** Less than `NEAR` px from the screen, so it may be on it in the next frame. */
   near: boolean;
   /** The way it was judged last, for the space between dark and light. */
@@ -195,6 +197,7 @@ function look(): void {
   for (const watch of [...waiting].sort((one, other) => Number(one.known) - Number(other.known))) {
     // Before the first look nothing has been painted yet, so it is worth to wait for.
     readAtOnce(!watch.known);
+    blendCells(watch.words);
     // One of the others has its turn in every frame, whatever else there is to do, or it might never come.
     if (watch.known && !isFirst && performance.now() - ready > SLICE) break;
     isFirst &&= !watch.known;
@@ -229,8 +232,8 @@ function look(): void {
   // Nothing says when it is over: the last event comes while the page still cannot be reached. Asked for once this round
   // has ended, as it may begin the next one.
   if (isCovered && isBetweenViews()) lookAgain(SCROLL);
-  // Everything has been read before anything is written.
-  for (const [watch, view] of views) watch.tell(view);
+  // Everything has been read before anything is written. One of them may end another.
+  for (const [watch, view] of views) if (watches.get(watch.node)?.has(watch)) watch.tell(view);
   if (views.some(([, view]) => view.moving) && !document.hidden) film ??= setTimeout(lookAtFilms, FILM);
 }
 
@@ -425,6 +428,8 @@ const placeOf = (node: Element) => {
 };
 /** The page has given a pane another place, such as one that is dragged. */
 const hasMoved = ({ target, attributeName }: MutationRecord): boolean => {
+  // Of other words in a line no observer of sizes tells.
+  if (attributeName === null) return [...(watches.get(elementOf(target)!) ?? [])].some(({ words }) => words);
   if (attributeName !== "class" && attributeName !== "style") return false;
   const was = hosts.get(target as Element);
   if (was === undefined) return false;
@@ -620,9 +625,10 @@ function start(): () => void {
  * Tells what lies behind an element, at once in the next frame and again whenever it may have changed: while the
  * page scrolls, when its size, its place, the document or the theme changes, when pictures have been loaded. Only while
  * it is on the screen. `own` is what does not count, with all that is in it. `seen` says that it has been on the screen
- * already, so that the first look need not hurry. Returns a function that ends it.
+ * already, so that the first look need not hurry. `words` says that it is no glass, and what lies there in a picture is read
+ * closer. Returns a function that ends it.
  */
-export function watchGround(node: Element, tell: (ground: GroundView) => void, own: Element = node, seen = false): () => void {
+export function watchGround(node: Element, tell: (ground: GroundView) => void, own: Element = node, seen = false, words = false): () => void {
   if (typeof IntersectionObserver === "undefined" || typeof ResizeObserver === "undefined" || typeof document.elementsFromPoint !== "function") return () => {};
   stop ??= start();
   for (const each of [node, own]) hosts.set(each, placeOf(each));
@@ -638,7 +644,7 @@ export function watchGround(node: Element, tell: (ground: GroundView) => void, o
     if (waiting.size) nextFrame();
   }, NEAR);
   // It is taken to be on the screen until the observer says otherwise: the first look is before the first paint.
-  const watch: Watch = { node, own, tell, near: true, dark: undefined, known: seen, away: !seen, pending: false, moving: false };
+  const watch: Watch = { node, own, tell, words, near: true, dark: undefined, known: seen, away: !seen, pending: false, moving: false };
   const set = watches.get(node) ?? new Set();
   set.add(watch);
   if (set.size === 1) {

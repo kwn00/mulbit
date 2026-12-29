@@ -146,8 +146,25 @@ async function checkTitle(tools) {
       }
     }
   }
-  // Something dark that is no wider than the title leaves the rest of a white page white.
   const page = await open(scene, { show: "bar", under: "cards", theme: "light" }, { width: 390, height: 500 });
+  // Something dark that is no wider than the title does not make the edge dark, not even for the frame in which it comes there.
+  const flashes = await page.evaluate(async () => {
+    const edge = document.querySelector(".mulbit-scroll-edge__root");
+    let count = 0;
+    scrollTo(0, 100);
+    await new Promise((done) => setTimeout(done, 700));
+    const observer = new MutationObserver(() => (count += Number(edge.hasAttribute("data-over-dark"))));
+    observer.observe(edge, { attributeFilter: ["data-over-dark"] });
+    for (let i = 0; i < 40; i++) {
+      scrollBy(0, 8);
+      await new Promise(requestAnimationFrame);
+    }
+    await new Promise((done) => setTimeout(done, 300));
+    observer.disconnect();
+    return count;
+  });
+  if (flashes) report(`${scene}: the edge is dark for a moment when a dark card comes under the title`);
+  // And it leaves the rest of a white page white.
   await page.evaluate(() => scrollTo(0, 330));
   await page.waitForTimeout(900);
   const [, ...spots] = await tools.brightnessOf(page, { x: 70, y: 4, width: 30, height: 30 }, "red");
@@ -159,6 +176,15 @@ async function checkTitle(tools) {
   await page.waitForTimeout(600);
   if (!(await page.locator(".mulbit-scroll-edge__root[data-over-bright]").count())) report(`${scene}: the bar does not know what is behind a title that has come later`);
   await page.close();
+  // Nothing else changes with the title, and no pointer is near.
+  const corner = await open(scene, { show: "bar", under: "corner", align: "start", theme: "light" }, { width: 390, height: 500 });
+  const edge = (state) => corner.waitForSelector(`.mulbit-scroll-edge__root[data-over-${state}]`, { state: "attached", timeout: 3000 }).then(() => true, () => false);
+  if (!(await edge("dark"))) report(`${scene}: a short title over something dark is not white`);
+  // All that is looked at when a page opens has been by then.
+  await corner.waitForTimeout(1200);
+  await corner.getByRole("button", { name: "뒤로" }).evaluate((node) => node.click());
+  if (!(await edge("bright"))) report(`${scene}: a title that becomes longer stays white where the page is white`);
+  await corner.close();
 }
 
 /** A dock follows the screen that has taken the place of the one before, also when that comes later, without the dock being drawn again. */

@@ -54,14 +54,17 @@ export const ScrollEdge = forwardRef<HTMLDivElement, ScrollEdgeProps>(function S
     if (!node || !bar || variant === "hard") return;
     const words = bar.querySelector(`[${EDGE_TEXT}]`) ?? bar;
     const stop = withLife(({ watchGround }, seen) => {
-      /** Whether it is dark behind the words, and behind all of the bar. Not known before it has been asked for. */
-      const dark: Record<"words" | "bar", boolean | undefined> = { words: undefined, bar: undefined };
+      /** Whether it is dark behind the words, and behind all of the bar. `null` where nobody can tell, and undefined until there is an answer. */
+      const dark: Record<"words" | "bar", boolean | null | undefined> = { words: undefined, bar: undefined };
       let around: (() => void) | undefined;
       const say = () => {
         // At rest there is no shade, and it goes by the words alone, as a wide bar may lie over a picture that is dark only in
         // the middle. Later on the shade is only for what is dark from side to side. The fog carries dark words over anything.
-        const isShaded = dark.words && (dark.bar !== false || !Number(node.style.getPropertyValue("--mulbit-scrolled")));
-        const ground = dark.words === undefined ? "" : isShaded ? "dark" : "bright";
+        const isAtRest = !Number(node.style.getPropertyValue("--mulbit-scrolled"));
+        // The answer for the bar comes in the next frame. Until then a page that has scrolled keeps the edge it has.
+        if (dark.words && around && dark.bar === undefined && !isAtRest) return;
+        const isShaded = dark.words && (dark.bar !== false || isAtRest);
+        const ground = dark.words === null ? "" : isShaded ? "dark" : "bright";
         // Where nothing may shine through, it is a band of the page. The text on it stays as it is on the page.
         const plain = wantsPlain(node);
         for (const each of ["dark", "bright"]) {
@@ -74,7 +77,7 @@ export const ScrollEdge = forwardRef<HTMLDivElement, ScrollEdgeProps>(function S
           part === "bar" ? bar : words,
           ({ brightness, known, pending }) => {
             if (pending) return;
-            dark[part] = known ? brightness < EVEN + (dark[part] ? SLACK : -SLACK) : undefined;
+            dark[part] = known ? brightness < EVEN + (dark[part] ? SLACK : -SLACK) : null;
             if (part === "words" && words !== bar) {
               if (dark.words) around ??= watch("bar");
               else if (around) {
@@ -86,6 +89,7 @@ export const ScrollEdge = forwardRef<HTMLDivElement, ScrollEdgeProps>(function S
           },
           bar,
           seen,
+          part === "words" && words !== bar,
         );
       const stop = watch("words");
       return () => {

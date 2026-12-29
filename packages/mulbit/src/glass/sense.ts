@@ -40,12 +40,17 @@ interface Layer {
   fixed: boolean;
 }
 
+/** Something with an opacity: what is in it covers what lies beneath that, and then all of it fades as one. */
+type Group = readonly [opacity: number];
+
 /** What one element paints, apart from its children. */
 interface Surface {
   /** How it was written when it was read. */
   sign: string;
   /** Its opacity together with that of what it is in. */
   fade: number;
+  /** All of these that it is in, or that it is itself, from the outside to the inside. */
+  groups: readonly Group[];
   /** What the page says about its brightness. */
   said: number | undefined;
   /** What a filter on it, or on what it is in, makes of a brightness. */
@@ -186,7 +191,10 @@ function placeOf(node: Element, from: DOMRect): number[] {
   const { left, top, width, height } = boxOf(node);
   return [left - from.left, top - from.top, width, height, ...(node === document.documentElement ? [] : [node.scrollLeft, node.scrollTop])];
 }
-const isInPlace = ({ places }: Trail, box: DOMRect) => places.every(([each, ...was]) => placeOf(each, box).every((value, i) => Math.abs(value - was[i]!) < 0.6));
+const isSame = (one: number, other: number) => Math.abs(one - other) < 0.6;
+/** All of them are where they were, and the element is as large: a line that has become longer lies over more than it did. */
+const isInPlace = ({ box: was, places }: Trail, box: DOMRect) =>
+  isSame(box.width, was.width) && isSame(box.height, was.height) && places.every(([each, ...place]) => placeOf(each, box).every((value, i) => isSame(value, place[i]!)));
 /**
  * Whether all that lay behind the element has come along with it: a button in a page that scrolls. Something that stays
  * where it is on the screen, such as a header that sticks to its edge, tells nobody when they come to lie over it. So
@@ -252,11 +260,12 @@ function filterOf({ filter }: CSSStyleDeclaration, around: Surface["filter"]): S
 }
 
 const signOf = ({ backgroundColor, backgroundImage, opacity, filter, visibility }: CSSStyleDeclaration) => [backgroundColor, backgroundImage, opacity, filter, visibility].join();
-const paint = (style: CSSStyleDeclaration, fade: number, filter?: Surface["filter"], sign = signOf(style)): Surface => ({
+const paint = (style: CSSStyleDeclaration, opacity: number, on?: Surface | null, sign = signOf(style)): Surface => ({
   sign,
-  fade,
+  fade: (on?.fade ?? 1) * opacity,
+  groups: opacity < 1 ? [...(on?.groups ?? []), [opacity]] : (on?.groups ?? []),
   said: undefined,
-  filter: filterOf(style, filter),
+  filter: filterOf(style, on?.filter),
   colour: seen(shadeOf(style.backgroundColor)),
   layers: layersOf(style),
   mask: /^(?:repeating-)?[a-z]+-gradient\(/.test(style.maskImage) ? split(style.maskImage)[0] : undefined,
@@ -292,7 +301,7 @@ function veilOf(node: Element, name: "::before" | "::after", box: CSSStyleDeclar
   const last = name === "::after";
   const same = was?.find((veil) => veil.last === last && veil.sign === sign);
   if (same) return same;
-  const surface = paint(style, (parseFloat(style.opacity) || 0) * (on?.fade ?? 1), on?.filter, sign);
+  const surface = paint(style, parseFloat(style.opacity) || 0, on, sign);
   if ((!surface.colour && !surface.layers) || style.visibility === "hidden" || display === "none") return;
   const place = movedBy(transform, translate, style.transformOrigin, [parseFloat(left) || 0, parseFloat(top) || 0, width, height]);
   const isWhole = position === "absolute" && !!box.position && box.position !== "static" && [0, 0, node.clientWidth, node.clientHeight].every((edge, i) => Math.abs(edge - place[i]!) < 1);
@@ -351,8 +360,7 @@ function surfaceOf(node: Element): Surface | null {
   let surface: Surface | null = null;
   if (around !== null && !node.classList.contains("mulbit-glass")) {
     const style = styleOf(node);
-    const opacity = style.opacity === "" ? 1 : +style.opacity;
-    surface = paint(style, (around?.fade ?? 1) * opacity, around?.filter);
+    surface = paint(style, style.opacity === "" ? 1 : +style.opacity, around);
     const said = node.getAttribute(GROUND_ATTRIBUTE);
     surface.said = said === "light" ? 1 : said === "dark" ? 0 : around?.said;
     if (node instanceof SVGElement) {
@@ -524,6 +532,9 @@ function filmOf(node: HTMLVideoElement | HTMLCanvasElement): Copy {
 class Column {
   /** How much light still gets through to what lies further down. */
   left = 1;
+  /** How much of that goes past what is being painted, as all that is in it fades as one. */
+  private past = 0;
+  private readonly open: Array<readonly [group: Group, past: number]> = [];
   light = 0;
   vivid = 0;
   /** How much of what is seen here cannot be told. */
@@ -563,24 +574,41 @@ class Column {
     this.y = y;
   }
 
-  add(shade: Shade | undefined, fade: number): void {
+  /** What comes next is in these alone. The others have been painted by now. */
+  enter(groups: readonly Group[] = []): void {
+    let i = this.open.findIndex(([group], i) => group !== groups[i]);
+    if (i < 0) i = this.open.length;
+    else this.past = this.open.splice(i)[0]![1];
+    for (const group of groups.slice(i)) {
+      this.open.push([group, this.past]);
+      this.past += (this.left - this.past) * (1 - group[0]);
+    }
+  }
+
+  add(shade: Shade | undefined, fade = 1): void {
     if (!shade) return;
-    const share = this.left * shade[1] * fade;
+    const share = (this.left - this.past) * shade[1] * fade;
     this.light += share * (this.said ?? (this.filter ? this.filter(shade[0]) : shade[0]));
     this.vivid += share * (shade[2] ?? 0);
     this.left -= share;
   }
 
-  hide(fade: number): void {
-    const share = this.left * fade;
+  hide(fade = 1): void {
+    const share = (this.left - this.past) * fade;
     if (this.said === undefined) this.blank += share;
     else this.light += share * this.said;
     this.vivid += share * STRANGE;
     this.left -= share;
   }
 
+  /** Of all that is left nobody can tell anything. */
+  end(): void {
+    this.enter();
+    this.hide();
+  }
+
   /** A picture, one that cannot be read, or one that will come. For its colour alone it is not read, as that can take long. */
-  picture({ said, fade }: Surface, read: () => Copy, place: (picture: Picture) => Shade | undefined): void {
+  picture({ said }: Surface, read: () => Copy, place: (picture: Picture) => Shade | undefined, fade = 1): void {
     if (this.said !== undefined) {
       if (said === undefined) this.hide(fade);
       else this.strange = true;
@@ -595,9 +623,10 @@ class Column {
 
 function layDown(column: Column, surface: Surface, box: () => DOMRect): void {
   // It is out of what the page has told of, and that has no background.
-  if (column.strange && surface.said === undefined) return column.hide(1);
-  const { colour, layers, mask, filter } = surface;
-  let { fade } = surface;
+  if (column.strange && surface.said === undefined) return column.end();
+  const { colour, layers, mask, filter, groups } = surface;
+  let fade = 1;
+  column.enter(groups);
   column.filter = filter;
   if (mask) {
     const area = box();
@@ -610,9 +639,8 @@ function layDown(column: Column, surface: Surface, box: () => DOMRect): void {
       column.fixed ||= layer.fixed;
       const [x, y] = [column.x - area.left, column.y - area.top];
       if (layer.url !== undefined) {
-        column.picture({ ...surface, fade }, () => copyOfUrl(layer.url!.replace(/\\(.)/g, "$1")), (picture) =>
-          onPicture(picture, layer.size, layer.position, !layer.repeat.startsWith("no-repeat"), x, y, area.width, area.height),
-        );
+        const place = (picture: Picture) => onPicture(picture, layer.size, layer.position, !layer.repeat.startsWith("no-repeat"), x, y, area.width, area.height);
+        column.picture(surface, () => copyOfUrl(layer.url!.replace(/\\(.)/g, "$1")), place, fade);
       } else if (layer.css.includes("gradient(")) {
         const [wide = "auto", high = wide] = split(layer.size, " ");
         const size = /\d/.test(layer.size) ? [measure(wide, area.width) || area.width, measure(high, area.height) || area.height] : [area.width, area.height];
@@ -735,6 +763,7 @@ const pageNode = () =>
 /** The element itself: what is drawn in it, then its background. */
 function paintNode(column: Column, node: Element, surface: Surface): void {
   if ((node === document.body || node === document.documentElement) && node === pageNode()) return;
+  column.enter(surface.groups);
   if (surface.media === "blank") column.picture(surface, () => null, () => undefined);
   else if (surface.media) {
     const box = boxOf(node);
@@ -885,7 +914,8 @@ function paintUnseen(column: Column, thing: Thing): void {
   column.said ??= surface.said;
   if (thing.hasAttribute("inert") && column.said === undefined) {
     // No hit test tells what is in it. An empty layer hides nothing.
-    if (thing.firstChild || surface.colour || surface.layers || surface.media) column.hide(surface.fade);
+    column.enter(surface.groups);
+    if (thing.firstChild || surface.colour || surface.layers || surface.media) column.hide();
     return;
   }
   paintNode(column, thing, surface);
@@ -946,7 +976,7 @@ function bottom(column: Column): void {
   const node = pageNode();
   const surface = node && surfaceOf(node)!;
   if (surface) layDown(column, surface, () => boxOf(document.documentElement));
-  if (column.strange) column.hide(1);
+  if (column.strange) column.end();
   if (canvas === undefined) {
     const { colorScheme } = getComputedStyle(document.documentElement);
     // Of a page that knows both, the reader's system chooses one.
@@ -954,7 +984,8 @@ function bottom(column: Column): void {
     canvas = dark ? 0.07 : 1;
   }
   column.filter = undefined;
-  column.add([canvas, 1], 1);
+  column.enter();
+  column.add([canvas, 1]);
 }
 
 interface Raised {
@@ -1140,7 +1171,7 @@ function look([x, y]: Point, own: Element, tops: readonly Raised[], over: Map<Th
   for (const { node, backdrop, modal } of tops) {
     put(waiting, list.findLastIndex((each) => node.contains(each)), () => {
       if (backdrop) layDown(column, backdrop, () => new DOMRect(0, 0, innerWidth, innerHeight));
-      if (modal) column.hide(1);
+      if (modal) column.end();
     });
   }
   waiting.get(-1)?.forEach((each) => each());
@@ -1159,7 +1190,7 @@ function look([x, y]: Point, own: Element, tops: readonly Raised[], over: Map<Th
       // The background of what the next ones are in lies behind them. Beside its box it has only been hit for a shade that hangs out of it.
       if ((surface.colour || surface.layers || surface.media) && (!surface.veils || within(boxOf(node), x, y))) {
         let last = i;
-        for (let j = i + 1; j < list.length; j++) if (node.contains(list[j]!) && !liesOver(node, list[j]!)) last = j;
+        for (let j = i + 1; j < list.length; j++) if (node.contains(nodeOf(things[j]!)) && !liesOver(node, things[j]!)) last = j;
         if (last === i) paintNode(column, node, surface);
         else put(waiting, last, () => paintNode(column, node, surface));
       }

@@ -87,13 +87,17 @@ function Rows() {
   );
 }
 
-/** Something under a bar at rest that is dark only in the middle (`tree`), or bright only there (`house`), or cards on a white page. */
+/**
+ * Something under a bar at rest that is dark only in the middle (`tree`), bright only there (`house`), or dark only where a
+ * short title is (`corner`), or cards on a white page.
+ */
 function Bar() {
   const kind = query.get("under") ?? "house";
   const [side, middle] = kind === "tree" ? ["#f4f1ea", "#14181f"] : ["#14181f", "#f4f1ea"];
   const align = query.get("align") === "start" ? "start" : "center";
-  const [from, to] = align === "start" ? [15, 60] : [33, 67];
-  const [title, setTitle] = useState<string | undefined>("밤바다 여관");
+  const [from, to] = kind === "corner" ? [30, 101] : align === "start" ? [15, 60] : [33, 67];
+  const [first, next] = kind === "corner" ? ["방", "바다가 보이는 넓은 창가 방"] : ["밤바다 여관"];
+  const [title, setTitle] = useState<string | undefined>(first);
   return (
     <div style={{ background: "#fff" }}>
       <TopNavigation.Root
@@ -101,7 +105,7 @@ function Bar() {
         title={title}
         subtitle={query.has("subtitle") ? "방 두 개 남음" : undefined}
         style={{ marginBottom: -60 }}
-        leading={<TopNavigation.BackButton onClick={() => setTitle((now) => (now ? undefined : "밤바다 여관"))} />}
+        leading={<TopNavigation.BackButton onClick={() => setTitle((now) => (now === first ? next : first))} />}
       />
       {kind === "cards" ? (
         <div style={{ paddingTop: 90, display: "grid", gap: 40, justifyItems: "center" }}>

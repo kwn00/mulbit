@@ -265,6 +265,31 @@ it("goes by what is behind the title, and by the whole bar only for the shade of
   page.scrollTop = 0;
 });
 
+it("keeps the edge of a page that has scrolled until it knows what is behind the whole bar", async () => {
+  const at = (brightness: number, known = true) => ({ brightness, known, pending: false });
+  const { container } = render(<TopNavigation.Root title="밤바다 여관" />);
+  const edge = container.querySelector(".mulbit-scroll-edge__root") as HTMLElement;
+  const bar = screen.getByRole("banner");
+  const heading = screen.getByRole("heading").parentElement!;
+  await vi.waitFor(() => expect(asked.has(heading)).toBe(true));
+  const page = document.documentElement;
+  page.scrollTop = 100;
+  fireEvent.scroll(document);
+  const is = (ground: string) => ["dark", "bright"].map((each) => expect(edge.hasAttribute(`data-over-${each}`), each).toBe(each === ground));
+  for (const [behind, ground] of [[at(0.9), "bright"], [at(0.1), "dark"], [at(0.5, false), "dark"]] as const) {
+    act(() => asked.get(heading)!(at(0.9)));
+    is("bright");
+    // A dark card comes under the title. Told twice before there is an answer for the bar, on a busy machine.
+    for (let i = 0; i < 2; i++) {
+      act(() => asked.get(heading)!(at(0.1)));
+      is("bright");
+    }
+    act(() => asked.get(bar)!(behind));
+    is(ground);
+  }
+  page.scrollTop = 0;
+});
+
 it("is a band of the page for who wants less transparency, and leaves the text on it as it is", async () => {
   render(
     <header data-mulbit-transparency="reduced">

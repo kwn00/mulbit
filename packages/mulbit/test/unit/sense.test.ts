@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cellAt, copyOf, copyOfCanvas, gradientAt, isLeftBy, measure, shadeOf, split } from "../../src/glass/paint.ts";
+import { blendCells, cellAt, copyOf, copyOfCanvas, gradientAt, isLeftBy, measure, shadeOf, split } from "../../src/glass/paint.ts";
 import { forgetShown, forgetSurfaces, senseGround, startLook, stirUp, turnedSince } from "../../src/glass/sense.ts";
 
 const box = (left: number, top: number, width: number, height: number) =>
@@ -107,8 +107,11 @@ describe("what CSS paints", () => {
     expect(cellAt(copy, 0, 0)).toEqual([1, 1, 0]);
     expect(cellAt(copy, 1.5 / 24, 0)).toEqual([0, 1, 0]);
     expect(cellAt(copy, 2.5 / 24, 0)[2]).toBe(1);
-    // Half way between white and black. One cell of a wide picture may be larger than what lies over it.
+    // Half way between white and black it is the one or the other, but for words, over which one cell of a wide picture may reach.
+    expect([0.99, 1.01].map((x) => cellAt(copy, x / 24, 0)[0])).toEqual([1, 0]);
+    blendCells(true);
     expect(cellAt(copy, 1 / 24, 0)[0]).toBeCloseTo(0.5);
+    blendCells(false);
   });
 });
 
@@ -164,6 +167,41 @@ describe("senseGround", () => {
     put(faded, "background-color: rgba(0, 0, 0, 0.5)", box(0, 0, 500, 500));
     const pane = put(document.body, "", PANE);
     expect(ground(pane)!.brightness).toBeCloseTo(0.75);
+  });
+
+  it("takes what has an opacity for one thing, however much lies in it", () => {
+    const dark = "pointer-events: none; position: absolute; background-color: rgb(0, 0, 0)";
+    const at = box(0, 0, 500, 500);
+    for (const passed of ["", "pointer-events: none; "]) {
+      const hero = put(document.body, "background-color: rgb(255, 255, 255)", at);
+      const layer = put(hero, `${passed}position: absolute; opacity: 0.4`, at);
+      const pane = put(document.body, "", PANE);
+      for (let i = 0; i < 4; i++) {
+        put(layer, dark, at);
+        expect(ground(pane)!.brightness, `${i + 1} in it`).toBeCloseTo(0.6);
+      }
+      // One in it that fades as well, over what does not.
+      layer.replaceChildren();
+      put(layer, "position: absolute; background-color: rgb(255, 255, 255)", at);
+      const inner = put(layer, "position: absolute; opacity: 0.5", at);
+      for (let i = 0; i < 2; i++) put(inner, dark, at);
+      expect(ground(pane)!.brightness).toBeCloseTo(0.8);
+      // What lies beneath it is still looked for, however much of it is covered.
+      layer.replaceChildren();
+      put(layer, dark, at);
+      put(hero, dark, at);
+      hero.prepend(hero.lastElementChild!);
+      expect(ground(pane)!.brightness).toBeCloseTo(0);
+      // A background goes with it, and so does what cannot be read.
+      layer.replaceChildren();
+      hero.firstElementChild!.remove();
+      layer.style.backgroundColor = "rgb(0, 0, 0)";
+      layer.style.backgroundImage = "linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))";
+      expect(ground(pane)!.brightness).toBeCloseTo(0.6);
+      put(layer, "position: absolute", at, {}, "iframe");
+      expect(ground(pane)!.sure).toBeCloseTo(0.6);
+      document.body.replaceChildren();
+    }
   });
 
   it("falls down to the page", () => {
@@ -560,6 +598,20 @@ describe("senseGround", () => {
     });
   });
 
+  it("does not see a shade that has been put beneath the background of what its element is in", () => {
+    const section = put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const card = put(section, "position: relative; width: 500px; height: 500px", box(0, 0, 500, 500), { class: "card" });
+    const pane = put(card, "position: absolute; z-index: 1", PANE);
+    dressed(`.card::before{${NIGHT};z-index:-1;width:500px;height:500px}`, () => {
+      // The browser finds the card again behind the section, for its shade.
+      document.elementsFromPoint = () => [pane, card, section, card, document.body, document.documentElement];
+      expect(ground(pane)!.brightness).toBeCloseTo(1);
+      section.style.isolation = "isolate";
+      document.elementsFromPoint = () => [pane, card, card, section, document.body, document.documentElement];
+      expect(ground(pane)!.brightness).toBe(0);
+    });
+  });
+
   it("sees a shade that the pointer goes through over a photo that it does not go through", () => {
     const card = put(document.body, "position: relative; width: 500px; height: 500px", box(0, 0, 500, 500), { class: "card" });
     const photo = put(card, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
@@ -908,6 +960,15 @@ describe("looking again", () => {
     expect(again(pane)).toEqual(first);
     expect(calls()).toBe(0);
     document.documentElement.scrollTop = 0;
+  });
+
+  it("asks again when the element has become longer, though nothing else has moved", () => {
+    page();
+    put(document.body, "background-color: rgb(0, 0, 0)", box(200, 0, 200, 300));
+    const line = put(document.body, "", box(100, 100, 40, 20));
+    expect(ground(line)!.brightness).toBeCloseTo(1);
+    boxes.set(line, box(100, 100, 300, 20));
+    expect(again(line).brightness).toBeLessThan(0.4);
   });
 
   it("notices what has stayed on the screen while the pane has come there, also when the pointer goes through it", () => {

@@ -179,7 +179,10 @@ const PARTS: Record<string, string> = {
   "is-beside": `&>.beside::after{${dark};inset:0;z-index:1}&>.layer{pointer-events:none;background:#fff}`,
   "is-speck": `&::before{${dark};left:0;right:0;top:23px;height:1px}&::after{${dark};left:50px;top:16px;width:14px;height:14px}`,
   "is-gleam": `&{overflow:hidden}&::after{${dark};inset:0;transform:translateX(-50%)}`,
+  "is-beneath": `&>.beside{background:#f3efe6}&>.beside::before{${dark};inset:0;z-index:-1}`,
 };
+/** What is dark in these is nowhere to be seen. */
+const PALE = ["is-speck", "is-beneath"];
 const WHITE = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='10'><rect width='80' height='10' fill='white'/></svg>";
 const At = ({ side, is, children }: { side: "left" | "right"; is: "dark" | "light"; children: ReactNode }) => (
   <div data-behind={is} style={{ position: "absolute", zIndex: 2, [side]: 16, top: 8, pointerEvents: "auto" }}>
@@ -194,11 +197,11 @@ const Parts = () => (
     <style>{Object.entries(PARTS).map(([name, css]) => `.${name}{${css}}`).join("")}</style>
     {Object.keys(PARTS).map((name) => {
       const layer = <div className="layer" style={all} />;
-      const left = <At side="left" is={name === "is-speck" ? "light" : "dark"}>{name}</At>;
+      const left = <At side="left" is={PALE.includes(name) ? "light" : "dark"}>{name}</At>;
       return (
         <Row key={name} is="dark" style={{ width: 340 }} className={name}>
           {name === "is-flow" && <img src={WHITE} alt="" />}
-          {name === "is-beside" && <div className="beside" style={all} />}
+          {["is-beside", "is-beneath"].includes(name) && <div className="beside" style={all} />}
           {name === "is-layer" ? <div className="layer" style={all}>{left}</div> : layer}
           {name !== "is-layer" && left}
           {["is-half", "is-two", "is-gleam"].includes(name) && <At side="right" is={name === "is-two" ? "dark" : "light"}>{`${name}, right`}</At>}
@@ -216,6 +219,13 @@ const Parts = () => (
       </svg>
       <At side="left" is="dark">drawing</At>
       <At side="right" is="light">drawing, right</At>
+    </Row>
+    {/* Pale, however many dark waves lie over each other in it. */}
+    <Row is="light" style={{ width: 340 }}>
+      <svg aria-hidden viewBox="0 0 10 10" preserveAspectRatio="none" fill={NIGHT} style={{ ...all, opacity: 0.4, pointerEvents: "none" }}>
+        {[10, 9, 8, 7].map((deep) => <path key={deep} d={`M0 0H10V${deep}Q5 ${deep + 1} 0 ${deep}Z`} />)}
+      </svg>
+      <At side="left" is="light">faded waves</At>
     </Row>
     {["tr", "tbody", "colgroup"].map((name) => {
       const on = (part: string) => ({ background: part === name ? NIGHT : undefined });

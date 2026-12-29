@@ -291,13 +291,19 @@ export function copyOfCanvas(canvas: HTMLCanvasElement): Picture | null {
   return copy;
 }
 
+let blends = false;
 /**
- * What a picture has at a share of its width and height, between the middles of the cells around that: across a wide
- * window one of them is larger than a title.
+ * With `true` a place in a picture is read between the middles of the cells around it, else it is the cell it lies in. For
+ * words, as across a wide window a cell is larger than a title.
  */
+export const blendCells = (now: boolean) => {
+  blends = now;
+};
+/** What a picture has at a share of its width and height. */
 export function cellAt({ columns, rows, cells }: Picture, x: number, y: number): Shade {
-  const across = Math.min(columns - 1, Math.max(0, x * columns - 0.5));
-  const down = Math.min(rows - 1, Math.max(0, y * rows - 0.5));
+  let across = Math.min(columns - 1, Math.max(0, x * columns - 0.5));
+  let down = Math.min(rows - 1, Math.max(0, y * rows - 0.5));
+  if (!blends) [across, down] = [Math.round(across), Math.round(down)];
   let [light, vivid, solid, all] = [0, 0, 0, 0];
   for (const row of [Math.floor(down), Math.ceil(down)]) {
     for (const column of [Math.floor(across), Math.ceil(across)]) {
