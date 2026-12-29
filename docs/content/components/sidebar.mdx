@@ -39,6 +39,14 @@ import { Sidebar } from "@mulbit/react";
 
 `Sidebar.Root`가 사이드바와 페이지를 함께 감쌉니다. 페이지는 사이드바 아래까지 화면 전체에 깔리고, 가리면 안 되는 내용만 `--mulbit-sidebar-space`만큼 비켜섭니다. 이 값은 사이드바가 차지하는 너비이고 닫히면 0이 됩니다. 여닫을 때 함께 움직이므로 여백도 따라서 미끄러집니다.
 
+`viewport-fit=cover`를 쓰는 페이지에서는 상태 표시줄과 홈 인디케이터, 옆으로 눕힌 휴대전화의 노치를 스스로 피합니다. 노치를 피한 만큼 `--mulbit-sidebar-space`도 커지고, 옆에 있는 [Top Navigation](#top-navigation)은 그쪽 노치를 다시 피하지 않습니다. 직접 만든 내용은 사이드바가 닫혔을 때를 생각해 둘 가운데 큰 값만큼 비켜서게 하세요.
+
+```css
+main {
+  padding-inline-start: max(var(--mulbit-sidebar-space), env(safe-area-inset-left));
+}
+```
+
 이 문서의 예제는 창이 아니라 상자 안에 넣으려고 `position="absolute"`를 씁니다. 실제 앱에서는 빼세요.
 
 ## Examples
@@ -111,7 +119,7 @@ import { Sidebar } from "@mulbit/react";
 
 ### Narrow page
 
-창이 768px보다 좁으면 옆에 세울 자리가 없습니다. 그때는 닫힌 채 시작하고, `Sidebar.Trigger`를 누르면 페이지 위로 미끄러져 나옵니다. 항목을 고르거나, 옆으로 밀거나, 바깥을 누르거나, <kbd>Esc</kbd>를 누르면 닫힙니다. 페이지 쪽에 `Sidebar.Trigger`가 없으면 열 방법이 없으므로 꼭 하나를 두세요.
+창이 768px보다 좁으면 옆에 세울 자리가 없습니다. 그때는 닫힌 채 시작하고, `Sidebar.Trigger`를 누르면 페이지 위로 미끄러져 나옵니다. 항목을 고르거나, 옆으로 밀거나, 바깥을 누르거나, <kbd>Esc</kbd>를 누르면 닫힙니다. 브라우저의 뒤로 가기처럼 다른 이유로 `value`가 바뀌어도 닫혀서 새 화면을 가리지 않습니다. 페이지 쪽에 `Sidebar.Trigger`가 없으면 열 방법이 없으므로 꼭 하나를 두세요.
 
 좁은 창에서 여닫힌 상태는 따로 관리됩니다. `open`과 `onOpenChange`는 넓은 창의 이야기만 합니다. `position="absolute"`는 창의 너비와 상관없이 늘 옆에 서 있습니다.
 
@@ -150,7 +158,7 @@ import { DirectionProvider } from "@mulbit/react";
 
 ### 이름은 한두 낱말로 쓰기
 
-한 줄을 넘는 이름은 끝이 잘립니다. 묶음이 이미 설명하는 말은 빼세요.
+한 줄을 넘는 이름은 말줄임표로 끝납니다. 묶음의 이름도 같습니다. 묶음이 이미 설명하는 말은 빼세요.
 
 <DoDont
   do="훑어보기만 해도 어디로 갈지 알 수 있습니다."
@@ -223,6 +231,6 @@ import { DirectionProvider } from "@mulbit/react";
 | --- | --- | --- |
 | `--mulbit-sidebar-width` | `264px` | 사이드바의 너비. 아이콘만 있는 레일에는 `64px`이 맞습니다 |
 | `--mulbit-window-radius` | `32px` | 사이드바를 담은 창의 둥글기. 떠 있는 사이드바의 모서리는 여기서 8px을 뺀 값이고 12px보다 작아지지 않습니다 |
-| `--mulbit-sidebar-space` | | 사이드바가 차지하는 너비. 읽기만 합니다. 떠 있을 때는 양옆의 틈 8px씩을 더한 값이고, 닫혀 있거나 좁은 창에서는 0입니다 |
+| `--mulbit-sidebar-space` | | 사이드바가 차지하는 너비. 읽기만 합니다. 떠 있을 때는 양옆의 틈 8px씩을 더한 값입니다. 화면 쪽의 틈은 노치가 있으면 그만큼 넓어집니다. 닫혀 있거나 좁은 창에서는 0입니다 |
 
 <Spec recipe="sidebar" />
