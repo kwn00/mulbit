@@ -41,7 +41,7 @@ keywords: ["적응", "자동 대비", "뒤 배경", "밝기 감지", "어두운 
 
 ## What it cannot see
 
-웹 페이지는 화면의 픽셀을 읽을 수 없습니다. 유리는 대신 뒤에 놓인 요소를 찾아 배경색, 그라디언트, 이미지, 영상으로 밝기를 계산합니다. 투명도, `::before`로 덮은 막, `brightness()`와 `invert()` 필터, 네이티브 `<dialog>`의 `::backdrop`, `pointer-events: none`인 배경도 셈에 넣습니다. 유리 위에 덮인 것과 스크롤 영역에 잘려 보이지 않는 부분은 세지 않습니다. 아래의 것은 계산할 수 없습니다.
+웹 페이지는 화면의 픽셀을 읽을 수 없습니다. 유리는 대신 뒤에 놓인 요소를 찾아 배경색, 그라디언트, 이미지, 영상으로 밝기를 계산합니다. 투명도, `::before`로 덮은 막, `brightness()`와 `invert()` 필터, 네이티브 `<dialog>`의 `::backdrop`, `pointer-events: none`인 배경도 셈에 넣습니다. 유리 위에 덮인 것, 스크롤 영역에 잘린 부분, 닫힌 `<details>`나 접혀서 높이가 0인 상자, `clip-path`로 가린 것은 보이지 않으므로 세지 않습니다. 아래의 것은 계산할 수 없습니다.
 
 | 알 수 없는 것 | 읽을 수 있게 하는 방법 |
 | --- | --- |
@@ -57,9 +57,17 @@ keywords: ["적응", "자동 대비", "뒤 배경", "밝기 감지", "어두운 
 
 <Example name="adaptivity/ground" bg="page" height={250} />
 
+이 속성은 밝기만 알려 줍니다. [Sidebar](#sidebar)처럼 큰 유리는 둘레에 번지는 빛을 뒤의 색에 맞추므로, 그 요소에 비슷한 색의 CSS 배경도 함께 칠해 두세요. 캔버스나 영상에 가려 보이지 않아도 그 색을 봅니다. 배경이 없으면 색이 있는 그림으로 보고 빛을 옅게 합니다.
+
+```tsx
+<canvas ref={water} data-mulbit-ground="light" style={{ background: "#b5e8ee" }} />
+```
+
+`pointer-events: none`인 배경은 브라우저가 알려 주지 않아서 직접 찾습니다. 형제가 32개를 넘으면 앞뒤의 네 개씩만 봅니다. 그 가운데에 있는 배경에는 `data-mulbit-ground`를 붙이세요. 이 속성이 있는 요소는 몇 번째에 있어도 찾습니다.
+
 ### Moving things
 
-스크롤, 크기, 이미지, 요소와 스타일의 변화는 스스로 알아챕니다. 클래스와 `data-*`, `aria-*` 같은 속성, 체크박스와 입력 상자의 값, CSS 전환과 애니메이션의 끝도 봅니다. `document.startViewTransition()`으로 화면을 바꾸면 전환이 끝난 뒤에 새 화면에 맞춥니다. 재생 중인 영상이나 캔버스 위에 있는 유리는 1초마다 다시 봅니다.
+스크롤, 크기, 이미지, 요소와 스타일의 변화는 스스로 알아챕니다. 클래스와 `data-*`, `aria-*` 같은 속성, 체크박스와 입력 상자의 값, CSS 전환과 애니메이션의 끝도 봅니다. `position: sticky`나 `fixed`인 배경 위로 유리가 스크롤되어 올라와도 알아챕니다. `document.startViewTransition()`으로 테마를 바꾸면 곧바로, 화면의 내용을 바꾸면 전환이 끝난 뒤에 새 화면에 맞춥니다. 재생 중인 영상이나 캔버스 위에 있는 유리는 1초마다 다시 봅니다.
 
 아래의 것은 알 수 없으므로, 바꾼 뒤에 `refreshLenses()`를 부르세요.
 
@@ -136,7 +144,7 @@ move.finished.then(refreshLenses);
 | `data-mulbit-theme` | `light` `dark` | 둘레와 다른 테마로 바뀌었습니다 |
 | `data-over` | `text` `plain` | 글자 위, 또는 고르게 밝은 단색 위에 있습니다 |
 | `data-calm` | 없음 | 뒤가 모두 유리처럼 밝거나, 모두 유리처럼 어둡습니다 |
-| `data-coloured` | `little` `some` `strong` | 흰색이나 회색이 아니라 색이 있는 바탕 위에 있습니다. 진할수록 뒤의 값입니다. CSS로 칠한 색과 그라데이션만 세고 사진은 세지 않습니다 |
+| `data-coloured` | `little` `some` `strong` | 흰색이나 회색이 아니라 색이 있는 바탕 위에 있습니다. 진할수록 뒤의 값입니다. 읽을 수 없는 그림은 색이 진한 것으로 봅니다 |
 | `--mulbit-glass-text` | 0~1 | 본문을 덮은 정도 |
 | `--mulbit-glass-thickness` | 0~1 | 두께 |
 
