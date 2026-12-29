@@ -10,8 +10,7 @@ import { cx, withClass } from "../../utils/class-name.ts";
 import { useKoreanTypeahead } from "../../utils/korean-typeahead.ts";
 import { useInLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
-import { useDisabled } from "../../utils/use-disabled.ts";
-import { useOpen } from "../../utils/use-open.ts";
+import { notWhile, useDisabled } from "../../utils/use-disabled.ts";
 import { useAnchor, usePopOut } from "../../utils/use-pop-out.ts";
 
 export type SelectRootProps<Value = string, Multiple extends boolean | undefined = false> = BaseSelect.Root.Props<Value, Multiple>;
@@ -24,8 +23,17 @@ interface Shared {
 }
 const SharedContext = createContext<Shared>({ byKeys: false, setByKeys() {}, within: undefined });
 
+/** The keys that open the list from its trigger. */
+const OPENING = /^(?:Enter| |ArrowUp|ArrowDown)$/;
+
 /** Give it the `items` as `[{ value, label }]`, so that the trigger knows the label of the chosen one before the list was open. */
-export function SelectRoot<Value, Multiple extends boolean | undefined = false>({ onItemHighlighted, open, defaultOpen, onOpenChange, ...props }: SelectRootProps<Value, Multiple>) {
+export function SelectRoot<Value, Multiple extends boolean | undefined = false>({
+  onValueChange,
+  onItemHighlighted,
+  onOpenChange,
+  onOpenChangeComplete,
+  ...props
+}: SelectRootProps<Value, Multiple>) {
   const [byKeys, setByKeys] = useState(false);
   const [disabled, within] = useDisabled(props.disabled);
   const shared = useMemo(() => ({ byKeys, setByKeys, within }), [byKeys, within]);
@@ -33,10 +41,17 @@ export function SelectRoot<Value, Multiple extends boolean | undefined = false>(
     <SharedContext.Provider value={shared}>
       <BaseSelect.Root<Value, Multiple>
         {...props}
-        {...useOpen({ open, defaultOpen, onOpenChange }, disabled)}
+        // A form that is locked while it saves leaves a list open that was open, and a press on an option does nothing.
+        onValueChange={notWhile(disabled, onValueChange)}
+        onOpenChange={notWhile(disabled, onOpenChange)}
         onItemHighlighted={(value, details) => {
           onItemHighlighted?.(value, details);
           if (details.reason !== "none") setByKeys(details.reason === "keyboard");
+        }}
+        onOpenChangeComplete={(open) => {
+          onOpenChangeComplete?.(open);
+          // The page may open it the next time, and nobody hears by what.
+          if (!open) setByKeys(false);
         }}
       />
     </SharedContext.Provider>
@@ -69,7 +84,7 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(f
       // What opens the list has marked the row it opens on.
       onKeyDown={(event) => {
         onKeyDown?.(event);
-        setByKeys(true);
+        if (OPENING.test(event.key)) setByKeys(true);
       }}
       onPointerDown={(event) => {
         onPointerDown?.(event);

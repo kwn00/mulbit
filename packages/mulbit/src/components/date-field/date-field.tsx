@@ -10,7 +10,7 @@ import { CalendarIcon } from "../../icons.tsx";
 import { useLabels } from "../../labels.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx } from "../../utils/class-name.ts";
-import { dayFormat } from "../../utils/days.ts";
+import { dayFormat, directionOf } from "../../utils/days.ts";
 import { useInLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { useDisabled } from "../../utils/use-disabled.ts";
@@ -83,13 +83,11 @@ export const DateField = forwardRef(function DateField(
   const [from, to] = endsOf(chosen);
   const { name, required } = fieldProps;
   const [disabled, within] = useDisabled(fieldProps.disabled);
-  // Nothing can be chosen from it any more.
-  if (open && disabled) setOpen(false);
 
   // `format` is most often written on the spot, and is a new object each time.
   const wanted = JSON.stringify(format ?? (range ? DAY : { ...DAY, weekday: "long" }));
   const write = useMemo(() => dayFormat(locale, JSON.parse(wanted) as Intl.DateTimeFormatOptions), [locale, wanted]);
-  const [written, end] = !from ? [] : from === to ? [write.of(from)] : write.between(from, to);
+  const [written, end = ""] = !from ? [] : from === to ? [write.of(from)] : write.between(from, to);
 
   const change = (next: CalendarValue) => {
     (onValueChange as ((value: CalendarValue) => void) | undefined)?.(next);
@@ -100,7 +98,7 @@ export const DateField = forwardRef(function DateField(
   const popOut = usePopOut();
   const { anchor, anchorRef } = useAnchor();
   const edges = useSoftEdges();
-  const calendar = { range, value: chosen, onValueChange: change, defaultMonth: from ? undefined : defaultMonth, min, max, isDateDisabled, weekStartsOn, locale, readOnly } as object;
+  const calendar = { range, value: chosen, onValueChange: change, defaultMonth: from ? undefined : defaultMonth, min, max, isDateDisabled, weekStartsOn, locale, readOnly: readOnly || disabled } as object;
 
   return (
     <Field {...fieldProps} className={className} style={style}>
@@ -129,13 +127,19 @@ export const DateField = forwardRef(function DateField(
             </span>
           )}
           {/* Servers and browsers do not always agree on the spaces in a date. */}
-          <span className={cx(looks.value, classes.value, !written && looks.placeholder)} suppressHydrationWarning>
-            {written || placeholder || "\u00a0"}
-            {/* A line ends before all of it, and not within it. */}
-            {end && (
-              <span style={{ display: "inline-block" }} suppressHydrationWarning>
-                {end}
+          <span className={cx(looks.value, classes.value, !written && looks.placeholder)}>
+            {written ? (
+              <span dir={directionOf(`${written}${end}`)} suppressHydrationWarning>
+                {written}
+                {/* A line ends before all of it, and not within it. */}
+                {end && (
+                  <span style={{ display: "inline-block" }} suppressHydrationWarning>
+                    {end}
+                  </span>
+                )}
               </span>
+            ) : (
+              placeholder || "\u00a0"
             )}
           </span>
           {/* The arrow of a `Select` turns round when it is open. */}
@@ -155,7 +159,7 @@ export const DateField = forwardRef(function DateField(
                 </div>
                 {clearable && !readOnly && from && (
                   <div className={classes.footer}>
-                    <button type="button" className={classes.clear} onClick={() => change(none)}>
+                    <button type="button" className={classes.clear} aria-disabled={disabled || undefined} onClick={() => disabled || change(none)}>
                       {labels.clear}
                     </button>
                   </div>

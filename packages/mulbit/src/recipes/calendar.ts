@@ -15,6 +15,8 @@ const ROW = lineBox(dimension.x10, "t6");
  * and `room` is a line of a single letter. Never smaller than letters are by themselves.
  */
 const fitting = (step: "t3" | "t5" | "t6", own: string, room: string) => `min(${vars.fontSize[step]}, max(${own}, ${room} / var(--mulbit-calendar-letters)))`;
+/** What is beside the words of the title: its own arrow, and both that turn the month. */
+const BESIDE = "116px";
 const muted = { color: color.fg.neutralSubtle, _onGlass: { color: color.fg.onGlassMuted } };
 const round = (side: "Start" | "End") => ({ [`borderStart${side}Radius`]: radius.full, [`borderEnd${side}Radius`]: radius.full });
 
@@ -52,8 +54,9 @@ export default defineSlotRecipe({
       borderRadius: radius.full,
       textAlign: "start",
       ...text("t5", "bold"),
-      // Beside both arrows, with its own.
-      fontSize: fitting("t5", "16px", "(100cqi - 116px) / 0.7"),
+      fontSize: fitting("t5", "16px", `(100cqi - ${BESIDE}) / 0.7`),
+      // Of its own letters, or two lines would lie far apart where those stay smaller than the reader's.
+      lineHeight: 1.5,
       wordBreak: "keep-all",
       _disabled: { cursor: "not-allowed" },
     },
@@ -87,6 +90,9 @@ export default defineSlotRecipe({
       height: "var(--mulbit-calendar-height)",
       transition: `height ${duration.morph} ${easing.standard}`,
       _reducedMotion: { transition: "none" },
+      // The header is a container, and has no width of its own. So the words of the title are here once more, unseen and
+      // without a height: in a box that is as wide as what is in it the calendar gets no narrower than they need.
+      _before: { content: "attr(data-title)", display: "block", height: 0, overflow: "hidden", visibility: "hidden", paddingInlineEnd: BESIDE, ...text("t5", "bold"), wordBreak: "keep-all" },
     },
     grid: {},
     week: { display: "grid", gridTemplateColumns: `repeat(7, minmax(0, ${DAY}))` },
@@ -202,7 +208,7 @@ export default defineSlotRecipe({
       height: ROW,
       scrollSnapAlign: "center",
       ...text("t6"),
-      fontSize: fitting("t6", "18px", "160cqi"),
+      fontSize: fitting("t6", "18px", "140cqi"),
       ...muted,
       cursor: "pointer",
       userSelect: "none",

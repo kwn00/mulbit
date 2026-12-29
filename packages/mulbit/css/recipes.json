@@ -3526,7 +3526,7 @@
     "paddingInline": "var(--mulbit-dimension-x2)",
     "borderRadius": "var(--mulbit-radius-full)",
     "fontSize": "min(var(--mulbit-font-size-t5), max(16px, (100cqi - 116px) / 0.7 / var(--mulbit-calendar-letters)))",
-    "lineHeight": "var(--mulbit-line-height-t5)",
+    "lineHeight": 1.5,
     "fontWeight": "var(--mulbit-font-weight-bold)",
     "wordBreak": "keep-all",
     "_disabled": {
@@ -3624,6 +3624,18 @@
     "transition": "height var(--mulbit-duration-morph) var(--mulbit-easing-standard)",
     "_reducedMotion": {
      "transition": "none"
+    },
+    "_before": {
+     "content": "attr(data-title)",
+     "display": "block",
+     "height": 0,
+     "overflow": "hidden",
+     "visibility": "hidden",
+     "paddingInlineEnd": "116px",
+     "fontSize": "var(--mulbit-font-size-t5)",
+     "lineHeight": "var(--mulbit-line-height-t5)",
+     "fontWeight": "var(--mulbit-font-weight-bold)",
+     "wordBreak": "keep-all"
     }
    },
    "grid": {},
@@ -3870,7 +3882,7 @@
     "placeItems": "center",
     "height": "max(var(--mulbit-dimension-x10), calc(var(--mulbit-line-height-t6) * 1.5))",
     "scrollSnapAlign": "center",
-    "fontSize": "min(var(--mulbit-font-size-t6), max(18px, 160cqi / var(--mulbit-calendar-letters)))",
+    "fontSize": "min(var(--mulbit-font-size-t6), max(18px, 140cqi / var(--mulbit-calendar-letters)))",
     "lineHeight": "var(--mulbit-line-height-t6)",
     "fontWeight": "var(--mulbit-font-weight-regular)",
     "color": "var(--mulbit-color-fg-neutral-subtle)",
@@ -5928,6 +5940,7 @@
   ],
   "base": {
    "value": {
+    "width": "max-content",
     "whiteSpace": "normal",
     "wordBreak": "keep-all",
     "overflowWrap": "anywhere"
@@ -13843,6 +13856,7 @@
    "root",
    "input",
    "prefixIcon",
+   "affix",
    "prefix",
    "suffix",
    "suffixIcon",
@@ -13919,6 +13933,7 @@
     "cursor": "text",
     "&[data-affix]": {
      "flexWrap": "wrap",
+     "alignContent": "center",
      "rowGap": 0,
      "height": "auto",
      "paddingBlock": "calc((var(--mulbit-text-field-height) - 1lh) / 2)"
@@ -13970,7 +13985,7 @@
      }
     }
    },
-   "prefix": {
+   "affix": {
     "flexShrink": 0,
     "color": "var(--mulbit-color-fg-neutral-muted)",
     "userSelect": "none",
@@ -13980,22 +13995,19 @@
     ":has(> :disabled) > &": {
      "color": "inherit"
     },
+    "minHeight": "var(--mulbit-text-field-height)",
+    "marginBlock": "calc(calc((var(--mulbit-text-field-height) - 1lh) / 2) * -1)",
+    "display": "flex",
+    "alignItems": "center",
     "maxWidth": "100%",
-    "overflowWrap": "anywhere",
+    "overflowWrap": "break-word"
+   },
+   "prefix": {
+    "minWidth": 0,
     "unicodeBidi": "plaintext"
    },
    "suffix": {
-    "flexShrink": 0,
-    "color": "var(--mulbit-color-fg-neutral-muted)",
-    "userSelect": "none",
-    "_onGlass": {
-     "color": "var(--mulbit-color-fg-on-glass-muted)"
-    },
-    ":has(> :disabled) > &": {
-     "color": "inherit"
-    },
-    "maxWidth": "100%",
-    "overflowWrap": "anywhere",
+    "minWidth": 0,
     "unicodeBidi": "plaintext"
    },
    "prefixIcon": {

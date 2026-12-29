@@ -14,6 +14,18 @@ function isTurnedOff(node: Element): boolean {
   return false;
 }
 
+/** What a person can do in a list that was open already when its control was turned off. */
+const CHOICES = new Set(["item-press", "chip-remove-press", "clear-press"]);
+interface Change {
+  reason: string;
+  cancel(): void;
+}
+/** Tells of a change, but takes back one that a person makes in a list while the control is `off`. The list stays open. */
+export const notWhile =
+  <Next, Details extends Change>(off: boolean, tell: ((next: Next, details: Details) => void) | undefined) =>
+  (next: Next, details: Details): void =>
+    off && CHOICES.has(details.reason) ? details.cancel() : tell?.(next, details);
+
 /**
  * Whether a control is disabled, by itself or by a `<fieldset disabled>` of the page around the element with this ref. The
  * browser turns off its own controls there, and tells nobody: neither those that are drawn as a `<span>`, nor what is

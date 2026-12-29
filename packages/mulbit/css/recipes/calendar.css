@@ -53,7 +53,7 @@
       padding-inline: var(--mulbit-dimension-x2);
       border-radius: var(--mulbit-radius-full);
       font-size: min(var(--mulbit-font-size-t5), max(16px, (100cqi - 116px) / .7 / var(--mulbit-calendar-letters)));
-      line-height: var(--mulbit-line-height-t5);
+      line-height: 1.5;
       font-weight: var(--mulbit-font-weight-bold);
       word-break: keep-all;
       background: none;
@@ -203,6 +203,19 @@
       .mulbit-calendar__body {
         transition: none;
       }
+    }
+
+    .mulbit-calendar__body:before {
+      content: attr(data-title);
+      visibility: hidden;
+      height: 0;
+      font-size: var(--mulbit-font-size-t5);
+      line-height: var(--mulbit-line-height-t5);
+      font-weight: var(--mulbit-font-weight-bold);
+      word-break: keep-all;
+      padding-inline-end: 116px;
+      display: block;
+      overflow: hidden;
     }
 
     .mulbit-calendar__week {
@@ -508,7 +521,7 @@
     .mulbit-calendar__option {
       height: max(var(--mulbit-dimension-x10), calc(var(--mulbit-line-height-t6) * 1.5));
       scroll-snap-align: center;
-      font-size: min(var(--mulbit-font-size-t6), max(18px, 160cqi / var(--mulbit-calendar-letters)));
+      font-size: min(var(--mulbit-font-size-t6), max(18px, 140cqi / var(--mulbit-calendar-letters)));
       line-height: var(--mulbit-line-height-t6);
       font-weight: var(--mulbit-font-weight-regular);
       color: var(--mulbit-color-fg-neutral-subtle);

@@ -9,7 +9,7 @@ import { ActionButton } from "../../src/components/action-button/index.ts";
 import { Calendar } from "../../src/components/calendar/index.ts";
 import { Checkbox, CheckboxGroup } from "../../src/components/checkbox/index.ts";
 import { Chip, ChipGroup, ChipGroupItem, ToggleChip } from "../../src/components/chip/index.ts";
-import { ComboboxField, ComboboxInput, ComboboxRoot } from "../../src/components/combobox/index.ts";
+import { ComboboxField } from "../../src/components/combobox/index.ts";
 import { DateField } from "../../src/components/date-field/index.ts";
 import { Field, FieldControl } from "../../src/components/field/index.ts";
 import { FloatingActionButton } from "../../src/components/floating-action-button/index.ts";
@@ -17,7 +17,7 @@ import { QuantityPicker } from "../../src/components/quantity-picker/index.ts";
 import { RadioGroup, RadioGroupItem } from "../../src/components/radio-group/index.ts";
 import { SegmentedControl, SegmentedControlItem } from "../../src/components/segmented-control/index.ts";
 import { SearchField } from "../../src/components/search-field/index.ts";
-import { SelectField, SelectRoot, SelectTrigger } from "../../src/components/select/index.ts";
+import { SelectField } from "../../src/components/select/index.ts";
 import { Slider } from "../../src/components/slider/index.ts";
 import { Switch } from "../../src/components/switch/index.ts";
 import { TextArea } from "../../src/components/text-area/index.ts";
@@ -218,42 +218,56 @@ it("does not take a press on the words of a button that a fieldset turns off, of
   expect(pressed).not.toHaveBeenCalled();
 });
 
-describe("a list that is open when its field is turned off", () => {
-  const isGone = () => waitFor(() => expect(screen.queryByRole("listbox") ?? screen.queryByRole("dialog")).toBeNull());
+describe("a list that is open while its field is turned off, as a form does that saves", () => {
+  const list = (name: string) => screen.getByRole(name === "DateField" ? "dialog" : "listbox");
+  const choose = async (name: string, [option, day]: [string, string]) =>
+    name === "DateField" ? userEvent.click(list(name).querySelector(`[data-day="${day}"]`)!) : userEvent.click(screen.getByRole("option", { name: option }));
+  it.each([
+    ["SelectField", (change: () => void) => <SelectField label="역" options={options} onValueChange={change} />],
+    ["ComboboxField", (change: () => void) => <ComboboxField label="역" options={options} onValueChange={change} />],
+    ["ComboboxField", (change: () => void) => <ComboboxField label="역" options={options} multiple onValueChange={change} />],
+    ["DateField", (change: () => void) => <DateField label="역" defaultMonth="2026-05" onValueChange={change} />],
+  ])("%s keeps it open, takes no choice, and takes one as soon as it can be used again", async (name, draw) => {
+    const change = vi.fn();
+    const { rerender } = render(<Lock off={false}>{draw(change)}</Lock>);
+    await userEvent.click(screen.getByRole("combobox"));
+    await waitFor(() => list(name));
+    const choice: [string, string] = [options[1]!.label, "2026-05-14"];
+    await act(async () => lock(true));
+    await choose(name, choice);
+    expect(list(name)).toBeInTheDocument();
+    await act(async () => lock(false));
+    // By a word of its own as well.
+    rerender(<Lock off={false}>{cloneElement(draw(change), { disabled: true })}</Lock>);
+    await choose(name, choice);
+    expect(list(name)).toBeInTheDocument();
+    expect(change).not.toHaveBeenCalled();
+    rerender(<Lock off={false}>{draw(change)}</Lock>);
+    await choose(name, choice);
+    expect(change).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     ["SelectField", <SelectField label="역" options={options} />],
     ["ComboboxField", <ComboboxField label="역" options={options} />],
     ["DateField", <DateField label="역" />],
-  ])("%s closes, and does not come back", async (name, field) => {
-    const { rerender } = render(<Lock off={false}>{field}</Lock>);
-    const open = async () => {
-      await userEvent.click(screen.getByRole("combobox"));
-      expect(await screen.findByRole(name === "DateField" ? "dialog" : "listbox")).toBeInTheDocument();
-    };
-    await open();
+  ])("%s can be closed", async (name, field) => {
+    render(<Lock off={false}>{field}</Lock>);
+    await userEvent.click(screen.getByRole("combobox"));
+    await waitFor(() => list(name));
     await act(async () => lock(true));
-    await isGone();
-    await act(async () => lock(false));
-    await isGone();
-    // By a word of its own as well.
-    await open();
-    rerender(<Lock off={false}>{cloneElement(field, { disabled: true })}</Lock>);
-    await isGone();
+    await userEvent.click(document.body);
+    await waitFor(() => expect(screen.queryByRole("listbox") ?? screen.queryByRole("dialog")).toBeNull());
   });
 
-  it("tells the page, which may keep it open itself", async () => {
-    const [select, combobox] = [vi.fn(), vi.fn()];
-    render(
-      <Lock off={false}>
-        <SelectRoot open onOpenChange={select}><SelectTrigger aria-label="도시" /></SelectRoot>
-        <ComboboxRoot items={options} defaultOpen onOpenChange={combobox}><ComboboxInput aria-label="역" /></ComboboxRoot>
-      </Lock>,
-    );
-    const isOpen = () => screen.getAllByRole("combobox").map((node) => node.getAttribute("aria-expanded"));
-    expect(isOpen()).toEqual(["true", "true"]);
+  it("empties no DateField by the button in its calendar", async () => {
+    render(<Lock off={false}><DateField label="역" defaultValue="2026-05-14" clearable name="day" /></Lock>);
+    await userEvent.click(screen.getByRole("combobox"));
+    const clear = await screen.findByRole("button", { name: "지우기" });
     await act(async () => lock(true));
-    expect(isOpen()).toEqual(["false", "false"]);
-    for (const { mock } of [select, combobox]) expect(mock.calls.map(([open]) => open)).toEqual([false]);
+    await userEvent.click(clear);
+    await act(async () => lock(false));
+    expect(document.querySelector("input[name=day]")).toHaveValue("2026-05-14");
   });
 });
 
@@ -272,11 +286,11 @@ it("turns off a calendar with all that is written in it", async () => {
   expect(new FormData(document.querySelector("form")!).get("day")).toBe("2026-05-14");
   await act(async () => {});
   expect(calendar).not.toHaveAttribute("data-disabled");
-  // The wheels are no controls of the browser.
+  // The wheels stay for a page that is locked for a moment with every month it loads.
   await userEvent.click(within(calendar).getByRole("button", { name: /월 고르기/ }));
   expect(within(calendar).getAllByRole("listbox")).toHaveLength(2);
   await act(async () => lock(true));
-  expect(within(calendar).queryByRole("listbox")).toBeNull();
+  expect(within(calendar).getAllByRole("listbox")).toHaveLength(2);
 });
 
 it("goes by every fieldset around it, and leaves what is in the first legend of one alone", async () => {

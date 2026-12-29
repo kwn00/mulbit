@@ -150,10 +150,24 @@ it("opens at the day that was chosen, wherever it opens without one", async () =
 
 it("can end a line between two days, but not within the second one", () => {
   render(<DateField label="묵을 날" range defaultValue={["2026-12-30", "2027-01-02"]} />);
-  const [text] = field().getElementsByClassName("mulbit-date-field__value");
+  const text = field().getElementsByClassName("mulbit-date-field__value")[0]!.firstElementChild;
   expect(text!.textContent).toMatch(/^2026년 12월 30일.*2027년 1월 2일$/);
   expect(text!.lastElementChild).toHaveTextContent(/^2027년 1월 2일$/);
   expect(text!.lastElementChild).toHaveStyle({ display: "inline-block" });
+});
+
+it("is read the way of its language, whatever the page says", () => {
+  const read = (locale: string, format?: Intl.DateTimeFormatOptions) => {
+    const { unmount } = render(<DateField label="날" locale={locale} range defaultValue={["2026-12-30", "2027-01-02"]} format={format} />);
+    const way = field().getElementsByClassName("mulbit-date-field__value")[0]!.firstElementChild!.getAttribute("dir");
+    unmount();
+    return way;
+  };
+  expect(read("ar-EG")).toBe("rtl");
+  expect(read("he-IL")).toBe("rtl");
+  expect(read("ko-KR")).toBe("ltr");
+  // Numbers alone are read like the page.
+  expect(read("he-IL", { dateStyle: "short" })).toBeNull();
 });
 
 it("is written as the language has it while it is closed, and like the weeks once it is open", async () => {

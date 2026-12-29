@@ -12,8 +12,7 @@ import { isMeant } from "../../utils/korean-search.ts";
 import { useInLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { splitTheme } from "../../utils/split-theme.ts";
-import { useDisabled } from "../../utils/use-disabled.ts";
-import { useOpen } from "../../utils/use-open.ts";
+import { notWhile, useDisabled } from "../../utils/use-disabled.ts";
 import { ProgressCircle } from "../progress-circle/progress-circle.tsx";
 
 /** What there is to choose from. It may have more in it, for you to draw. */
@@ -75,7 +74,8 @@ export function ComboboxRoot<Option extends ComboboxOption = ComboboxOption, Mul
   onQueryChange,
   onInputValueChange,
   open,
-  defaultOpen,
+  defaultOpen = false,
+  onValueChange,
   onOpenChange,
   onOpenChangeComplete,
   onItemHighlighted,
@@ -107,25 +107,25 @@ export function ComboboxRoot<Option extends ComboboxOption = ComboboxOption, Mul
     asked.current = query;
     onQueryChange?.(query);
   };
-  const shown = useOpen<BaseCombobox.Root.OpenChangeEventDetails>(
-    {
-      open,
-      defaultOpen,
-      onOpenChange(open, details) {
-        onOpenChange?.(open, details);
-        if (open && !details.isCanceled) setByKeys(details.reason === "list-navigation");
-        // Opened again before it was closed, so that the end of that never came.
-        if (open && over.current && !details.isCanceled) ask("");
-      },
-    },
-    disabled,
-  );
+  const [isOpen, setIsOpen] = useState(defaultOpen);
   return (
     <SharedContext.Provider value={shared}>
       <BaseCombobox.Root<string, Multiple, Option>
         {...(props as object)}
-        {...shown}
-        disabled={disabled}
+        open={open}
+        defaultOpen={defaultOpen}
+        // Told of the fieldset while the list is open, it could not be closed any more. It stays open for a form that is only
+        // locked while it saves, and what is pressed in it does nothing.
+        disabled={(open ?? isOpen) ? own : disabled}
+        onValueChange={notWhile(disabled, onValueChange)}
+        onOpenChange={(open, details) => {
+          onOpenChange?.(open, details);
+          if (details.isCanceled) return;
+          setIsOpen(open);
+          if (open) setByKeys(details.reason === "list-navigation");
+          // Opened again before it was closed, so that the end of that never came.
+          if (open && over.current) ask("");
+        }}
         multiple={multiple}
         items={collection as never}
         filter={filter}

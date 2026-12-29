@@ -112,8 +112,6 @@ export const Calendar = forwardRef(function Calendar(
   const month = givenMonth ?? ownMonth ?? monthOf(home);
   const [turned, setTurned] = useState(0);
   const [picksMonth, setPicksMonth] = useState(false);
-  // The wheels are no controls of the browser, and would go on turning.
-  if (picksMonth && disabled) setPicksMonth(false);
   const show = (next: string) => {
     if (next === month) return;
     setTurned(next > month ? 1 : -1);
@@ -269,7 +267,7 @@ export const Calendar = forwardRef(function Calendar(
           </div>
         )}
       </div>
-      <div className={classes.body} data-wheels={picksMonth ? "" : undefined}>
+      <div className={classes.body} data-title={title} data-wheels={picksMonth ? "" : undefined}>
         {picksMonth && month ? (
           <MonthWheel month={month} now={now} min={min} max={max} locale={locale} onMonthChange={show} />
         ) : (

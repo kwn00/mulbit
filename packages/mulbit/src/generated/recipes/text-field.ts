@@ -10,11 +10,11 @@ export interface TextFieldVariants {
   shape?: "rounded" | "pill" | undefined;
 }
 
-export type TextFieldSlot = "root" | "input" | "prefixIcon" | "prefix" | "suffix" | "suffixIcon" | "clear";
+export type TextFieldSlot = "root" | "input" | "prefixIcon" | "affix" | "prefix" | "suffix" | "suffixIcon" | "clear";
 
 export const textField = /* @__PURE__ */ createSlotRecipe<TextFieldSlot, TextFieldVariants>(
   "mulbit-text-field",
-  ["root","input","prefixIcon","prefix","suffix","suffixIcon","clear"],
+  ["root","input","prefixIcon","affix","prefix","suffix","suffixIcon","clear"],
   {"variant":["filled","glass"],"size":["medium","large"],"shape":["rounded","pill"]},
   {"variant":"filled","size":"large","shape":"rounded"},
 );

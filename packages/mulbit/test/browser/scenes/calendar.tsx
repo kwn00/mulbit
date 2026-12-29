@@ -70,6 +70,33 @@ const SHOWN = {
       <Calendar defaultMonth="2026-12" data-testid="page" />
     </div>
   ),
+  /** Boxes that are as wide as what is in them, and give the rest to the words beside it. */
+  narrow: () => (
+    <LabelsProvider labels={enLabels}>
+      {Object.entries({ table: "table", row: "flex", column: "grid" }).map(([name, display]) => (
+        <section key={name} data-testid={name} style={{ display, gap: 16, gridTemplateColumns: "min-content min-content 1fr" }}>
+          {[
+            <DateField key="day" aria-label="Day" locale="ko-KR" defaultValue="2026-12-16" />,
+            <Calendar key="month" defaultValue="2026-09-14" />,
+            "Rooms are ready from three in the afternoon. ".repeat(6),
+          ].map((each, i) => (
+            <div key={i} style={{ display: display === "table" ? "table-cell" : undefined }}>
+              {each}
+            </div>
+          ))}
+        </section>
+      ))}
+    </LabelsProvider>
+  ),
+  /** Read from the right, in a page that does not say so. */
+  arabic: () => (
+    <LabelsProvider labels={{ ...enLabels, locale: "ar-EG" }}>
+      <div style={card}>
+        <DateField label="Days" range defaultValue={["2026-12-30", "2027-01-02"]} />
+        <DateField label="Days" range defaultValue={["2026-05-13", "2026-05-16"]} />
+      </div>
+    </LabelsProvider>
+  ),
   low: () => (
     <div style={{ width: 308, margin: "0 auto", paddingBlock: "110px 600px" }}>
       <DateField label="떠나는 날" defaultValue="2026-10-29" clearable />

@@ -3,6 +3,7 @@
  *   - each runs without an error in both themes, draws something and fits a screen of 320px
  *   - what opens a dialog, a menu or a list does so, and Escape closes it
  *   - a picture in a card has the shape it is given
+ *   - in a table a date has one line, and a calendar is not squeezed
  *   - a drop that is held bends what is under it in WebKit, on its own elements, and nothing does so in Firefox
  * `npx playwright install firefox webkit` fetches both. `run.mjs` checks much more, in Chromium.
  */
@@ -37,14 +38,14 @@ function report(problem) {
   problems.add(problem);
 }
 
-async function open(scene, theme, size) {
+async function open(scene, theme, size, options = {}) {
   const page = await browser.newPage({ viewport: size });
   page.setDefaultTimeout(20_000);
   page.on("pageerror", (error) => report(`${scene}: ${error.message.split("\n")[0]}`));
   page.on("console", (message) => {
     if (message.type() === "error" && !/Failed to load resource/.test(message.text())) report(`${scene}: ${message.text().slice(0, 300)}`);
   });
-  await page.goto(`http://127.0.0.1:${port}/?${new URLSearchParams({ scene, theme })}`);
+  await page.goto(`http://127.0.0.1:${port}/?${new URLSearchParams({ scene, theme, ...options })}`);
   await page.waitForSelector("html[data-ready]");
   await page.waitForTimeout(300);
   return page;
@@ -93,6 +94,13 @@ for (const scene of scenes) {
         await page.mouse.up();
         if (own) await page.waitForFunction(() => !document.querySelector("[style*=mulbit-lens]"), undefined, { timeout: 5000 }).catch(() => report(`${scene}: a lens is left behind (${theme})`));
       }
+      await page.close();
+    }
+    if (scene === "calendar") {
+      const page = await open(scene, "light", { width: 800, height: 900 }, { show: "narrow" });
+      const read = (role, side) => page.getByRole(role).evaluateAll((all, side) => all.map((node) => node[side]), side);
+      const [high, wide] = [await read("combobox", "offsetHeight"), await read("grid", "offsetWidth")];
+      if (high.some((px) => px !== 52) || wide.some((px) => px < 150)) report(`${scene}: in boxes as wide as what is in them fields are ${high}px high and calendars ${wide}px wide`);
       await page.close();
     }
     const phone = await open(scene, "light", { width: 320, height: 640 });
