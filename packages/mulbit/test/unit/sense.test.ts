@@ -44,7 +44,7 @@ beforeEach(() => {
         return !!at && x >= at.left && x < at.right && y >= at.top && y < at.bottom;
       };
       const scroller = node.closest("[style*='overflow']");
-      return isIn(node) && (!scroller || isIn(scroller)) && !node.closest("[style*='pointer-events: none'],[inert]");
+      return isIn(node) && (!scroller || isIn(scroller)) && !node.closest("[style*='pointer-events: none'],[style*='visibility: hidden'],[style*='clip-path: inset(0 100%'],[inert]");
     });
     return [...hit, ...(boxes.has(document.body) && !(y < boxes.get(document.body)!.bottom) ? [] : [document.body]), document.documentElement];
   };
@@ -273,6 +273,13 @@ describe("senseGround", () => {
     expect(ground(pane)).toMatchObject({ brightness: 0, sure: 1, most: 0 });
     pane.style.pointerEvents = "none";
     expect(ground(pane)).toMatchObject({ brightness: 0, sure: 1, most: 0 });
+  });
+
+  it("knows what lies behind a pane that is hidden, so that it is right from the moment it is shown", () => {
+    const card = put(document.body, "background-color: rgb(0, 0, 0)", box(0, 0, 500, 500));
+    for (const hides of ["visibility: hidden", "clip-path: inset(0 100% 0 0)"]) expect(ground(put(card, hides, PANE)), hides).toMatchObject({ brightness: 0, sure: 1 });
+    // It is hidden with what it is in, which no hit test finds either.
+    expect(ground(put(put(card, "visibility: hidden", box(90, 90, 100, 100)), "visibility: hidden", PANE))).toMatchObject({ brightness: 0, sure: 1 });
   });
 
   it("tells what lies over a pane from what is behind it, also when the pointer goes through that", () => {

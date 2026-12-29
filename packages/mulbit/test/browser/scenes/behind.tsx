@@ -86,6 +86,14 @@ const Rows = () => (
         </ActionButton>
       </HStack>
     </Row>
+    <Row is="dark" style={{ background: NIGHT }}>
+      <GlassSurface shape="pill" style={{ ...pill, visibility: "hidden" }}>
+        올리면 보이는 버튼
+      </GlassSurface>
+      <GlassSurface shape="pill" style={{ ...pill, clipPath: "inset(0 100% 0 0)" }}>
+        펼쳐지는 버튼
+      </GlassSurface>
+    </Row>
     <Row is="dark">
       <div inert data-mulbit-ground="dark" style={{ ...all, background: NIGHT, color: "#fff" }}>
         <p>가려진 본문</p>

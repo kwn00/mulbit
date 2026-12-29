@@ -698,6 +698,8 @@ function raisedAround(own: Element): Raised[] {
   return found;
 }
 
+/** No hit test finds it. One that is hidden has to be known before it is shown, as nothing tells when that is. */
+const isPassed = ({ pointerEvents, visibility, clipPath }: CSSStyleDeclaration) => pointerEvents === "none" || visibility === "hidden" || (clipPath || "none") !== "none";
 /**
  * Whether an element that the pointer goes through is cut off at a point, or out of reach: what it lies in is there and
  * has not been found either, or it scrolls and ends before that.
@@ -706,8 +708,8 @@ function isCutOff(own: Element, list: readonly Element[], x: number, y: number):
   let fixed = false;
   for (let node = own, around = own.parentElement; around && !list.includes(around); node = around, around = around.parentElement) {
     fixed ||= styleOf(node).position === "fixed";
-    const { pointerEvents, overflowX } = styleOf(around);
-    if (within(boxOf(around), x, y) ? pointerEvents !== "none" : !fixed && (overflowX || "visible") !== "visible") return true;
+    const { pointerEvents, visibility, overflowX } = styleOf(around);
+    if (within(boxOf(around), x, y) ? pointerEvents !== "none" && visibility !== "hidden" : !fixed && (overflowX || "visible") !== "visible") return true;
   }
   return false;
 }
@@ -760,7 +762,7 @@ function look([x, y]: Point, own: Element, scope: Document | ShadowRoot, tops: r
     start = i + 1;
     break;
   }
-  if (!column.found && styleOf(own).pointerEvents === "none" && !isCutOff(own, list, x, y)) {
+  if (!column.found && isPassed(styleOf(own)) && !isCutOff(own, list, x, y)) {
     column.found = true;
     while (start < list.length && liesOver(list[start]!, own)) start++;
   }
