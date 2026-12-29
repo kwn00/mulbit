@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { BottomNavigation } from "../../../src/components/bottom-navigation/index.ts";
+import { ComboboxField } from "../../../src/components/combobox/index.ts";
 import { Menu } from "../../../src/components/menu/index.ts";
 import { NotificationBadge } from "../../../src/components/notification-badge/index.ts";
 import { Tabs } from "../../../src/components/tabs/index.ts";
@@ -19,7 +20,9 @@ const pages = [
 ];
 const hues = ["dawn", "leaf", "reef", "mist", "dusk", "reef-night", "leaf", "dawn", "reef", "mist"];
 
-/** The parts of the way round an app on one page: what they look like over what scrolls beneath. */
+const places = Array.from({ length: 14 }, (_, i) => ({ value: `${i}`, label: `물가 ${i + 1}` }));
+
+/** The parts of the way round an app on one page: what they look like over what scrolls beneath. With `&field=1` one looks for a place in it. */
 export default function Scene() {
   const [page, setPage] = useState<string>("home");
   return (
@@ -47,6 +50,7 @@ export default function Scene() {
           <Tabs.Trigger value="walk">산책길</Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="all">
+          {new URLSearchParams(location.search).has("field") && <ComboboxField label="장소" options={places} style={{ margin: "900px 16px 0" }} />}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, padding: 16 }}>
             {hues.map((name, at) => (
               <figure key={at} style={{ margin: 0 }}>

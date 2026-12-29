@@ -13,7 +13,7 @@
  * on adaptive, that glass turns dark over dark content and back, also without a lens, on behind, that it sees grounds
  * that are hard to see and no others, what comes behind it and what it comes to, and looks at nothing else, on sidebar and
  * bottom-navigation-phone, that the bars leave room for each other, for the keyboard and for what can be read on them, on
- * navigation, that the keyboard stops below the bar at the top and nothing in that bar moves the page, on
+ * navigation, that the keyboard stops below the bar at the top and neither that bar nor an open list moves the page, on
  * top-navigation-tabs, that the mark of the chosen one can be told from the glass around it, on snackbar, that the
  * distances in the docs keep it clear of a button,
  * and, on glass-surface, that the lens is there, bends what is behind it, and goes when it is switched off. There and
@@ -751,6 +751,50 @@ async function checkShades() {
     for (let i = 0; i < 6 && (await wrong()).length; i++) await page.waitForTimeout(100);
     for (const name of await wrong()) report(`behind/shades: glass on a card is wrong after a shade has come or gone by ${name}`);
   }
+  await page.goto(page.url().replace("shades", "hero"));
+  await page.waitForTimeout(1500);
+  for (let i = 0; i < 8; i++) {
+    await (i % 2 ? page.mouse.move(380, 690) : page.getByRole("button").hover());
+    await page.waitForTimeout(500);
+    for (let i = 0; i < 6 && (await wrong()).length; i++) await page.waitForTimeout(100);
+    for (const name of await wrong()) report(`behind/hero: glass on ${name} is wrong after a shade has ${i % 2 ? "gone" : "come"}`);
+  }
+  await page.close();
+}
+
+/** That glass which has been seen comes back as it was over the shade that comes with it, and as what is behind it elsewhere. */
+async function checkComes() {
+  const page = await open("behind", { bg: "plain", show: "comes" }, { width: 390, height: 700 });
+  await page.waitForTimeout(1500);
+  /** Its themes in the frames in which it can be seen, after something has brought it. */
+  const themes = async (name, bring) => {
+    await page.evaluate((name) => {
+      const node = document.querySelector(name);
+      const pane = node.closest(".mulbit-glass") ?? node.querySelector(".mulbit-glass");
+      window.seen = new Set();
+      const look = () => {
+        if (+getComputedStyle(node).opacity > 0.1) window.seen.add(pane.closest("[data-mulbit-theme]")?.dataset.mulbitTheme ?? "light");
+        window.looks = requestAnimationFrame(look);
+      };
+      look();
+    }, name);
+    await bring();
+    await page.waitForTimeout(900);
+    return page.evaluate(() => (cancelAnimationFrame(window.looks), [...window.seen].join(", ")));
+  };
+  for (let i = 0; i < 4; i++) {
+    const seen = await themes(".play", () => page.mouse.move(200, 100));
+    if (i > 0 && seen !== "dark") report(`behind/comes: glass that comes with a dark shade is ${seen}`);
+    await page.mouse.move(200, 600);
+    await page.waitForTimeout(900);
+  }
+  const scroll = (to) => page.evaluate((to) => scrollTo(0, to), to);
+  const near = await themes(".up", () => scroll(300));
+  if (near !== "light") report(`behind/comes: a button over a light page is ${near}`);
+  await scroll(600);
+  await page.waitForTimeout(600);
+  const far = await themes(".up", () => scroll(1400));
+  if (far !== "dark") report(`behind/comes: a button that comes back over a dark part of the page is ${far}`);
   await page.close();
 }
 
@@ -1089,6 +1133,15 @@ async function checkTopBar() {
     const under = await page.evaluate(() => document.querySelector("header").getBoundingClientRect().bottom - document.activeElement.getBoundingClientRect().top);
     if (under > 0) report(`navigation: ${under}px of what has the focus is under the bar at the top`);
   }
+  // Also for the first step, after a mouse has pressed a button that ends up just below the bar.
+  const pressed = page.locator("[role=tabpanel] button").nth(12);
+  await pressed.evaluate((node) => scrollBy(0, node.getBoundingClientRect().top - 72));
+  const place = await pressed.boundingBox();
+  await page.mouse.click(place.x + 5, place.y + 20);
+  await page.keyboard.press("Shift+Tab");
+  await page.waitForTimeout(100);
+  const under = await page.evaluate(() => document.querySelector("header").getBoundingClientRect().bottom - document.activeElement.getBoundingClientRect().top);
+  if (under > 0) report(`navigation: after a press ${under}px of what gets the focus is under the bar at the top`);
   const moved = async (what, act) => {
     await page.evaluate(() => scrollTo(0, 600));
     await act();
@@ -1115,6 +1168,28 @@ async function checkTopBar() {
   await page.addStyleTag({ content: "header{display:none!important}" });
   await page.waitForTimeout(200);
   if (await over()) report("navigation: a bar that is not shown takes room at the top");
+  await page.close();
+  await checkListBelowBar();
+}
+
+/** That the page stays where it is while one goes through a list that opens above its field, up to the bar at the top. */
+async function checkListBelowBar() {
+  const page = await open("navigation", { field: 1 }, { width: 390, height: 700 });
+  const field = page.getByRole("combobox");
+  await field.evaluate((node) => scrollBy(0, node.getBoundingClientRect().top - 400));
+  const { x, y } = await field.boundingBox();
+  const from = await page.evaluate(() => scrollY);
+  await page.mouse.click(x + 40, y + 10);
+  await page.keyboard.type("물");
+  await page.waitForTimeout(600);
+  const top = await page.getByRole("listbox").evaluate((node) => node.getBoundingClientRect().top);
+  if (!(top < 60)) report(`navigation: the list of places opens at ${top}px, where the bar at the top is not in its way`);
+  for (const key of ["ArrowDown", "ArrowDown", "ArrowUp", "ArrowUp"]) {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(150);
+    const by = (await page.evaluate(() => scrollY)) - from;
+    if (by) report(`navigation: ${key} in a list above its field moves the page by ${by}px`);
+  }
   await page.close();
 }
 
@@ -1275,6 +1350,7 @@ try {
     await checkBehind();
     for (const show of ["sticky", "fixed"]) await checkSticky(show);
     await checkShades();
+    await checkComes();
     await checkPanel();
     await checkRule();
     await checkFilm();

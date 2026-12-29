@@ -501,6 +501,35 @@ it("gives the focus to the thumb that slides when two in one place are pulled ap
   }
 });
 
+it("leaves the focus where the page has put it while a thumb of a range slides", async () => {
+  const { finger, container } = touched(<Slider aria-label="가격대" defaultValue={[40, 60]} />);
+  const note = document.body.appendChild(document.createElement("input"));
+  finger.down(80, 10, 0);
+  finger.move(60, 10);
+  await waitFor(() => expect(container.querySelectorAll("input")[0]).toHaveFocus());
+  note.focus();
+  finger.move(40, 10);
+  await new Promise((done) => setTimeout(done, 60));
+  expect(note).toHaveFocus();
+  finger.up(40, 10);
+  note.remove();
+});
+
+it("leaves the event of another finger alone when it is not told of touches, as with some pens", () => {
+  vi.spyOn(HTMLElement.prototype, "setPointerCapture").mockReturnValue();
+  const { container } = touched(<Slider aria-label="음량" defaultValue={40} />);
+  const heard: boolean[] = [];
+  const hear = (event: Event) => void heard.push("changedTouches" in event);
+  window.addEventListener("pointerup", hear);
+  const [thumb] = container.querySelectorAll(".mulbit-slider__reach");
+  fireEvent.pointerDown(thumb!, { pointerId: 7, pointerType: "pen", isPrimary: true, button: 0, buttons: 1, clientX: 80, clientY: 10 });
+  fireEvent.pointerMove(document, { pointerId: 7, pointerType: "pen", isPrimary: true, buttons: 1, clientX: 120, clientY: 10 });
+  fireEvent.pointerUp(document, { pointerId: 8, pointerType: "touch", clientX: 300, clientY: 300 });
+  fireEvent.pointerUp(document, { pointerId: 7, pointerType: "pen", isPrimary: true, clientX: 120, clientY: 10 });
+  window.removeEventListener("pointerup", hear);
+  expect(heard).toEqual([false, false]);
+});
+
 it("can be taken again when the page has not been told that the finger is gone", () => {
   // jsdom only knows the pointer of a mouse.
   vi.spyOn(HTMLElement.prototype, "setPointerCapture").mockReturnValue();

@@ -11,7 +11,7 @@ import { HStack } from "../../../src/components/stack/index.ts";
 import { CalendarIcon, SearchIcon, UserIcon } from "../../../src/icons.tsx";
 
 /**
- * Grounds that are hard to see, in a light page: `&show=rows|levels|folded|short|screen|modal|sticky|fixed|theme|stirred|shades|panel|rule|film|box|cut`. `data-behind` says what the panes
+ * Grounds that are hard to see, in a light page: `&show=rows|levels|folded|short|screen|modal|sticky|fixed|theme|stirred|shades|hero|comes|panel|rule|film|box|cut`. `data-behind` says what the panes
  * in it are to be, and `run.mjs` looks whether they are. On `stirred` it brings the dark thing behind each pane first, one
  * after the other, by the change its row is named after, while a dot goes on moving elsewhere, or as many as `&dots=150`.
  */
@@ -256,6 +256,49 @@ const Shades = () => (
   </main>
 );
 
+/** A large card that fills most of the window, such as a player. The pointer is on one button of it, and beside it lies more glass. */
+const Hero = () => (
+  <main style={{ minHeight: "100vh", background: "#fff" }}>
+    <style>{`[data-shade]{${SHADES.display}}`}</style>
+    <div data-shade="a large card" style={{ position: "relative", height: 560, overflow: "hidden", background: "#f4f1ea" }}>
+      <i style={{ ...all, background: NIGHT }} />
+      <ActionButton variant="glass" style={{ position: "absolute", left: 16, bottom: 16 }}>
+        재생
+      </ActionButton>
+      <GlassSurface shape="pill" data-beside style={{ ...pill, position: "absolute", left: 16, top: 16 }}>
+        3분 12초
+      </GlassSurface>
+    </div>
+  </main>
+);
+
+/** Glass that comes with the shade it lies on, each hidden for itself, and a button over the page that comes back elsewhere. */
+function Comes() {
+  const [far, setFar] = useState(false);
+  useEffect(() => {
+    const look = () => setFar(scrollY > 100 && !(scrollY > 500 && scrollY < 900));
+    addEventListener("scroll", look);
+    return () => removeEventListener("scroll", look);
+  }, []);
+  return (
+    <main style={{ background: "#fff" }}>
+      <style>{`.shade{opacity:0;transition:opacity .2s}.play,.up{visibility:hidden;opacity:0;transition:opacity .2s,visibility .2s}
+        .photo:hover :is(.shade,.play),.up.is-far{visibility:visible;opacity:1}`}</style>
+      <div className="photo" style={{ position: "relative", height: 240, background: "linear-gradient(#f4f8f9,#dcebf0)" }}>
+        <i className="shade" style={{ ...all, background: "rgb(4 16 28 / 0.75)" }} />
+        <ActionButton variant="glass" className="play" style={{ position: "absolute", left: 20, top: 170 }}>
+          재생
+        </ActionButton>
+      </div>
+      <div style={{ height: 1000 }} />
+      <div style={{ height: 1600, background: NIGHT }} />
+      <ActionButton variant="glass" className={far ? "up is-far" : "up"} style={{ position: "fixed", right: 20, bottom: 20 }}>
+        맨 위로
+      </ActionButton>
+    </main>
+  );
+}
+
 /** A dark viewer over a light page, which is there all the time and hidden. */
 function Panel() {
   const [open, setOpen] = useState(false);
@@ -454,7 +497,7 @@ const Box = ({ around, row }: { around?: CSSProperties; row?: CSSProperties }) =
 /** The same in boxes that cut them off and do not scroll themselves, past which no observer looks ahead. */
 const Cut = () => <Box around={{ overflow: "clip" }} row={{ contain: "paint" }} />;
 
-const SHOWS = { rows: Rows, levels: Levels, folded: Folded, short: Short, screen: Screen, modal: Modal, sticky: Sticky, fixed: Fixed, theme: Theme, stirred: Stirred, shades: Shades, panel: Panel, rule: Rule, film: Film, box: Box, cut: Cut };
+const SHOWS = { rows: Rows, levels: Levels, folded: Folded, short: Short, screen: Screen, modal: Modal, sticky: Sticky, fixed: Fixed, theme: Theme, stirred: Stirred, shades: Shades, hero: Hero, comes: Comes, panel: Panel, rule: Rule, film: Film, box: Box, cut: Cut };
 export default function Scene() {
   const Show = SHOWS[(new URLSearchParams(location.search).get("show") ?? "rows") as keyof typeof SHOWS];
   return <Show />;

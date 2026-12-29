@@ -79,6 +79,8 @@ export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLEleme
     let during: AbortController | undefined;
     const forget = () => during?.abort();
     let other = false;
+    /** The finger is told of by touches as well. A pen may not be, and then the slider looks for nothing among them. */
+    let touches = false;
     const onDown = (event: PointerEvent) => {
       const finger = isFinger(event);
       // A mouse drags from anywhere, and a sheet around it stays where it is. A finger beside the thumbs pulls the sheet.
@@ -91,6 +93,7 @@ export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLEleme
       const { pointerId: pointer, clientX: x, clientY: y, timeStamp: time } = event;
       touch.current = { pointer, x, y, time, before: latest.current.value, path: [{ x, time }] };
       during = new AbortController();
+      touches = false;
       // Before the slider itself, which listens to the page as well.
       const first = { capture: true, signal: during.signal };
       page.addEventListener("pointermove", onMove, first);
@@ -102,12 +105,15 @@ export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLEleme
       page.addEventListener("pointerup", hide, { signal: during.signal });
     };
     // It looks among these for its own finger, and waits for that. Nobody else on the page is to find them there.
-    const hide = (event: PointerEvent) => event.pointerId !== touch.current?.pointer && Object.assign(event, { changedTouches: [] });
+    const hide = (event: PointerEvent) => touches && event.pointerId !== touch.current?.pointer && Object.assign(event, { changedTouches: [] });
     const show = (event: PointerEvent) => delete (event as { changedTouches?: unknown }).changedTouches;
     const onTouchStart = (event: TouchEvent) => {
       // The slider would go by the last finger that it has heard of here.
       if (other) event.stopPropagation();
-      else if (during) page.addEventListener("pointerup", show, { signal: during.signal });
+      else if (during) {
+        touches = true;
+        page.addEventListener("pointerup", show, { signal: during.signal });
+      }
     };
     const onMove = (event: PointerEvent) => {
       const now = touch.current;

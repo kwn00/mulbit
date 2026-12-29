@@ -663,6 +663,18 @@ describe("watching", () => {
     }
   });
 
+  it("asks for the card of what has ended in a frame, and not where the page may write between one end and the next", async () => {
+    pane();
+    const card = document.body.appendChild(document.createElement("section"));
+    const rows = Array.from({ length: 5 }, () => card.appendChild(document.createElement("i")));
+    await later();
+    const read = vi.spyOn(Element.prototype, "getBoundingClientRect");
+    rows.forEach((row) => end(row, "opacity"));
+    expect(read).not.toHaveBeenCalled();
+    await later(100);
+    expect(read).toHaveBeenCalled();
+  });
+
   it("sees what changes behind it however many others are changed in every frame", async () => {
     sense.ground = LIGHT;
     const node = pane();

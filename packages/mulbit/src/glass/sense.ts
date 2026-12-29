@@ -598,8 +598,10 @@ export function stirUp(roots: ReadonlySet<Element>): ((node: Element, own: Eleme
  * place. That takes far less than to look, and finds what a rule of the page has changed from afar. What is new there is
  * only found with `asks`, at one place of the pane.
  */
-export function turnedSince(asks = false): (node: Element) => boolean {
+export function turnedSince(asks: boolean | ((own: Element) => boolean) = false): (node: Element) => boolean {
   const known = new Map<Element, boolean>();
+  // What the pointer goes through may be new as well.
+  ghosts = new WeakMap();
   const isOther = (node: Element, { of }: Trail) => {
     let answer = known.get(node);
     if (answer === undefined) {
@@ -617,7 +619,7 @@ export function turnedSince(asks = false): (node: Element) => boolean {
     const box = boxOf(node);
     // All of them are read, also after the first that is another.
     const isOld = [...trail.met].filter((each) => isOther(each, trail)).length > 0 || !isInPlace(trail, box);
-    const turned = isOld || (asks && !isSameThere(trail, node, box.left - trail.box.left, box.top - trail.box.top));
+    const turned = isOld || ((typeof asks === "function" ? asks(trail.own) : asks) && !isSameThere(trail, node, box.left - trail.box.left, box.top - trail.box.top));
     if (turned) trail.lasts = false;
     return turned;
   };
@@ -902,11 +904,34 @@ function isSeenAt(node: Element, x: number, y: number): boolean {
   return true;
 }
 
+/** Glass that has been seen since the page has its theme: a pane of it, and what lay behind that when it was looked at last. */
+let onShow = new WeakMap<Element, readonly [node: Element, trail: Trail] | undefined>();
+export const forgetShown = (): void => void (onShow = new WeakMap());
+/** How far something may be from where it was, as glass often moves or grows a little when it comes. */
+const NUDGE = 48;
+/**
+ * Whether glass that is hidden again still has something with it that it was seen over, or that is not drawn now either.
+ * Then it stays as it was: what will come together with it, such as the shade that a card has under the pointer, cannot be
+ * asked for now. A button that hangs over the page has other things behind it by the time it comes back.
+ */
+function isWithTheSame(own: Element): boolean {
+  const [node, trail] = onShow.get(own) ?? [];
+  if (!node || !trail) return false;
+  const box = boxOf(node);
+  return trail.places.some(
+    ([each, ...was]) =>
+      each.isConnected && each !== document.body && each !== document.documentElement && (!boxOf(each).width || placeOf(each, box).every((value, i) => Math.abs(value - was[i]!) < NUDGE)),
+  );
+}
 /** From where on a pile is behind the element. What is in it and what lies over it does not count. Undefined where it is not to be seen. */
 function behind(list: readonly Element[], own: Element, x: number, y: number): number | undefined {
   const last = list.findLastIndex((each) => own.contains(each));
-  if (last >= 0) return last + 1;
+  if (last >= 0) {
+    if (!onShow.has(own)) onShow.set(own, undefined);
+    return last + 1;
+  }
   if (!isPassed(styleOf(own)) || isOutOfReach(own, list, x, y)) return;
+  if (styleOf(own).pointerEvents !== "none" && isWithTheSame(own)) return;
   // What is hidden together with it will be behind it when both are shown, and cannot be asked for now.
   for (let around = parentOf(own); around && styleOf(own).visibility === "hidden" && styleOf(around).visibility === "hidden"; around = parentOf(around)) {
     const surface = surfaceOf(around);
@@ -940,7 +965,11 @@ function look([x, y]: Point, own: Element, tops: readonly Raised[], over: Map<El
     put(unseen, at < 0 ? list.length : at, node);
   }
   const paintAt = (i: number) => {
-    for (const node of new Set(veils.get(i))) layDown(column, lifts(surfaceOf(node)!), () => boxOf(node));
+    for (const node of new Set(veils.get(i))) {
+      // It may cover the rest, and then what it is drawn by is not met below.
+      column.met.add(node);
+      layDown(column, lifts(surfaceOf(node)!), () => boxOf(node));
+    }
     for (const node of fromFront(unseen.get(i) ?? [])) paintGhost(column, node, own);
   };
   const waiting = new Map<number, Array<() => void>>();
@@ -1087,7 +1116,7 @@ export function senseGround(node: Element, own: Element = node, hasty = false, b
     moving: found.some((column) => column.moving),
   };
   const met = new Set(columns.flatMap((column) => [...column.met]));
-  trails.set(node, {
+  const trail: Trail = {
     own,
     of: surfaces,
     box,
@@ -1099,6 +1128,8 @@ export function senseGround(node: Element, own: Element = node, hasty = false, b
     scrolled: scrollX + scrollY,
     turn: 0,
     ground,
-  });
+  };
+  trails.set(node, trail);
+  if (onShow.has(own)) onShow.set(own, [node, trail]);
   return ground;
 }

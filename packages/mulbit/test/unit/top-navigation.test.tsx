@@ -60,7 +60,7 @@ it("takes another level, and names its button in the language of the labels", ()
 it("makes room for what the keyboard goes to while the page itself scrolls under it", async () => {
   let width = 390;
   vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(() => width);
-  const sticky = { position: "sticky" } as const;
+  const sticky = { position: "sticky", top: 0 } as const;
   const { unmount } = render(
     <>
       <TopNavigation.Root data-testid="page" title="소식" style={sticky} trailing={<TopNavigation.IconButton icon={<svg />} aria-label="더 보기" />} />
@@ -79,6 +79,9 @@ it("makes room for what the keyboard goes to while the page itself scrolls under
       <div data-base-ui-portal="">
         <button>숨기기</button>
       </div>
+      <div style={{ position: "sticky", left: 0, top: "auto", bottom: "auto" }}>
+        <button>첫 칸</button>
+      </div>
     </>,
   );
   const look = () => [...looks].forEach(([node, each]) => node.matches("header") && each()?.());
@@ -95,21 +98,37 @@ it("makes room for what the keyboard goes to while the page itself scrolls under
     go("쓰기");
     expect(over()).toEqual(["page"]);
   }
+  // A column that sticks to the side goes along with the page.
+  go("첫 칸");
+  expect(over()).toEqual(["page"]);
+  go("쓰기");
   act(() => screen.getByLabelText("쓰기").blur());
   expect(over()).toEqual([]);
+  // A browser may scroll before it tells what gets the focus.
+  const next = screen.getByRole("button", { name: "답글" });
+  fireEvent.blur(screen.getByLabelText("찾기"), { relatedTarget: next });
+  expect(over()).toEqual(["page"]);
+  // It was not the keyboard.
+  const matches = vi.spyOn(next, "matches").mockReturnValue(false);
+  fireEvent.focus(next);
+  expect(over()).toEqual([]);
+  matches.mockRestore();
   // Not shown any more, as on a wide screen.
   go("답글");
   width = 0;
   look();
   expect(over()).toEqual([]);
   width = 390;
+  look();
+  expect(over()).toEqual(["page"]);
   // The parts of a page that it snaps to would end up in other places.
   document.documentElement.style.setProperty("scroll-snap-type", "y mandatory");
   const snaps = getComputedStyle(document.documentElement).getPropertyValue("scroll-snap-type");
-  look();
+  // It may begin with that at any time.
+  go("쓰기");
   if (snaps) expect(over()).toEqual([]);
   document.documentElement.removeAttribute("style");
-  look();
+  go("답글");
   expect(over()).toEqual(["page"]);
   unmount();
   await Promise.resolve();

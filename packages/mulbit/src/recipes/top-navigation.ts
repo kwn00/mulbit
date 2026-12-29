@@ -40,8 +40,9 @@ export default defineSlotRecipe({
       // What the keyboard goes to in the page comes to a stop below the bar, which has 8px above and below what is in it,
       // and 12px more. Not while the focus is on anything that sticks or hangs over the page, as in the bar: browsers take
       // that for a part of the page, and would scroll to bring it below the bar, and once more with every letter typed there.
+      // Nor while a list or a menu is open, whose items are scrolled to when they are reached.
       // No `rem`, as WebKit does not know the letters of the page yet when it asks the page itself.
-      ":where(:root:has(&[data-over-page]))": {
+      ':where(:root:has(&[data-over-page]):not(:has([aria-haspopup][aria-expanded="true"])))': {
         scrollPaddingTop: `calc(max(${dimension.x2}, env(safe-area-inset-top)) + max(64px, 20px + 2.5em))`,
       },
     },

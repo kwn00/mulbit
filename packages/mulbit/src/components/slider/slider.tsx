@@ -99,9 +99,14 @@ export const Slider = forwardRef(function Slider(
       setCurrent(next as SliderValue);
       setSliding(details.reason === "drag" || details.reason === "track-press");
       // Thumbs that have changed places in the frame of the press: the slider gives the focus to the one that was pressed
-      // after that. In the next step of the same frame it goes to the one that slides.
+      // after that. In the next step of the same frame it goes to the one that slides, unless the page has given it to
+      // something else.
       const slides = range && details.reason === "drag" ? node.current?.querySelectorAll("input")[details.activeThumbIndex] : undefined;
-      if (slides) requestAnimationFrame(() => slides.ownerDocument.activeElement === slides || slides.focus({ preventScroll: true, focusVisible: false } as FocusOptions));
+      if (slides)
+        requestAnimationFrame(() => {
+          const at = slides.ownerDocument.activeElement;
+          if (at !== slides && (at === slides.ownerDocument.body || node.current?.contains(at))) slides.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
+        });
     },
     commit(next, details) {
       setSliding(false);

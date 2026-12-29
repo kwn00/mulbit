@@ -14780,7 +14780,7 @@
     "& > :not([aria-hidden])": {
      "pointerEvents": "auto"
     },
-    ":where(:root:has(&[data-over-page]))": {
+    ":where(:root:has(&[data-over-page]):not(:has([aria-haspopup][aria-expanded=\"true\"])))": {
      "scrollPaddingTop": "calc(max(var(--mulbit-dimension-x2), env(safe-area-inset-top)) + max(64px, 20px + 2.5em))"
     }
    },

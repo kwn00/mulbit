@@ -22,7 +22,7 @@
       pointer-events: auto;
     }
 
-    :where(:root:has(.mulbit-top-navigation__root[data-over-page])) {
+    :where(:root:has(.mulbit-top-navigation__root[data-over-page]):not(:has([aria-haspopup][aria-expanded="true"]))) {
       scroll-padding-top: calc(max(var(--mulbit-dimension-x2), env(safe-area-inset-top)) + max(64px, 20px + 2.5em));
     }
 

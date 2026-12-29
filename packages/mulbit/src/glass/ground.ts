@@ -1,6 +1,6 @@
 import { onRefresh } from "./attach.ts";
 import { readAtOnce, whenLoaded } from "./paint.ts";
-import { forgetSurfaces, forgetSurfacesOf, forgetTrail, type Ground, senseGround, startLook, stirUp, turnedSince } from "./sense.ts";
+import { forgetShown, forgetSurfaces, forgetSurfacesOf, forgetTrail, type Ground, senseGround, startLook, stirUp, turnedSince } from "./sense.ts";
 import { seeAhead } from "./sight.ts";
 import { PLAIN_QUERIES } from "./support.ts";
 import { parentOf } from "../utils/children.ts";
@@ -328,8 +328,11 @@ function isWithin(node: Element): boolean {
 const concerned = new Set<Watch>();
 /** Finds them. In a frame, where one can ask where everything is, and before anything is believed that was known. */
 function sift(): void {
-  if (doubted && !whole) {
-    const hasTurned = turnedSince(asks);
+  // Asked also when all of them look, to know the next time what it was.
+  const cards = Array.from(new Set(Array.from(ended, cardOf))).filter(isUnder);
+  ended.clear();
+  if ((doubted || cards.length) && !whole) {
+    const hasTurned = turnedSince((own) => asks || cards.some((card) => card.contains(own)));
     for (const watch of near(({ node }) => hasTurned(node))) concerned.add(watch);
   }
   doubted = asks = false;
@@ -397,6 +400,7 @@ function refreshGround(): void {
 /** The page has another theme. No pane is to be seen in the wrong one, not even for a frame, so all of them are looked at in the next. */
 function startAnew(): void {
   for (const watch of all()) watch.known = false;
+  forgetShown();
   last = lastWhole = -Infinity;
   refreshGround();
 }
@@ -447,16 +451,22 @@ const HEARD = ["load", "loadeddata", "play", "pause", "seeked", "fullscreenchang
 /** What has arrived somewhere. */
 const ENDS = ["transitionend", "animationend"];
 
-/** The largest element around it that is still a part of the page, such as a card, and does not hold most of it. */
+/** The largest element around it that is still a part of the page, such as a card, and does not hold nearly all of it. */
 function cardOf(node: Element): Element {
   let card = node;
   for (let around = parentOf(node); around && around !== document.body; around = parentOf(around)) {
     const { width, height } = around.getBoundingClientRect();
-    if (width * height > (innerWidth * innerHeight) / 2) break;
+    if (width * height > innerWidth * innerHeight * 0.9) break;
     card = around;
   }
   return card;
 }
+/**
+ * What something has ended on since the last round. With the pointer something new may have come onto the card it is on,
+ * such as a shade, or have gone from it: all glass on that card asks one place. Which card that is, is asked in a frame.
+ * Here the page may write something between one of these and the next, and would be laid out again for each.
+ */
+const ended = new Set<Element>();
 /** The pointer or the focus is on it, or was when this was asked last. */
 const under = new WeakSet<Element>();
 function isUnder(card: Element): boolean {
@@ -490,9 +500,8 @@ function start(): () => void {
     else {
       const node = drawingOf(target) ?? target;
       const glass = target.closest(".mulbit-glass");
-      const card = cardOf(glass ?? node);
-      // With the pointer something new may have come onto the card as well, such as a shade, or have gone from it.
-      if (isUnder(card)) stir(card);
+      // So many at once come from the page itself.
+      if (ended.size < MANY) ended.add(glass ?? node);
       if (!glass || names.some((name) => MOVES.test(name))) stir(node);
       // What has set it off, a pointer or the focus, may be over more than this, such as the card it is on.
       if (!glass) return wonder([node], [event.type]);
@@ -500,7 +509,7 @@ function start(): () => void {
       const wasOver = answered.delete(glass);
       const isOver = glass.matches(":hover,:focus-within");
       if (isOver) answered.add(glass);
-      if (!isOver && !wasOver) return;
+      if (!isOver && !wasOver) return lookAgain(CHANGE, false);
       // A pointer goes over many buttons. This one looks, and the others ask whether anything has changed.
       for (const { own } of near(({ own }) => own.contains(glass))) stir(own);
       doubted = true;
@@ -599,6 +608,7 @@ function start(): () => void {
     forget();
     waiting.clear();
     concerned.clear();
+    ended.clear();
     due = Infinity;
     last = lastWhole = scrolledAt = forgotten = owed = -Infinity;
     hurried = deaf = false;

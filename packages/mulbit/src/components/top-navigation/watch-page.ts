@@ -3,20 +3,20 @@ import { scrollerOf } from "../scroll-edge/watch-scroll.ts";
 
 const positionOf = (node: Element) => getComputedStyle(node).position;
 
-/**
- * Whether the page itself scrolls under the bar. A layer over the page, such as a dialog, has bars of its own. A page that
- * snaps to its parts as it scrolls would snap to other places.
- */
+/** Whether the page itself scrolls under the bar. A layer over the page, such as a dialog, has bars of its own. */
 function isOverPage(bar: HTMLElement): boolean {
   if (!bar.offsetWidth || !/sticky|fixed/.test(positionOf(bar)) || scrollerOf(bar)) return false;
-  if ((getComputedStyle(bar.ownerDocument.documentElement).scrollSnapType || "none") !== "none") return false;
   for (let at = bar.parentElement; at; at = at.parentElement) if (positionOf(at) === "fixed") return false;
   return true;
 }
 
 /** Whether it goes along with the page. What sticks, or hangs over it like the menu of a button in the bar, need not get out of the way of the bar. */
 function goesAlong(node: Element): boolean {
-  for (let at: Element | null = node; at; at = at.parentElement) if (at.hasAttribute("data-base-ui-portal") || /sticky|fixed/.test(positionOf(at))) return false;
+  for (let at: Element | null = node; at; at = at.parentElement) {
+    const { position, top, bottom } = getComputedStyle(at);
+    // A column of a table that sticks to the side goes up and down with the page.
+    if (position === "fixed" || (position === "sticky" && top + bottom !== "autoauto") || at.hasAttribute("data-base-ui-portal")) return false;
+  }
   return true;
 }
 
@@ -29,13 +29,13 @@ export function watchPage(bar: HTMLElement): (() => void) | undefined {
   const page = bar.ownerDocument;
   let over = false;
   const tell = (now: boolean) => void bar.toggleAttribute("data-over-page", now);
-  const goes = (node: EventTarget | null) => over && node instanceof Element && goesAlong(node);
+  // A page that snaps to its parts as it scrolls would snap to other places. It may begin to at any time.
+  const snaps = () => (getComputedStyle(page.documentElement).scrollSnapType || "none") !== "none";
+  const goes = (node: EventTarget | null) => over && node instanceof Element && !snaps() && goesAlong(node);
   const isOn = (node: EventTarget | null) => goes(node) && (node as Element).matches(":focus-visible");
-  // Browsers scroll to what gets the focus after they have told of it, but to an input in Chromium after they have told of what loses it.
-  const look = ({ type, target, relatedTarget }: FocusEvent) => {
-    if (type === "focus") tell(isOn(target));
-    else if (!goes(relatedTarget)) tell(false);
-  };
+  // Chromium scrolls to what gets the focus before it tells of that, and after it has told of what loses it. So there is
+  // room from then on, and none any more if it turns out that the keyboard has not done it.
+  const look = ({ type, target, relatedTarget }: FocusEvent) => tell(type === "focus" ? isOn(target) : goes(relatedTarget));
   for (const type of ["blur", "focus"] as const) page.addEventListener(type, look, true);
   const stop = sizes.observe(bar, () => {
     over = isOverPage(bar);

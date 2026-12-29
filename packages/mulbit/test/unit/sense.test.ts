@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cellAt, copyOf, copyOfCanvas, gradientAt, isLeftBy, measure, shadeOf, split } from "../../src/glass/paint.ts";
-import { forgetSurfaces, senseGround, startLook, stirUp, turnedSince } from "../../src/glass/sense.ts";
+import { forgetShown, forgetSurfaces, senseGround, startLook, stirUp, turnedSince } from "../../src/glass/sense.ts";
 
 const box = (left: number, top: number, width: number, height: number) =>
   ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top }) as DOMRect;
@@ -322,6 +322,30 @@ describe("senseGround", () => {
     expect(ground(put(put(card, "visibility: hidden", box(90, 90, 100, 100)), "visibility: hidden", PANE))).toMatchObject({ brightness: 0, sure: 1 });
   });
 
+  it("leaves a pane that is hidden again as it was over the shade that came with it, until the theme or the page behind it is another", () => {
+    const card = put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const shade = put(card, "background-color: rgb(0, 0, 0)", box(0, 0, 500, 500));
+    const pane = put(card, "", PANE);
+    const show = (isShown: boolean) => {
+      pane.style.visibility = isShown ? "" : "hidden";
+      shade.style.display = isShown ? "" : "none";
+      boxes.set(shade, isShown ? box(0, 0, 500, 500) : box(0, 0, 0, 0));
+      return ground(pane)?.brightness;
+    };
+    // It has never been seen, so it goes by what is there.
+    expect(show(false)).toBeCloseTo(1);
+    expect(show(true)).toBe(0);
+    expect(show(false)).toBeUndefined();
+    forgetShown();
+    expect(show(false)).toBeCloseTo(1);
+    // A button that hangs over the page, which has been scrolled since.
+    expect(show(true)).toBe(0);
+    shade.remove();
+    boxes.set(card, box(0, -600, 500, 500));
+    put(document.body, "background-color: rgb(255, 255, 255)", box(0, -100, 500, 900));
+    expect(show(false)).toBeCloseTo(1);
+  });
+
   it("tells what lies over a pane from what is behind it, also when the pointer goes through that", () => {
     put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
     const header = put(document.body, "position: fixed; z-index: 2; background-color: rgb(0, 0, 0)", box(0, 0, 500, 500));
@@ -624,6 +648,20 @@ describe("a change in one element", () => {
     veil.style.display = "block";
     boxes.set(veil, box(90, 90, 100, 100));
     expect([turned(), turned(true)]).toEqual([false, true]);
+    // Only some of them are asked, such as those on the card that the pointer is on.
+    startLook();
+    expect([turnedSince((own) => own !== pane)(pane), turnedSince((own) => own === pane)(pane)]).toEqual([false, true]);
+    // The pointer goes through it, and there is nothing else that tells of it.
+    veil.style.cssText = "pointer-events: none; display: none; background-color: rgb(0, 0, 0)";
+    expect(ground(pane)!.brightness).toBeCloseTo(1);
+    veil.style.display = "block";
+    expect(turned(true)).toBe(true);
+    sheet.textContent = '.card::after{content:"";position:absolute;width:100px;height:100px;background-color:rgb(0,0,0)}';
+    veil.remove();
+    expect(ground(pane)!.brightness).toBe(0);
+    sheet.textContent = "";
+    // The shade has covered all that is behind it.
+    expect(turned()).toBe(true);
     expect(card).toBeInTheDocument();
     sheet.remove();
   });
