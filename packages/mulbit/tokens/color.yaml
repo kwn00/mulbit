@@ -51,7 +51,7 @@ tokens:
   color.bg.neutral-alpha-pressed: { light: "#1a2b4221", dark: "#d8e6ff2e" }
   color.bg.on-glass-weak: { light: "#00000010", dark: "#ffffff1a", description: "유리 위에 놓인 컨트롤의 면. 유리 위에 유리를 겹치지 않기 위해 쓴다" }
   color.bg.on-glass-weak-pressed: { light: "#00000024", dark: "#ffffff29" }
-  color.bg.on-glass-selected: { light: "#0000001a", dark: "#ffffff24", description: "큰 유리 위에서 선택된 줄. 이름은 색과 굵기로도 구별한다" }
+  color.bg.on-glass-selected: { light: "#0000001a", dark: "#ffffff20", description: "큰 유리 위에서 선택된 줄. 이름은 색과 굵기로도 구별한다" }
   color.bg.on-glass-raised: { light: "#ffffffd9", dark: "#ffffff2b", description: "유리 위에서 떠오른 면. 선택된 칸" }
   color.bg.transparent: { light: "#1a2b4200", dark: "#d8e6ff00" }
   color.bg.transparent-pressed: { light: "#1a2b4212", dark: "#d8e6ff1c", description: "배경 없는 요소를 눌렀을 때" }
