@@ -7,6 +7,7 @@ import { useGlass } from "../../glass/use-glass.ts";
 import { CheckIcon, ChevronDownIcon } from "../../icons.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
+import { keepBlur } from "../../utils/keep-blur.ts";
 import { useKoreanTypeahead } from "../../utils/korean-typeahead.ts";
 import { useInLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
@@ -119,7 +120,7 @@ export interface SelectContentProps
 
 /** The list, on glass. It is at least as wide as the trigger, and scrolls when it is long. */
 export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(function SelectContent(
-  { side = "bottom", align = "start", sideOffset = 8, container, className, children, onKeyDownCapture, ...props },
+  { side = "bottom", align = "start", sideOffset = 8, container, className, children, onBlur, onKeyDownCapture, ...props },
   ref,
 ) {
   const classes = select();
@@ -143,6 +144,10 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(func
           {...props}
           ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, anchorRef, popOut, useInLayer())}
           className={withClass(cx(pane.className, classes.popup), className)}
+          onBlur={(event) => {
+            onBlur?.(event);
+            keepBlur(event);
+          }}
           onKeyDownCapture={(event) => {
             onKeyDownCapture?.(event);
             const row = event.target as Element;

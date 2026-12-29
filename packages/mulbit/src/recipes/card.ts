@@ -116,7 +116,7 @@ export default defineSlotRecipe({
         // from the whole width. The latter counts where the overflow is clipped. Only for a picture, which is out of the flow
         // there: whatever has a height of its own could make it higher than the ratio.
         "@supports (-webkit-nbsp-mode: normal)": {
-          "&[style*=media-ratio]:has(> :is(img,video,picture):first-child)": { overflow: "clip", "& > :first-child": { position: "absolute", inset: 0 } },
+          "&[style*=media-ratio]:has(> :is(img,video,picture))": { overflow: "clip", "& > :nth-child(1 of img,video,picture)": { position: "absolute", inset: 0 } },
         },
         marginInline: "calc(var(--mulbit-card-media-inset) - var(--mulbit-card-padding))",
         borderRadius: 0,

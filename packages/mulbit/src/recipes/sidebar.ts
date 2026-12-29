@@ -121,9 +121,9 @@ export default defineSlotRecipe({
     groupLabel: {
       ...resetButton,
       ...ends,
-      // A label of several things, such as a name and a button, does the same with them. It cuts off a name that is too long, but
-      // not the ring of the button.
-      "& > .mulbit-sidebar__label:has(> *)": { ...ends, margin: "-4px", padding: "4px" },
+      // A label of several things, such as a name and a button, does the same with them. A name that is too long goes on in
+      // another line, as nothing can end it in dots there. The ring of the button is not cut off.
+      "& > .mulbit-sidebar__label:has(> *)": { ...ends, margin: "-4px", padding: "4px", whiteSpace: "normal", wordBreak: "keep-all", overflowWrap: "break-word" },
       width: "100%",
       minHeight: dimension.touchTarget,
       paddingInline: `${dimension.x2_5} ${dimension.x3}`,

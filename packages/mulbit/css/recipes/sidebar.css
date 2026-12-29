@@ -211,6 +211,9 @@
       justify-content: space-between;
       align-items: center;
       gap: var(--mulbit-dimension-x2);
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: break-word;
       margin: -4px;
       padding: 4px;
       display: flex;

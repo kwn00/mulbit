@@ -8485,6 +8485,9 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--mulbit-dimension-x2);
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: break-word;
   margin: -4px;
   padding: 4px;
   display: flex;
@@ -15458,11 +15461,11 @@ label:has([data-disabled]) .mulbit-radio-group__description {
 }
 
 @supports (-webkit-nbsp-mode: normal) {
-  .mulbit-card__root > .mulbit-card__media[style*="media-ratio"]:has( > :is(img, video, picture):first-child) {
+  .mulbit-card__root > .mulbit-card__media[style*="media-ratio"]:has( > :is(img, video, picture)) {
     overflow: clip;
   }
 
-  .mulbit-card__root > .mulbit-card__media[style*="media-ratio"]:has( > :is(img, video, picture):first-child) > :first-child {
+  .mulbit-card__root > .mulbit-card__media[style*="media-ratio"]:has( > :is(img, video, picture)) > :nth-child(1 of img, video, picture) {
     position: absolute;
     inset: 0;
   }

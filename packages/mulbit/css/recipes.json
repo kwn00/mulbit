@@ -4375,9 +4375,9 @@
     ".mulbit-card__root > &": {
      "--mulbit-card-media-corner": "calc((var(--mulbit-card-radius) - var(--mulbit-card-media-inset)) * var(--mulbit-corner-reach))",
      "@supports (-webkit-nbsp-mode: normal)": {
-      "&[style*=media-ratio]:has(> :is(img,video,picture):first-child)": {
+      "&[style*=media-ratio]:has(> :is(img,video,picture))": {
        "overflow": "clip",
-       "& > :first-child": {
+       "& > :nth-child(1 of img,video,picture)": {
         "position": "absolute",
         "inset": 0
        }
@@ -11490,7 +11490,10 @@
      "justifyContent": "space-between",
      "gap": "var(--mulbit-dimension-x2)",
      "margin": "-4px",
-     "padding": "4px"
+     "padding": "4px",
+     "whiteSpace": "normal",
+     "wordBreak": "keep-all",
+     "overflowWrap": "break-word"
     },
     "width": "100%",
     "minHeight": "var(--mulbit-dimension-touch-target)",

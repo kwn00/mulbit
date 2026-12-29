@@ -87,6 +87,9 @@ export default function Scene() {
       <HStack gap="x5" align="start" wrap>
         <Card style={column}>
           <CardMedia ratio={16 / 9}>
+            <Badge variant="glass" style={{ position: "absolute", top: 12, insetInlineStart: 12, zIndex: 1 }}>
+              마감
+            </Badge>
             <img src="/dusk.webp" alt="해 질 무렵" style={{ height: "auto" }} />
           </CardMedia>
           <CardHeader title="제 높이대로 둔 사진" />

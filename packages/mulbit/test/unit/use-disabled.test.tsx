@@ -260,6 +260,34 @@ describe("a list that is open while its field is turned off, as a form does that
     await waitFor(() => expect(screen.queryByRole("listbox") ?? screen.queryByRole("dialog")).toBeNull());
   });
 
+  it("takes a press in a form that saves whenever the focus leaves a field in it", async () => {
+    const saved = vi.fn();
+    render(
+      <div onBlur={saved}>
+        <SelectField label="역" options={options} />
+        <DateField label="날" defaultMonth="2026-05" />
+      </div>,
+    );
+    const [select, date] = screen.getAllByRole("combobox");
+    await userEvent.click(select!);
+    const rows = await screen.findAllByRole("option");
+    act(() => rows[0]!.focus());
+    saved.mockClear();
+    act(() => rows[1]!.focus());
+    expect(saved).not.toHaveBeenCalled();
+    await userEvent.click(rows[1]!);
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    await userEvent.click(date!);
+    const calendar = await screen.findByRole("dialog");
+    const day = (day: string) => calendar.querySelector<HTMLElement>(`[data-day="${day}"]`)!;
+    act(() => day("2026-05-13").focus());
+    saved.mockClear();
+    act(() => day("2026-05-14").focus());
+    expect(saved).not.toHaveBeenCalled();
+    act(() => date!.focus());
+    expect(saved).toHaveBeenCalled();
+  });
+
   it("empties no DateField by the button in its calendar", async () => {
     render(<Lock off={false}><DateField label="역" defaultValue="2026-05-14" clearable name="day" /></Lock>);
     await userEvent.click(screen.getByRole("combobox"));

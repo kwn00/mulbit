@@ -189,11 +189,11 @@
     }
 
     @supports (-webkit-nbsp-mode: normal) {
-      .mulbit-card__root > .mulbit-card__media[style*="media-ratio"]:has( > :is(img, video, picture):first-child) {
+      .mulbit-card__root > .mulbit-card__media[style*="media-ratio"]:has( > :is(img, video, picture)) {
         overflow: clip;
       }
 
-      .mulbit-card__root > .mulbit-card__media[style*="media-ratio"]:has( > :is(img, video, picture):first-child) > :first-child {
+      .mulbit-card__root > .mulbit-card__media[style*="media-ratio"]:has( > :is(img, video, picture)) > :nth-child(1 of img, video, picture) {
         position: absolute;
         inset: 0;
       }

@@ -11,6 +11,7 @@ import { useLabels } from "../../labels.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx } from "../../utils/class-name.ts";
 import { dayFormat, directionOf } from "../../utils/days.ts";
+import { keepBlur } from "../../utils/keep-blur.ts";
 import { useInLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { useDisabled } from "../../utils/use-disabled.ts";
@@ -150,6 +151,7 @@ export const DateField = forwardRef(function DateField(
             <BasePopover.Popup
               ref={useMergedRefs<HTMLDivElement>(pane.ref, anchorRef, popOut, useReturnFocus(false), useInLayer())}
               className={cx(pane.className, classes.popup)}
+              onBlur={keepBlur}
               aria-label={typeof fieldProps.label === "string" ? fieldProps.label : (rest["aria-label"] ?? labels.calendar)}
               initialFocus={() => days.current?.querySelector<HTMLElement>('[data-day][tabindex="0"]')}
             >
