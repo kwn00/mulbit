@@ -1,5 +1,5 @@
 import { cellAt, type Copy, copyOf, copyOfCanvas, copyOfImage, copyOfUrl, gradientAt, measure, type Picture, type Shade, shadeOf, split } from "./paint.ts";
-import { childrenOf } from "../utils/children.ts";
+import { childrenOf, parentOf } from "../utils/children.ts";
 
 /**
  * A page cannot read its own pixels. This works out what lies behind an element from the document instead:
@@ -236,9 +236,6 @@ function pictureIn(node: SVGImageElement): Layer[] | undefined {
   const size = ratio.includes("none") ? "fill" : ratio.includes("slice") ? "cover" : "contain";
   return [{ css: "", url, size, position: `${PLACES[x]} ${PLACES[y]}`, repeat: "no-repeat", fixed: false }];
 }
-
-/** What an element is in, also out of a shadow root. */
-const parentOf = (node: Element): Element | undefined => node.parentElement ?? (node.parentNode as Partial<ShadowRoot> | null)?.host;
 
 /** `null` for glass: it lets through what is behind it. */
 function surfaceOf(node: Element): Surface | null {

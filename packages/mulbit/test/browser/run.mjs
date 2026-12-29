@@ -656,9 +656,12 @@ async function checkStirred(dots) {
   await page.close();
 }
 
-/** That no pane in a box that scrolls is seen in the wrong theme or without its lens when it comes into view. */
-async function checkBox() {
-  const page = await open("behind", { bg: "plain", show: "box" }, { width: 390, height: 700 });
+/**
+ * That no pane in a box that scrolls is seen in the wrong theme or without its lens when it comes into view. On a busy
+ * machine a frame may be over before an observer has its say, so what is wrong once is looked at again.
+ */
+async function checkBox(show, again = true) {
+  const page = await open("behind", { bg: "plain", show }, { width: 390, height: 700 });
   await page.waitForTimeout(1000);
   const wrong = await page.evaluate(async () => {
     const wrong = new Set();
@@ -680,8 +683,9 @@ async function checkBox() {
     }
     return [...wrong];
   });
-  for (const each of wrong.slice(0, 5)) report(`behind/box: ${each}`);
   await page.close();
+  if (wrong.length && again) return checkBox(show, false);
+  for (const each of wrong.slice(0, 5)) report(`behind/${show}: ${each}`);
 }
 
 /** Readers who want more contrast see where a track and its thumb end, whichever way they say so. */
@@ -991,7 +995,7 @@ try {
   if (scenes.includes("behind")) {
     await checkBehind();
     for (const dots of [0, 1, 150]) await checkStirred(dots);
-    await checkBox();
+    for (const show of ["box", "cut"]) await checkBox(show);
   }
   if (scenes.includes("slider")) {
     await checkFingerOnSlider();

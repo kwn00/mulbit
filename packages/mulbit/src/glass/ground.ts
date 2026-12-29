@@ -1,8 +1,9 @@
 import { onRefresh } from "./attach.ts";
 import { readAtOnce, whenLoaded } from "./paint.ts";
 import { forgetSurfaces, forgetSurfacesOf, forgetTrail, type Ground, senseGround, startLook, stirUp } from "./sense.ts";
+import { seeAhead } from "./sight.ts";
 import { PLAIN_QUERIES } from "./support.ts";
-import { isNear, seeAhead, seesIntoBoxes, sizes } from "./together.ts";
+import { isNear, sizes } from "./together.ts";
 
 /** Milliseconds between two looks while the page scrolls. */
 const SCROLL = 100;
@@ -73,7 +74,7 @@ interface Watch {
 const watches = new Map<Element, Set<Watch>>();
 /** What has been watched for, and where its own styles put it. It says nothing about what lies behind it. */
 const hosts = new WeakMap<Element, string>();
-let sight: IntersectionObserver | undefined;
+let sight: ReturnType<typeof seeAhead> | undefined;
 let stop: (() => void) | undefined;
 
 function judge(watch: Watch, ground: Ground): GroundView {
@@ -406,12 +407,10 @@ let listen: ((toAll: boolean) => void) | undefined;
 
 /** One listener of each kind for all panes. */
 function start(): () => void {
-  const seesAll = seesIntoBoxes();
-  const scrolled = ({ target }: Event) => {
+  const scrolled = () => {
     scrolledAt = performance.now();
     lookAgain(SCROLL);
     // What comes onto the screen must not be seen in the wrong theme first.
-    if (!seesAll && target instanceof Element) for (const watch of all()) if (!watch.known && target.contains(watch.node)) watch.near = isNear(watch.node, NEAR);
     wake((watch) => !watch.known);
   };
   const heard = ({ target }: Event) => {
@@ -584,7 +583,6 @@ export function watchGround(node: Element, tell: (ground: GroundView) => void, o
     if (watches.size) return;
     stop?.();
     stop = undefined;
-    sight?.disconnect();
     sight = undefined;
   };
 }
