@@ -137,7 +137,7 @@ const size = (
   step: Parameters<typeof text>[0],
   icon: string,
 ) => ({
-  root: { height: lineBox(height, step), minWidth: lineBox(height, step), paddingInline: paddingX, gap, ...text(step, "semibold") },
+  root: { "--mulbit-button-height": lineBox(height, step), height: "var(--mulbit-button-height)", minWidth: "var(--mulbit-button-height)", paddingInline: paddingX, gap, ...text(step, "semibold") },
   icon: buttonIcon(icon),
 });
 

@@ -1,6 +1,7 @@
 import { ActionButton } from "../../../src/components/action-button/index.ts";
 import { Dialog } from "../../../src/components/dialog/index.ts";
 import { Popover } from "../../../src/components/popover/index.ts";
+import { Slider } from "../../../src/components/slider/index.ts";
 import { Switch } from "../../../src/components/switch/index.ts";
 import { TextField } from "../../../src/components/text-field/index.ts";
 
@@ -34,6 +35,19 @@ export default function Scene() {
           {opener("긴 글")}
           <Popover.Content title="물빛" align="end">
             {long.repeat(8)}
+          </Popover.Content>
+        </Popover.Root>
+        <Popover.Root defaultOpen={first === "end"}>
+          {opener("끝에 버튼")}
+          <Popover.Content title="다 읽고 나서" align="end">
+            {long.repeat(8)}
+            <Popover.Close render={<ActionButton size="small" variant="neutralWeak">다 읽었어요</ActionButton>} />
+          </Popover.Content>
+        </Popover.Root>
+        <Popover.Root defaultOpen={first === "sound"}>
+          {opener("소리")}
+          <Popover.Content title="소리" align="end">
+            <Slider aria-label="소리 크기" defaultValue={60} />
           </Popover.Content>
         </Popover.Root>
       </div>

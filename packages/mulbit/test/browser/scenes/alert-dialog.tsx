@@ -62,7 +62,7 @@ export default function Scene() {
         <AlertDialog.Trigger render={<ActionButton variant="glass" icon={<CloseIcon />} aria-label="닫기" />} />
         <AlertDialog.Content anchored title="쓰던 글을 저장할까요?" description="저장하지 않으면 되살릴 수 없어요.">
           <AlertDialog.Cancel>계속 쓰기</AlertDialog.Cancel>
-          <AlertDialog.Action onClick={() => say("저장함")}>임시 저장</AlertDialog.Action>
+          <AlertDialog.Action onClick={() => wait(1200).then(() => say("저장함"))}>임시 저장</AlertDialog.Action>
           <AlertDialog.Action tone="critical" onClick={() => say("버림")}>
             저장하지 않고 닫기
           </AlertDialog.Action>

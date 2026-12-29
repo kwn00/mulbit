@@ -7,9 +7,12 @@ const { color, dimension, duration, easing, material, radius, scale, zIndex } = 
 const GAP = dimension.x2;
 /** Between the pill and what is round in it: 24 − 6 = 18, half of a button of 36. */
 const PADDING = dimension.x1_5;
-/** A `BottomNavigation` at the bottom of the page says how much room it takes, and snackbars land above it. */
-const edge = (side: "top" | "bottom") =>
-  `calc(max(${dimension.dockGap}, env(safe-area-inset-${side})) + var(--mulbit-snackbar-offset, 0px)${side === "bottom" ? " + var(--mulbit-dock-space, 0px)" : ""})`;
+const edge = (side: "top" | "bottom") => `max(${dimension.dockGap}, env(safe-area-inset-${side})) + var(--mulbit-snackbar-offset, 0px)`;
+/**
+ * A `BottomNavigation` at the bottom of the page says how much room it takes, and snackbars land above it. So does the
+ * footer of an open `BottomSheet`, which lies over the dock and all else at the bottom.
+ */
+const bottom = `max(${edge("bottom")} + var(--mulbit-dock-space, 0px), var(--mulbit-sheet-space, 0px) + ${GAP})`;
 
 /**
  * Base UI moves a snackbar with `transform` while it is swiped and reads its place back from there,
@@ -182,8 +185,8 @@ export default defineSlotRecipe({
   },
   variants: {
     placement: {
-      bottom: { region: { bottom: edge("bottom") }, root: { "--mulbit-snackbar-away": -1, "--mulbit-snackbar-under": "to bottom", bottom: 0, transformOrigin: "50% 0", _after: { top: "100%" } } },
-      top: { region: { top: edge("top") }, root: { "--mulbit-snackbar-away": 1, "--mulbit-snackbar-under": "to top", backgroundPosition: "0 100%", top: 0, transformOrigin: "50% 100%", _after: { bottom: "100%" } } },
+      bottom: { region: { bottom }, root: { "--mulbit-snackbar-away": -1, "--mulbit-snackbar-under": "to bottom", bottom: 0, transformOrigin: "50% 0", _after: { top: "100%" } } },
+      top: { region: { top: `calc(${edge("top")})` }, root: { "--mulbit-snackbar-away": 1, "--mulbit-snackbar-under": "to top", backgroundPosition: "0 100%", top: 0, transformOrigin: "50% 100%", _after: { bottom: "100%" } } },
     },
     tone: {
       neutral: {},

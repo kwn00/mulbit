@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover as BasePopover } from "@base-ui/react/popover";
-import { forwardRef, type ReactNode, useRef } from "react";
+import { forwardRef, type ReactNode } from "react";
 import { popover } from "../../generated/recipes/popover.ts";
 import { type GlassMaterial, useGlass } from "../../glass/use-glass.ts";
 import { CloseIcon } from "../../icons.tsx";
@@ -9,11 +9,12 @@ import { useLabels } from "../../labels.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { LayerProvider, useInLayer, useLayer } from "../../utils/layers.ts";
+import { Named } from "../../utils/named.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { useFirstFocus } from "../../utils/use-first-focus.ts";
 import { over, overGlass, useAnchor, usePopOut } from "../../utils/use-pop-out.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
 import { useSoftEdges } from "../../utils/use-soft-edges.ts";
-import { warnOnce } from "../../utils/warn.ts";
 import { useOpenerFocus } from "./use-opener-focus.ts";
 
 export type PopoverRootProps<Payload = unknown> = BasePopover.Root.Props<Payload>;
@@ -86,17 +87,16 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(fu
   const pane = useGlass({ material, elevation: "floating" });
   const popOut = usePopOut();
   const { anchor, anchorRef } = useAnchor();
-  const popup = useRef<HTMLDivElement>(null);
+  const { popup, initialFocus } = useFirstFocus();
   const edges = useSoftEdges();
   const returnFocus = useReturnFocus(props.finalFocus !== undefined);
-  if (!title && !props["aria-label"] && !props["aria-labelledby"]) {
-    warnOnce("Popover: give `Popover.Content` a `title` or an `aria-label`.");
-  }
   return (
     <BasePopover.Portal container={container} {...useScopedTheme()}>
+      <Named part="Popover" by={title || props["aria-label"] || props["aria-labelledby"]} />
       <BasePopover.Positioner className={classes.positioner} anchor={anchor} side={side} align={align} sideOffset={sideOffset === "over" ? over : (sideOffset ?? ((given) => overGlass(popup.current, given, 8)))} collisionPadding={12}>
         <BasePopover.Popup
           {...props}
+          initialFocus={props.initialFocus ?? initialFocus}
           ref={useMergedRefs<HTMLDivElement>(ref, popup, pane.ref, anchorRef, popOut, returnFocus, useOpenerFocus(), useInLayer(true))}
           className={withClass(cx(pane.className, classes.popup), className)}
         >

@@ -30,6 +30,7 @@ import type { RenderProps } from "../../utils/types.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
 import { useSoftEdges } from "../../utils/use-soft-edges.ts";
 import { LENS, useTravellingMark } from "../../utils/use-travelling-mark.ts";
+import { useVeil } from "../../utils/use-veil.ts";
 import { warnOnce } from "../../utils/warn.ts";
 import { useNarrow } from "./use-narrow.ts";
 
@@ -210,12 +211,13 @@ export const SidebarContent = forwardRef<HTMLElement, SidebarContentProps>(funct
       : { ...props, ...look, "data-open": shown ? "" : undefined, "data-unsure": unsure ? "" : undefined, children: <>{layers}{children}</> },
   });
   const { layer, isKept } = useLayer();
+  const veil = useVeil();
   const inside = <InsideContext.Provider value>{element}</InsideContext.Provider>;
   if (!narrow) return inside;
   return (
     <Drawer.Root open={shown} onOpenChange={(open, details) => void (isKept(open, details) || show(open, details.event))} swipeDirection={fromLeft ? "left" : "right"}>
       <Drawer.Portal {...theme}>
-        <Drawer.Backdrop className={classes.backdrop} />
+        <Drawer.Backdrop ref={veil} className={classes.backdrop} />
         <Drawer.Viewport className={classes.viewport}>
           <Drawer.Popup {...name} {...look} ref={returnFocus}>
             {layers}

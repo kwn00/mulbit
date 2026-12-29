@@ -42,8 +42,11 @@ export const softSides: StyleObject = {
  * What scrolls inside a pane, `inset` away from its sides, with `useSoftEdges`: it dissolves where it goes
  * on. The mask is on the content only. On the pane, or on anything with glass in it, it would cut the
  * glass off from the page.
+ *
+ * With `controls` in it there is more room below. What a finger can touch of a small one goes further than what is seen of
+ * it, and a last row of them would be something to scroll to. The content still ends where it does without that room.
  */
-export const softScroll = (inset: string): StyleObject => ({
+export const softScroll = (inset: string, { controls = false } = {}): StyleObject => ({
   ...focusRing("inside"),
   flex: "0 1 auto",
   minHeight: 0,
@@ -56,21 +59,24 @@ export const softScroll = (inset: string): StyleObject => ({
   scrollbarWidth: "thin",
   scrollbarColor: `${color.fg.disabled} transparent`,
   // Room for the focus rings of what is in it, which scrolling would cut, and for its own.
-  paddingBlock: dimension.x1,
-  marginBlock: `calc(${dimension.x1} * -1)`,
+  paddingBlock: controls ? `${dimension.x1} ${dimension.x3}` : dimension.x1,
+  marginBlock: controls ? `calc(${dimension.x1} * -1) calc(${dimension.x3} * -1)` : `calc(${dimension.x1} * -1)`,
   paddingInline: dimension.x3,
   marginInline: `calc(${inset} - ${dimension.x3})`,
   borderRadius: radius.r3,
   // A transparent outline is painted there, and this one would be a box around plain text.
   _forcedColors: { outline: "none", _focusVisible: { outline: "2px solid Highlight" } },
   "&[data-overflow]": {
-    mask: "linear-gradient(transparent, #000 var(--mulbit-edge-start, 0px), #000 calc(100% - var(--mulbit-edge-end, 0px)), transparent)",
+    mask: controls
+      ? `linear-gradient(transparent, #000 var(--mulbit-edge-start, 0px), #000 calc(100% - ${dimension.x2} - var(--mulbit-edge-end, 0px)), transparent calc(100% - ${dimension.x2}))`
+      : "linear-gradient(transparent, #000 var(--mulbit-edge-start, 0px), #000 calc(100% - var(--mulbit-edge-end, 0px)), transparent)",
   },
 });
 
 /**
  * Two answers side by side. As soon as one of them needs more than its half they lie one over the
- * other, and the one that goes on is on top: `wrap-reverse` turns the lines round and not the row.
+ * other, and the one that goes on is on top: `wrap-reverse` turns the lines round and not the row. One that is longer
+ * than all of the width, as with large letters, goes on in another line.
  */
 export const answers: StyleObject = {
   display: "flex",
@@ -79,6 +85,9 @@ export const answers: StyleObject = {
   gap: dimension.x2,
   // Weightier than the class of a button, which has a smaller least width.
   "& > :nth-child(n)": { flex: `1 1 calc(50% - ${dimension.x2} / 2)`, minWidth: "fit-content" },
+  // As high as it was with one line, and with as much above and below them with more.
+  "& > .mulbit-action-button__root": { height: "auto", minHeight: "var(--mulbit-button-height)", paddingBlock: ".25lh" },
+  "& .mulbit-action-button__text": { whiteSpace: "normal", wordBreak: "keep-all", overflowWrap: "anywhere", textAlign: "center", textWrap: "balance" },
 };
 
 /** The round button in the corner of a pane. */

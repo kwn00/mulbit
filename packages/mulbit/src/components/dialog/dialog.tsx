@@ -9,11 +9,13 @@ import { useLabels } from "../../labels.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { LayerProvider, useLayer } from "../../utils/layers.ts";
+import { Named } from "../../utils/named.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { useFirstFocus } from "../../utils/use-first-focus.ts";
 import { usePopOut } from "../../utils/use-pop-out.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
 import { useSoftEdges } from "../../utils/use-soft-edges.ts";
-import { warnOnce } from "../../utils/warn.ts";
+import { useVeil } from "../../utils/use-veil.ts";
 
 /** Whether the page behind can still be used, so that nothing may lie over it. */
 const ModelessContext = createContext(false);
@@ -69,18 +71,19 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(func
   const classes = dialog({ size, closable: showCloseButton, modeless });
   const pane = useGlass({ material, elevation: "floating" });
   const popOut = usePopOut({ far: true });
+  const { popup, initialFocus } = useFirstFocus();
+  const veil = useVeil();
   const returnFocus = useReturnFocus(props.finalFocus !== undefined);
-  if (!title && !props["aria-label"] && !props["aria-labelledby"]) {
-    warnOnce("Dialog: give `Dialog.Content` a `title` or an `aria-label`.");
-  }
   return (
     <BaseDialog.Portal container={container} {...useScopedTheme()}>
+      <Named part="Dialog" by={title || props["aria-label"] || props["aria-labelledby"]} />
       {/* Over another dialog as well: a veil of its own tells the two apart. */}
-      {!modeless && <BaseDialog.Backdrop className={classes.backdrop} forceRender />}
+      {!modeless && <BaseDialog.Backdrop ref={veil} className={classes.backdrop} forceRender />}
       <BaseDialog.Viewport className={classes.viewport}>
         <BaseDialog.Popup
           {...props}
-          ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, popOut, returnFocus)}
+          initialFocus={props.initialFocus ?? initialFocus}
+          ref={useMergedRefs<HTMLDivElement>(ref, popup, pane.ref, popOut, returnFocus)}
           className={withClass(cx(pane.className, classes.popup), className)}
         >
           <div className={classes.content}>

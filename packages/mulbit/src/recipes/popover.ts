@@ -39,7 +39,7 @@ export default defineSlotRecipe({
     header: { display: "flex", flexDirection: "column", flexShrink: 0, gap: dimension.x1, paddingInline: dimension.x5 },
     title: { margin: 0, ...text("t5", "bold"), color: color.fg.onGlass, wordBreak: "keep-all", overflowWrap: "anywhere", textWrap: "balance" },
     description: { margin: 0, ...text("t4"), color: color.fg.onGlassMuted, wordBreak: "keep-all", overflowWrap: "anywhere", textWrap: "pretty" },
-    body: softScroll(dimension.x5),
+    body: softScroll(dimension.x5, { controls: true }),
     close: cornerButton(dimension.x3_5, dimension.x8),
   },
   variants: {
