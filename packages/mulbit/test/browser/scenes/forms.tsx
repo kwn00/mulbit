@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { ActionButton } from "../../../src/components/action-button/index.ts";
+import { Badge } from "../../../src/components/badge/index.ts";
 import { Calendar } from "../../../src/components/calendar/index.ts";
 import { Checkbox, CheckboxGroup } from "../../../src/components/checkbox/index.ts";
 import { ChipGroup, ChipGroupItem, ToggleChip } from "../../../src/components/chip/index.ts";
@@ -70,6 +71,20 @@ const affixes = (
     <TextField label="메일" suffix="@example.com" defaultValue="yunseul" clearable />
     <TextField label="가격" size="medium" prefix="₩" suffix="원" defaultValue="128000" clearable />
     <TextField label="이름" shape="pill" suffix=".example.com" defaultValue="yunseul" />
+    <TextField label="인증 번호" size="medium" suffix={<ActionButton size="xsmall" variant="neutralWeak">다시 받기</ActionButton>} defaultValue="123456" />
+    <TextField label="비밀번호" suffix={<button type="button" style={{ width: 44, height: 44, padding: 0 }}>보기</button>} defaultValue="yunseul" />
+    <TextField label="문자로 받은 수" suffix={<><Badge>2:59</Badge> 남음</>} defaultValue="1234" />
+  </>
+);
+/** A field that is lower than ours, and one in a column as narrow as what is in it. */
+const squeezed = (
+  <>
+    <style>{".low { height: 40px }"}</style>
+    <TextField label="낮은 칸" classNames={{ root: "low" }} suffix="원" defaultValue="1,000" />
+    <div style={{ display: "grid", gridTemplateColumns: "min-content 1fr", gap: 8 }}>
+      <TextField label="값" prefix="USD" suffix="/ month" defaultValue="12" />
+      <TextField label="이름" defaultValue="윤슬" />
+    </div>
   </>
 );
 
@@ -133,6 +148,7 @@ export default function Scene() {
   const parts: Record<string, ReactNode> = {
     form: <Form />,
     affixes,
+    squeezed,
     names,
     slid,
     chosen: (

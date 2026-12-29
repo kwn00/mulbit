@@ -78,7 +78,11 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
             {prefixIcon}
           </span>
         )}
-        {prefix && <span className={slot("prefix")}>{prefix}</span>}
+        {prefix && (
+          <span className={slot("affix")}>
+            <span className={slot("prefix")}>{prefix}</span>
+          </span>
+        )}
         <Input
           {...rest}
           ref={useMergedRefs(node, ref)}
@@ -104,7 +108,11 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
             <ClearIcon width="20" height="20" />
           </button>
         )}
-        {suffix && <span className={slot("suffix")}>{suffix}</span>}
+        {suffix && (
+          <span className={slot("affix")}>
+            <span className={slot("suffix")}>{suffix}</span>
+          </span>
+        )}
         {suffixIcon && (
           <span className={slot("suffixIcon")} aria-hidden>
             {suffixIcon}

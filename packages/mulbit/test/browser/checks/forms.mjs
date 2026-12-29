@@ -81,7 +81,7 @@ async function checkAffixes({ open, report }) {
       });
     });
   const small = (await measure()).map(({ height }) => height).join();
-  if (small !== "52,52,44,52") report(`forms: fields with a prefix or a suffix are ${small}px high with normal letters`);
+  if (small !== "52,52,44,52,44,52,52") report(`forms: fields with a prefix or a suffix are ${small}px high with normal letters`);
   await page.evaluate(() => (document.documentElement.style.fontSize = "32px"));
   await page.waitForTimeout(400);
   for (const width of [320, 390, 430]) {
@@ -93,6 +93,22 @@ async function checkAffixes({ open, report }) {
     const wide = await page.evaluate(() => document.scrollingElement.scrollWidth);
     if (wide > width) report(`forms: with large letters a page of ${width}px is ${wide}px wide`);
   }
+  await page.close();
+}
+
+/** In the middle of a box that the page makes lower, and in whole words where there is hardly any room. */
+async function checkSqueezed({ open, report }) {
+  const page = await open("forms", { show: "squeezed" }, { width: 390, height: 600 });
+  const { away, lines } = await page.evaluate(() => {
+    const middle = (node) => node.getBoundingClientRect().top + node.getBoundingClientRect().height / 2;
+    const input = document.querySelector(".low input");
+    const words = [...document.querySelectorAll(".mulbit-text-field__prefix,.mulbit-text-field__suffix")].map((node) => node.firstChild);
+    const range = document.createRange();
+    const linesOf = (node, from, to) => (range.setStart(node, from), range.setEnd(node, to), new Set([...range.getClientRects()].map(({ top }) => top)).size);
+    return { away: middle(input) - middle(input.parentElement), lines: words.map((node) => linesOf(node, node.data.lastIndexOf(" ") + 1, node.data.length)) };
+  });
+  if (Math.abs(away) > 0.5) report(`forms: in a lower field with a suffix the text is ${away}px from the middle`);
+  if (lines.some((count) => count !== 1)) report(`forms: words before and after the text in a narrow column take ${lines.join()} lines`);
   await page.close();
 }
 
@@ -176,6 +192,6 @@ async function checkKeysAndMouse({ open, report }) {
 
 export const checks = {
   async forms(tools) {
-    for (const check of [checkFieldset, checkAffixes, checkNames, checkHidden, checkPaper, checkKeysAndMouse]) await check(tools);
+    for (const check of [checkFieldset, checkAffixes, checkSqueezed, checkNames, checkHidden, checkPaper, checkKeysAndMouse]) await check(tools);
   },
 };
