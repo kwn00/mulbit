@@ -105,6 +105,8 @@ What a pane says about itself. Read it in a recipe, never write it, and put a ne
 
 Every push is checked by `.github/workflows/check.yml`: `pnpm check` on a fresh clone and the docs, `run.mjs` in Chromium, `engines.mjs` in the engines of Firefox and Safari, and `docs.mjs`, which opens every page of the built docs on a phone. What Playwright calls WebKit is close to Safari but not Safari: a new effect is to be seen on an iPhone and a Mac as well.
 
+To release, raise the version in `packages/mulbit/package.json`, write what changed into both changelogs (`packages/mulbit/CHANGELOG.md` and `docs/content/updates/changelog.mdx`) and push to `main`. `.github/workflows/release.yml` checks everything once more, packs, waits for an approval on GitHub, publishes to npm and tags. npm knows that file by its name, so do not rename it, and do not publish by hand.
+
 ## Docs
 
 `docs` is a Vite app on the source of the package. `pnpm dev` starts it; `node scripts/generate.ts` (in `docs`) reads the pages, the props and the tokens, and writes the Markdown that also ships in the package.

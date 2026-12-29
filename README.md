@@ -33,8 +33,21 @@ pnpm docs:build    # docs/dist에 정적 사이트를 만듭니다
 
 ## 배포
 
-```sh
-cd packages/mulbit       # package.json의 version, CHANGELOG.md와 문서의 changelog.mdx를 먼저 고칩니다
-pnpm -w run docs:build   # 패키지에 담을 문서(llms)를 새 버전으로 만듭니다
-pnpm publish             # 올리기 전에 패키지를 다시 빌드합니다
-```
+1. `packages/mulbit/package.json`의 `version`을 올리고, `packages/mulbit/CHANGELOG.md`와 문서의 `changelog.mdx`에 바뀐 것을 적습니다.
+2. `main`에 올립니다. 문서 사이트는 바로 바뀝니다.
+3. [`release.yml`](./.github/workflows/release.yml)이 모든 검사를 다시 하고 패키지를 만든 뒤 승인을 기다립니다. GitHub의 Actions에서 Release를 열어 **Review deployments**를 누르고 승인하면 npm에 올라가고, 버전 태그와 릴리스가 생깁니다.
+
+승인하기 전에 `main`에 다시 올리면 기다리던 것은 취소되고, 새 코드로 처음부터 다시 합니다. 승인은 30일 동안 기다립니다.
+
+npm의 Trusted Publisher에는 이렇게 등록합니다.
+
+| 항목 | 값 |
+| --- | --- |
+| Organization or user | `kwn00` |
+| Repository | `mulbit` |
+| Workflow filename | `release.yml` |
+| Environment name | `npm` (선택 항목이지만 꼭 적습니다. 비우면 승인을 거치지 않은 배포도 받습니다) |
+| Allowed actions | `npm publish` |
+
+- 등록하고 2일 안에 첫 배포가 성공해야 합니다. 지나면 지우고 다시 등록하므로, 새 버전을 올리기 직전에 등록합니다.
+- 값은 고칠 수 없습니다. `release.yml`의 이름을 바꾸면 지우고 다시 등록합니다.
