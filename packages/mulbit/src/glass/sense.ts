@@ -59,13 +59,24 @@ interface Surface {
   fit: readonly [fit: string, position: string] | undefined;
   /** The colour of the text that lies directly in it, and how much its size makes of it, from 0 to 1. */
   text: { ink: Shade; size: number } | undefined;
-  /** A `::before` or `::after` that covers it: a shade over a picture. */
-  veil: Surface | undefined;
-  /** Of such a shade: its level in the element, and whether it comes last there. */
-  over: readonly [level: number, last: boolean] | undefined;
-  /** The pointer goes through that, so no hit test says that it lies over the children. */
-  veiled: boolean;
+  /** Its `::after` and `::before`, as far as they are a shade: over it, over a picture in it, or over a part of that. */
+  veils: readonly Veil[] | undefined;
 }
+interface Veil extends Surface {
+  by: Element;
+  /** Where it is, in px and in what it is placed by. */
+  place: readonly [left: number, top: number, width: number, height: number];
+  position: string;
+  /** It covers its element and nothing else. */
+  isWhole: boolean;
+  /** Its `z-index`, and whether it comes last on that level. */
+  level: number;
+  last: boolean;
+  /** The pointer goes through it, so no hit test says that it lies over the children. */
+  passed: boolean;
+}
+/** What is drawn at one time: an element without what is in it, or a shade. */
+type Thing = Element | Veil;
 
 /** What the browser draws over all of the page, with a backdrop of its own. A page that fills the screen is still the page. */
 const RAISED = ":is(:modal,:fullscreen,:popover-open):not(:root)";
@@ -89,6 +100,8 @@ const REACH = 64;
 const MUCH = 300;
 /** More letters than this are not searched for their lines. */
 const LONG = 1200;
+/** Px. A shade that is smaller either way, and does not cover its element, is a dot or a line. */
+const SPECK = 24;
 /** Px of letters from which on they count in full. Smaller ones blur into a pale grey under glass. */
 const BODY = 16;
 /** How much of a block of text its lines cover. */
@@ -97,6 +110,8 @@ const LINES = 0.75;
 let surfaces = new WeakMap<Element, Surface | null>();
 /** What the pointer goes through in an element. */
 let ghosts = new WeakMap<Element, readonly Element[]>();
+/** The shapes in a drawing. */
+let drawings = new WeakMap<Element, readonly Element[]>();
 let styles = new WeakMap<Element, CSSStyleDeclaration>();
 let read = 0;
 /** Milliseconds a surface is believed without an event that says otherwise, such as a colour on hover. */
@@ -106,6 +121,7 @@ const BELIEVED = 1500;
 export function forgetSurfaces(): void {
   surfaces = new WeakMap();
   ghosts = new WeakMap();
+  drawings = new WeakMap();
   styles = new WeakMap();
   standings = new WeakMap();
   raised = new WeakMap();
@@ -118,7 +134,7 @@ export function forgetSurfaces(): void {
 }
 
 /** What is measured once in a look. */
-let boxes = new Map<Element, DOMRect>();
+let boxes = new Map<Thing, DOMRect>();
 let areas = new Map<Element, Area>();
 /** The outer parts of the page, and where they are. */
 let outer: ReadonlyArray<readonly [node: Element, box: DOMRect]> | undefined;
@@ -236,8 +252,8 @@ function filterOf({ filter }: CSSStyleDeclaration, around: Surface["filter"]): S
 }
 
 const signOf = ({ backgroundColor, backgroundImage, opacity, filter, visibility }: CSSStyleDeclaration) => [backgroundColor, backgroundImage, opacity, filter, visibility].join();
-const paint = (style: CSSStyleDeclaration, fade: number, filter?: Surface["filter"]): Surface => ({
-  sign: signOf(style),
+const paint = (style: CSSStyleDeclaration, fade: number, filter?: Surface["filter"], sign = signOf(style)): Surface => ({
+  sign,
   fade,
   said: undefined,
   filter: filterOf(style, filter),
@@ -247,21 +263,70 @@ const paint = (style: CSSStyleDeclaration, fade: number, filter?: Surface["filte
   media: undefined,
   fit: undefined,
   text: undefined,
-  veil: undefined,
-  over: undefined,
-  veiled: false,
+  veils: undefined,
 });
 
-function veilOf(node: Element, name: "::before" | "::after", box: CSSStyleDeclaration): Surface | undefined {
+/** Where something is that has been moved or made larger, like a gleam that passes by. One that is turned has the box around it. */
+function movedBy(transform: string, translate: string, transformOrigin: string, place: Veil["place"]): Veil["place"] {
+  if ((transform || "none") === "none" && (translate || "none") === "none") return place;
+  const [left, top, width, height] = place;
+  const [a = 1, b = 0, c = 0, d = 1, e = 0, f = 0] = /^matrix\((.*)\)/.exec(transform)?.[1]!.split(",").map(Number) ?? [];
+  const [right = "", down = ""] = split(translate || "", " ");
+  const [x = 0, y = 0] = (transformOrigin || "").split(" ").map(parseFloat);
+  const [across, along] = [width / 2 - x, height / 2 - y];
+  const [wide, high] = [Math.abs(a) * width + Math.abs(c) * height, Math.abs(b) * width + Math.abs(d) * height];
+  return [left + x + a * across + c * along + e + measure(right, width) - wide / 2, top + y + b * across + d * along + f + measure(down, height) - high / 2, wide, high];
+}
+/** A shade that is in `was`, and still is as it was then, is not read any further: it takes its time to ask for each of these. */
+function veilOf(node: Element, name: "::before" | "::after", box: CSSStyleDeclaration, on: Surface | undefined, was: Surface["veils"]): Veil | undefined {
   const style = getComputedStyle(node, name);
-  if (!style.content || style.content === "none" || style.content === "normal" || (style.position !== "absolute" && style.position !== "fixed")) return;
-  // It has to cover the element. A dot or a line in it does not.
-  if (parseFloat(style.width) < parseFloat(box.width) * 0.9 || parseFloat(style.height) < parseFloat(box.height) * 0.9) return;
-  const surface = paint(style, parseFloat(style.opacity) || 0);
-  const level = parseInt(style.zIndex, 10) || 0;
-  surface.over = [level, name === "::after"];
-  surface.veiled = style.pointerEvents === "none" && (level > 0 || (level === 0 && name === "::after"));
-  return surface.colour || surface.layers ? surface : undefined;
+  const { content } = style;
+  if (!content || content === "none" || content === "normal") return;
+  const { position, width: wide, height: high } = style;
+  if (position !== "absolute" && position !== "fixed") return;
+  // In px once it is laid out.
+  const [width, height] = [parseFloat(wide), parseFloat(high)];
+  if (!(width >= SPECK && height >= SPECK) && !(width >= parseFloat(box.width) * 0.9 && height >= parseFloat(box.height) * 0.9)) return;
+  const { left, top, transform, translate, zIndex, display } = style;
+  const sign = [signOf(style), position, zIndex, left, top, wide, high, transform, translate, display].join();
+  const last = name === "::after";
+  const same = was?.find((veil) => veil.last === last && veil.sign === sign);
+  if (same) return same;
+  const surface = paint(style, (parseFloat(style.opacity) || 0) * (on?.fade ?? 1), on?.filter, sign);
+  if ((!surface.colour && !surface.layers) || style.visibility === "hidden" || display === "none") return;
+  const place = movedBy(transform, translate, style.transformOrigin, [parseFloat(left) || 0, parseFloat(top) || 0, width, height]);
+  const isWhole = position === "absolute" && !!box.position && box.position !== "static" && [0, 0, node.clientWidth, node.clientHeight].every((edge, i) => Math.abs(edge - place[i]!) < 1);
+  return { ...surface, said: on?.said, by: node, place, position, isWhole, level: parseInt(zIndex, 10) || 0, last, passed: style.pointerEvents === "none" };
+}
+/** The one in front comes first. */
+function veilsOf(node: Element, box: CSSStyleDeclaration, on?: Surface, was?: Surface["veils"]): Surface["veils"] {
+  const [after, before] = [veilOf(node, "::after", box, on, was), veilOf(node, "::before", box, on, was)];
+  if (after && before) return before.level > after.level ? [before, after] : [after, before];
+  const one = after ?? before;
+  return one && [one];
+}
+const signsOf = (veils: Surface["veils"]) => veils?.map(({ sign }) => sign).join();
+
+/** The part of the screen that a shade is over. What it is placed by may lie further up than its element. */
+function areaOf(veil: Veil): DOMRect {
+  if (veil.isWhole) return boxOf(veil.by);
+  let area = boxes.get(veil);
+  if (area) return area;
+  const [left, top, width, height] = veil.place;
+  const isFixed = veil.position === "fixed";
+  let around: Element | undefined = veil.by;
+  while (around && (isFixed || (styleOf(around).position || "static") === "static") && !holds(around)) around = parentOf(around);
+  if (around) {
+    const box = boxOf(around);
+    const { offsetWidth, offsetHeight, clientLeft, clientTop } = around as HTMLElement;
+    // The box of the page has gone along already.
+    const { scrollLeft, scrollTop } = around === document.scrollingElement ? { scrollLeft: 0, scrollTop: 0 } : around;
+    // It becomes larger with what it is in.
+    const [across, down] = [offsetWidth ? box.width / offsetWidth : 1, offsetHeight ? box.height / offsetHeight : 1];
+    area = new DOMRect(box.left + (clientLeft - scrollLeft + left) * across, box.top + (clientTop - scrollTop + top) * down, width * across, height * down);
+  } else area = new DOMRect(left - (isFixed ? 0 : scrollX), top - (isFixed ? 0 : scrollY), width, height);
+  boxes.set(veil, area);
+  return area;
 }
 
 const MEDIA: Record<string, Surface["media"]> = { IMG: "image", VIDEO: "video", CANVAS: "canvas", IFRAME: "blank", OBJECT: "blank", EMBED: "blank" };
@@ -292,7 +357,7 @@ function surfaceOf(node: Element): Surface | null {
     surface.said = said === "light" ? 1 : said === "dark" ? 0 : around?.said;
     if (node instanceof SVGElement) {
       // A shape is hit where it is filled. A gradient or a pattern in it is not looked up.
-      const fill = node instanceof SVGGraphicsElement && !(node instanceof SVGSVGElement) ? style.fill : "none";
+      const fill = node instanceof SVGGraphicsElement && !/^(?:svg|g|a|switch|foreignObject)$/.test(node.localName) ? style.fill : "none";
       // A picture says of itself that it is filled with black.
       if (node.localName === "image") surface.layers = pictureIn(node as SVGImageElement);
       else if (fill.startsWith("url(")) surface.media = "blank";
@@ -309,7 +374,7 @@ function surfaceOf(node: Element): Surface | null {
         surface.text = ink && { ink, size: Math.min(1, ((parseFloat(style.fontSize) || BODY) / BODY) ** 1.5) };
         break;
       }
-      surface.veil = veilOf(node, "::after", style) ?? veilOf(node, "::before", style);
+      surface.veils = veilsOf(node, style, surface);
     }
   }
   surfaces.set(node, surface);
@@ -381,6 +446,32 @@ const ghostsOf = (node: Element, depth = 0): Element[] =>
     ...((depth < 4 || toldOf().in.has(ghost)) && !(ghost.hasAttribute("inert") && surfaceOf(ghost)?.said === undefined) ? ghostsOf(ghost, depth + 1) : []),
   ]);
 
+/** What a drawing is made of, without what it only keeps to be used. Where letters are and what is used again nobody can tell. */
+const SHAPES = ":is(path,rect,circle,ellipse,polygon,polyline,image):not(:is(defs,symbol,clipPath,mask,pattern,marker) *)";
+/** Px. A smaller drawing is an icon, and no ground. */
+const ICON = 48;
+/** Of a drawing that the pointer goes through, the shapes that cover a point. */
+function shapesAt(drawing: SVGSVGElement, x: number, y: number): Element[] {
+  const { width, height } = boxOf(drawing);
+  if (Math.min(width, height) < ICON) return [];
+  let shapes = drawings.get(drawing);
+  if (!shapes) {
+    shapes = Array.from(drawing.querySelectorAll(SHAPES));
+    // Of a large one the first are its background, and the last lie over the others.
+    if (shapes.length > 2 * MANY) shapes = [...shapes.slice(0, MANY), ...shapes.slice(-MANY)];
+    drawings.set(drawing, shapes);
+  }
+  // Those that the pointer does not go through have been hit.
+  return shapes.filter((shape) => isSeenAt(shape, x, y) && isGhost(shape) && isFilledAt(shape, x, y));
+}
+/** Whether a point lies in a shape, which is mostly less than its box. One with a gradient is not known, and one without a colour not there. */
+function isFilledAt(shape: Element, x: number, y: number): boolean {
+  if (!("isPointInFill" in shape)) return true;
+  const { getScreenCTM, isPointInFill } = shape as SVGGeometryElement;
+  const matrix = surfaceOf(shape)?.colour && getScreenCTM.call(shape);
+  return !!matrix && isPointInFill.call(shape, new DOMPoint(x, y).matrixTransform(matrix.inverse()));
+}
+
 /** Where on the picture a point falls, or nothing when it is beside it. */
 function onPicture(picture: Picture, fit: string, position: string, repeat: boolean, x: number, y: number, width: number, height: number): Shade | undefined {
   let wide = picture.width;
@@ -441,14 +532,14 @@ class Column {
   moving = false;
   /** The filter of what is being painted. */
   filter: Surface["filter"];
-  /** The element itself can be seen here. */
+  /** The element itself can be seen here, or could be if it were not hidden. */
   found = false;
+  /** It has been hit. */
+  hit = false;
   /** What is written there. */
   readonly texts: Element[] = [];
   /** What the pointer goes through and has been asked for. */
   readonly ghosts = new Set<Element>();
-  /** Whose shade has been laid down, which there is only once. */
-  readonly shaded = new Set<Element>();
   /** All that has had a part in it. */
   readonly met = new Set<Element>();
   /** Something in it stays behind while the page scrolls. */
@@ -561,6 +652,7 @@ export function forgetSurfacesOf(...lists: ReadonlyArray<Iterable<Element>>): vo
   }
   if (!some) return;
   ghosts = new WeakMap();
+  drawings = new WeakMap();
   standings = new WeakMap();
   raised = new WeakMap();
   frames = new WeakMap();
@@ -615,8 +707,8 @@ export function turnedSince(asks: boolean | ((own: Element) => boolean) = false)
     if (answer === undefined) {
       const [was, style] = [of.get(node), styleOf(node)];
       // The shade of a card is mostly drawn by its `::after`.
-      const veil = node instanceof SVGElement ? undefined : (veilOf(node, "::after", style) ?? veilOf(node, "::before", style));
-      known.set(node, (answer = was?.sign !== signOf(style) || was?.veil?.sign !== veil?.sign));
+      const veils = node instanceof SVGElement ? undefined : veilsOf(node, style, undefined, was?.veils);
+      known.set(node, (answer = was?.sign !== signOf(style) || signsOf(was?.veils) !== signsOf(veils)));
       if (answer) forgetSurfacesOf([node]);
     }
     return answer;
@@ -656,8 +748,6 @@ function paintNode(column: Column, node: Element, surface: Surface): void {
   if (surface.colour || surface.layers) layDown(column, surface, () => boxOf(node));
 }
 
-const lifts = ({ veil, fade, filter, said }: Surface): Surface => ({ ...veil!, fade: veil!.fade * fade, filter, said });
-
 type Named = CSSStyleDeclaration & Partial<Record<string, string>>;
 const hasAny = (style: Named, names: readonly string[]) => names.some((name) => !/^(?:none|normal|auto|flat)?$/.test(style[name] ?? ""));
 /** With any of these an element also holds what is placed in it, whatever is `fixed` included. */
@@ -677,16 +767,19 @@ interface Standing {
   level: number | undefined;
   /** Drawn above what simply follows the text. */
   placed: boolean;
+  /** What is in it stays on its level. */
   closed: boolean;
 }
 let standings = new WeakMap<Element, Standing>();
+const FLAT: Standing = { level: undefined, placed: false, closed: false };
 function standingOf(node: Element): Standing {
+  // In a drawing nothing has a level, and what comes later lies over the rest.
+  if ((node as Partial<SVGElement>).ownerSVGElement) return FLAT;
   let standing = standings.get(node);
   if (!standing) {
     const style = styleOf(node) as Named;
     const { position, zIndex, opacity, willChange } = style;
     const isPlaced = (position || "static") !== "static";
-    const closed = /fixed|sticky/.test(position) || +(opacity || 1) < 1 || hasAny(style, CLOSES) || WILL_CLOSE.test(willChange ?? "") || isContained(style);
     let level = parseInt(zIndex, 10);
     if (!isPlaced && !Number.isNaN(level)) {
       // It counts for what lies in a grid or in a row as well.
@@ -697,41 +790,47 @@ function standingOf(node: Element): Standing {
     // Over all of the page.
     if (mayRise(node) && node.matches(RAISED)) level = Infinity;
     const hasLevel = !Number.isNaN(level);
-    standings.set(node, (standing = { level: hasLevel ? level : undefined, placed: isPlaced || closed || hasLevel, closed }));
+    const closed = hasLevel || /fixed|sticky/.test(position) || +(opacity || 1) < 1 || hasAny(style, CLOSES) || WILL_CLOSE.test(willChange ?? "") || isContained(style);
+    standings.set(node, (standing = { level: hasLevel ? level : undefined, placed: isPlaced || closed, closed }));
   }
   return standing;
 }
+const isVeil = (thing: Thing): thing is Veil => "isWhole" in thing;
+const nodeOf = (thing: Thing): Element => (isVeil(thing) ? thing.by : thing);
 /** How high something is drawn in what it is in: its level, and whether it is above the text there. */
-function heightOf(node: Element, around: Element, above = 0): readonly [level: number, placed: number] {
+function heightOf(thing: Thing, around: Element, above = 0): readonly [level: number, placed: number] {
   const path: Element[] = [];
-  for (let each: Element | null = node; each && each !== around; each = each.parentElement) path.unshift(each);
+  for (let each: Element | null = nodeOf(thing); each && each !== around; each = each.parentElement) path.unshift(each);
   for (const each of path) {
     const { level, placed, closed } = standingOf(each);
     if (placed) above = 1;
-    if (level !== undefined || closed) return [level ?? 0, 1];
+    if (closed) return [level ?? 0, 1];
   }
-  return [0, above];
+  // The level of a shade counts further up as well, unless something in between keeps it to itself.
+  return isVeil(thing) ? [thing.level, 1] : [0, above];
 }
-/** Whether one element is drawn over another, where no hit test says so: the pointer goes through one of them. Glass is always above the text. */
-function liesOver(node: Element, other: Element, isGlass = false): boolean {
-  if (node === other) return false;
-  if (node.contains(other)) return !liesOver(other, node);
-  if (other.contains(node)) {
+/** Whether one thing is drawn over another, where no hit test says so: the pointer goes through one of them. Glass is always above the text. */
+function liesOver(one: Thing, other: Thing, isGlass = false): boolean {
+  if (one === other) return false;
+  const [node, against] = [nodeOf(one), nodeOf(other)];
+  if (!isVeil(one) && node.contains(against)) return !liesOver(other, one);
+  if (!isVeil(other) && against.contains(node)) {
     // On its background, unless it has been put beneath that.
-    const { level, closed } = standingOf(other);
-    return level !== undefined || closed || heightOf(node, other)[0] >= 0;
+    return standingOf(against).closed || heightOf(one, against)[0] >= 0;
   }
-  let around = other.parentElement;
+  let around: Element | null = against;
   while (around && !around.contains(node)) around = around.parentElement;
   // It is in a shadow root of its own.
   if (!around) return false;
-  const [[level, placed], [otherLevel, otherPlaced]] = [heightOf(node, around), heightOf(other, around, +isGlass)];
-  return (level - otherLevel || placed - otherPlaced || (other.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : -1)) > 0;
+  const [[level, placed], [otherLevel, otherPlaced]] = [heightOf(one, around), heightOf(other, around, +isGlass)];
+  // Of two on one level that comes last which begins last, or a shade that ends what the other one is in.
+  const isLater = isVeil(one) && node.contains(against) ? one.last : isVeil(other) && against.contains(node) ? !other.last : !!(against.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING);
+  return (level - otherLevel || placed - otherPlaced || (isLater ? 1 : -1)) > 0;
 }
-const fromFront = (nodes: Element[]) => nodes.sort((one, other) => (liesOver(one, other) ? -1 : 1));
+const fromFront = <Any extends Thing>(things: Any[]) => things.sort((one, other) => (liesOver(one, other) ? -1 : 1));
 
 /** Of what no hit test finds, that which is to be seen at this point, and behind the element. */
-function presentIn(column: Column, own: Element, over: Map<Element, boolean>, found: Iterable<Element>): Element[] {
+function presentIn(column: Column, own: Element, over: Map<Thing, boolean>, found: Iterable<Element>): Element[] {
   const present: Element[] = [];
   for (const node of found) {
     if (column.ghosts.has(node)) continue;
@@ -740,68 +839,76 @@ function presentIn(column: Column, own: Element, over: Map<Element, boolean>, fo
     if (isOver === undefined) over.set(node, (isOver = own.contains(node) || !surfaceOf(node) || node.closest(".mulbit-glass") !== null || liesOver(node, own, true)));
     if (isOver) continue;
     column.met.add(node);
-    if (isSeenAt(node, column.x, column.y)) present.push(node);
+    const isSeen = isSeenAt(node, column.x, column.y);
+    if (isSeen) present.push(node);
+    // It is drawn as one, and ends where its box does.
+    if (node instanceof SVGSVGElement && (isSeen || styleOf(node).overflow === "visible")) present.push(...shapesAt(node, column.x, column.y));
   }
   return present;
 }
-/** The `::before` or `::after` of an element that lies over all of it, or behind what is in it. */
-function layVeil(column: Column, node: Element, surface = surfaceOf(node)): void {
-  if (!surface?.veil || column.shaded.has(node)) return;
-  column.shaded.add(node);
-  // It may cover the rest, and then what it is drawn by is not met any more.
-  column.met.add(node);
-  layDown(column, lifts(surface), () => boxOf(node));
-}
-/**
- * Whether the shade of an element is drawn over something in it: the last one of a level is, and any that is placed over
- * what is not. `isOverShade` asks the same about the shade which that has itself.
- */
-function isShaded(node: Element, by: Element, isOverShade = false): boolean {
-  const over = surfaceOf(by)?.veil?.over;
-  if (!over) return false;
-  let [level, placed] = heightOf(node, by);
-  const own = isOverShade ? surfaceOf(node)?.veil?.over : undefined;
-  if (own) {
-    // Its level counts there as well, unless something in between keeps it to itself.
-    let each: Element | null = node;
-    while (each && each !== by && standingOf(each).level === undefined && !standingOf(each).closed) each = each.parentElement;
-    if (each === by) [level, placed] = [own[0], 1];
+/** The shades of these that are to be seen at this point, and behind the element. One that has been hit takes its place among `things` instead. */
+function veilsAt(column: Column, own: Element, over: Map<Thing, boolean>, nodes: Iterable<Element>, things: Thing[] = []): Veil[] {
+  const found: Veil[] = [];
+  for (const node of nodes) {
+    const veils = surfaceOf(node)?.veils;
+    if (!veils) continue;
+    const here = veils.filter((veil) => within(areaOf(veil), column.x, column.y));
+    // The first that no pointer goes through has been hit in front of the glass.
+    const inFront = column.front.has(node) ? here.find((veil) => !veil.passed) : undefined;
+    for (const veil of here) {
+      if (veil === inFront) continue;
+      if (column.hit && !veil.passed) {
+        // Found twice, the first is a shade, or the last if that has been put beneath the element. With nothing in between it is only found once.
+        const [first, last] = [things.indexOf(node), things.lastIndexOf(node)];
+        if (first < last) {
+          things[liesOver(veil, node) ? first : last] = veil;
+          continue;
+        }
+      }
+      let isOver = over.get(veil);
+      if (isOver === undefined) over.set(veil, (isOver = liesOver(veil, own, true)));
+      if (!isOver) found.push(veil);
+    }
   }
-  return over[0] > level || (over[0] === level && (over[1] || !placed));
+  return found;
 }
-/** The shades that lie over something although it comes first, as no hit test finds it: its own and those of what it is in, from the front. */
-function layShadesOver(column: Column, node: Element, own: Element): void {
-  const shades = surfaceOf(node)?.veil && !node.contains(own) ? [node] : [];
-  for (let each = node.parentElement; each && each !== document.body; each = each.parentElement) {
-    if (!isShaded(node, each) || !within(boxOf(each), column.x, column.y)) continue;
-    // It has been hit in front of the glass.
-    if (column.front.has(each) && !surfaceOf(each)!.veil!.veiled) continue;
-    // Whether it lies over the glass as well nobody can tell, if the pointer goes through all of it.
-    if (!column.list.includes(each) && each.contains(own)) continue;
-    const at = shades.findIndex((other) => isShaded(other, each, true));
-    shades.splice(at < 0 ? shades.length : at, 0, each);
+function paintUnseen(column: Column, thing: Thing): void {
+  if (column.left < COVERED) return;
+  if (isVeil(thing)) {
+    column.met.add(thing.by);
+    column.fixed ||= thing.position === "fixed";
+    column.said ??= thing.said;
+    return layDown(column, thing, () => areaOf(thing));
   }
-  for (const each of shades) layVeil(column, each);
-}
-function paintGhost(column: Column, node: Element, own: Element): void {
-  if (column.left < COVERED) return;
-  const surface = surfaceOf(node)!;
-  layShadesOver(column, node, own);
-  if (column.left < COVERED) return;
+  const surface = surfaceOf(thing)!;
+  column.met.add(thing);
   column.said ??= surface.said;
-  if (node.hasAttribute("inert") && column.said === undefined) {
+  if (thing.hasAttribute("inert") && column.said === undefined) {
     // No hit test tells what is in it. An empty layer hides nothing.
-    if (node.firstChild || surface.colour || surface.layers || surface.media) column.hide(surface.fade);
+    if (thing.firstChild || surface.colour || surface.layers || surface.media) column.hide(surface.fade);
     return;
   }
-  paintNode(column, node, surface);
+  paintNode(column, thing, surface);
 }
 
 type Point = readonly [x: number, y: number];
+/** What a cell of a table lies on, from the front to the back: its row, the rows that belong together, and the columns. */
+function rowsOf(cell: Element): Element[] {
+  const row = cell.parentElement;
+  const rows = row?.parentElement;
+  const columns: Element[] = [];
+  for (let part = rows?.parentElement?.firstElementChild; part && /^(?:caption|colgroup)$/.test(part.localName); part = part.nextElementSibling) {
+    if (part.localName === "colgroup") columns.unshift(...childrenOf(part), part);
+  }
+  return [row, rows, ...columns].filter((each) => !!each && /^(?:tr|t(?:body|head|foot)|col(?:group)?)$/.test(each.localName)) as Element[];
+}
 /** Everything at a point, from the front to the back, and into open shadow roots. */
 function pile(scope: Document | ShadowRoot, x: number, y: number): Element[] {
-  return scope.elementsFromPoint(x, y).flatMap((node) => {
-    const root = node.shadowRoot;
+  const found = scope.elementsFromPoint(x, y);
+  return found.flatMap((node, i) => {
+    const { shadowRoot: root, localName } = node;
+    // No browser tells of the rows, unless they are laid out as something else.
+    if (localName === "td" || localName === "th") return [node, ...rowsOf(node).filter((each) => !found.includes(each, i) && within(boxOf(each), x, y))];
     if (!root || root === scope) return node;
     return [...root.elementsFromPoint(x, y).filter((inner) => inner.getRootNode() === root), node];
   });
@@ -811,7 +918,7 @@ function pile(scope: Document | ShadowRoot, x: number, y: number): Element[] {
  * What lies there, and the pointer goes through it, in an element that ends before this point: the fixed background of
  * a page that is shorter than the window. Looked for in the outer parts of the page, where nothing else covers it.
  */
-function paintStrays(column: Column, own: Element, over: Map<Element, boolean>, list: readonly Element[]): void {
+function paintStrays(column: Column, own: Element, over: Map<Thing, boolean>, list: readonly Element[]): void {
   if (!outer) {
     const parts: Element[] = [document.body];
     for (let i = 0; i < parts.length && parts.length < REACH; i++) {
@@ -829,7 +936,8 @@ function paintStrays(column: Column, own: Element, over: Map<Element, boolean>, 
     if (surface && (!node.hasAttribute("inert") || surface.said !== undefined || surface.colour || surface.layers)) for (const each of [node, ...ghostsOf(node)]) strays.add(each);
   };
   for (const [node, box] of outer) meet(node, box);
-  for (const node of fromFront(presentIn(column, own, over, strays))) paintGhost(column, node, own);
+  const present = presentIn(column, own, over, strays);
+  for (const thing of fromFront<Thing>([...present, ...veilsAt(column, own, over, present)])) paintUnseen(column, thing);
 }
 
 /** What lies at the very back, as large as the page. */
@@ -899,7 +1007,8 @@ function frameOf(node: Element): Frame {
   if (!frame) {
     const { position, display, overflowX, overflowY, contain, contentVisibility } = styleOf(node);
     const isPainted = /paint|strict|content/.test(contain ?? "") || contentVisibility === "auto";
-    const cuts = (overflow: string) => (isPainted || /auto|scroll|hidden|clip/.test(overflow)) && !/^(?:inline|contents)$/.test(display) && !(node instanceof SVGElement);
+    const isCut = node instanceof SVGElement ? node instanceof SVGSVGElement : !/^(?:inline|contents)$/.test(display);
+    const cuts = (overflow: string) => (isPainted || /auto|scroll|hidden|clip/.test(overflow)) && isCut;
     // What is drawn over the page is out of all it is in.
     frames.set(node, (frame = { position, across: cuts(overflowX), down: cuts(overflowY), loose: mayRise(node) }));
   }
@@ -952,38 +1061,46 @@ function isSeenAt(node: Element, x: number, y: number): boolean {
   return true;
 }
 
-/** Glass that has been seen since the page has its theme: a pane of it, and what lay behind that when it was looked at last. */
-let onShow = new WeakMap<Element, readonly [node: Element, trail: Trail] | undefined>();
+/** What lay behind a pane when it was looked at last, and how each of that was painted then. */
+interface Shown {
+  trail: Trail;
+  was: ReadonlyArray<Surface | null>;
+  /** How bright it is there while the glass is hidden, as far as that is known. */
+  rest: number | undefined;
+}
+/** Those that have been seen since the page has its theme. */
+let onShow = new WeakMap<Element, Shown>();
 export const forgetShown = (): void => void (onShow = new WeakMap());
 /** How far something may be from where it was, as glass often moves or grows a little when it comes. */
 const NUDGE = 48;
+/** So much brighter or darker is another ground. */
+const OTHER = 0.05;
 /**
  * Whether glass that is hidden again still has something with it that it was seen over, or that is not drawn now either.
- * Then it stays as it was: what will come together with it, such as the shade that a card has under the pointer, cannot be
- * asked for now. A button that hangs over the page has other things behind it by the time it comes back.
+ * A button that hangs over the page has other things behind it by the time it comes back.
  */
-function isWithTheSame(own: Element): boolean {
-  const [node, trail] = onShow.get(own) ?? [];
-  if (!node || !trail) return false;
-  const box = boxOf(node);
-  return trail.places.some(
+const isWithTheSame = (node: Element, { trail }: Shown) =>
+  trail.places.some(
     ([each, ...was]) =>
-      each.isConnected && each !== document.body && each !== document.documentElement && (!boxOf(each).width || placeOf(each, box).every((value, i) => Math.abs(value - was[i]!) < NUDGE)),
+      each.isConnected && each !== document.body && each !== document.documentElement && (!boxOf(each).width || placeOf(each, boxOf(node)).every((value, i) => Math.abs(value - was[i]!) < NUDGE)),
   );
-}
+/** Whether something that was seen behind it will come together with it, such as the shade that a card has under the pointer, and cannot be asked for now. */
+const isToCome = ({ trail, was }: Shown) =>
+  trail.places.some(([each, , , width], i) => {
+    const { fade = 0, colour, layers, media, veils } = was[i] ?? {};
+    if (!width || !fade || !(colour || layers || media || veils) || !each.isConnected) return false;
+    const surface = surfaceOf(each);
+    return !surface?.fade || !boxOf(each).width || styleOf(each).visibility === "hidden" || (!!veils && signsOf(surface.veils) !== signsOf(veils));
+  });
 /** From where on a pile is behind the element. What is in it and what lies over it does not count. Undefined where it is not to be seen. */
 function behind(list: readonly Element[], own: Element, x: number, y: number): number | undefined {
   const last = list.findLastIndex((each) => own.contains(each));
-  if (last >= 0) {
-    if (!onShow.has(own)) onShow.set(own, undefined);
-    return last + 1;
-  }
+  if (last >= 0) return last + 1;
   if (!isPassed(styleOf(own)) || isOutOfReach(own, list, x, y)) return;
-  if (styleOf(own).pointerEvents !== "none" && isWithTheSame(own)) return;
   // What is hidden together with it will be behind it when both are shown, and cannot be asked for now.
   for (let around = parentOf(own); around && styleOf(own).visibility === "hidden" && styleOf(around).visibility === "hidden"; around = parentOf(around)) {
     const surface = surfaceOf(around);
-    if (surface?.colour || surface?.layers || surface?.veil || around.querySelector("img,picture,video,canvas")) return;
+    if (surface?.colour || surface?.layers || surface?.veils || around.querySelector("img,picture,video,canvas")) return;
   }
   const first = list.findIndex((each) => !liesOver(each, own, true));
   return first < 0 ? list.length : first;
@@ -994,29 +1111,29 @@ const presentAt = (list: readonly Element[], x: number, y: number) =>
   list.flatMap((node) => [node, ...ghostsOf(node).filter((ghost) => within(boxOf(ghost), x, y))]);
 
 /** What is seen at a point: of all that is found there, from one place in it on. `over` keeps what lies over the element. */
-function look([x, y]: Point, own: Element, tops: readonly Raised[], over: Map<Element, boolean>, all: readonly Element[], start = behind(all, own, x, y), front: ReadonlySet<Element> = new Set(all.slice(0, start))): Column {
+function look([x, y]: Point, own: Element, tops: readonly Raised[], over: Map<Thing, boolean>, all: readonly Element[], start = behind(all, own, x, y), front: ReadonlySet<Element> = new Set(all.slice(0, start))): Column {
   const column = new Column(x, y);
   if (start === undefined) return column;
   column.found = true;
   const list = (column.list = all.slice(start));
   column.front = front;
+  column.hit = [...front].some((each) => own.contains(each));
   const put = <Each>(map: Map<number, Each[]>, at: number, each: Each) => map.get(at)?.push(each) ?? map.set(at, [each]);
-  // A shade that lies over all that is in an element comes before the first of that.
-  const veils = new Map<number, Element[]>();
-  // What no hit test finds comes before the first that it lies over.
-  const unseen = new Map<number, Element[]>();
-  for (const node of list) if (surfaceOf(node)?.veil?.veiled) put(veils, list.findIndex((each) => node.contains(each)), node);
   // What the element is in may end before this point, and all in it that hangs out of it.
   const near: Element[] = [];
   for (let each = own.parentElement; each && each !== document.body && !all.includes(each); each = each.parentElement) near.push(each);
-  for (const node of presentIn(column, own, over, [...list, ...near].flatMap((each) => ghostsOf(each)))) {
-    // Found twice, the first is a shade, and that may lie over it.
-    const at = list.findIndex((each, i) => liesOver(node, each) && !(list.indexOf(each, i + 1) > 0 && each !== node && each.contains(node) && isShaded(node, each) && !(surfaceOf(node)!.veil && !isShaded(node, each, true))));
-    put(unseen, at < 0 ? list.length : at, node);
+  const ghosts = presentIn(column, own, over, [...list, ...near].flatMap((each) => ghostsOf(each)));
+  const things: Thing[] = [...list];
+  const veils = veilsAt(column, own, over, new Set([...list, ...near, ...ghosts, document.body]), things);
+  // What no hit test finds comes before the first that it lies over.
+  const unseen = new Map<number, Thing[]>();
+  const isAgain = (thing: Thing, i: number) => things.indexOf(thing, i + 1) > 0;
+  for (const thing of [...ghosts, ...veils]) {
+    const at = things.findIndex((each, i) => !isAgain(each, i) && liesOver(thing, each));
+    put(unseen, at < 0 ? list.length : at, thing);
   }
   const paintAt = (i: number) => {
-    for (const node of veils.get(i) ?? []) layVeil(column, node);
-    for (const node of fromFront(unseen.get(i) ?? [])) paintGhost(column, node, own);
+    for (const thing of fromFront(unseen.get(i) ?? [])) paintUnseen(column, thing);
   };
   const waiting = new Map<number, Array<() => void>>();
   // Behind all that is in one of them comes its backdrop.
@@ -1029,19 +1146,18 @@ function look([x, y]: Point, own: Element, tops: readonly Raised[], over: Map<El
   waiting.get(-1)?.forEach((each) => each());
   let i = 0;
   for (; i < list.length && column.left > COVERED; i++) {
-    const node = list[i]!;
-    const surface = surfaceOf(node);
+    const thing = things[i]!;
     paintAt(i);
+    if (isVeil(thing)) paintUnseen(column, thing);
+    const node = isVeil(thing) || isAgain(thing, i) ? undefined : thing;
+    const surface = node && surfaceOf(node);
     if (surface) {
       column.met.add(node);
-      // Found twice, it is its veil that lies in front.
-      const again = list.indexOf(node, i + 1) > 0;
       column.said ??= surface.said;
-      if (!surface.veil?.veiled) layVeil(column, node, surface);
       // It does not count as ground: lines that pass by would make the brightness go up and down.
-      if (surface.text && !again && surface.fade > 0.3 && column.said === undefined) column.texts.push(node);
-      // The background of what the next ones are in lies behind them.
-      if (!again && (surface.colour || surface.layers || surface.media)) {
+      if (surface.text && surface.fade > 0.3 && column.said === undefined) column.texts.push(node);
+      // The background of what the next ones are in lies behind them. Beside its box it has only been hit for a shade that hangs out of it.
+      if ((surface.colour || surface.layers || surface.media) && (!surface.veils || within(boxOf(node), x, y))) {
         let last = i;
         for (let j = i + 1; j < list.length; j++) if (node.contains(list[j]!) && !liesOver(node, list[j]!)) last = j;
         if (last === i) paintNode(column, node, surface);
@@ -1120,7 +1236,7 @@ export function senseGround(node: Element, own: Element = node, hasty = false, b
     points.set(0, [(shown.left + shown.right) / 2, (shown.top + shown.bottom) / 2]);
   }
   const around = raisedAround(own);
-  const over = new Map<Element, boolean>();
+  const over = new Map<Thing, boolean>();
   const columns = blind
     ? last!.columns.map(({ found, x, y, list, front }) => look([x + box.left - last!.box.left, y + box.top - last!.box.top], own, around, over, list, found ? 0 : undefined, front))
     : spots.flatMap((_, i) => {
@@ -1161,6 +1277,10 @@ export function senseGround(node: Element, own: Element = node, hasty = false, b
     pending: found.some((column) => column.pending),
     moving: found.some((column) => column.moving),
   };
+  const before = onShow.get(node);
+  const isHit = columns.some(({ hit }) => hit);
+  // Hidden again it stays as it was over what will come with it, and as long as nothing has changed there without it: a card may have another colour under the pointer.
+  if (before && !isHit && styleOf(own).pointerEvents !== "none" && isWithTheSame(node, before) && (isToCome(before) || (before.rest !== undefined && Math.abs(before.rest - brightness) < OTHER))) return;
   const met = new Set(columns.flatMap((column) => [...column.met]));
   const trail: Trail = {
     own,
@@ -1176,6 +1296,6 @@ export function senseGround(node: Element, own: Element = node, hasty = false, b
     ground,
   };
   trails.set(node, trail);
-  if (onShow.has(own)) onShow.set(own, [node, trail]);
+  if (isHit || before) onShow.set(node, { trail, was: Array.from(met, surfaceOf), rest: !isHit ? brightness : before ? before.rest : last?.ground.brightness });
   return ground;
 }

@@ -348,6 +348,23 @@ describe("senseGround", () => {
     expect(show(false)).toBeCloseTo(1);
   });
 
+  it("sees what has changed behind a pane while that was hidden, and leaves it as it was over a card that has another colour with it", () => {
+    const card = put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const pane = put(put(card, "", PANE), "", PANE);
+    const look = (isShown: boolean, light: number) => {
+      // Together with what holds it.
+      for (const each of [pane, pane.parentElement!]) each.style.visibility = isShown ? "" : "hidden";
+      card.style.backgroundColor = `rgb(${light}, ${light}, ${light})`;
+      return ground(pane)?.brightness;
+    };
+    expect([look(false, 255), look(true, 255)]).toEqual([expect.closeTo(1), expect.closeTo(1)]);
+    // As it was, and then a song with a dark cover.
+    expect([look(false, 255), look(false, 0), look(false, 0)]).toEqual([undefined, 0, undefined]);
+    expect(look(false, 255)).toBeCloseTo(1);
+    // Under the pointer the card is dark, and only then can the pane be seen.
+    expect([look(true, 0), look(false, 255), look(true, 0), look(false, 255)]).toEqual([0, undefined, 0, undefined]);
+  });
+
   it("tells what lies over a pane from what is behind it, also when the pointer goes through that", () => {
     put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
     const header = put(document.body, "position: fixed; z-index: 2; background-color: rgb(0, 0, 0)", box(0, 0, 500, 500));
@@ -494,6 +511,92 @@ describe("senseGround", () => {
     layer.style.zIndex = "0";
     expect(under(two)).toBe(0);
     sheet.remove();
+  });
+
+  /** What is behind a pane while the page has a style sheet of its own. */
+  const dressed = (css: string, ask: () => void) => {
+    const sheet = document.head.appendChild(document.createElement("style"));
+    sheet.textContent = css;
+    try {
+      ask();
+    } finally {
+      sheet.remove();
+    }
+  };
+  const NIGHT = 'content:"";position:absolute;background-color:rgb(0,0,0)';
+
+  it("sees a shade over a part of its element where it is, and takes no dot and no line for one", () => {
+    const card = put(document.body, "position: relative; width: 500px; height: 500px", box(0, 0, 500, 500), { class: "card" });
+    put(card, "pointer-events: none; background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    put(card, "", box(0, 100, 500, 400), { class: "part" });
+    const [above, below] = [put(card, "position: absolute; z-index: 1", PANE), put(card, "position: absolute; z-index: 1", box(100, 400, 100, 40))];
+    const both = () => [above, below].map((pane) => Math.round(ground(pane)!.brightness));
+    dressed(`.card::after{${NIGHT};left:0px;top:300px;width:500px;height:200px}`, () => expect(both()).toEqual([1, 0]));
+    // It scrolls along with what is in the card, and has another place once it is moved.
+    card.scrollTop = 280;
+    dressed(`.card::after{${NIGHT};left:0px;top:300px;width:500px;height:200px}`, () => expect(both()).toEqual([0, 1]));
+    card.scrollTop = 0;
+    dressed(`.card::after{${NIGHT};width:500px;height:500px;transform:matrix(1, 0, 0, 1, 0, 300)}`, () => expect(both()).toEqual([1, 0]));
+    // Over where the panes are.
+    for (const size of ["left:100px;top:112px;width:12px;height:12px", "left:0px;top:110px;width:500px;height:1px"]) dressed(`.card::after{${NIGHT};${size}}`, () => expect(both()).toEqual([1, 1]));
+    // It is placed by what the element is in, or by the window.
+    dressed(`.part::after{${NIGHT};left:0px;top:300px;width:500px;height:200px}`, () => expect(both()).toEqual([1, 0]));
+    boxes.set(card, box(0, -200, 500, 700));
+    dressed(`.part::after{${NIGHT};left:0px;top:300px;width:500px;height:200px}`, () => expect(both()).toEqual([0, 1]));
+    dressed(`.part::after{${NIGHT};position:fixed;left:0px;top:300px;width:500px;height:200px}`, () => expect(both()).toEqual([1, 0]));
+  });
+
+  it("sees both shades of an element, and the one that a sibling has over what comes after it", () => {
+    const card = put(document.body, "position: relative; width: 500px; height: 500px", box(0, 0, 500, 500), { class: "card" });
+    const side = put(card, "position: absolute; width: 500px; height: 500px", box(0, 0, 500, 500), { class: "side" });
+    put(card, "position: absolute; pointer-events: none; background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const panes = [PANE, box(100, 400, 100, 40)].map((at) => put(card, "position: absolute; z-index: 3", at));
+    const both = () => panes.map((pane) => Math.round(ground(pane)!.brightness));
+    dressed(`.card::before{${NIGHT};z-index:1;width:500px;height:250px}.card::after{${NIGHT};top:250px;width:500px;height:250px}`, () => expect(both()).toEqual([0, 0]));
+    dressed(`.side::after{${NIGHT};z-index:1;width:500px;height:500px}`, () => {
+      expect(both()).toEqual([0, 0]);
+      side.style.zIndex = "0";
+      expect(both()).toEqual([1, 1]);
+    });
+  });
+
+  it("sees a shade that the pointer goes through over a photo that it does not go through", () => {
+    const card = put(document.body, "position: relative; width: 500px; height: 500px", box(0, 0, 500, 500), { class: "card" });
+    const photo = put(card, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const pane = put(card, "position: absolute; z-index: 1", PANE);
+    dressed(`.card::before{${NIGHT};pointer-events:none;width:500px;height:500px}`, () => {
+      expect(ground(pane)!.brightness).toBe(0);
+      // Placed as well, the photo comes after it.
+      photo.style.position = "relative";
+      expect(ground(pane)!.brightness).toBeCloseTo(1);
+    });
+  });
+
+  it("sees the shade of what holds the pane and lets the pointer through, unless it lies over the pane", () => {
+    const hero = put(document.body, "position: relative; background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const layer = put(hero, "position: absolute; width: 500px; height: 500px; pointer-events: none", box(0, 0, 500, 500), { class: "layer" });
+    const pane = put(layer, "position: absolute; z-index: 1", PANE);
+    document.elementsFromPoint = () => [pane, hero, document.body, document.documentElement];
+    dressed(`.layer::before{${NIGHT};width:500px;height:500px}`, () => expect(ground(pane)!.brightness).toBe(0));
+    dressed(`.layer::after{${NIGHT};width:500px;height:500px;z-index:2}`, () => expect(ground(pane)!.brightness).toBeCloseTo(1));
+  });
+
+  it("sees the rows of a table, of which no hit test tells, and the cell over them", () => {
+    const table = put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500), {}, "table");
+    const rows = put(table, "", box(0, 0, 500, 500), {}, "tbody");
+    const row = put(rows, "", box(0, 80, 500, 100), {}, "tr");
+    const cell = put(row, "", box(0, 80, 500, 100), {}, "td");
+    const pane = put(cell, "", PANE);
+    document.elementsFromPoint = () => [pane, cell, table, document.body, document.documentElement];
+    expect(ground(pane)!.brightness).toBeCloseTo(1);
+    for (const each of [rows, row]) {
+      each.style.backgroundColor = "rgb(0, 0, 0)";
+      expect(ground(pane)!.brightness).toBe(0);
+      each.style.backgroundColor = "";
+    }
+    row.style.backgroundColor = "rgb(0, 0, 0)";
+    cell.style.backgroundColor = "rgb(255, 255, 255)";
+    expect(ground(pane)!.brightness).toBeCloseTo(1);
   });
 
   it("does not count a shade that lies over the pane itself, however it finds out", () => {
@@ -694,7 +797,7 @@ describe("a change in one element", () => {
   it("is asked for the shade of a card and, if that is wanted, for what is new at one place", () => {
     const sheet = document.head.appendChild(document.createElement("style"));
     const page = put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
-    const card = put(page, "width: 100px; height: 100px", box(90, 90, 100, 100), { class: "card" });
+    const card = put(page, "position: relative; width: 100px; height: 100px", box(90, 90, 100, 100), { class: "card" });
     const veil = put(page, "display: none; background-color: rgb(0, 0, 0)", box(0, 0, 0, 0));
     const pane = put(page, "", PANE, { class: "mulbit-glass" });
     const turned = (asks = false) => {
