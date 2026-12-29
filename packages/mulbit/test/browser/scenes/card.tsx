@@ -83,8 +83,20 @@ export default function Scene() {
           </Card>
         </HStack>
       ))}
-      {/* Laid out by the page: a picture in line with the text, in a grid, and in a row where it has only a height. */}
+      {/* Laid out by the page: a picture in line with the text, in a grid, in a row where it has only a height, as high as it is by itself, and in what is left of a card. */}
       <HStack gap="x5" align="start" wrap>
+        <Card style={column}>
+          <CardMedia ratio={16 / 9}>
+            <img src="/dusk.webp" alt="해 질 무렵" style={{ height: "auto" }} />
+          </CardMedia>
+          <CardHeader title="제 높이대로 둔 사진" />
+        </Card>
+        <Card style={{ ...column, height: 220 }}>
+          <CardMedia style={{ flex: 1 }}>
+            <img src="/mist.webp" alt="안개" />
+          </CardMedia>
+          <CardHeader title="남는 자리를 채운 사진" description="높이가 정해진 카드예요" />
+        </Card>
         <Card style={column}>
           <CardHeader title="글과 나란한 사진" />
           <CardMedia ratio={2} style={{ marginInline: 0, borderRadius: 12 }}>

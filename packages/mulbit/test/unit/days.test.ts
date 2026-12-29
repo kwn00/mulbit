@@ -61,6 +61,8 @@ it("writes two days in two parts", () => {
 it("knows which way a day is read by its letters", () => {
   const long = { year: "numeric", month: "long", day: "numeric" } as const;
   for (const [locale, way] of [["ar-EG", "rtl"], ["fa-IR", "rtl"], ["he-IL", "rtl"], ["ko-KR", "ltr"], ["ja-JP", "ltr"], ["de-DE", "ltr"]]) expect(directionOf(dayFormat(locale!, long).of("2026-05-13")), locale).toBe(way);
+  // Numbers alone, with the mark that Arabic has between them.
+  for (const locale of ["ar-EG-u-nu-latn", "ar-AE"]) expect(directionOf(dayFormat(locale, { dateStyle: "short" }).of("2026-05-13")), locale).toBe("rtl");
   for (const numbers of ["13.5.2026", "2026. 5. 13.", "05/13/2026"]) expect(directionOf(numbers), numbers).toBeUndefined();
 });
 

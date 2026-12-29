@@ -113,11 +113,10 @@ export default defineSlotRecipe({
       ".mulbit-card__root > &": {
         "--mulbit-card-media-corner": corner("(var(--mulbit-card-radius) - var(--mulbit-card-media-inset))"),
         // WebKit works out the height of a `ratio` from a width without the margins, and the least height that the content needs
-        // from the whole width. The latter counts where the overflow is clipped. Only for pictures, which fill the height that is
-        // there: anything else could make it higher than the ratio.
+        // from the whole width. The latter counts where the overflow is clipped. Only for a picture, which is out of the flow
+        // there: whatever has a height of its own could make it higher than the ratio.
         "@supports (-webkit-nbsp-mode: normal)": {
-          "&:has(> :is(img,video,picture))": { overflow: "clip" },
-          "& > picture": { display: "contents" },
+          "&[style*=media-ratio]:has(> :is(img,video,picture):first-child)": { overflow: "clip", "& > :first-child": { position: "absolute", inset: 0 } },
         },
         marginInline: "calc(var(--mulbit-card-media-inset) - var(--mulbit-card-padding))",
         borderRadius: 0,

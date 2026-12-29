@@ -29,7 +29,10 @@ function look({ documentElement: root, body }: Document): void {
   const own = getComputedStyle(root);
   // What the root does not have itself it takes from the body.
   const owner = own.backgroundImage === "none" && isClear(own.backgroundColor) ? body : root;
-  const { backgroundColor, backgroundImage, backgroundRepeat, backgroundBlendMode } = getComputedStyle(owner);
+  const { backgroundColor, backgroundImage, backgroundRepeat, backgroundBlendMode, colorScheme } = getComputedStyle(owner);
+  shade = undefined;
+  // The ground of the page has the colour scheme of the root. A body with another one cannot name it, so where it can be seen the strip stays as it is.
+  if (colorScheme !== own.colorScheme && /^(?:transparent|rgba|.*\/)/.test(backgroundColor)) return;
   plain = isClear(backgroundColor) ? "Canvas" : backgroundColor;
   const pictures = backgroundImage === "none" ? [] : (backgroundImage.match(PICTURE) ?? []);
   /** What each of its pictures has of its own, and then what ours have. */

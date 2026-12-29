@@ -189,12 +189,13 @@
     }
 
     @supports (-webkit-nbsp-mode: normal) {
-      .mulbit-card__root > .mulbit-card__media:has( > :is(img, video, picture)) {
+      .mulbit-card__root > .mulbit-card__media[style*="media-ratio"]:has( > :is(img, video, picture):first-child) {
         overflow: clip;
       }
 
-      .mulbit-card__root > .mulbit-card__media > picture {
-        display: contents;
+      .mulbit-card__root > .mulbit-card__media[style*="media-ratio"]:has( > :is(img, video, picture):first-child) > :first-child {
+        position: absolute;
+        inset: 0;
       }
     }
 

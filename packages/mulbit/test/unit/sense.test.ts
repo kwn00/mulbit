@@ -204,6 +204,23 @@ describe("senseGround", () => {
     }
   });
 
+  it("sees nothing past what it fades along with", () => {
+    const at = box(0, 0, 500, 500);
+    put(document.body, "background-color: rgb(255, 255, 255)", at);
+    const page = put(document.body, "position: absolute; opacity: 0.5", at);
+    put(page, "position: absolute; background-color: rgb(0, 0, 0)", at);
+    const layer = put(page, "position: absolute; opacity: 0.5", at);
+    const pane = put(layer, "position: absolute", PANE, { class: "mulbit-glass" });
+    expect(ground(pane)!.brightness).toBeCloseTo(0);
+    // One beside them fades by itself, and lets the dark through.
+    const other = put(page, "position: absolute; opacity: 0.4", at);
+    page.insertBefore(other, layer);
+    put(other, "position: absolute; background-color: rgb(255, 255, 255)", at);
+    expect(ground(pane)!.brightness).toBeCloseTo(0.4);
+    // From outside all of it is half of what is seen.
+    expect(ground(put(document.body, "position: absolute", PANE))!.brightness).toBeCloseTo(0.5 + 0.5 * 0.4);
+  });
+
   it("falls down to the page", () => {
     document.body.style.backgroundColor = "rgb(0, 0, 0)";
     const pane = put(document.body, "", PANE);

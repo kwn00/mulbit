@@ -127,7 +127,7 @@ export const DateField = forwardRef(function DateField(
             </span>
           )}
           {/* Servers and browsers do not always agree on the spaces in a date. */}
-          <span className={cx(looks.value, classes.value, !written && looks.placeholder)}>
+          <span className={cx(looks.value, classes.value, !written && looks.placeholder)} data-all={written && `${written}${end}`} suppressHydrationWarning>
             {written ? (
               <span dir={directionOf(`${written}${end}`)} suppressHydrationWarning>
                 {written}

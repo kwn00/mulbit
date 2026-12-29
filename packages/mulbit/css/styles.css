@@ -6852,7 +6852,16 @@
       white-space: normal;
       word-break: keep-all;
       overflow-wrap: anywhere;
-      width: max-content;
+    }
+
+    .mulbit-date-field__value:after {
+      content: attr(data-all);
+      visibility: hidden;
+      white-space: nowrap;
+      max-width: calc(100vw - 160px);
+      height: 0;
+      display: block;
+      overflow: hidden;
     }
 
     .mulbit-date-field__positioner {
@@ -7376,9 +7385,8 @@
     }
 
     .mulbit-dialog__footer > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly) {
-      height: auto;
+      height: fit-content;
       min-height: var(--mulbit-button-height);
-      align-self: flex-start;
       padding-block: .25lh;
     }
 
@@ -7707,9 +7715,8 @@
     }
 
     .mulbit-alert-dialog__footer > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly) {
-      height: auto;
+      height: fit-content;
       min-height: var(--mulbit-button-height);
-      align-self: flex-start;
       padding-block: .25lh;
     }
 
@@ -8126,9 +8133,8 @@
     }
 
     .mulbit-bottom-sheet__footer > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly) {
-      height: auto;
+      height: fit-content;
       min-height: var(--mulbit-button-height);
-      align-self: flex-start;
       padding-block: .25lh;
     }
 
@@ -13866,6 +13872,7 @@
       margin-block: calc(calc((var(--mulbit-text-field-height) - 1lh) / 2) * -1);
       overflow-wrap: break-word;
       flex-shrink: 0;
+      align-self: stretch;
       align-items: center;
       max-width: 100%;
       display: flex;
@@ -15460,12 +15467,13 @@
     }
 
     @supports (-webkit-nbsp-mode: normal) {
-      .mulbit-card__root > .mulbit-card__media:has( > :is(img, video, picture)) {
+      .mulbit-card__root > .mulbit-card__media[style*="media-ratio"]:has( > :is(img, video, picture):first-child) {
         overflow: clip;
       }
 
-      .mulbit-card__root > .mulbit-card__media > picture {
-        display: contents;
+      .mulbit-card__root > .mulbit-card__media[style*="media-ratio"]:has( > :is(img, video, picture):first-child) > :first-child {
+        position: absolute;
+        inset: 0;
       }
     }
 

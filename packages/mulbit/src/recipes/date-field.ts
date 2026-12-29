@@ -29,8 +29,14 @@ export default defineSlotRecipe({
   slots: ["trigger", "value", "positioner", "popup", "content", "body", "footer", "clear"],
   base: {
     // Nothing else tells the whole day, as the list of a `Select` does, so it is never cut. A field that is as wide as what
-    // is in it has room for one line: `width` counts for that alone, and what the value gets is up to `flex`.
-    value: { width: "max-content", whiteSpace: "normal", wordBreak: "keep-all", overflowWrap: "anywhere" },
+    // is in it has room for one line, which stands in it once more, unseen. With large letters that is wider than a phone,
+    // so it counts only up to there.
+    value: {
+      whiteSpace: "normal",
+      wordBreak: "keep-all",
+      overflowWrap: "anywhere",
+      _after: { content: "attr(data-all)", display: "block", maxWidth: "calc(100vw - 160px)", height: 0, overflow: "hidden", visibility: "hidden", whiteSpace: "nowrap" },
+    },
     positioner: { zIndex: zIndex.popup, outline: "none", ...shield },
     popup: {
       ...presence({ from: { scale: scale.enter } }),

@@ -85,8 +85,8 @@ export const answers: StyleObject = {
   gap: dimension.x2,
   // Weightier than the class of a button, which has a smaller least width.
   "& > :nth-child(n)": { flex: `1 1 calc(50% - ${dimension.x2} / 2)`, minWidth: "fit-content" },
-  // As high as it was with one line, and with as much above and below them with more. Without `alignSelf` it would be as high as what is beside it.
-  "& > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly)": { alignSelf: "flex-start", height: "auto", minHeight: "var(--mulbit-button-height)", paddingBlock: ".25lh" },
+  // As high as it was with one line, and with as much above and below them with more. `auto` would make it as high as what is beside it.
+  "& > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly)": { height: "fit-content", minHeight: "var(--mulbit-button-height)", paddingBlock: ".25lh" },
   "& > .mulbit-action-button__root .mulbit-action-button__text": { whiteSpace: "normal", wordBreak: "keep-all", overflowWrap: "anywhere", textAlign: "center", textWrap: "balance" },
 };
 

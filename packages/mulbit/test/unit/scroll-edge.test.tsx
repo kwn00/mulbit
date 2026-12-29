@@ -290,6 +290,24 @@ it("keeps the edge of a page that has scrolled until it knows what is behind the
   page.scrollTop = 0;
 });
 
+it("keeps what it knows while a title comes into the bar", async () => {
+  const dark = { brightness: 0.1, known: true, pending: false };
+  const { container, rerender } = render(<TopNavigation.Root />);
+  const edge = container.querySelector(".mulbit-scroll-edge__root") as HTMLElement;
+  const bar = screen.getByRole("banner");
+  await vi.waitFor(() => expect(asked.has(bar)).toBe(true));
+  act(() => asked.get(bar)!(dark));
+  expect(edge).toHaveAttribute("data-over-dark");
+  const lost = vi.fn();
+  const changes = new MutationObserver(lost);
+  changes.observe(edge, { attributeFilter: ["data-over-dark"], attributeOldValue: true });
+  rerender(<TopNavigation.Root title="밤바다 여관" />);
+  await vi.waitFor(() => expect(asked.has(screen.getByRole("heading").parentElement!)).toBe(true));
+  expect(edge).toHaveAttribute("data-over-dark");
+  expect(lost).not.toHaveBeenCalled();
+  changes.disconnect();
+});
+
 it("is a band of the page for who wants less transparency, and leaves the text on it as it is", async () => {
   render(
     <header data-mulbit-transparency="reduced">

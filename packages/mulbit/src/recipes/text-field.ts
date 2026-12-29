@@ -133,7 +133,7 @@ export default defineSlotRecipe({
     },
     // Before or after the text, and in a line of its own where there is no room beside it. Only a word that has none there
     // either is broken.
-    affix: { ...beside, ...lineOfIt, display: "flex", alignItems: "center", maxWidth: "100%", overflowWrap: "break-word" },
+    affix: { ...beside, ...lineOfIt, alignSelf: "stretch", display: "flex", alignItems: "center", maxWidth: "100%", overflowWrap: "break-word" },
     prefix: given,
     suffix: given,
     prefixIcon: beside,

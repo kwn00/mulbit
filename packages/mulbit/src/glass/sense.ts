@@ -535,6 +535,8 @@ class Column {
   /** How much of that goes past what is being painted, as all that is in it fades as one. */
   private past = 0;
   private readonly open: Array<readonly [group: Group, past: number]> = [];
+  /** What the element is in itself. It fades along with that, and sees only what is in there, as it is before it fades. */
+  along: ReadonlySet<Group> = new Set();
   light = 0;
   vivid = 0;
   /** How much of what is seen here cannot be told. */
@@ -581,7 +583,7 @@ class Column {
     else this.past = this.open.splice(i)[0]![1];
     for (const group of groups.slice(i)) {
       this.open.push([group, this.past]);
-      this.past += (this.left - this.past) * (1 - group[0]);
+      if (!this.along.has(group)) this.past += (this.left - this.past) * (1 - group[0]);
     }
   }
 
@@ -1144,6 +1146,8 @@ const presentAt = (list: readonly Element[], x: number, y: number) =>
 /** What is seen at a point: of all that is found there, from one place in it on. `over` keeps what lies over the element. */
 function look([x, y]: Point, own: Element, tops: readonly Raised[], over: Map<Thing, boolean>, all: readonly Element[], start = behind(all, own, x, y), front: ReadonlySet<Element> = new Set(all.slice(0, start))): Column {
   const column = new Column(x, y);
+  const holder = parentOf(own);
+  column.along = new Set((holder && surfaceOf(holder))?.groups);
   if (start === undefined) return column;
   column.found = true;
   const list = (column.list = all.slice(start));

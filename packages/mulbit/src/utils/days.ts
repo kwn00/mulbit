@@ -73,8 +73,8 @@ export function dayFormat(locale: string, options: Intl.DateTimeFormatOptions) {
   };
 }
 
-/** The way a day is read, where it has letters that tell. The page around it may be read the other way, and would change the order of its parts. */
-export const directionOf = (written: string) => (/[\u0590-\u08ff]/.test(written) ? "rtl" : /\p{L}/u.test(written) ? "ltr" : undefined);
+/** The way a day is read, where it has letters that tell, or the mark that Arabic has between numbers. The page around it may be read the other way, and would change the order of its parts. */
+export const directionOf = (written: string) => (/[\u0590-\u08ff\u200f]/.test(written) ? "rtl" : /\p{L}/u.test(written) ? "ltr" : undefined);
 
 /** A language as it is written beside the weeks of `weeksOf`, whose months are those of the Gregorian calendar. Some calendars have others, and some only other years. */
 export const besideWeeks = (locale: string) =>

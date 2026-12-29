@@ -24,6 +24,17 @@ const SHOWN = {
       <DateField label="떠나는 날" size="medium" defaultValue="2026-12-30" />
     </div>
   ),
+  /** A form as most are written: every field in an element of its own, in a grid. */
+  form: () => (
+    <form style={{ display: "grid", gap: 16, padding: 16 }}>
+      <div>
+        <DateField label="떠나는 날" defaultValue="2026-12-30" />
+      </div>
+      <div>
+        <DateField label="묵을 날" range defaultValue={["2026-12-30", "2027-01-02"]} />
+      </div>
+    </form>
+  ),
   english: () => (
     <LabelsProvider labels={enLabels}>
       <div style={{ ...card, margin: 16 }}>

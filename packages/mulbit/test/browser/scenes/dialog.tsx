@@ -132,6 +132,30 @@ export default function Scene() {
           </Dialog.Footer>
         </Dialog.Content>
       </Dialog.Root>
+      <Dialog.Root defaultOpen={first === "stacked"}>
+        {opener("쌓은 버튼")}
+        <Dialog.Content title="언제 할까요?">
+          <Dialog.Footer style={{ flexDirection: "column" }}>
+            <Dialog.Close render={<ActionButton variant="neutralWeak" style={{ flex: "none" }}>나중에</ActionButton>} />
+            <Dialog.Close render={<ActionButton style={{ flex: "none" }}>지금</ActionButton>} />
+          </Dialog.Footer>
+        </Dialog.Content>
+      </Dialog.Root>
+      <Dialog.Root defaultOpen={first === "centred"}>
+        {opener("가운데 버튼")}
+        <Dialog.Content title="주문할까요?">
+          <Dialog.Footer style={{ alignItems: "center" }}>
+            <div>
+              32,000원
+              <br />
+              배송비 3,000원 따로
+              <br />
+              내일 도착
+            </div>
+            <Dialog.Close render={<ActionButton>결제하기</ActionButton>} />
+          </Dialog.Footer>
+        </Dialog.Content>
+      </Dialog.Root>
       <Dialog.Root defaultOpen={first === "boxed"}>
         {opener("상자 안의 버튼")}
         <Dialog.Content size="small" title="지금 시작할까요?">

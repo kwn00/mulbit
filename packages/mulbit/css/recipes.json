@@ -1155,8 +1155,7 @@
      "minWidth": "fit-content"
     },
     "& > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly)": {
-     "alignSelf": "flex-start",
-     "height": "auto",
+     "height": "fit-content",
      "minHeight": "var(--mulbit-button-height)",
      "paddingBlock": ".25lh"
     },
@@ -2846,8 +2845,7 @@
      "minWidth": "fit-content"
     },
     "& > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly)": {
-     "alignSelf": "flex-start",
-     "height": "auto",
+     "height": "fit-content",
      "minHeight": "var(--mulbit-button-height)",
      "paddingBlock": ".25lh"
     },
@@ -4377,11 +4375,12 @@
     ".mulbit-card__root > &": {
      "--mulbit-card-media-corner": "calc((var(--mulbit-card-radius) - var(--mulbit-card-media-inset)) * var(--mulbit-corner-reach))",
      "@supports (-webkit-nbsp-mode: normal)": {
-      "&:has(> :is(img,video,picture))": {
-       "overflow": "clip"
-      },
-      "& > picture": {
-       "display": "contents"
+      "&[style*=media-ratio]:has(> :is(img,video,picture):first-child)": {
+       "overflow": "clip",
+       "& > :first-child": {
+        "position": "absolute",
+        "inset": 0
+       }
       }
      },
      "marginInline": "calc(var(--mulbit-card-media-inset) - var(--mulbit-card-padding))",
@@ -5951,10 +5950,18 @@
   ],
   "base": {
    "value": {
-    "width": "max-content",
     "whiteSpace": "normal",
     "wordBreak": "keep-all",
-    "overflowWrap": "anywhere"
+    "overflowWrap": "anywhere",
+    "_after": {
+     "content": "attr(data-all)",
+     "display": "block",
+     "maxWidth": "calc(100vw - 160px)",
+     "height": 0,
+     "overflow": "hidden",
+     "visibility": "hidden",
+     "whiteSpace": "nowrap"
+    }
    },
    "positioner": {
     "zIndex": "var(--mulbit-z-index-popup)",
@@ -6422,8 +6429,7 @@
      "minWidth": "fit-content"
     },
     "& > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly)": {
-     "alignSelf": "flex-start",
-     "height": "auto",
+     "height": "fit-content",
      "minHeight": "var(--mulbit-button-height)",
      "paddingBlock": ".25lh"
     },
@@ -14024,6 +14030,7 @@
     },
     "minHeight": "var(--mulbit-text-field-height)",
     "marginBlock": "calc(calc((var(--mulbit-text-field-height) - 1lh) / 2) * -1)",
+    "alignSelf": "stretch",
     "display": "flex",
     "alignItems": "center",
     "maxWidth": "100%",

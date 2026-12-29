@@ -96,11 +96,15 @@ async function checkRows({ open, report }) {
   await page.close();
 }
 
-/** What is wrong with the pictures in cards: another shape than they are given, out of the card, or over its text. Also asked in other engines. */
+/** What is wrong with the pictures in cards: another shape than they are given, out of the card, over its text, or so high that the text is out of it. Also asked in other engines. */
 export const wrongPictures = (page) =>
   page.evaluate(() => {
     const box = (node) => node.getBoundingClientRect();
-    return [...document.querySelectorAll("[style*='--mulbit-card-media-ratio']")].flatMap((node) => {
+    const out = [...document.querySelectorAll(".mulbit-card__heading")].flatMap((text) => {
+      const down = box(text).bottom - box(text.closest(".mulbit-card__root")).bottom;
+      return down > 0 ? [`so high that "${text.textContent}" ends ${down}px below its card`] : [];
+    });
+    const wrong = [...document.querySelectorAll("[style*='--mulbit-card-media-ratio']")].flatMap((node) => {
       const [picture, card, text] = [box(node), box(node.closest(".mulbit-card__root")), node.parentElement.querySelector(":scope > .mulbit-card__header .mulbit-card__heading")];
       const ratio = Number(node.style.getPropertyValue("--mulbit-card-media-ratio"));
       const name = `${picture.width}x${picture.height}`;
@@ -108,6 +112,7 @@ export const wrongPictures = (page) =>
       if (picture.left < card.left - 0.5 || picture.right > card.right + 0.5) return [`${name} and sticks out of its card`];
       return text && Math.min(picture.right, box(text).right) - Math.max(picture.left, box(text).left) > 0.5 && Math.min(picture.bottom, box(text).bottom) - Math.max(picture.top, box(text).top) > 0.5 ? [`${name} and over "${text.textContent}"`] : [];
     });
+    return [...out, ...wrong];
   });
 async function checkCards({ open, report }) {
   const page = await open("card", {}, { width: 390, height: 900 });

@@ -114,6 +114,16 @@ it("keeps its height when the grabber is pressed with another button of the mous
   expect(grabber).toHaveAttribute("aria-valuetext", "2/2");
 });
 
+it("waits for the click of a finger on the grabber, which would land beside a sheet that has gone down before", async () => {
+  render(<Example defaultOpen snapPoints={[0.4, 1]} defaultSnapPoint={1} />);
+  const grabber = await screen.findByRole("slider");
+  fireEvent.pointerDown(grabber, { button: 0, pointerType: "touch" });
+  fireEvent.pointerUp(grabber, { button: 0, pointerType: "touch" });
+  expect(grabber).toHaveAttribute("aria-valuetext", "2/2");
+  fireEvent.click(grabber);
+  expect(grabber).toHaveAttribute("aria-valuetext", "1/2");
+});
+
 it("can be opened and closed by a handle", async () => {
   const handle = BottomSheet.createHandle();
   render(<Example handle={handle} />);

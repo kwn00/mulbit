@@ -176,7 +176,8 @@ function Grabber({ className }: { className: string }) {
       aria-valuenow={at + 1}
       aria-valuetext={`${at + 1}/${points.length}`}
       onPointerDown={(event) => {
-        if (event.button !== 0) return;
+        // A finger is answered by its click alone. If the sheet went off before that, it would land beside it and close it.
+        if (event.button !== 0 || event.pointerType === "touch") return;
         const from = event.clientY;
         const page = event.currentTarget.ownerDocument;
         // The swipe takes hold of a mouse, so its release, and the click after it, arrive at the sheet and not here.
@@ -192,7 +193,7 @@ function Grabber({ className }: { className: string }) {
         page.addEventListener("pointercancel", release);
       }}
       onClick={(event) => {
-        // What is left are the clicks without a pointer, from a screen reader or voice control.
+        // What is left are those of a finger, and the ones without a pointer, from a screen reader or voice control.
         if (event.timeStamp - pressed.current > CLICK) press(event.nativeEvent);
       }}
       onKeyDown={(event: KeyboardEvent) => {

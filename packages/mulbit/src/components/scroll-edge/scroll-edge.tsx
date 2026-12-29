@@ -97,11 +97,15 @@ export const ScrollEdge = forwardRef<HTMLDivElement, ScrollEdgeProps>(function S
         around?.();
       };
     });
-    return () => {
-      stop();
-      for (const each of ["dark", "bright"]) for (const name of ["over", "band-over"]) node.removeAttribute(`data-${name}-${each}`);
-    };
+    return stop;
   }, [variant, text]);
+  // Not with other words, or what is known would be gone until there is a new answer.
+  useEffect(() => {
+    const node = own.current;
+    return () => {
+      for (const each of ["dark", "bright"]) for (const name of ["over", "band-over"]) node?.removeAttribute(`data-${name}-${each}`);
+    };
+  }, [variant]);
   return (
     <div aria-hidden {...props} ref={useMergedRefs<HTMLDivElement>(ref, own)} className={cx(classes.root, className)}>
       <span className={classes.layer} />

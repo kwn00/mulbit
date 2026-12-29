@@ -106,11 +106,15 @@ async function checkAffixes({ open, report }) {
           const { left, right, top, bottom } = node.getBoundingClientRect();
           return right > box.right + 0.5 || left < box.left || bottom > box.bottom + 0.5 || top < box.top - 0.5;
         });
-        return { height: Math.round(box.height), room: input.getBoundingClientRect().width - parseFloat(paddingRight), needs: pen.measureText(input.value.slice(0, 4)).width, beyond: beyond.length };
+        const full = root.querySelector(".full");
+        return { height: Math.round(box.height), full: full && Math.round(full.offsetHeight), room: input.getBoundingClientRect().width - parseFloat(paddingRight), needs: pen.measureText(input.value.slice(0, 4)).width, beyond: beyond.length };
       });
     });
-  const small = (await measure()).map(({ height }) => height).join();
-  if (small !== "52,52,44,52,44,52,52") report(`forms: fields with a prefix or a suffix are ${small}px high with normal letters`);
+  await page.addStyleTag({ content: ".full{height:100%;border-inline-start:1px solid}" });
+  const fields = await measure();
+  const small = fields.map(({ height }) => height).join();
+  for (const { full } of fields) if (full && full !== 52) report(`forms: a suffix that is to be as high as its field is ${full}px high`);
+  if (small !== "52,52,44,52,44,52,52,52") report(`forms: fields with a prefix or a suffix are ${small}px high with normal letters`);
   await page.evaluate(() => (document.documentElement.style.fontSize = "32px"));
   await page.waitForTimeout(400);
   for (const width of [320, 390, 430]) {

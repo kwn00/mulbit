@@ -100,6 +100,24 @@ async function checkLongAnswers({ open, report }) {
   }
 }
 
+/** That a footer which the page lays out in its own way does as the page says. */
+async function checkOwnFooters({ open, report }) {
+  for (const [name, letters, across, high] of [["stacked", "100%", 1, 44], ["stacked", "200%", 1, 72], ["centred", "100%", 0, 44]]) {
+    const page = await open("dialog", { open: name }, { width: 390, height: 760 });
+    await page.evaluate((letters) => (document.documentElement.style.fontSize = letters), letters);
+    await page.waitForTimeout(500);
+    const found = await page.evaluate(() => {
+      const box = (node) => node.getBoundingClientRect();
+      const footer = document.querySelector("[data-open] [class*=__footer]");
+      const { paddingLeft, paddingRight } = getComputedStyle(footer);
+      const room = box(footer).width - parseFloat(paddingLeft) - parseFloat(paddingRight);
+      return [...footer.querySelectorAll("button")].map((button) => ({ height: box(button).height, short: room - box(button).width, off: (box(button).top + box(button).bottom - box(footer).top - box(footer).bottom) / 2 }));
+    });
+    for (const { height, short, off } of found) if (Math.abs(height - high) > 1 || (across ? short > 1 : Math.abs(off) > 1)) report(`dialog: with letters of ${letters} a button (${name}) is ${height}px high, ${short}px less wide than its footer and ${off}px off its middle`);
+    await page.close();
+  }
+}
+
 /** That a button is as high as its label needs, whatever stands beside it, and that a label has one line where its button cannot grow. */
 async function checkButtonHeights({ open, report }) {
   for (const [name, letters, high] of [["beside", "100%", 44], ["boxed", "100%", 44], ["boxed", "200%", 72]]) {
@@ -177,6 +195,23 @@ async function checkStrip({ browser, report }, scene, name, options = {}, ground
   }
 }
 
+/** A body in another colour scheme than the root cannot name the ground of the page: the page is only as dark as under one veil. */
+async function checkOtherScheme({ browser, report }) {
+  const own = await browser.browserType().launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+  try {
+    const page = await own.newPage({ viewport: { width: 1000, height: 700 } });
+    await page.goto(`http://127.0.0.1:${process.env.SCENE_PORT}/?${new URLSearchParams({ scene: "dialog", open: "none", bg: "plain" })}`);
+    await page.waitForSelector("html[data-ready]");
+    await page.addStyleTag({ content: "#root{min-height:200vh}main{background:none!important}html{background:none!important}body{background:none!important;color-scheme:dark}" });
+    await page.getByRole("button", { name: "큰 창", exact: true }).click();
+    await page.waitForTimeout(1000);
+    const turned = await page.evaluate(() => [document.documentElement, document.body].flatMap((node) => node.getAnimations()).length);
+    if (turned) report("dialog: a page that shows the ground under a body in another colour scheme changes its colour");
+  } finally {
+    await own.close();
+  }
+}
+
 /** That nothing scrolls where all of it fits, and that it opens at its beginning where it does not. */
 async function checkBodies({ open, report }, scene, tall, low) {
   const bodyOf = (page) =>
@@ -212,6 +247,23 @@ async function checkBodies({ open, report }, scene, tall, low) {
     if (long.focus !== "itself") report(`${scene}: "${low}" opened by ${by} has the focus on ${long.focus}`);
     await page.close();
   }
+}
+
+/** That a tap on the grabber goes from height to height, and from the highest to the first one. */
+async function checkGrabber({ openOnPhone, middleOf, report }) {
+  const { page } = await openOnPhone("bottom-sheet", { open: "snap" });
+  const grabber = page.getByRole("slider");
+  await page.waitForTimeout(600);
+  const seen = [];
+  for (let i = 0; i < 3; i++) {
+    const { x, y } = await middleOf(grabber);
+    await page.touchscreen.tap(x, y);
+    await page.waitForTimeout(900);
+    seen.push((await grabber.count()) ? await grabber.getAttribute("aria-valuetext") : "closed");
+    if (seen.at(-1) === "closed") break;
+  }
+  if (seen.join() !== "2/2,1/2,2/2") report(`bottom-sheet: taps on the grabber take it to ${seen}`);
+  await page.close();
 }
 
 /** That a sheet which is open from the start stands where it rests from its first frame, and on a low screen still has room for a list. */
@@ -339,10 +391,12 @@ export const checks = {
   "alert-dialog": all(checkAnswers, checkLongAnswers, (tools) => checkStrip(tools, "alert-dialog", "삭제"), (tools) => checkStrip(tools, "alert-dialog", "삭제", {}, THIN)),
   dialog: all(
     checkButtonHeights,
+    checkOwnFooters,
+    checkOtherScheme,
     (tools) => checkStrip(tools, "dialog", "큰 창"),
     (tools) => checkBodies(tools, "dialog", ["약관", { focus: "" }], "약관"),
   ),
-  "bottom-sheet": all((tools) => checkStrip(tools, "bottom-sheet", "목록"), (tools) => checkStrip(tools, "bottom-sheet", "목록", { theme: "dark" }), checkRests),
+  "bottom-sheet": all((tools) => checkStrip(tools, "bottom-sheet", "목록"), (tools) => checkStrip(tools, "bottom-sheet", "목록", { theme: "dark" }), checkRests, checkGrabber),
   sidebar: (tools) => checkStrip(tools, "sidebar", "사이드바", { closed: 1, in: "page" }),
   popover: (tools) => checkBodies(tools, "popover", ["소리", { focus: "소리 크기" }], "끝에 버튼"),
   snackbar: all(checkAboveSheet, checkAboveKeyboard, checkFingers),

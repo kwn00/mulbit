@@ -130,6 +130,7 @@ const affixes = (
     <TextField label="이름" shape="pill" suffix=".example.com" defaultValue="yunseul" />
     <TextField label="인증 번호" size="medium" suffix={<ActionButton size="xsmall" variant="neutralWeak">다시 받기</ActionButton>} defaultValue="123456" />
     <TextField label="비밀번호" suffix={<button type="button" style={{ width: 44, height: 44, padding: 0 }}>보기</button>} defaultValue="yunseul" />
+    <TextField label="길이" suffix="cm" classNames={{ suffix: "full" }} defaultValue="120" />
     <TextField label="문자로 받은 수" suffix={<><Badge>2:59</Badge> 남음</>} defaultValue="1234" />
   </>
 );

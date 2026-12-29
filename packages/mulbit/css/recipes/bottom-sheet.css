@@ -342,9 +342,8 @@
     }
 
     .mulbit-bottom-sheet__footer > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly) {
-      height: auto;
+      height: fit-content;
       min-height: var(--mulbit-button-height);
-      align-self: flex-start;
       padding-block: .25lh;
     }
 

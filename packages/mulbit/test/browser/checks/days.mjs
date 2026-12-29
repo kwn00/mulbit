@@ -42,6 +42,14 @@ async function checkDays({ open, middleOf, report }) {
     await page.close();
   }
 
+  // What one line of it needs makes no form wider than a phone.
+  for (const letters of ["16px", "32px"]) {
+    const page = await start("form", { width: 320, height: 900 }, letters);
+    const right = await page.getByRole("combobox").evaluateAll((all) => Math.max(...all.map((field) => field.getBoundingClientRect().right)));
+    if (right > 304.5) report(`calendar: in a form of 320px with letters of ${letters} a field ends at ${right}px`);
+    await page.close();
+  }
+
   // In a box that is as wide as what is in it a field has one line, and a calendar is as wide as the words of its title need.
   const boxes = await start("narrow", { width: 800, height: 900 });
   for (const name of ["table", "row", "column"]) {
