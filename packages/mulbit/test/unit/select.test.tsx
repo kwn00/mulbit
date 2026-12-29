@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect, it, vi } from "vitest";
+import { Avatar } from "../../src/components/avatar/index.ts";
 import { Select, SelectField } from "../../src/components/select/index.ts";
 import { expectAccessible } from "./a11y.ts";
 
@@ -207,4 +208,128 @@ it("does not send an option that has been taken away, and waits for one that is 
   expect(sent()).toBe("b");
   rerender(field(all.slice(0, 1)));
   expect(sent()).toBeFalsy();
+});
+
+const options = (...names: string[]) => names.map((name) => ({ value: name, label: name }));
+/** Opens a list and closes it again. From then on it stays in the page, and Base UI has an eye on what is in it. */
+const lookInto = async (trigger: HTMLElement) => {
+  await userEvent.click(trigger);
+  await screen.findByRole("listbox");
+  await userEvent.keyboard("{Escape}");
+  await closed();
+};
+
+it.each([false, true])("stays empty when the options change with it, also with its first value among them (looked into: %s)", async (looked) => {
+  const change = vi.fn();
+  function Places() {
+    const [city, setCity] = useState("서울");
+    const [district, setDistrict] = useState("중구");
+    return (
+      <>
+        <button onClick={() => (setCity("부산"), setDistrict(""))}>부산으로</button>
+        <SelectField
+          label="구"
+          placeholder="선택"
+          options={city === "서울" ? options("강남구", "마포구", "중구") : options("동래구", "중구")}
+          value={district}
+          onValueChange={(next, details) => {
+            change(next, details);
+            setDistrict(next);
+          }}
+        />
+      </>
+    );
+  }
+  render(<Places />);
+  const trigger = screen.getByRole("combobox");
+  if (looked) await lookInto(trigger);
+  await userEvent.click(screen.getByRole("button", { name: "부산으로" }));
+  expect(trigger).toHaveTextContent("선택");
+  expect(change).not.toHaveBeenCalled();
+});
+
+it.each([false, true])("waits for its option while the list is loaded again, and is emptied when that does not come back (looked into: %s)", async (looked) => {
+  const change = vi.fn();
+  const field = (names: string[]) => (
+    <form data-testid="form">
+      <SelectField label="구" name="district" placeholder="선택" defaultValue="강남구" options={options(...names)} onValueChange={change} />
+    </form>
+  );
+  const sent = () => new FormData(screen.getByTestId<HTMLFormElement>("form")).get("district");
+  const { rerender } = render(field(["강남구", "마포구", "중구"]));
+  const trigger = screen.getByRole("combobox");
+  await userEvent.click(trigger);
+  await userEvent.click(await screen.findByRole("option", { name: "중구" }));
+  await closed();
+  if (looked) await lookInto(trigger);
+  change.mockClear();
+  rerender(field([]));
+  expect(sent()).toBe("중구");
+  rerender(field(["강남구", "마포구", "중구"]));
+  expect(trigger).toHaveTextContent("중구");
+  expect(change).not.toHaveBeenCalled();
+  // Neither the first value there was nor any other takes its place.
+  rerender(field(["강남구", "마포구"]));
+  expect(trigger).toHaveTextContent("선택");
+  expect(sent()).toBe("");
+  expect(change).toHaveBeenCalledExactlyOnceWith("", expect.objectContaining({ reason: "none" }));
+  rerender(field(["강남구"]));
+  expect(change).toHaveBeenCalledOnce();
+});
+
+it("still takes a letter for a choice on the closed trigger, while its value has no option", async () => {
+  const change = vi.fn();
+  render(<SelectField label="도시" options={options("Busan", "Seoul")} defaultValue="Jeju" onValueChange={change} />);
+  screen.getByRole("combobox").focus();
+  await waitFor(() => expect(document.querySelectorAll("[role=option]")).toHaveLength(2));
+  await userEvent.keyboard("s");
+  expect(change).toHaveBeenCalledExactlyOnceWith("Seoul", expect.anything());
+  expect(screen.getByRole("combobox")).toHaveTextContent("Seoul");
+});
+
+it("finds an option by its name and not by the letters in its icon", async () => {
+  const people = ["박하늘", "김가람", "김여울"].map((name) => ({ value: name, label: name, prefixIcon: <Avatar fallback={name[0]} /> }));
+  render(<SelectField label="담당자" options={people} />);
+  screen.getByRole("combobox").focus();
+  await userEvent.keyboard("{ArrowDown}");
+  await waitFor(() => expect(screen.getAllByRole("option")).toContain(document.activeElement));
+  for (const key of "ㄱㅇㅇ") fireEvent.keyDown(document.activeElement!, { key });
+  expect(screen.getByRole("option", { name: "김여울" })).toHaveFocus();
+});
+
+it("says when keys have marked the row, and not a pointer", async () => {
+  const heard = vi.fn();
+  render(
+    <Select.Root items={cities} defaultValue="busan" onItemHighlighted={heard}>
+      <Select.Trigger aria-label="지역" />
+      <Select.Content>
+        {cities.map(({ value, label }) => (
+          <Select.Item key={value} value={value}>
+            {label}
+          </Select.Item>
+        ))}
+      </Select.Content>
+    </Select.Root>,
+  );
+  const trigger = screen.getByRole("combobox");
+  const list = () => screen.findByRole("listbox");
+  await userEvent.click(trigger);
+  expect(await list()).not.toHaveAttribute("data-by-keys");
+  await waitFor(() => expect(screen.getByRole("option", { name: "부산" })).toHaveFocus());
+  await userEvent.keyboard("{ArrowUp}");
+  expect(await list()).toHaveAttribute("data-by-keys");
+  expect(heard).toHaveBeenLastCalledWith("seoul", expect.anything());
+  await userEvent.hover(screen.getByRole("option", { name: "제주" }));
+  expect(await list()).not.toHaveAttribute("data-by-keys");
+  fireEvent.keyDown(document.activeElement!, { key: "ㅅ" });
+  expect(screen.getByRole("option", { name: "서울" })).toHaveFocus();
+  expect(await list()).toHaveAttribute("data-by-keys");
+  await userEvent.keyboard("{Escape}");
+  await closed();
+  await userEvent.click(trigger);
+  expect(await list()).not.toHaveAttribute("data-by-keys");
+  await userEvent.keyboard("{Escape}");
+  await closed();
+  await userEvent.keyboard("{Enter}");
+  expect(await list()).toHaveAttribute("data-by-keys");
 });

@@ -1,14 +1,17 @@
 "use client";
 
 import type { Select as BaseSelect } from "@base-ui/react/select";
-import { forwardRef, type ReactNode, useEffect, useMemo, useRef } from "react";
+import { forwardRef, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { select } from "../../generated/recipes/select.ts";
 import { useLabels } from "../../labels.tsx";
+import { detailsOf } from "../../utils/event-details.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { Field, type FieldProps, splitFieldProps, warnWithoutName } from "../field/field.tsx";
 import { grouped } from "../field/grouped.ts";
 import { useFieldValue } from "../field/use-field-value.ts";
 import { SelectContent, SelectGroup, SelectItem, SelectRoot, SelectTrigger, type SelectTriggerProps } from "./select.tsx";
+
+const useIsoLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
 
 export interface SelectOption {
   value: string;
@@ -28,7 +31,7 @@ export interface SelectFieldProps
   /** The value of the chosen option. `""` is none. */
   value?: string | undefined;
   defaultValue?: string | undefined;
-  /** Called with the value of the option that was chosen. */
+  /** Called with the value of the option that was chosen, and with `""` when that option is taken away. */
   onValueChange?: ((value: string, details: BaseSelect.Root.ChangeEventDetails) => void) | undefined;
   /** Can be opened and is part of the form, but another option cannot be chosen. */
   readOnly?: boolean | undefined;
@@ -47,13 +50,25 @@ export const SelectField = forwardRef<HTMLButtonElement, SelectFieldProps>(funct
   const node = useRef<HTMLButtonElement>(null);
   const [chosen, setChosen] = useFieldValue(value, defaultValue, node);
   const classes = select();
-  // An option that was chosen and is taken away is not sent any more. One that is still to come is waited for.
+  const change = (next: string, details: BaseSelect.Root.ChangeEventDetails) => {
+    onValueChange?.(next, details);
+    if (!details.isCanceled) setChosen(next);
+  };
+  // An option that was chosen and is taken away is not sent any more. One that is still to come is waited for, also
+  // while the list is empty because it is loaded again.
   const known = options.some((option) => option.value === chosen);
   const last = useRef<string>(undefined);
   useEffect(() => {
     if (known) last.current = chosen;
-    else if (chosen && options.length && last.current === chosen) setChosen("");
-  }, [known, chosen, options.length, setChosen]);
+    else if (chosen && options.length && last.current === chosen) {
+      last.current = undefined;
+      change("", detailsOf(new Event("base-ui")));
+    }
+  }, [known, chosen, options.length]);
+  // Once the list has been there, Base UI has a rule of its own: a value whose option goes is changed to the first value
+  // there was, or to none. That comes while other options are drawn, before the effect below. A choice comes after it.
+  const drawn = useRef(options);
+  useIsoLayoutEffect(() => void (drawn.current = options));
   const groups = useMemo(() => grouped(options), [options]);
   const item = ({ label, group: _, ...option }: SelectOption) => (
     <SelectItem key={option.value} {...option}>
@@ -65,10 +80,7 @@ export const SelectField = forwardRef<HTMLButtonElement, SelectFieldProps>(funct
       <SelectRoot<string>
         items={options as SelectOption[]}
         value={chosen}
-        onValueChange={(next, details) => {
-          onValueChange?.(next ?? "", details);
-          if (!details.isCanceled) setChosen(next ?? "");
-        }}
+        onValueChange={(next, details) => (drawn.current === options ? change(next ?? "", details) : details.cancel())}
         required={fieldProps.required}
         readOnly={readOnly}
         form={form}

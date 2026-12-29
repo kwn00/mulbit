@@ -13,6 +13,7 @@ const muted = { color: color.fg.neutralMuted, _onGlass: { color: color.fg.onGlas
 const ROW = "42px";
 const PADDING = dimension.x2_5;
 const CORNERS = rowCorners(PADDING, ROW);
+export const ROW_RING = { outline: `2px solid ${color.stroke.focusRing}` };
 
 /** The pane that opens under what is `--anchor-width` wide, as those of a menu. It scrolls inside. */
 export const optionPane = {
@@ -59,12 +60,20 @@ export const optionRows = {
     ...CORNERS.row,
     color: color.fg.onGlass,
     outline: "none",
+    outlineOffset: "-2px",
     cursor: "pointer",
     userSelect: "none",
     _highlighted: { background: color.bg.onGlassWeak },
     _active: { background: color.bg.onGlassWeakPressed },
     _disabled: { color: color.fg.onGlassDisabled, cursor: "not-allowed" },
-    _forcedColors: { _highlighted: { background: "Highlight", color: "HighlightText", forcedColorAdjust: "none" } },
+    // The ring of a menu, for the keyboard alone. `:focus-visible` cannot tell when: Safari gives no focus to a button that
+    // is pressed, and takes a row that gets it then for one that keys have led to. And in a Combobox no row ever has it.
+    "@media (forced-colors: none)": { "[data-by-keys] &[data-highlighted]": ROW_RING },
+    _forcedColors: {
+      _highlighted: { background: "Highlight", color: "HighlightText", forcedColorAdjust: "none" },
+      // Where it is grey on the colour of the marked row, one could not read it. There a ring marks it.
+      _disabled: { background: "none", color: "GrayText", _highlighted: { outline: "2px solid Highlight" } },
+    },
   },
   itemIcon: { ...iconSlot(dimension.x5), marginBlock: "2px", color: color.fg.onGlassMuted, "[data-disabled] > &": { color: "inherit" } },
   itemText: { display: "flex", flexDirection: "column", flex: "1 1 auto", minWidth: 0 },

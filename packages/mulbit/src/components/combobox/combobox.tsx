@@ -1,7 +1,7 @@
 "use client";
 
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
-import { createContext, type CSSProperties, type ForwardedRef, forwardRef, type ReactElement, type ReactNode, useCallback, useContext, useMemo, useRef } from "react";
+import { createContext, type CSSProperties, type ForwardedRef, forwardRef, type ReactElement, type ReactNode, type RefObject, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { combobox, type ComboboxSlot, type ComboboxVariants } from "../../generated/recipes/combobox.ts";
 import { useGlass } from "../../glass/use-glass.ts";
 import { CheckIcon, ChevronDownIcon, ClearIcon, CloseIcon } from "../../icons.tsx";
@@ -51,8 +51,12 @@ export interface ComboboxRootProps<Option extends ComboboxOption = ComboboxOptio
 interface Shared {
   labelOf(value: string): string;
   multiple: boolean;
+  /** Whether the options are still on their way. */
+  loading: RefObject<boolean>;
+  /** The arrow keys have marked the row, and not what is typed or a pointer. */
+  byKeys: boolean;
 }
-const SharedContext = createContext<Shared>({ labelOf: (value) => value, multiple: false });
+const SharedContext = createContext<Shared>({ labelOf: (value) => value, multiple: false, loading: { current: false }, byKeys: false });
 
 const isGroup = <Option,>(item: Option | ComboboxOptionGroup<Option>): item is ComboboxOptionGroup<Option> =>
   Array.isArray((item as Partial<ComboboxOptionGroup<Option>>).items);
@@ -66,6 +70,7 @@ export function ComboboxRoot<Option extends ComboboxOption = ComboboxOption, Mul
   onInputValueChange,
   onOpenChange,
   onOpenChangeComplete,
+  onItemHighlighted,
   autoHighlight = true,
   multiple,
   children,
@@ -78,7 +83,9 @@ export function ComboboxRoot<Option extends ComboboxOption = ComboboxOption, Mul
     return BaseCombobox.createItems(items as readonly Option[] as never, { getValue: (option: Option) => option.value, getLabel: (option: Option) => option.label });
   }, [items]);
   const labelOf = useCallback((value: string) => labels.current.get(value) ?? "", []);
-  const shared = useMemo(() => ({ labelOf, multiple: !!multiple }), [labelOf, multiple]);
+  const loading = useRef(false);
+  const [byKeys, setByKeys] = useState(false);
+  const shared = useMemo(() => ({ labelOf, multiple: !!multiple, loading, byKeys }), [labelOf, multiple, byKeys]);
   const asked = useRef("");
   /** What was typed is gone, and the list still shows what it has found. */
   const over = useRef(false);
@@ -100,12 +107,14 @@ export function ComboboxRoot<Option extends ComboboxOption = ComboboxOption, Mul
         onInputValueChange={(text, details) => {
           onInputValueChange?.(text, details);
           if (details.isCanceled) return;
+          if (details.reason === "input-change") setByKeys(false);
           // The label of what was chosen is written there too, and is no question.
           if (details.reason === "input-change" || details.reason === "clear-press") ask(text.trim());
           else over.current = true;
         }}
         onOpenChange={(open, details) => {
           onOpenChange?.(open, details);
+          if (open && !details.isCanceled) setByKeys(details.reason === "list-navigation");
           // Opened again before it was closed, so that the end of that never came.
           if (open && over.current && !details.isCanceled) ask("");
         }}
@@ -113,6 +122,10 @@ export function ComboboxRoot<Option extends ComboboxOption = ComboboxOption, Mul
           onOpenChangeComplete?.(open);
           // Not before the list is out of sight, or it would change on its way.
           if (!open) ask("");
+        }}
+        onItemHighlighted={(value, details) => {
+          onItemHighlighted?.(value, details);
+          if (details.reason !== "none") setByKeys(details.reason === "keyboard");
         }}
       >
         {children}
@@ -135,7 +148,7 @@ export interface ComboboxInputProps extends Omit<BaseCombobox.Input.Props, "size
 
 /** The field one writes in. `ref` is the input, `className` and `style` go on the box around it. */
 export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(function ComboboxInput(
-  { prefixIcon, clearable, className, style, classNames, onChange, onClick, onCompositionStart, placeholder, ...props },
+  { prefixIcon, clearable, className, style, classNames, onChange, onClick, onKeyDown, onCompositionStart, placeholder, ...props },
   ref,
 ) {
   const labels = useLabels();
@@ -143,7 +156,7 @@ export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(fu
   const [theme, rest] = splitTheme(own);
   const classes = combobox(variants);
   const pane = useGlass({ material: "regular", disabled: variants.variant !== "glass" });
-  const { labelOf, multiple } = useContext(SharedContext);
+  const { labelOf, multiple, loading } = useContext(SharedContext);
   const typed = useRef(false);
   const slot = (name: ComboboxSlot) => cx(classes[name], classNames?.[name]);
   const input = (hint: string | undefined) => (
@@ -168,6 +181,14 @@ export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(fu
         // A `BottomSheet` keeps a tap to itself and sends on a click alone. Base UI opens the list by what comes before one.
         const input = event.currentTarget;
         if (!event.nativeEvent.isTrusted && input.getAttribute("aria-expanded") !== "true") input.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        // What is listed while more is on its way was found for the letters before. Base UI would choose from that. With
+        // nothing listed it would take away what is typed and let the form be sent. A key of 229 only ends a syllable.
+        if (event.key !== "Enter" || event.which === 229 || !loading.current || event.currentTarget.getAttribute("aria-expanded") !== "true") return;
+        event.preventDefault();
+        event.preventBaseUIHandler();
       }}
       onCompositionStart={(event) => {
         onCompositionStart?.(event);
@@ -225,7 +246,7 @@ export interface ComboboxContentProps<Option = ComboboxOption>
   children: (item: Option, index: number) => ReactNode;
   /** What is said when nothing was found. @default "결과가 없어요" */
   empty?: ReactNode;
-  /** The options are on their way: that is said in the place of `empty`. */
+  /** The options are on their way: that is said in the place of `empty`, and until then Enter chooses nothing. */
   loading?: boolean | undefined;
   /** Which end of the field the list is level with. @default "start" */
   align?: BaseCombobox.Positioner.Props["align"];
@@ -243,6 +264,8 @@ export const ComboboxContent = forwardRef(function ComboboxContent(
   const labels = useLabels();
   const classes = combobox();
   const pane = useGlass({ material: "thick", elevation: "floating" });
+  const { loading: waiting, byKeys } = useContext(SharedContext);
+  useEffect(() => void (waiting.current = !!loading), [waiting, loading]);
   return (
     <BaseCombobox.Portal container={container} {...useScopedTheme()}>
       <BaseCombobox.Positioner className={classes.positioner} side={side} align={align} sideOffset={sideOffset} collisionPadding={12}>
@@ -257,7 +280,9 @@ export const ComboboxContent = forwardRef(function ComboboxContent(
             )}
           </BaseCombobox.Status>
           <BaseCombobox.Empty>{!loading && <div className={classes.empty}>{empty ?? labels.noResults}</div>}</BaseCombobox.Empty>
-          <BaseCombobox.List className={classes.list}>{children}</BaseCombobox.List>
+          <BaseCombobox.List className={classes.list} data-by-keys={byKeys ? "" : undefined}>
+            {children}
+          </BaseCombobox.List>
         </BaseCombobox.Popup>
       </BaseCombobox.Positioner>
     </BaseCombobox.Portal>
