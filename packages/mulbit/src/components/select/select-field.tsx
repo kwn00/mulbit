@@ -57,13 +57,15 @@ export const SelectField = forwardRef<HTMLButtonElement, SelectFieldProps>(funct
   // An option that was chosen and is taken away is not sent any more. One that is still to come is waited for, also
   // while the list is empty because it is loaded again.
   const known = options.some((option) => option.value === chosen);
-  const last = useRef<string>(undefined);
+  /** The values that have had an option while they were chosen. */
+  const had = useRef(new Set<string>());
   useEffect(() => {
-    if (known) last.current = chosen;
-    else if (chosen && options.length && last.current === chosen) {
-      last.current = undefined;
-      change("", detailsOf(new Event("base-ui")));
-    }
+    const gone = !known && !!chosen && !!options.length && had.current.has(chosen);
+    // Its own value goes back to the first one with the form, and that may have lost its option long ago. A page may set
+    // one whose options are still to come, so there only the last one counts. It is told once, also when it does not follow.
+    if (value !== undefined && (known || gone)) had.current.clear();
+    if (known) had.current.add(chosen);
+    if (gone) change("", detailsOf(new Event("base-ui")));
   }, [known, chosen, options.length]);
   // Once the list has been there, Base UI has a rule of its own: a value whose option goes is changed to the first value
   // there was, or to none. That comes while other options are drawn, before the effect below. A choice comes after it.

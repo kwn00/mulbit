@@ -277,6 +277,45 @@ it.each([false, true])("waits for its option while the list is loaded again, and
   expect(change).toHaveBeenCalledOnce();
 });
 
+it.each([false, true])("does not go back to a first value whose option has been taken away (another one chosen in between: %s)", async (between) => {
+  const field = (names: string[]) => (
+    <form data-testid="form">
+      <SelectField label="구" name="district" placeholder="선택" required defaultValue="마포구" options={options(...names)} />
+      <button type="reset">처음으로</button>
+    </form>
+  );
+  const form = () => screen.getByTestId<HTMLFormElement>("form");
+  const { rerender } = render(field(["강남구", "마포구"]));
+  const trigger = screen.getByRole("combobox");
+  rerender(field(["동래구", "해운대구"]));
+  if (between) {
+    await userEvent.click(trigger);
+    await userEvent.click(await screen.findByRole("option", { name: "해운대구" }));
+    await closed();
+    expect(new FormData(form()).get("district")).toBe("해운대구");
+  }
+  await userEvent.click(screen.getByRole("button", { name: "처음으로" }));
+  expect(trigger).toHaveTextContent("선택");
+  expect(new FormData(form()).get("district")).toBe("");
+  expect(form().checkValidity()).toBe(false);
+});
+
+it("waits for the options of a value that the page sets again, and that has had one before", () => {
+  const change = vi.fn();
+  const field = (value: string, names: string[]) => <SelectField label="구" placeholder="선택" value={value} options={options(...names)} onValueChange={change} />;
+  const { rerender } = render(field("마포구", ["강남구", "마포구"]));
+  rerender(field("동래구", ["동래구", "해운대구"]));
+  // Back in the first city, whose list is still on its way.
+  rerender(field("마포구", ["동래구", "해운대구"]));
+  expect(change).not.toHaveBeenCalled();
+  rerender(field("마포구", ["강남구", "마포구"]));
+  expect(screen.getByRole("combobox")).toHaveTextContent("마포구");
+  // A page that does not follow is told once.
+  rerender(field("마포구", ["강남구"]));
+  rerender(field("마포구", ["강남구", "중구"]));
+  expect(change).toHaveBeenCalledExactlyOnceWith("", expect.anything());
+});
+
 it("still takes a letter for a choice on the closed trigger, while its value has no option", async () => {
   const change = vi.fn();
   render(<SelectField label="도시" options={options("Busan", "Seoul")} defaultValue="Jeju" onValueChange={change} />);
@@ -332,4 +371,44 @@ it("says when keys have marked the row, and not a pointer", async () => {
   await closed();
   await userEvent.keyboard("{Enter}");
   expect(await list()).toHaveAttribute("data-by-keys");
+});
+
+it("forgets the keys that were pressed before, where the page opens the list", async () => {
+  const done = vi.fn();
+  function Places() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button onClick={() => setOpen(true)}>고르기</button>
+        <Select.Root items={cities} defaultValue="busan" open={open} onOpenChange={setOpen} onOpenChangeComplete={done}>
+          <Select.Trigger aria-label="지역" />
+          <Select.Content>
+            {cities.map(({ value, label }) => (
+              <Select.Item key={value} value={value}>
+                {label}
+              </Select.Item>
+            ))}
+          </Select.Content>
+        </Select.Root>
+      </>
+    );
+  }
+  render(<Places />);
+  const trigger = screen.getByRole("combobox");
+  const list = () => screen.findByRole("listbox");
+  const opened = async () => {
+    await userEvent.click(screen.getByRole("button", { name: "고르기" }));
+    expect(await list()).not.toHaveAttribute("data-by-keys");
+  };
+  // One that opens nothing.
+  trigger.focus();
+  await userEvent.keyboard("{Tab}");
+  await opened();
+  // And those that have marked a row the last time.
+  await userEvent.keyboard("{ArrowDown}");
+  expect(await list()).toHaveAttribute("data-by-keys");
+  await userEvent.keyboard("{Escape}");
+  await closed();
+  expect(done).toHaveBeenLastCalledWith(false);
+  await opened();
 });

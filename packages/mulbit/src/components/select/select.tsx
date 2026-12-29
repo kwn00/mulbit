@@ -16,8 +16,11 @@ export type SelectRootProps<Value = string, Multiple extends boolean | undefined
 /** Whether keys have marked the row, and not a pointer. */
 const ByKeysContext = createContext<readonly [boolean, (byKeys: boolean) => void]>([false, () => {}]);
 
+/** The keys that open the list from its trigger. */
+const OPENING = /^(?:Enter| |ArrowUp|ArrowDown)$/;
+
 /** Give it the `items` as `[{ value, label }]`, so that the trigger knows the label of the chosen one before the list was open. */
-export function SelectRoot<Value, Multiple extends boolean | undefined = false>({ onItemHighlighted, ...props }: SelectRootProps<Value, Multiple>) {
+export function SelectRoot<Value, Multiple extends boolean | undefined = false>({ onItemHighlighted, onOpenChangeComplete, ...props }: SelectRootProps<Value, Multiple>) {
   const [byKeys, setByKeys] = useState(false);
   const shared = useMemo(() => [byKeys, setByKeys] as const, [byKeys]);
   return (
@@ -27,6 +30,11 @@ export function SelectRoot<Value, Multiple extends boolean | undefined = false>(
         onItemHighlighted={(value, details) => {
           onItemHighlighted?.(value, details);
           if (details.reason !== "none") setByKeys(details.reason === "keyboard");
+        }}
+        onOpenChangeComplete={(open) => {
+          onOpenChangeComplete?.(open);
+          // The page may open it the next time, and nobody hears by what.
+          if (!open) setByKeys(false);
         }}
       />
     </ByKeysContext.Provider>
@@ -59,7 +67,7 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(f
       // What opens the list has marked the row it opens on.
       onKeyDown={(event) => {
         onKeyDown?.(event);
-        setByKeys(true);
+        if (OPENING.test(event.key)) setByKeys(true);
       }}
       onPointerDown={(event) => {
         onPointerDown?.(event);
