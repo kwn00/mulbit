@@ -7,6 +7,7 @@ import { useLabels } from "../../labels.tsx";
 import { cx } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { tenSteps } from "../../utils/steps.ts";
+import { useDisabled } from "../../utils/use-disabled.ts";
 import { Field, type FieldProps, splitFieldProps, warnWithoutName } from "../field/field.tsx";
 import { useFieldValue } from "../field/use-field-value.ts";
 import { grabs, isBeside, useSliderDrops } from "./use-slider-drops.ts";
@@ -91,9 +92,13 @@ export const Slider = forwardRef(function Slider(
   const share = step / (max - min);
   const [drawn, drops] = useSliderDrops({ values: shares, step: share, apart: share * (rest.minStepsBetweenValues ?? 0) });
   const [sliding, setSliding] = useState(false);
+  // In a fieldset the browser turns off the inputs of the thumbs, and not what a pointer does to the slider.
+  const [disabled, within] = useDisabled(fieldProps.disabled);
+  const looks = disabled && { "data-disabled": "" };
   const { ref: touch, ...told } = useSliderTouch({
     value: current,
     change(next, details) {
+      if (disabled) return details.cancel();
       (onValueChange as BaseSlider.Root.Props["onValueChange"])?.(next, details);
       if (details.isCanceled) return;
       setCurrent(next as SliderValue);
@@ -114,7 +119,7 @@ export const Slider = forwardRef(function Slider(
     },
     drops,
   });
-  const pressed = useMergedRefs<HTMLDivElement>(node, ref, touch, drawn);
+  const pressed = useMergedRefs<HTMLDivElement>(node, ref, within, touch, drawn);
   const name = ariaLabel ?? (typeof label === "string" ? label : undefined);
   const at = (value: number) => `${((value - min) / (max - min)) * 100}%`;
   const readOut = (written: string, value: number) => {
@@ -156,17 +161,18 @@ export const Slider = forwardRef(function Slider(
         className={classes.root}
       >
         {showValue && (
-          <BaseSlider.Value className={classes.value}>
+          <BaseSlider.Value {...looks} className={classes.value}>
             {(written, values) => written.map((each, index) => readOut(each, values[index]!)).join(" – ")}
           </BaseSlider.Value>
         )}
         <BaseSlider.Control
+          {...looks}
           className={classes.control}
           // Base UI must not hear of a finger beside the thumbs. It also listens to what it is given as the control, and
           // that is the track: nothing of it but the thumbs can be touched.
           render={({ ref: base, onPointerDown: press, ...control }) => (
-            <div {...control} ref={pressed} onPointerDown={(event) => isBeside(event) || drops.isOther(event) || press?.(event)}>
-              <BaseSlider.Track ref={base as Ref<HTMLDivElement>} className={classes.track}>
+            <div {...control} ref={pressed} onPointerDown={(event) => disabled || isBeside(event) || drops.isOther(event) || press?.(event)}>
+              <BaseSlider.Track {...looks} ref={base as Ref<HTMLDivElement>} className={classes.track}>
                 {/* Under the coloured part, which covers those that are reached. */}
                 {marks?.map((mark) => (
                   <span key={mark.value} className={classes.mark} style={{ insetInlineStart: at(mark.value) }} />

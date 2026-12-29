@@ -97,7 +97,9 @@ export const Field = forwardRef<HTMLDivElement, FieldRootProps>(function Field(
 ) {
   const labels = useLabels();
   const classes = field();
+  // Of a fieldset only its looks know. The browser turns off what is native in it, and all else asks for itself.
   const [disabled, within] = useDisabled(own);
+  const looks = disabled && { "data-disabled": "" };
   const counts = maxCount !== undefined;
   const over = counts ? Math.max(0, count - maxCount) : 0;
   const wrong = invalid ?? (!!errorMessage || over > 0);
@@ -105,10 +107,10 @@ export const Field = forwardRef<HTMLDivElement, FieldRootProps>(function Field(
   const excess = useSpokenExcess(over);
   const scope = useMemo(() => ({ required, group }), [required, group]);
   return (
-    <BaseField.Root ref={useMergedRefs<HTMLDivElement>(ref, within)} className={cx(classes.root, className)} style={style} invalid={wrong} disabled={disabled} name={name} hidden={hidden}>
+    <BaseField.Root {...looks} ref={useMergedRefs<HTMLDivElement>(ref, within)} className={cx(classes.root, className)} style={style} invalid={wrong} disabled={own} name={name} hidden={hidden}>
       {label && (
         <div className={cx(classes.header, hideLabel && visuallyHidden())}>
-          <BaseField.Label className={classes.label} {...(group ? { nativeLabel: false, render: <div /> } : {})}>
+          <BaseField.Label {...looks} className={classes.label} {...(group ? { nativeLabel: false, render: <div /> } : {})}>
             {label}
             {required && (
               <span className={classes.required} aria-hidden title={labels.required}>

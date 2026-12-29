@@ -62,7 +62,7 @@ export const ComboboxField = forwardRef(function ComboboxField(
       {label}
     </ComboboxItem>
   );
-  const shared = { id, items, filter, onQueryChange, readOnly, form, required: fieldProps.required };
+  const shared = { id, items, filter, onQueryChange, readOnly, form, disabled: fieldProps.disabled, required: fieldProps.required };
   const changed = (next: string | string[] | null, details: BaseCombobox.Root.ChangeEventDetails) => {
     onValueChange?.(next ?? "", details);
     if (!details.isCanceled) setChosen(next ?? "");

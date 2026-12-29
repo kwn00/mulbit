@@ -14,6 +14,7 @@ import { useLabels } from "../../labels.tsx";
 import { cx } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { tenSteps } from "../../utils/steps.ts";
+import { useDisabled } from "../../utils/use-disabled.ts";
 import { Field, type FieldProps, splitFieldProps, warnWithoutName } from "../field/field.tsx";
 import { useFieldValue } from "../field/use-field-value.ts";
 import { useFingerSteps } from "./use-finger-steps.tsx";
@@ -72,6 +73,8 @@ export const QuantityPicker = forwardRef<HTMLInputElement, QuantityPickerProps>(
   } as CSSProperties;
   const slot = (name: QuantityPickerSlot) => cx(classes[name], classNames?.[name]);
   const steps = useFingerSteps(onValueCommitted);
+  // The buttons go on by a press that is held, of which they hear also in a fieldset that is disabled.
+  const [disabled, within] = useDisabled(fieldProps.disabled);
   /** What Base UI does with the input as the focus comes and goes. */
   const focus = useRef<Pick<ComponentPropsWithRef<"input">, "onFocus" | "onBlur">>({});
   /**
@@ -112,13 +115,13 @@ export const QuantityPicker = forwardRef<HTMLInputElement, QuantityPickerProps>(
         }}
         onValueCommitted={steps.commit}
       >
-        <NumberField.Decrement {...steps.less} className={slot("button")} aria-label={labels.decrease}>
+        <NumberField.Decrement {...steps.less} disabled={disabled} className={slot("button")} aria-label={labels.decrease}>
           <span className={slot("icon")} aria-hidden>
             <MinusIcon />
           </span>
         </NumberField.Decrement>
         <NumberField.Input
-          ref={useMergedRefs(node, ref)}
+          ref={useMergedRefs<HTMLInputElement>(node, ref, within)}
           render={(props) => {
             focus.current = props;
             return <input {...props} />;
@@ -130,7 +133,7 @@ export const QuantityPicker = forwardRef<HTMLInputElement, QuantityPickerProps>(
           {...(ariaLabelledBy ? { "aria-labelledby": ariaLabelledBy } : {})}
           aria-roledescription={labels.numberField}
         />
-        <NumberField.Increment {...steps.more} className={slot("button")} aria-label={labels.increase}>
+        <NumberField.Increment {...steps.more} disabled={disabled} className={slot("button")} aria-label={labels.increase}>
           <span className={slot("icon")} aria-hidden>
             <PlusIcon />
           </span>

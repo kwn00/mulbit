@@ -81,6 +81,7 @@ export const SelectField = forwardRef<HTMLButtonElement, SelectFieldProps>(funct
         items={options as SelectOption[]}
         value={chosen}
         onValueChange={(next, details) => (drawn.current === options ? change(next ?? "", details) : details.cancel())}
+        disabled={fieldProps.disabled}
         required={fieldProps.required}
         readOnly={readOnly}
         form={form}

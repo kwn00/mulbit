@@ -62,6 +62,35 @@ async function checkFieldset({ open, openOnPhone, report }) {
   await phone.context().close();
 }
 
+/** What the browser turns off by itself takes no press meanwhile, and the focus in the moment the page has unlocked it. */
+async function checkUnlock({ open, report }) {
+  const page = await open("forms", { show: "unlock" }, { width: 500, height: 1100 });
+  const names = await page.evaluate(() => Object.keys(window.page.nodes));
+  for (const name of names) {
+    const { x, y, width, height } = await (await page.evaluateHandle((name) => window.page.nodes[name], name)).boundingBox();
+    await page.mouse.click(x + width / 2, y + height / 2);
+    const [focus, open, presses] = await page.evaluate(() => [document.activeElement.tagName, document.querySelectorAll("[aria-expanded=true]").length, window.page.presses]);
+    if (focus !== "BODY" || open || presses) report(`forms: the ${name} answers a press in a fieldset that is turned off`);
+  }
+  for (const how of ["effect", "flushSync", "timer"]) {
+    const lost = await page.evaluate(async (how) => {
+      const lost = [];
+      const moment = () => new Promise((done) => setTimeout(done, 30));
+      for (const [name, node] of Object.entries(window.page.nodes)) {
+        window.page.unlock[how](name);
+        await moment();
+        if (document.activeElement !== node) lost.push(name);
+        document.activeElement.blur();
+        window.page.lock();
+        await moment();
+      }
+      return lost;
+    }, how);
+    if (lost.length) report(`forms: no focus for ${lost.join(", ")} after unlocking (${how})`);
+  }
+  await page.close();
+}
+
 /** With letters twice as large what is written can be read between a long prefix and suffix, and all of it is in the box. */
 async function checkAffixes({ open, report }) {
   const page = await open("forms", { show: "affixes" }, { width: 320, height: 800 });
@@ -192,6 +221,6 @@ async function checkKeysAndMouse({ open, report }) {
 
 export const checks = {
   async forms(tools) {
-    for (const check of [checkFieldset, checkAffixes, checkSqueezed, checkNames, checkHidden, checkPaper, checkKeysAndMouse]) await check(tools);
+    for (const check of [checkFieldset, checkUnlock, checkAffixes, checkSqueezed, checkNames, checkHidden, checkPaper, checkKeysAndMouse]) await check(tools);
   },
 };

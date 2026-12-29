@@ -17,18 +17,26 @@ function isTurnedOff(node: Element): boolean {
 /**
  * Whether a control is disabled, by itself or by a `<fieldset disabled>` of the page around the element with this ref. The
  * browser turns off its own controls there, and tells nobody: neither those that are drawn as a `<span>`, nor what is
- * drawn otherwise while it is disabled. Without a fieldset it costs one look at what is around it.
+ * drawn otherwise while it is disabled. Without a fieldset it costs one look at what is around it. `exempt` is for what a
+ * fieldset leaves alone, such as a link.
+ *
+ * We hear of it a moment after the page has done it. So an `<input>`, `<textarea>` or `<button>` gets only its own
+ * `disabled`, and this for its looks (`data-disabled`). With the attribute from here it would still be off when the page
+ * turns the fieldset on and calls `focus()`, and that does nothing then.
  */
-export function useDisabled(own = false): [disabled: boolean, within: RefCallback<Element>] {
+export function useDisabled(own = false, exempt = false): [disabled: boolean, within: RefCallback<Element>] {
   const [off, setOff] = useState(false);
-  const attach = useCallback((node: Element) => {
-    const look = () => setOff(isTurnedOff(node));
-    look();
-    let set: Element | null | undefined = node.closest("fieldset");
-    if (!set) return;
-    const changes = new MutationObserver(look);
-    for (; set; set = above(set, "fieldset")) changes.observe(set, { attributeFilter: ["disabled"] });
-    return () => changes.disconnect();
-  }, []);
-  return [own || off, useAttached(attach)];
+  const attach = useCallback(
+    (node: Element) => {
+      let set: Element | null | undefined = exempt ? null : node.closest("fieldset");
+      if (!set) return setOff(false);
+      const look = () => setOff(isTurnedOff(node));
+      look();
+      const changes = new MutationObserver(look);
+      for (; set; set = above(set, "fieldset")) changes.observe(set, { attributeFilter: ["disabled"] });
+      return () => changes.disconnect();
+    },
+    [exempt],
+  );
+  return [own || (off && !exempt), useAttached(attach)];
 }

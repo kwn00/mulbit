@@ -40,9 +40,8 @@ export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(fun
 ) {
   const [variants, rest] = actionButton.split(props);
   const variant = variants.variant ?? actionButton.defaults.variant!;
-  const [off, within] = useDisabled(own);
   // A fieldset turns off its buttons, and not the links in it. The one that sends it still shows that it is at work.
-  const disabled = render || loading ? own : off;
+  const [disabled, within] = useDisabled(own, !!render || loading);
   const material = MATERIALS[variant];
   const pane = useGlass({ material, interactive: true, disabled: !material || disabled });
   const shown = children !== undefined && children !== null && children !== false;
@@ -57,7 +56,7 @@ export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(fun
     ref: useMergedRefs<HTMLElement>(ref, within, pane.ref),
     props: {
       // It keeps its focus while it loads, so it is not `disabled` then.
-      ...buttonProps({ ...rest, disabled }, { render, busy: loading }),
+      ...buttonProps({ ...rest, disabled: own }, { render, busy: loading, off: disabled }),
       ...(loading && { "aria-busy": true, "data-loading": "" }),
       className: cx(pane.className, classes.root, className),
       children: (

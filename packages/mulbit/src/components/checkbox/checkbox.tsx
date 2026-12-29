@@ -104,11 +104,12 @@ export const CheckboxGroup = forwardRef<HTMLDivElement, CheckboxGroupProps>(func
   const node = useRef<HTMLDivElement>(null);
   const [chosen, setChosen] = useFieldValue(value, defaultValue, node);
   useKeptChecks(node, chosen);
+  const [disabled, within] = useDisabled(fieldProps.disabled);
   return (
-    <Field {...fieldProps} className={className} style={style} group>
+    <Field {...fieldProps} disabled={disabled} className={className} style={style} group>
       <BaseCheckboxGroup
         {...rest}
-        ref={useMergedRefs(node, ref)}
+        ref={useMergedRefs<HTMLDivElement>(node, ref, within)}
         className={checkbox(variants).group}
         value={chosen}
         onValueChange={(next, details) => {

@@ -13,6 +13,7 @@ import { cx } from "../../utils/class-name.ts";
 import { dayFormat } from "../../utils/days.ts";
 import { useInLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { useDisabled } from "../../utils/use-disabled.ts";
 import { useAnchor, usePopOut } from "../../utils/use-pop-out.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
 import { useSoftEdges } from "../../utils/use-soft-edges.ts";
@@ -80,7 +81,10 @@ export const DateField = forwardRef(function DateField(
   const none: CalendarValue = range ? ["", ""] : "";
   const [chosen, setChosen] = useFieldValue<CalendarValue>(value, defaultValue ?? none, input);
   const [from, to] = endsOf(chosen);
-  const { name, required, disabled } = fieldProps;
+  const { name, required } = fieldProps;
+  const [disabled, within] = useDisabled(fieldProps.disabled);
+  // Nothing can be chosen from it any more.
+  if (open && disabled) setOpen(false);
 
   // `format` is most often written on the spot, and is a new object each time.
   const wanted = JSON.stringify(format ?? (range ? DAY : { ...DAY, weekday: "long" }));
@@ -103,7 +107,7 @@ export const DateField = forwardRef(function DateField(
       <BasePopover.Root open={open} onOpenChange={(next) => (next ? show() : setOpen(false))}>
         <FieldControl
           {...rest}
-          ref={useMergedRefs<HTMLElement>(ref as ForwardedRef<HTMLElement>, trigger as RefObject<HTMLElement | null>, box.ref)}
+          ref={useMergedRefs<HTMLElement>(ref as ForwardedRef<HTMLElement>, trigger as RefObject<HTMLElement | null>, within, box.ref)}
           // The field is told what it has. What is sent is in the input below.
           value={from && `${from} ${to}`}
           name={undefined}
@@ -174,7 +178,7 @@ export const DateField = forwardRef(function DateField(
             name={name}
             form={form}
             required={required}
-            disabled={disabled}
+            disabled={fieldProps.disabled}
             value={each}
             onChange={() => {}}
             onFocus={() => trigger.current?.focus()}

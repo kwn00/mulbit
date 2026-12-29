@@ -35,12 +35,13 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
   const node = useRef<HTMLDivElement>(null);
   const [chosen, setChosen] = useFieldValue<string | null>(value, defaultValue, node);
   useKeptChecks(node, chosen);
+  const [disabled, within] = useDisabled(fieldProps.disabled);
   return (
     <Classes.Provider value={classes}>
-      <Field {...fieldProps} className={className} style={style} group>
+      <Field {...fieldProps} disabled={disabled} className={className} style={style} group>
         <BaseRadioGroup<string | null>
           {...(rest as BaseRadioGroup.Props<string | null>)}
-          ref={useMergedRefs(node, ref)}
+          ref={useMergedRefs<HTMLDivElement>(node, ref, within)}
           required={fieldProps.required}
           className={classes.root}
           value={chosen}
