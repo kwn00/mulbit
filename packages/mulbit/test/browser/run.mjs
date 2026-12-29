@@ -693,7 +693,8 @@ async function checkCrowdedToolbar() {
   };
   const along = await drawn(group("여섯"), [-60, 6]);
   const [up, aside] = await scrolled();
-  if (up || aside < 30) report(`toolbar: a finger to the side scrolls a crowded group by ${aside}px and the page by ${up}px`);
+  // Of 60px, less what the browser keeps to itself until it knows which way the finger goes.
+  if (up || aside < 20) report(`toolbar: a finger to the side scrolls a crowded group by ${aside}px and the page by ${up}px`);
   if (along > 0.5) report(`toolbar: the glass of a group that scrolls is drawn along by ${along.toFixed(1)}px`);
   await drawn(group("여섯"), [4, -150]);
   if ((await scrolled())[0] < 80) report("toolbar: a finger that goes up over a crowded group does not scroll the page");
