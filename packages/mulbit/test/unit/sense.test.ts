@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cellAt, copyOf, copyOfCanvas, gradientAt, measure, shadeOf, split } from "../../src/glass/paint.ts";
-import { forgetSurfaces, senseGround, startLook, stirUp } from "../../src/glass/sense.ts";
+import { forgetSurfaces, senseGround, startLook, stirUp, turnedSince } from "../../src/glass/sense.ts";
 
 const box = (left: number, top: number, width: number, height: number) =>
   ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top }) as DOMRect;
@@ -459,6 +459,30 @@ describe("a change in one element", () => {
     boxes.set(card, box(400, 400, 20, 20));
     boxes.set(hangs, box(300, 300, 20, 20));
     expect(concerns(pane, card)).toBe(true);
+  });
+
+  it("is asked for other colours and another place alone, without looking for what lies there", () => {
+    const [page, far] = [put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500)), put(document.body, "", box(300, 300, 20, 20))];
+    const card = put(page, "", box(90, 90, 100, 100));
+    const pane = put(page, "", PANE, { class: "mulbit-glass" });
+    const asked = vi.spyOn(document, "elementsFromPoint");
+    const turned = () => {
+      startLook();
+      return turnedSince()(pane);
+    };
+    ground(pane);
+    asked.mockClear();
+    far.style.backgroundColor = "rgb(0, 0, 0)";
+    expect(turned()).toBe(false);
+    card.style.backgroundColor = "rgb(0, 0, 0)";
+    expect(turned()).toBe(true);
+    expect(asked).not.toHaveBeenCalled();
+    // What was known of it is forgotten, and it is not said twice.
+    expect(senseGround(pane)!.brightness).toBe(0);
+    expect(turned()).toBe(false);
+    boxes.set(card, box(90, 300, 100, 100));
+    expect(turned()).toBe(true);
+    expect(senseGround(pane)!.brightness).toBeGreaterThan(0.9);
   });
 
   it("looks for what hangs out of a drawing that does not cut it off", () => {

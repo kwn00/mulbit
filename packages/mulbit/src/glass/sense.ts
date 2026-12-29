@@ -42,6 +42,8 @@ interface Layer {
 
 /** What one element paints, apart from its children. */
 interface Surface {
+  /** How it was written when it was read. */
+  sign: string;
   /** Its opacity together with that of what it is in. */
   fade: number;
   /** What the page says about its brightness. */
@@ -154,11 +156,12 @@ function placeOf(node: Element, from: DOMRect): number[] {
   const { left, top, width, height } = boxOf(node);
   return [left - from.left, top - from.top, width, height, node.scrollLeft, node.scrollTop];
 }
+const hasKept = ({ places = [] }: Trail, box: DOMRect) => places.every(([each, ...was]) => placeOf(each, box).every((value, i) => Math.abs(value - was[i]!) < 0.6));
 /** Whether all that lay behind the element has come along with it: a button in a page that scrolls. */
 function hasStayed(node: Element, box: DOMRect, own: Element): Ground | undefined {
   const trail = trails.get(node);
   if (!trail?.places || trail.own !== own || trail.of !== surfaces || trail.left !== undefined || !isWhole(box)) return;
-  return trail.places.every(([each, ...was]) => placeOf(each, box).every((value, i) => Math.abs(value - was[i]!) < 0.6)) ? trail.ground : undefined;
+  return hasKept(trail, box) ? trail.ground : undefined;
 }
 const isWhole = ({ left, top, right, bottom }: DOMRect) => left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight;
 
@@ -199,7 +202,9 @@ function filterOf({ filter }: CSSStyleDeclaration, around: Surface["filter"]): S
   return whole;
 }
 
+const signOf = ({ backgroundColor, backgroundImage, opacity, filter, visibility }: CSSStyleDeclaration) => [backgroundColor, backgroundImage, opacity, filter, visibility].join();
 const paint = (style: CSSStyleDeclaration, fade: number, filter?: Surface["filter"]): Surface => ({
+  sign: signOf(style),
   fade,
   said: undefined,
   filter: filterOf(style, filter),
@@ -516,6 +521,29 @@ export function stirUp(roots: ReadonlySet<Element>): ((node: Element, own: Eleme
     if (!isIn(own) && !(trail && [...trail.met].some(isIn)) && !drawn.some(([each, area]) => overlaps(area, box) && !own.contains(each))) return false;
     if (trail) trail.places = undefined;
     return true;
+  };
+}
+
+/**
+ * Tells of a pane whether something that lay behind it when it was looked at last has other colours by now, or another
+ * place. That takes far less than to look, and finds what a rule of the page has changed from afar, but nothing new there.
+ */
+export function turnedSince(): (node: Element) => boolean {
+  const known = new Map<Element, boolean>();
+  const isOther = (node: Element, { of }: Trail) => {
+    let answer = known.get(node);
+    if (answer === undefined) {
+      known.set(node, (answer = of.get(node)?.sign !== signOf(styleOf(node))));
+      if (answer) forgetSurfacesOf([node]);
+    }
+    return answer;
+  };
+  return (node) => {
+    const trail = trails.get(node);
+    if (!trail) return false;
+    const turned = [...trail.met].filter((each) => isOther(each, trail)).length > 0 || !hasKept(trail, boxOf(node));
+    if (turned) trail.places = undefined;
+    return turned;
   };
 }
 

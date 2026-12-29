@@ -1,6 +1,6 @@
 import { onRefresh } from "./attach.ts";
 import { readAtOnce, whenLoaded } from "./paint.ts";
-import { forgetSurfaces, forgetSurfacesOf, forgetTrail, type Ground, senseGround, startLook, stirUp } from "./sense.ts";
+import { forgetSurfaces, forgetSurfacesOf, forgetTrail, type Ground, senseGround, startLook, stirUp, turnedSince } from "./sense.ts";
 import { seeAhead } from "./sight.ts";
 import { PLAIN_QUERIES } from "./support.ts";
 import { isNear, sizes } from "./together.ts";
@@ -21,6 +21,8 @@ const DOUBT = 2000;
 const RARE = 64;
 /** So often something is new, and all are looked at at once. If it changes more often than about twice in a second, it goes on changing. */
 const OFTEN = 3;
+/** Changes of one kind are also counted together, wherever they are, and their number halves in so many ms: the mark that goes from one line of a song to the next goes on as well. */
+const LULL = 8000;
 /** So many times in a row they are looked at at once, however long it takes. */
 const ROW = 4;
 /** More elements than this that have changed are not told apart. */
@@ -116,6 +118,8 @@ let priced = false;
 let scrolledAt = -Infinity;
 /** Something in this round was only looked at in part, as the page was passing by. */
 let hurried = false;
+/** What this round is about: all that had changed when it began. */
+let before = new Set<object>();
 
 /**
  * Asks for a look, `gap` ms after the last one of its kind at the earliest. Always in a frame, where the layout is
@@ -131,6 +135,10 @@ export function lookAgain(gap: number, atAll = true): void {
   if (wait > 4) timer = setTimeout(begin, wait);
   else begin();
 }
+/** The same for something that has changed. What was changing before this round began, and goes on, waits for the end of it: the rest is measured from there. */
+function follow(changed: object): void {
+  if (!(round && before.has(changed))) lookAgain(CHANGE, crowd);
+}
 
 const all = function* () {
   for (const set of watches.values()) yield* set;
@@ -143,6 +151,8 @@ function wake(which: (watch: Watch) => boolean): void {
   if (waiting.size) nextFrame();
 }
 function begin(): void {
+  clearTimeout(timer);
+  timer = undefined;
   cost = 0;
   round = begins = true;
   // Even when there is nothing near, or the round would never end.
@@ -163,6 +173,7 @@ function look(): void {
   startLook();
   if (crowd) forget();
   if (begins) {
+    before = new Set([...stirred.keys(), ...marked, ...(crowd ? [CROWD] : [])]);
     sift();
     for (const watch of whole ? near() : concerned) waiting.add(watch);
     concerned.clear();
@@ -203,6 +214,7 @@ function look(): void {
     // One that has taken much longer than those before has been held up by something else.
     if (priced) price = Math.min(cost, price * 1.5 || cost);
     round = priced = false;
+    if (timer === undefined && (stirred.size || marked.size || crowd)) lookAgain(CHANGE, crowd);
     // Once more, and all of it when the page has come to rest by then.
     if (hurried) lookAgain(SCROLL);
     hurried = false;
@@ -226,10 +238,27 @@ const isBetweenViews = () => !!globalThis.CSS?.supports?.("selector(:active-view
 const stirred = new Map<Element, boolean>();
 /** What has another attribute, of which nobody knows what it does. */
 const marked = new Set<Element>();
+interface Often {
+  times: number;
+  at: number;
+}
 /** How often one of these has changed, or a transition has ended there, and when that was. The number halves with every second. */
-const lately = new WeakMap<object, { times: number; at: number }>();
+const lately = new WeakMap<object, Often>();
 /** Stands in there for all of them when there are too many to tell apart. */
 const CROWD = {};
+/** How often an attribute of that name has changed anywhere, or something has ended. */
+const kinds = new Map<string, Often>();
+/** Counts once more, and says whether that is still seldom enough to be news. */
+function isRare<What>(list: { get(what: What): Often | undefined; set(what: What, often: Often): unknown }, what: What, half = 1000): boolean {
+  const now = performance.now();
+  const last = list.get(what);
+  // What has gone on for minutes is not to be remembered for as long.
+  const times = Math.min(2 * OFTEN + 1, 1 + (last ? last.times * 2 ** ((last.at - now) / half) : 0));
+  list.set(what, { times, at: now });
+  return times <= OFTEN;
+}
+/** Something has changed that a rule of the page may go by, for any other element. */
+let doubted = false;
 /** So much has changed that all of it is read anew when the next round begins, and until then in every frame. */
 let crowd = false;
 /** The same with attributes alone. Nobody listens to them until everything is read anew. */
@@ -287,6 +316,11 @@ function isWithin(node: Element): boolean {
 const concerned = new Set<Watch>();
 /** Finds them. In a frame, where one can ask where everything is, and before anything is believed that was known. */
 function sift(): void {
+  if (doubted && !whole) {
+    const hasTurned = turnedSince();
+    for (const watch of near(({ node }) => hasTurned(node))) concerned.add(watch);
+  }
+  doubted = false;
   if (!stirred.size && !marked.size) return;
   // Each of them is asked, to know the next time what it was.
   const isApart = !Array.from(stirred, ([node, styled]) => !styled || isWithin(node)).includes(false);
@@ -314,22 +348,20 @@ function stir(node: Element, styled = false): void {
     crowd = true;
     stirred.clear();
   }
-  lookAgain(CHANGE, crowd);
+  follow(crowd ? CROWD : node);
 }
 
 /**
  * All of them look as well, as much in CSS hangs together: at once for what is new, but not over and over for what goes
- * on changing. An inline style hardly ever has to do with anything else, so it is no news.
+ * on changing. Then each only asks whether what it has seen last is still so. An inline style hardly ever has to do with
+ * anything else, so it is no news.
  */
-function wonder(nodes: readonly object[], patience = DOUBT): void {
+function wonder(nodes: readonly object[], names: readonly string[], patience = DOUBT): void {
   const now = performance.now();
-  let isNews = false;
-  for (const node of nodes) {
-    const last = lately.get(node);
-    const times = 1 + (last ? last.times * 2 ** ((last.at - now) / 1000) : 0);
-    lately.set(node, { times, at: now });
-    isNews ||= times <= OFTEN;
-  }
+  // All of them are counted, also after the first that is rare.
+  const isNew = nodes.filter((node) => isRare(lately, node)).length > 0;
+  const isNews = names.filter((name) => isRare(kinds, name, LULL)).length > 0 && isNew;
+  doubted ||= isNew;
   // They are about to be looked at anyway.
   if (isNews && whole) return changed();
   const rest = Math.min(price * RARE, 2 * DOUBT);
@@ -427,12 +459,17 @@ function start(): () => void {
       const node = drawingOf(target) ?? target;
       const glass = target.closest(".mulbit-glass");
       if (!glass || names.some((name) => MOVES.test(name))) stir(node);
-      // What has set it off, a pointer or the focus, may be over more than this, such as the card it is on. On glass it
-      // may also be that the glass has turned.
-      const wasOver = glass && answered.delete(glass);
-      const isOver = glass?.matches(":hover,:focus-within");
-      if (isOver) answered.add(glass!);
-      if (!glass || isOver || wasOver) wonder([node]);
+      // What has set it off, a pointer or the focus, may be over more than this, such as the card it is on.
+      if (!glass) return wonder([node], [event.type]);
+      // On glass it may also be that the glass has turned.
+      const wasOver = answered.delete(glass);
+      const isOver = glass.matches(":hover,:focus-within");
+      if (isOver) answered.add(glass);
+      if (!isOver && !wasOver) return;
+      // A pointer goes over many buttons. This one looks, and the others ask whether anything has changed.
+      for (const { own } of near(({ own }) => own.contains(glass))) stir(own);
+      doubted = true;
+      wonder([], [], 4 * DOUBT);
     }
   };
   const mutations = new MutationObserver((records) => {
@@ -441,6 +478,7 @@ function start(): () => void {
     let isStyled = false;
     const drawings = new Set<Element>();
     const marks: Element[] = [];
+    const names = new Set<string>();
     for (const record of records) {
       const { target, attributeName } = record;
       const isStyle = attributeName === "style";
@@ -475,13 +513,14 @@ function start(): () => void {
       else {
         marked.add(node);
         marks.push(node);
+        names.add(attributeName);
         if (marked.size > MARKS) deaf = true;
       }
     }
     if (news) return changed();
     if (moved) lookAgain(SCROLL);
-    if (marked.size) lookAgain(CHANGE, false);
-    if (isStyled || marks.length) wonder(deaf ? [CROWD] : marks, isStyled ? DOUBT : deaf ? 2 * DOUBT : 4 * DOUBT);
+    marks.forEach(follow);
+    if (isStyled || marks.length) wonder(deaf ? [CROWD] : marks, [...names], isStyled ? DOUBT : deaf ? 2 * DOUBT : 4 * DOUBT);
     if (deaf) listen?.(false);
   });
   listen = (toAll) => {
@@ -513,12 +552,15 @@ function start(): () => void {
     for (const wish of wishes) wish.removeEventListener?.("change", startAnew);
     unasked();
     clearTimeout(timer);
+    timer = undefined;
     clearTimeout(film);
     film = undefined;
     cancelAnimationFrame(frame);
     frame = 0;
-    round = begins = whole = crowd = priced = false;
+    round = begins = whole = crowd = priced = doubted = false;
     listen = undefined;
+    kinds.clear();
+    before.clear();
     forget();
     waiting.clear();
     concerned.clear();

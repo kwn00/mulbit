@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readTokens } from "../../scripts/lib/tokens.ts";
 import type { Ground } from "../../src/glass/sense.ts";
 
-const sense = vi.hoisted(() => ({ ground: undefined as Partial<Ground> | undefined, own: new Map<Element, Partial<Ground>>(), looks: 0, look: () => {} }));
+const sense = vi.hoisted(() => ({ ground: undefined as Partial<Ground> | undefined, own: new Map<Element, Partial<Ground>>(), looks: 0, look: () => {}, turned: new Set<Element>() }));
 const pictures = vi.hoisted(() => ({ loaded: () => {} }));
 vi.mock("../../src/glass/paint.ts", async (original) => ({ ...(await original<object>()), whenLoaded: (call: () => void) => (pictures.loaded = call) }));
 vi.mock("../../src/glass/sense.ts", async (original) => ({
@@ -14,6 +14,7 @@ vi.mock("../../src/glass/sense.ts", async (original) => ({
     const ground = sense.own.get(node) ?? sense.ground;
     return ground && { brightness: 0.5, sure: 1, text: 0, even: false, pending: false, moving: false, ...ground };
   },
+  turnedSince: () => (node: Element) => sense.turned.delete(node),
 }));
 import { attachAdaptation } from "../../src/glass/adapt.ts";
 import { watchGround } from "../../src/glass/ground.ts";
@@ -52,6 +53,7 @@ beforeEach(() => {
   sense.ground = undefined;
   sense.looks = 0;
   sense.look = () => {};
+  sense.turned.clear();
 });
 afterEach(() => {
   undo.splice(0).forEach((each) => each());
@@ -608,7 +610,7 @@ describe("watching", () => {
 
   it("looks at once after what is new, while something else goes on moving", async () => {
     sense.ground = LIGHT;
-    pane();
+    const node = pane();
     const [dot, button, photo] = Array.from({ length: 3 }, () => document.body.appendChild(document.createElement("i")));
     let frames = 0;
     const move = () => (dot!.style.transform = `translateX(${frames++}px)`);
@@ -618,8 +620,9 @@ describe("watching", () => {
       change();
       expect(await during(20, move), String(change)).toBeGreaterThan(0);
     }
-    // And as often as a pointer comes and goes.
+    // And as often as a pointer comes and goes, if what is behind a pane goes along.
     for (let i = 0; i < 6; i++) {
+      sense.turned.add(node);
       end(photo!, "transform");
       expect(await during(20, move)).toBeGreaterThan(0);
       await during(20, move);
@@ -645,7 +648,7 @@ describe("watching", () => {
         expect(theme(node)).toBeNull();
       }
     }
-  });
+  }, 20_000);
 
   /** What is called takes time: the clock goes on by so many ms. */
   const spend = () => {
@@ -680,6 +683,76 @@ describe("watching", () => {
     const looks = await during(120, () => document.dispatchEvent(new Event("scroll")));
     expect(looks).toBeGreaterThan(24);
     expect(looks).toBeLessThan(72);
+  });
+
+  it("rests as long after a round in which something has gone on moving behind the panes", async () => {
+    sense.ground = LIGHT;
+    const card = document.body.appendChild(document.createElement("div"));
+    for (let i = 0; i < 12; i++) pane({ parent: card });
+    await later(5000);
+    const wait = spend();
+    sense.look = () => wait(6);
+    // A round takes twelve frames, and the rest after it is longer than that. Only the look every two seconds may come sooner.
+    const frames: number[] = [];
+    await during(150, (i) => {
+      frames.push(sense.looks);
+      card.style.transform = `translateX(${i}px)`;
+    });
+    const looks = frames.map((count, i) => (frames[i + 1] ?? sense.looks) - count);
+    const rests = looks.join("").split(/[^0]+/).slice(1, -1).map(({ length }) => length);
+    expect(rests.length).toBeGreaterThan(2);
+    expect(rests.sort((one, other) => one - other)[Math.floor(rests.length / 2)]).toBeGreaterThan(12);
+  });
+
+  it("asks only the pane under a pointer that goes over one button after the other, and those behind which something has changed", async () => {
+    sense.ground = LIGHT;
+    const nodes = Array.from({ length: 10 }, () => pane());
+    let over: Element | undefined;
+    for (const node of nodes) vi.spyOn(node, "matches").mockImplementation(() => node === over);
+    await later(5000);
+    const pass = async (turned?: Element) => {
+      for (const node of nodes.slice(0, 5)) {
+        const last = over;
+        over = node;
+        if (turned) sense.turned.add(turned);
+        for (const each of [last, over]) if (each) end(each, "background-color");
+        await later(200);
+      }
+    };
+    await pass();
+    const before = sense.looks;
+    await pass();
+    await pass();
+    // Ten times two of them, each of which is asked once or twice, and never all ten.
+    expect(sense.looks - before).toBeLessThan(45);
+    sense.own.set(nodes[9]!, DARK);
+    await pass(nodes[9]!);
+    expect(theme(nodes[9]!)).toBe("dark");
+    sense.own.clear();
+  });
+
+  it("does not look at all of them for ever while an attribute goes from one element to the next", async () => {
+    sense.ground = LIGHT;
+    const node = pane();
+    const lines = Array.from({ length: 40 }, () => document.body.appendChild(document.createElement("li")));
+    await later(5000);
+    let at = 0;
+    const sing = async (times: number) => {
+      const before = sense.looks;
+      for (let i = 0; i < times; i++) {
+        lines[at++ % 40]!.removeAttribute("aria-current");
+        lines[at % 40]!.setAttribute("aria-current", "true");
+        await later(1000);
+      }
+      return sense.looks - before;
+    };
+    expect(await sing(4)).toBeLessThan(5);
+    expect(await sing(32)).toBeLessThan(6);
+    // A rule of the page may still go by it.
+    sense.ground = DARK;
+    sense.turned.add(node);
+    await sing(1);
+    expect(theme(node)).toBe("dark");
   });
 
   it("looks again once a view transition is over, during which nobody can reach the page", async () => {
@@ -726,7 +799,7 @@ describe("watching", () => {
       isOver.mockReturnValue(over);
       before = sense.looks;
       end(part, property);
-      await later(6000);
+      await later(9000);
       expect(sense.looks, `${part.className} ${property} ${over}`).toBe(before + looks);
     }
     document.documentElement.removeAttribute("data-mulbit-window");
