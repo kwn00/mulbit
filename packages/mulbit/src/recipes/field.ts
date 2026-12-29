@@ -12,7 +12,8 @@ export default defineSlotRecipe({
   description: "입력 요소에 이름, 설명, 오류를 연결하는 틀입니다.",
   slots: ["root", "header", "label", "required", "indicator", "footer", "description", "error", "count"],
   base: {
-    root: { display: "flex", flexDirection: "column", gap: dimension.x2, minWidth: 0, width: "100%" },
+    // What is hidden in it, such as the input of a list, scrolls along with it and does not make the page longer.
+    root: { position: "relative", display: "flex", flexDirection: "column", gap: dimension.x2, minWidth: 0, width: "100%" },
     header: { display: "flex", alignItems: "baseline", gap: dimension.x1_5 },
     label: {
       ...text("t4", "semibold"),
