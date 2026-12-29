@@ -1,19 +1,23 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { memo, type ReactNode, StrictMode, useState } from "react";
+import { cloneElement, memo, type ReactElement, type ReactNode, StrictMode, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ActionButton } from "../../src/components/action-button/index.ts";
+import { Calendar } from "../../src/components/calendar/index.ts";
 import { Checkbox, CheckboxGroup } from "../../src/components/checkbox/index.ts";
 import { Chip, ChipGroup, ChipGroupItem, ToggleChip } from "../../src/components/chip/index.ts";
-import { ComboboxField } from "../../src/components/combobox/index.ts";
+import { ComboboxField, ComboboxInput, ComboboxRoot } from "../../src/components/combobox/index.ts";
 import { DateField } from "../../src/components/date-field/index.ts";
+import { Field, FieldControl } from "../../src/components/field/index.ts";
 import { FloatingActionButton } from "../../src/components/floating-action-button/index.ts";
 import { QuantityPicker } from "../../src/components/quantity-picker/index.ts";
 import { RadioGroup, RadioGroupItem } from "../../src/components/radio-group/index.ts";
 import { SegmentedControl, SegmentedControlItem } from "../../src/components/segmented-control/index.ts";
-import { SelectField } from "../../src/components/select/index.ts";
+import { SearchField } from "../../src/components/search-field/index.ts";
+import { SelectField, SelectRoot, SelectTrigger } from "../../src/components/select/index.ts";
 import { Slider } from "../../src/components/slider/index.ts";
 import { Switch } from "../../src/components/switch/index.ts";
 import { TextArea } from "../../src/components/text-area/index.ts";
@@ -119,6 +123,160 @@ it("lets buttons in a fieldset that is disabled look like it, but for a link and
   for (const name of ["취소", "쓰기"]) expect(screen.getByRole("button", { name })).toHaveAttribute("data-disabled");
   expect(screen.getByRole("button", { name: /보내기/ })).not.toHaveAttribute("data-disabled");
   expect(screen.getByRole("link")).not.toHaveAttribute("aria-disabled");
+});
+
+/** Locks what is in it, and unlocks it again. */
+let lock: (off: boolean) => void;
+function Lock({ children, off: first = true }: { children: ReactNode; off?: boolean }) {
+  const [off, setOff] = useState(first);
+  lock = setOff;
+  return <fieldset disabled={off}>{children}</fieldset>;
+}
+
+describe("what the browser turns off by itself can have the focus as soon as the page has turned its fieldset on", () => {
+  type Draw = (ref: (node: HTMLElement | null) => void) => ReactElement;
+  it.each<[string, Draw]>([
+    ["TextField", (ref) => <TextField label="이름" ref={ref} />],
+    ["TextArea", (ref) => <TextArea label="글" ref={ref} />],
+    ["SearchField", (ref) => <SearchField label="찾기" ref={ref} />],
+    ["SelectField", (ref) => <SelectField label="도시" options={options} ref={ref} />],
+    ["ComboboxField", (ref) => <ComboboxField label="역" options={options} ref={ref} />],
+    ["DateField", (ref) => <DateField label="날" ref={ref} />],
+    ["QuantityPicker", (ref) => <QuantityPicker label="인원" ref={ref} />],
+    ["FieldControl", (ref) => <Field label="시각"><FieldControl ref={ref} /></Field>],
+    ["ActionButton", (ref) => <ActionButton ref={ref}>취소</ActionButton>],
+    ["FloatingActionButton", (ref) => <FloatingActionButton icon={null} label="쓰기" ref={ref} />],
+    ["Chip", (ref) => <Chip ref={ref}>추천</Chip>],
+    ["Chip with a button to remove it", (ref) => <Chip onRemove={() => {}} ref={ref}>서울</Chip>],
+    ["ToggleChip", (ref) => <ToggleChip ref={ref}>조용한 방</ToggleChip>],
+    ["ToggleButton", (ref) => <ToggleButton ref={ref}>알림</ToggleButton>],
+    ["ChipGroupItem", (ref) => <ChipGroup multiple aria-label="요일"><ChipGroupItem value="sat" ref={ref}>토요일</ChipGroupItem></ChipGroup>],
+  ])("%s", async (_name, draw) => {
+    let node: HTMLElement | null = null;
+    const drawn = draw((each) => void (node = each));
+    let tell: (error: string) => void;
+    function Page() {
+      const [error, setError] = useState("");
+      tell = setError;
+      useEffect(() => void (error && node!.focus()), [error]);
+      return drawn;
+    }
+    render(<Lock><Page /></Lock>);
+    expect(node).toBeDisabled();
+    act(() => node!.focus());
+    expect(node).not.toHaveFocus();
+    // Nobody has told us of it yet.
+    act(() => {
+      flushSync(() => lock(false));
+      node!.focus();
+    });
+    expect(node).toHaveFocus();
+    act(() => node!.blur());
+    await act(async () => lock(true));
+    act(() => {
+      lock(false);
+      tell("이미 있는 주소예요");
+    });
+    expect(node).toHaveFocus();
+    await act(async () => {});
+    expect(node).toHaveFocus();
+  });
+
+  it("Slider", () => {
+    render(<Lock><Slider label="예산" /></Lock>);
+    act(() => {
+      flushSync(() => lock(false));
+      screen.getByRole("slider").focus();
+    });
+    expect(screen.getByRole("slider")).toHaveFocus();
+  });
+});
+
+it("does not let the button that sends look disabled in the moment its work is done", async () => {
+  const Form = ({ sending }: { sending: boolean }) => <fieldset disabled={sending}><ActionButton loading={sending}>보내기</ActionButton></fieldset>;
+  const { rerender } = render(<Form sending />);
+  await act(async () => {});
+  rerender(<Form sending={false} />);
+  expect(screen.getByRole("button")).not.toHaveAttribute("data-disabled");
+  rerender(<Form sending />);
+  await act(async () => {});
+  rerender(<fieldset disabled><ActionButton loading={false}>보내기</ActionButton></fieldset>);
+  expect(screen.getByRole("button")).toHaveAttribute("data-disabled");
+});
+
+it("does not take a press on the words of a button that a fieldset turns off, of which older browsers tell", () => {
+  const pressed = vi.fn();
+  render(
+    <fieldset disabled>
+      <ActionButton onClick={pressed}>취소</ActionButton>
+      <Chip onClick={pressed}>추천</Chip>
+      <ToggleChip onClick={pressed} onPressedChange={pressed}>조용한 방</ToggleChip>
+      <ToggleButton onClick={pressed} onPressedChange={pressed}>알림</ToggleButton>
+    </fieldset>,
+  );
+  for (const words of ["취소", "추천", "조용한 방", "알림"]) fireEvent.click(screen.getByText(words));
+  expect(pressed).not.toHaveBeenCalled();
+});
+
+describe("a list that is open when its field is turned off", () => {
+  const isGone = () => waitFor(() => expect(screen.queryByRole("listbox") ?? screen.queryByRole("dialog")).toBeNull());
+  it.each([
+    ["SelectField", <SelectField label="역" options={options} />],
+    ["ComboboxField", <ComboboxField label="역" options={options} />],
+    ["DateField", <DateField label="역" />],
+  ])("%s closes, and does not come back", async (name, field) => {
+    const { rerender } = render(<Lock off={false}>{field}</Lock>);
+    const open = async () => {
+      await userEvent.click(screen.getByRole("combobox"));
+      expect(await screen.findByRole(name === "DateField" ? "dialog" : "listbox")).toBeInTheDocument();
+    };
+    await open();
+    await act(async () => lock(true));
+    await isGone();
+    await act(async () => lock(false));
+    await isGone();
+    // By a word of its own as well.
+    await open();
+    rerender(<Lock off={false}>{cloneElement(field, { disabled: true })}</Lock>);
+    await isGone();
+  });
+
+  it("tells the page, which may keep it open itself", async () => {
+    const [select, combobox] = [vi.fn(), vi.fn()];
+    render(
+      <Lock off={false}>
+        <SelectRoot open onOpenChange={select}><SelectTrigger aria-label="도시" /></SelectRoot>
+        <ComboboxRoot items={options} defaultOpen onOpenChange={combobox}><ComboboxInput aria-label="역" /></ComboboxRoot>
+      </Lock>,
+    );
+    const isOpen = () => screen.getAllByRole("combobox").map((node) => node.getAttribute("aria-expanded"));
+    expect(isOpen()).toEqual(["true", "true"]);
+    await act(async () => lock(true));
+    expect(isOpen()).toEqual(["false", "false"]);
+    for (const { mock } of [select, combobox]) expect(mock.calls.map(([open]) => open)).toEqual([false]);
+  });
+});
+
+it("turns off a calendar with all that is written in it", async () => {
+  render(<form><Lock><Calendar name="day" defaultValue="2026-05-14" data-testid="calendar" /></Lock></form>);
+  const calendar = screen.getByTestId("calendar");
+  expect(calendar).toHaveAttribute("data-disabled");
+  expect(within(calendar).getByRole("grid")).toHaveAttribute("aria-disabled", "true");
+  expect(sent()).toEqual([]);
+  act(() => {
+    flushSync(() => lock(false));
+    calendar.querySelector<HTMLElement>("[data-day][tabindex='0']")!.focus();
+  });
+  expect(calendar.querySelector("[data-day='2026-05-14']")).toHaveFocus();
+  // What is sent in that moment has the day in it.
+  expect(new FormData(document.querySelector("form")!).get("day")).toBe("2026-05-14");
+  await act(async () => {});
+  expect(calendar).not.toHaveAttribute("data-disabled");
+  // The wheels are no controls of the browser.
+  await userEvent.click(within(calendar).getByRole("button", { name: /월 고르기/ }));
+  expect(within(calendar).getAllByRole("listbox")).toHaveLength(2);
+  await act(async () => lock(true));
+  expect(within(calendar).queryByRole("listbox")).toBeNull();
 });
 
 it("goes by every fieldset around it, and leaves what is in the first legend of one alone", async () => {

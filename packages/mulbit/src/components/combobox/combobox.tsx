@@ -1,7 +1,7 @@
 "use client";
 
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
-import { createContext, type CSSProperties, type ForwardedRef, forwardRef, type ReactElement, type ReactNode, type RefObject, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, type CSSProperties, type ForwardedRef, forwardRef, type ReactElement, type ReactNode, type RefCallback, type RefObject, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { combobox, type ComboboxSlot, type ComboboxVariants } from "../../generated/recipes/combobox.ts";
 import { useGlass } from "../../glass/use-glass.ts";
 import { CheckIcon, ChevronDownIcon, ClearIcon, CloseIcon } from "../../icons.tsx";
@@ -12,6 +12,8 @@ import { isMeant } from "../../utils/korean-search.ts";
 import { useInLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { splitTheme } from "../../utils/split-theme.ts";
+import { useDisabled } from "../../utils/use-disabled.ts";
+import { useOpen } from "../../utils/use-open.ts";
 import { ProgressCircle } from "../progress-circle/progress-circle.tsx";
 
 /** What there is to choose from. It may have more in it, for you to draw. */
@@ -55,8 +57,12 @@ interface Shared {
   loading: RefObject<boolean>;
   /** The arrow keys have marked the row, and not what is typed or a pointer. */
   byKeys: boolean;
+  /** For the ref of the field, which a fieldset around it may turn off. */
+  within: RefCallback<Element> | undefined;
+  /** It does, and nothing else. */
+  offBySet: boolean;
 }
-const SharedContext = createContext<Shared>({ labelOf: (value) => value, multiple: false, loading: { current: false }, byKeys: false });
+const SharedContext = createContext<Shared>({ labelOf: (value) => value, multiple: false, loading: { current: false }, byKeys: false, within: undefined, offBySet: false });
 
 const isGroup = <Option,>(item: Option | ComboboxOptionGroup<Option>): item is ComboboxOptionGroup<Option> =>
   Array.isArray((item as Partial<ComboboxOptionGroup<Option>>).items);
@@ -68,11 +74,14 @@ export function ComboboxRoot<Option extends ComboboxOption = ComboboxOption, Mul
   filter = isKnownAs,
   onQueryChange,
   onInputValueChange,
+  open,
+  defaultOpen,
   onOpenChange,
   onOpenChangeComplete,
   onItemHighlighted,
   autoHighlight = true,
   multiple,
+  disabled: own = false,
   children,
   ...props
 }: ComboboxRootProps<Option, Multiple>) {
@@ -85,7 +94,10 @@ export function ComboboxRoot<Option extends ComboboxOption = ComboboxOption, Mul
   const labelOf = useCallback((value: string) => labels.current.get(value) ?? "", []);
   const loading = useRef(false);
   const [byKeys, setByKeys] = useState(false);
-  const shared = useMemo(() => ({ labelOf, multiple: !!multiple, loading, byKeys }), [labelOf, multiple, byKeys]);
+  // Its chips are no controls of the browser, so Base UI has to know of a fieldset.
+  const [disabled, within] = useDisabled(own);
+  const offBySet = disabled && !own;
+  const shared = useMemo(() => ({ labelOf, multiple: !!multiple, loading, byKeys, within, offBySet }), [labelOf, multiple, byKeys, within, offBySet]);
   const asked = useRef("");
   /** What was typed is gone, and the list still shows what it has found. */
   const over = useRef(false);
@@ -95,10 +107,25 @@ export function ComboboxRoot<Option extends ComboboxOption = ComboboxOption, Mul
     asked.current = query;
     onQueryChange?.(query);
   };
+  const shown = useOpen<BaseCombobox.Root.OpenChangeEventDetails>(
+    {
+      open,
+      defaultOpen,
+      onOpenChange(open, details) {
+        onOpenChange?.(open, details);
+        if (open && !details.isCanceled) setByKeys(details.reason === "list-navigation");
+        // Opened again before it was closed, so that the end of that never came.
+        if (open && over.current && !details.isCanceled) ask("");
+      },
+    },
+    disabled,
+  );
   return (
     <SharedContext.Provider value={shared}>
       <BaseCombobox.Root<string, Multiple, Option>
         {...(props as object)}
+        {...shown}
+        disabled={disabled}
         multiple={multiple}
         items={collection as never}
         filter={filter}
@@ -111,12 +138,6 @@ export function ComboboxRoot<Option extends ComboboxOption = ComboboxOption, Mul
           // The label of what was chosen is written there too, and is no question.
           if (details.reason === "input-change" || details.reason === "clear-press") ask(text.trim());
           else over.current = true;
-        }}
-        onOpenChange={(open, details) => {
-          onOpenChange?.(open, details);
-          if (open && !details.isCanceled) setByKeys(details.reason === "list-navigation");
-          // Opened again before it was closed, so that the end of that never came.
-          if (open && over.current && !details.isCanceled) ask("");
         }}
         onOpenChangeComplete={(open) => {
           onOpenChangeComplete?.(open);
@@ -156,7 +177,7 @@ export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(fu
   const [theme, rest] = splitTheme(own);
   const classes = combobox(variants);
   const pane = useGlass({ material: "regular", disabled: variants.variant !== "glass" });
-  const { labelOf, multiple, loading } = useContext(SharedContext);
+  const { labelOf, multiple, loading, within, offBySet } = useContext(SharedContext);
   const typed = useRef(false);
   const slot = (name: ComboboxSlot) => cx(classes[name], classNames?.[name]);
   const input = (hint: string | undefined) => (
@@ -166,6 +187,8 @@ export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(fu
       spellCheck={false}
       {...rest}
       ref={ref}
+      // The browser turns it off in a fieldset, and on again at once. By this it could not have the focus yet: see `useDisabled`.
+      render={(props, { disabled }) => <input {...props} disabled={disabled && !offBySet} />}
       placeholder={hint}
       className={slot("input")}
       onChange={(event) => {
@@ -199,7 +222,7 @@ export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(fu
     />
   );
   return (
-    <BaseCombobox.InputGroup {...theme} ref={pane.ref} className={cx(pane.className, slot("root"), className)} style={style} data-multiple={multiple ? "" : undefined}>
+    <BaseCombobox.InputGroup {...theme} ref={useMergedRefs<HTMLDivElement>(within, pane.ref)} className={cx(pane.className, slot("root"), className)} style={style} data-multiple={multiple ? "" : undefined}>
       {prefixIcon && (
         <span className={slot("prefixIcon")} aria-hidden>
           {prefixIcon}

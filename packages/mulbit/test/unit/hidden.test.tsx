@@ -9,11 +9,12 @@ import { Checkbox, CheckboxGroup } from "../../src/components/checkbox/index.ts"
 import { ComboboxField } from "../../src/components/combobox/index.ts";
 import { ListItem } from "../../src/components/list/index.ts";
 import { QuantityPicker } from "../../src/components/quantity-picker/index.ts";
-import { RadioGroup } from "../../src/components/radio-group/index.ts";
+import { RadioGroup, RadioGroupItem } from "../../src/components/radio-group/index.ts";
 import { SearchField } from "../../src/components/search-field/index.ts";
 import { SelectField } from "../../src/components/select/index.ts";
 import { Slider } from "../../src/components/slider/index.ts";
 import { HStack } from "../../src/components/stack/index.ts";
+import { Switch } from "../../src/components/switch/index.ts";
 import { TextArea } from "../../src/components/text-area/index.ts";
 import { TextField } from "../../src/components/text-field/index.ts";
 
@@ -31,6 +32,9 @@ it.each<[string, ReactElement]>([
   ["Card", <Card hidden style={{ display: "grid" }}>카드</Card>],
   ["HStack", <HStack hidden style={{ display: "grid" }}>줄</HStack>],
   ["Checkbox", <Checkbox hidden aria-label="동의" />],
+  ["Checkbox with its words", <Checkbox hidden label="동의" description="약관" />],
+  ["Switch", <Switch hidden aria-label="알림" />],
+  ["Switch with its words", <Switch hidden label="알림" />],
   // These give what else they are told to a part of theirs.
   ["ListItem", <ListItem hidden title="줄" onClick={() => {}} />],
   ["ListItem as a link", <ListItem hidden title="줄" href="#a" />],
@@ -48,6 +52,12 @@ it.each<[string, ReactElement]>([
   expect(container.firstElementChild).not.toBeVisible();
   rerender(<element.type {...(element.props as object)} hidden={undefined} />);
   expect(container.firstElementChild).toBeVisible();
+});
+
+it("hides one of several to choose from with its words", () => {
+  render(<RadioGroup label="방"><RadioGroupItem hidden value="a" label="바다" /><RadioGroupItem value="b" label="정원" /></RadioGroup>);
+  expect(screen.getByText("바다")).not.toBeVisible();
+  expect(screen.getByText("정원")).toBeVisible();
 });
 
 it("leaves what a search in the page may find to the browser", () => {

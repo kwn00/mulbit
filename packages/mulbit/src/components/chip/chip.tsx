@@ -21,7 +21,7 @@ import { chip, type ChipSlot, type ChipVariants } from "../../generated/recipes/
 import { useGlass } from "../../glass/use-glass.ts";
 import { CloseIcon } from "../../icons.tsx";
 import { useLabels } from "../../labels.tsx";
-import { buttonProps } from "../../utils/button-props.ts";
+import { buttonProps, toggleProps } from "../../utils/button-props.ts";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import type { RenderProps } from "../../utils/types.ts";
@@ -117,9 +117,8 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
   const labels = useLabels();
   const id = useId();
   const [root, going] = useSuccession();
-  const [off, within] = useDisabled(own);
   // A fieldset turns off its buttons, and not the links in it.
-  const disabled = render ? own : off;
+  const [disabled, within] = useDisabled(own, !!render);
   const [variants, rest] = chip.split(props);
   const classes = chip({ ...variants, disabled });
   const pressable = !onRemove || !!onClick || !!render;
@@ -130,7 +129,7 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
     render,
     ref: onRemove ? (pressable ? ref : undefined) : [ref, within, pane.ref],
     props: {
-      ...(pressable ? buttonProps({ ...rest, onClick, disabled }, { render }) : disabled && { "data-disabled": "" }),
+      ...(pressable ? buttonProps({ ...rest, onClick, disabled: own }, { render, off: disabled }) : disabled && { "data-disabled": "" }),
       ...(onRemove ? { "data-body": "", className: classes.body } : outer),
       children: (
         <Content classes={classes} prefixIcon={prefixIcon} suffixIcon={suffixIcon} id={onRemove && `${id}-label`}>
@@ -165,7 +164,7 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
       <button
         ref={pressable ? undefined : ref}
         type="button"
-        disabled={disabled}
+        disabled={own}
         className={classes.remove}
         id={`${id}-remove`}
         // "서울 지우기": which chip it is, and what happens to it.
@@ -196,10 +195,9 @@ export const ToggleChip = forwardRef<HTMLButtonElement, ToggleChipProps>(functio
   const pane = usePane(variants, { on: state.pressed, disabled });
   return (
     <Toggle
-      {...rest}
+      {...toggleProps(rest, own, disabled)}
       {...state}
       ref={useMergedRefs<HTMLButtonElement>(ref, within, pane.ref)}
-      disabled={disabled}
       className={withClass(cx(pane.className, classes.root), className)}
     >
       <Content classes={classes} prefixIcon={prefixIcon} suffixIcon={suffixIcon}>
@@ -263,11 +261,11 @@ export const ChipGroup = forwardRef<HTMLDivElement, ChipGroupProps>(function Chi
     (onValueChange as ((value: string | string[], details: RadioGroup.ChangeEventDetails) => void) | undefined)?.(next, details);
     if (!details.isCanceled) setChosen(next);
   };
-  const common = { ...rest, ref: useMergedRefs<HTMLDivElement>(node, ref, within, looks.overflow === "scroll" ? fade : undefined), disabled, onValueChange: change, className: cx(chip(looks).group, className) };
+  const common = { ...rest, ref: useMergedRefs<HTMLDivElement>(node, ref, within, looks.overflow === "scroll" ? fade : undefined), onValueChange: change, className: cx(chip(looks).group, className) };
   const list = chosen === null ? [] : typeof chosen === "string" ? [chosen] : chosen;
   return (
     <GroupContext.Provider value={{ looks, multiple, disabled, chosen: list }}>
-      {multiple ? <ToggleGroup<string> {...common} multiple value={list} /> : <RadioGroup {...common} value={chosen as string} />}
+      {multiple ? <ToggleGroup<string> {...common} disabled={own} multiple value={list} /> : <RadioGroup {...common} disabled={disabled} value={chosen as string} />}
     </GroupContext.Provider>
   );
 });
@@ -290,7 +288,6 @@ export const ChipGroupItem = forwardRef<HTMLElement, ChipGroupItemProps>(functio
   const common = {
     ...props,
     ref: useMergedRefs<HTMLElement>(ref, pane.ref),
-    disabled,
     className: cx(pane.className, classes.root, className),
     children: (
       <Content classes={classes} prefixIcon={prefixIcon}>
@@ -298,5 +295,5 @@ export const ChipGroupItem = forwardRef<HTMLElement, ChipGroupItemProps>(functio
       </Content>
     ),
   };
-  return group.multiple ? <Toggle {...common} /> : <Radio.Root {...(common as Radio.Root.Props<string>)} />;
+  return group.multiple ? <Toggle {...toggleProps(common, own, disabled)} /> : <Radio.Root {...(common as Radio.Root.Props<string>)} disabled={disabled} />;
 });

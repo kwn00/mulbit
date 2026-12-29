@@ -62,6 +62,35 @@ async function checkFieldset({ open, openOnPhone, report }) {
   await phone.context().close();
 }
 
+/** What the browser turns off by itself takes no press meanwhile, and the focus in the moment the page has unlocked it. */
+async function checkUnlock({ open, report }) {
+  const page = await open("forms", { show: "unlock" }, { width: 500, height: 1100 });
+  const names = await page.evaluate(() => Object.keys(window.page.nodes));
+  for (const name of names) {
+    const { x, y, width, height } = await (await page.evaluateHandle((name) => window.page.nodes[name], name)).boundingBox();
+    await page.mouse.click(x + width / 2, y + height / 2);
+    const [focus, open, presses] = await page.evaluate(() => [document.activeElement.tagName, document.querySelectorAll("[aria-expanded=true]").length, window.page.presses]);
+    if (focus !== "BODY" || open || presses) report(`forms: the ${name} answers a press in a fieldset that is turned off`);
+  }
+  for (const how of ["effect", "flushSync", "timer"]) {
+    const lost = await page.evaluate(async (how) => {
+      const lost = [];
+      const moment = () => new Promise((done) => setTimeout(done, 30));
+      for (const [name, node] of Object.entries(window.page.nodes)) {
+        window.page.unlock[how](name);
+        await moment();
+        if (document.activeElement !== node) lost.push(name);
+        document.activeElement.blur();
+        window.page.lock();
+        await moment();
+      }
+      return lost;
+    }, how);
+    if (lost.length) report(`forms: no focus for ${lost.join(", ")} after unlocking (${how})`);
+  }
+  await page.close();
+}
+
 /** With letters twice as large what is written can be read between a long prefix and suffix, and all of it is in the box. */
 async function checkAffixes({ open, report }) {
   const page = await open("forms", { show: "affixes" }, { width: 320, height: 800 });
@@ -81,7 +110,7 @@ async function checkAffixes({ open, report }) {
       });
     });
   const small = (await measure()).map(({ height }) => height).join();
-  if (small !== "52,52,44,52") report(`forms: fields with a prefix or a suffix are ${small}px high with normal letters`);
+  if (small !== "52,52,44,52,44,52,52") report(`forms: fields with a prefix or a suffix are ${small}px high with normal letters`);
   await page.evaluate(() => (document.documentElement.style.fontSize = "32px"));
   await page.waitForTimeout(400);
   for (const width of [320, 390, 430]) {
@@ -93,6 +122,22 @@ async function checkAffixes({ open, report }) {
     const wide = await page.evaluate(() => document.scrollingElement.scrollWidth);
     if (wide > width) report(`forms: with large letters a page of ${width}px is ${wide}px wide`);
   }
+  await page.close();
+}
+
+/** In the middle of a box that the page makes lower, and in whole words where there is hardly any room. */
+async function checkSqueezed({ open, report }) {
+  const page = await open("forms", { show: "squeezed" }, { width: 390, height: 600 });
+  const { away, lines } = await page.evaluate(() => {
+    const middle = (node) => node.getBoundingClientRect().top + node.getBoundingClientRect().height / 2;
+    const input = document.querySelector(".low input");
+    const words = [...document.querySelectorAll(".mulbit-text-field__prefix,.mulbit-text-field__suffix")].map((node) => node.firstChild);
+    const range = document.createRange();
+    const linesOf = (node, from, to) => (range.setStart(node, from), range.setEnd(node, to), new Set([...range.getClientRects()].map(({ top }) => top)).size);
+    return { away: middle(input) - middle(input.parentElement), lines: words.map((node) => linesOf(node, node.data.lastIndexOf(" ") + 1, node.data.length)) };
+  });
+  if (Math.abs(away) > 0.5) report(`forms: in a lower field with a suffix the text is ${away}px from the middle`);
+  if (lines.some((count) => count !== 1)) report(`forms: words before and after the text in a narrow column take ${lines.join()} lines`);
   await page.close();
 }
 
@@ -176,6 +221,6 @@ async function checkKeysAndMouse({ open, report }) {
 
 export const checks = {
   async forms(tools) {
-    for (const check of [checkFieldset, checkAffixes, checkNames, checkHidden, checkPaper, checkKeysAndMouse]) await check(tools);
+    for (const check of [checkFieldset, checkUnlock, checkAffixes, checkSqueezed, checkNames, checkHidden, checkPaper, checkKeysAndMouse]) await check(tools);
   },
 };

@@ -8,6 +8,7 @@ export function detailsOf<Details extends { isCanceled: boolean }>(event: Event)
     isPropagationAllowed: false,
     cancel: () => void (details.isCanceled = true),
     allowPropagation: () => void (details.isPropagationAllowed = true),
+    preventUnmountOnClose() {},
   };
   return details as unknown as Details;
 }

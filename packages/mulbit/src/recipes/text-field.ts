@@ -95,13 +95,15 @@ const beside: StyleObject = {
 const HEIGHT = "var(--mulbit-text-field-height)";
 /** What is above and below a line of it. */
 const SPARE = `calc((${HEIGHT} - 1lh) / 2)`;
-/** Before or after the text, and in a line of its own where there is no room beside it. */
-const affix: StyleObject = { ...beside, maxWidth: "100%", overflowWrap: "anywhere", unicodeBidi: "plaintext" };
+/** It has the room of a whole field with one line, and takes that of the line. So a button in it is no reason to grow. */
+const lineOfIt: StyleObject = { minHeight: HEIGHT, marginBlock: `calc(${SPARE} * -1)` };
+/** What the page gives. "https://" keeps its order on a page that is read from right to left. */
+const given: StyleObject = { minWidth: 0, unicodeBidi: "plaintext" };
 
 export default defineSlotRecipe({
   name: "text-field",
   description: "짧은 글자를 입력받는 필드입니다.",
-  slots: ["root", "input", "prefixIcon", "prefix", "suffix", "suffixIcon", "clear"],
+  slots: ["root", "input", "prefixIcon", "affix", "prefix", "suffix", "suffixIcon", "clear"],
   base: {
     root: {
       ...fieldBox("&:has(input:focus)"),
@@ -110,7 +112,7 @@ export default defineSlotRecipe({
       width: "100%",
       height: HEIGHT,
       cursor: "text",
-      "&[data-affix]": { flexWrap: "wrap", rowGap: 0, height: "auto", paddingBlock: SPARE },
+      "&[data-affix]": { flexWrap: "wrap", alignContent: "center", rowGap: 0, height: "auto", paddingBlock: SPARE },
     },
     input: {
       ...fieldInput,
@@ -121,18 +123,19 @@ export default defineSlotRecipe({
       textOverflow: "ellipsis",
       "&::-webkit-search-cancel-button": { display: "none" },
       "[data-affix] > &": {
-        // It can be pressed as high as the box is, and takes a line of it like what stands before and after it.
-        minHeight: HEIGHT,
-        marginBlock: `calc(${SPARE} * -1)`,
+        // It can be pressed as high as the box is.
+        ...lineOfIt,
         // With large letters some of what is written can always be read. With others it gives way, as in every field.
         flexBasis: "clamp(0px, (1em - 18px) * 99, 7ch)",
         // The button that empties it lies on its end, and never goes to the next line alone.
         "&:has(+ button)": { paddingInlineEnd: "34px" },
       },
     },
-    // "https://" keeps its order on a page that is read from right to left.
-    prefix: affix,
-    suffix: affix,
+    // Before or after the text, and in a line of its own where there is no room beside it. Only a word that has none there
+    // either is broken.
+    affix: { ...beside, ...lineOfIt, display: "flex", alignItems: "center", maxWidth: "100%", overflowWrap: "break-word" },
+    prefix: given,
+    suffix: given,
     prefixIcon: beside,
     suffixIcon: beside,
     clear: {

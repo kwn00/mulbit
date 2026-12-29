@@ -35,12 +35,13 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
   const node = useRef<HTMLDivElement>(null);
   const [chosen, setChosen] = useFieldValue<string | null>(value, defaultValue, node);
   useKeptChecks(node, chosen);
+  const [disabled, within] = useDisabled(fieldProps.disabled);
   return (
     <Classes.Provider value={classes}>
-      <Field {...fieldProps} className={className} style={style} group>
+      <Field {...fieldProps} disabled={disabled} className={className} style={style} group>
         <BaseRadioGroup<string | null>
           {...(rest as BaseRadioGroup.Props<string | null>)}
-          ref={useMergedRefs(node, ref)}
+          ref={useMergedRefs<HTMLDivElement>(node, ref, within)}
           required={fieldProps.required}
           className={classes.root}
           value={chosen}
@@ -66,7 +67,7 @@ export interface RadioGroupItemProps extends Omit<Radio.Root.Props<string>, "ren
 }
 
 export const RadioGroupItem = forwardRef<HTMLElement, RadioGroupItemProps>(function RadioGroupItem(
-  { label, description, className, style, ...props },
+  { label, description, className, style, hidden, ...props },
   ref,
 ) {
   const classes = useContext(Classes);
@@ -75,7 +76,7 @@ export const RadioGroupItem = forwardRef<HTMLElement, RadioGroupItemProps>(funct
   const Row = label || description ? "label" : "span";
   return (
     // Keeps the item apart from the label and the id that belong to the group.
-    <BaseField.Item render={<Row />} className={cx(classes.item, className)} style={style}>
+    <BaseField.Item render={<Row />} className={cx(classes.item, className)} style={style} hidden={hidden}>
       <Radio.Root
         aria-labelledby={label && !props["aria-label"] ? `${id}-label` : undefined}
         aria-describedby={description ? `${id}-description` : undefined}

@@ -1,17 +1,23 @@
-import { type ReactNode, useState } from "react";
+import { type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { ActionButton } from "../../../src/components/action-button/index.ts";
+import { Badge } from "../../../src/components/badge/index.ts";
 import { Calendar } from "../../../src/components/calendar/index.ts";
 import { Checkbox, CheckboxGroup } from "../../../src/components/checkbox/index.ts";
-import { ChipGroup, ChipGroupItem, ToggleChip } from "../../../src/components/chip/index.ts";
+import { Chip, ChipGroup, ChipGroupItem, ToggleChip } from "../../../src/components/chip/index.ts";
+import { ComboboxField } from "../../../src/components/combobox/index.ts";
 import { DateField } from "../../../src/components/date-field/index.ts";
+import { FloatingActionButton } from "../../../src/components/floating-action-button/index.ts";
 import { Pagination } from "../../../src/components/pagination/index.ts";
 import { ProgressBar } from "../../../src/components/progress-bar/index.ts";
 import { QuantityPicker } from "../../../src/components/quantity-picker/index.ts";
 import { RadioGroup, RadioGroupItem } from "../../../src/components/radio-group/index.ts";
+import { SearchField } from "../../../src/components/search-field/index.ts";
 import { SegmentedControl, SegmentedControlItem } from "../../../src/components/segmented-control/index.ts";
 import { SelectField } from "../../../src/components/select/index.ts";
 import { Slider } from "../../../src/components/slider/index.ts";
 import { Switch } from "../../../src/components/switch/index.ts";
+import { TextArea } from "../../../src/components/text-area/index.ts";
 import { TextField } from "../../../src/components/text-field/index.ts";
 import { ToggleButton } from "../../../src/components/toggle-button/index.ts";
 
@@ -64,12 +70,78 @@ function Form() {
   );
 }
 
+type Named = (ref: (node: HTMLElement | null) => void, told: () => void) => ReactElement;
+/** What the browser turns off by itself in a fieldset. */
+const natives: Record<string, Named> = {
+  text: (ref) => <TextField label="메일" ref={ref} />,
+  area: (ref) => <TextArea label="글" minRows={1} ref={ref} />,
+  search: (ref) => <SearchField label="찾기" ref={ref} />,
+  select: (ref) => <SelectField label="도시" options={cities} ref={ref} />,
+  combobox: (ref) => <ComboboxField label="역" options={cities} ref={ref} />,
+  date: (ref) => <DateField label="날짜" ref={ref} />,
+  quantity: (ref) => <QuantityPicker label="인원" ref={ref} />,
+  action: (ref, told) => <ActionButton ref={ref} onClick={told}>취소</ActionButton>,
+  floating: (ref, told) => <FloatingActionButton icon={null} label="쓰기" ref={ref} onClick={told} />,
+  chip: (ref, told) => <Chip ref={ref} onClick={told}>추천</Chip>,
+  "chip that stays on": (ref, told) => <ToggleChip ref={ref} onPressedChange={told}>조용한 방</ToggleChip>,
+  toggle: (ref, told) => <ToggleButton ref={ref} onPressedChange={told}>알림</ToggleButton>,
+};
+/** What a page does after it could not save: it unlocks the form, and gives the focus to what is wrong. */
+function Unlock() {
+  const [locked, setLocked] = useState(true);
+  const [failed, setFailed] = useState({ name: "" });
+  const nodes = useRef<Record<string, HTMLElement | null>>({}).current;
+  useEffect(() => nodes[failed.name]?.focus(), [failed, nodes]);
+  const page = {
+    nodes,
+    presses: 0,
+    lock: () => flushSync(() => setLocked(true)),
+    unlock: {
+      effect(name: string) {
+        setLocked(false);
+        setFailed({ name });
+      },
+      flushSync(name: string) {
+        flushSync(() => setLocked(false));
+        nodes[name]?.focus();
+      },
+      timer(name: string) {
+        flushSync(() => setLocked(false));
+        setTimeout(() => nodes[name]?.focus());
+      },
+    },
+  };
+  useEffect(() => void Object.assign(window, { page }), []);
+  const told = () => void (window as unknown as { page: typeof page }).page.presses++;
+  return (
+    <fieldset disabled={locked} style={{ display: "grid", gap: 8, minWidth: 0, margin: 0, padding: 0, border: 0 }}>
+      {Object.entries(natives).map(([name, draw]) => (
+        <div key={name}>{draw((node) => void (nodes[name] = node), told)}</div>
+      ))}
+    </fieldset>
+  );
+}
+
 const affixes = (
   <>
     <TextField label="블로그" prefix="https://" suffix=".example.com" defaultValue="yunseul" />
     <TextField label="메일" suffix="@example.com" defaultValue="yunseul" clearable />
     <TextField label="가격" size="medium" prefix="₩" suffix="원" defaultValue="128000" clearable />
     <TextField label="이름" shape="pill" suffix=".example.com" defaultValue="yunseul" />
+    <TextField label="인증 번호" size="medium" suffix={<ActionButton size="xsmall" variant="neutralWeak">다시 받기</ActionButton>} defaultValue="123456" />
+    <TextField label="비밀번호" suffix={<button type="button" style={{ width: 44, height: 44, padding: 0 }}>보기</button>} defaultValue="yunseul" />
+    <TextField label="문자로 받은 수" suffix={<><Badge>2:59</Badge> 남음</>} defaultValue="1234" />
+  </>
+);
+/** A field that is lower than ours, and one in a column as narrow as what is in it. */
+const squeezed = (
+  <>
+    <style>{".low { height: 40px }"}</style>
+    <TextField label="낮은 칸" classNames={{ root: "low" }} suffix="원" defaultValue="1,000" />
+    <div style={{ display: "grid", gridTemplateColumns: "min-content 1fr", gap: 8 }}>
+      <TextField label="값" prefix="USD" suffix="/ month" defaultValue="12" />
+      <TextField label="이름" defaultValue="윤슬" />
+    </div>
   </>
 );
 
@@ -132,7 +204,9 @@ export default function Scene() {
   if (show === "hold") return <App>{hidden[query.get("hold")!]}</App>;
   const parts: Record<string, ReactNode> = {
     form: <Form />,
+    unlock: <Unlock />,
     affixes,
+    squeezed,
     names,
     slid,
     chosen: (

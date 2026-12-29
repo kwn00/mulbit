@@ -39,9 +39,8 @@ export const FloatingActionButton = forwardRef<HTMLButtonElement, FloatingAction
   ref,
 ) {
   const [variants, rest] = floatingActionButton.split(props);
-  const [off, within] = useDisabled(own);
   // A fieldset turns off its buttons, and not the links in it.
-  const disabled = render ? own : off;
+  const [disabled, within] = useDisabled(own, !!render);
   const material = MATERIALS[variants.tone ?? floatingActionButton.defaults.tone!];
   const pane = useGlass({ material, elevation: "bar", interactive: true, disabled });
   const classes = floatingActionButton({ ...variants, extended: extended && !!label, disabled });
@@ -53,7 +52,7 @@ export const FloatingActionButton = forwardRef<HTMLButtonElement, FloatingAction
     render,
     ref: useMergedRefs<HTMLElement>(ref, within, pane.ref),
     props: {
-      ...buttonProps({ ...rest, disabled }, { render }),
+      ...buttonProps({ ...rest, disabled: own }, { render, off: disabled }),
       className: cx(pane.className, classes.root, className),
       children: (
         <>

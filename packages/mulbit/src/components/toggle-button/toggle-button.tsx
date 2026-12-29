@@ -4,6 +4,7 @@ import { Toggle } from "@base-ui/react/toggle";
 import { forwardRef, type ReactNode } from "react";
 import { type ToggleButtonVariants, toggleButton } from "../../generated/recipes/toggle-button.ts";
 import { useGlass } from "../../glass/use-glass.ts";
+import { toggleProps } from "../../utils/button-props.ts";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { useDisabled } from "../../utils/use-disabled.ts";
@@ -44,10 +45,9 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(fun
   }
   return (
     <Toggle
-      {...rest}
+      {...toggleProps(rest, own, disabled)}
       {...state}
       ref={useMergedRefs<HTMLButtonElement>(ref, within, pane.ref)}
-      disabled={disabled}
       className={withClass(cx(pane.className, classes.root), className)}
     >
       <span className={classes.label}>

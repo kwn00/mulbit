@@ -1,7 +1,7 @@
 "use client";
 
 import { Select as BaseSelect } from "@base-ui/react/select";
-import { createContext, forwardRef, type ReactNode, useContext, useMemo, useState } from "react";
+import { createContext, forwardRef, type ReactNode, type RefCallback, useContext, useMemo, useState } from "react";
 import { select, type SelectVariants } from "../../generated/recipes/select.ts";
 import { useGlass } from "../../glass/use-glass.ts";
 import { CheckIcon, ChevronDownIcon } from "../../icons.tsx";
@@ -10,26 +10,36 @@ import { cx, withClass } from "../../utils/class-name.ts";
 import { useKoreanTypeahead } from "../../utils/korean-typeahead.ts";
 import { useInLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { useDisabled } from "../../utils/use-disabled.ts";
+import { useOpen } from "../../utils/use-open.ts";
 import { useAnchor, usePopOut } from "../../utils/use-pop-out.ts";
 
 export type SelectRootProps<Value = string, Multiple extends boolean | undefined = false> = BaseSelect.Root.Props<Value, Multiple>;
-/** Whether keys have marked the row, and not a pointer. */
-const ByKeysContext = createContext<readonly [boolean, (byKeys: boolean) => void]>([false, () => {}]);
+interface Shared {
+  /** Whether keys have marked the row, and not a pointer. */
+  byKeys: boolean;
+  setByKeys(byKeys: boolean): void;
+  /** For the ref of the trigger: a fieldset around it may turn it off. */
+  within: RefCallback<Element> | undefined;
+}
+const SharedContext = createContext<Shared>({ byKeys: false, setByKeys() {}, within: undefined });
 
 /** Give it the `items` as `[{ value, label }]`, so that the trigger knows the label of the chosen one before the list was open. */
-export function SelectRoot<Value, Multiple extends boolean | undefined = false>({ onItemHighlighted, ...props }: SelectRootProps<Value, Multiple>) {
+export function SelectRoot<Value, Multiple extends boolean | undefined = false>({ onItemHighlighted, open, defaultOpen, onOpenChange, ...props }: SelectRootProps<Value, Multiple>) {
   const [byKeys, setByKeys] = useState(false);
-  const shared = useMemo(() => [byKeys, setByKeys] as const, [byKeys]);
+  const [disabled, within] = useDisabled(props.disabled);
+  const shared = useMemo(() => ({ byKeys, setByKeys, within }), [byKeys, within]);
   return (
-    <ByKeysContext.Provider value={shared}>
+    <SharedContext.Provider value={shared}>
       <BaseSelect.Root<Value, Multiple>
         {...props}
+        {...useOpen({ open, defaultOpen, onOpenChange }, disabled)}
         onItemHighlighted={(value, details) => {
           onItemHighlighted?.(value, details);
           if (details.reason !== "none") setByKeys(details.reason === "keyboard");
         }}
       />
-    </ByKeysContext.Provider>
+    </SharedContext.Provider>
   );
 }
 
@@ -46,7 +56,7 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(f
   ref,
 ) {
   const [variants, rest] = select.split(props);
-  const [, setByKeys] = useContext(ByKeysContext);
+  const { setByKeys, within } = useContext(SharedContext);
   const classes = select(variants);
   const pane = useGlass({ material: "regular", disabled: variants.variant !== "glass" });
   // It has its colour itself: Base UI marks the trigger also while the label of an option for "none" is shown.
@@ -54,7 +64,7 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(f
   return (
     <BaseSelect.Trigger
       {...rest}
-      ref={useMergedRefs<HTMLButtonElement>(ref, pane.ref)}
+      ref={useMergedRefs<HTMLButtonElement>(ref, within, pane.ref)}
       className={withClass(cx(pane.className, classes.trigger), className)}
       // What opens the list has marked the row it opens on.
       onKeyDown={(event) => {
@@ -102,7 +112,7 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(func
   const popOut = usePopOut();
   const { anchor, anchorRef } = useAnchor();
   const search = useKoreanTypeahead();
-  const [byKeys, setByKeys] = useContext(ByKeysContext);
+  const { byKeys, setByKeys } = useContext(SharedContext);
   return (
     <BaseSelect.Portal container={container} {...useScopedTheme()}>
       <BaseSelect.Positioner
