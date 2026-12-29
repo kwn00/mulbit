@@ -100,6 +100,24 @@ async function checkLongAnswers({ open, report }) {
   }
 }
 
+/** That a button is as high as its label needs, whatever stands beside it, and that a label has one line where its button cannot grow. */
+async function checkButtonHeights({ open, report }) {
+  for (const [name, letters, high] of [["beside", "100%", 44], ["boxed", "100%", 44], ["boxed", "200%", 72]]) {
+    const page = await open("dialog", { open: name }, { width: 390, height: 760 });
+    await page.evaluate((letters) => (document.documentElement.style.fontSize = letters), letters);
+    await page.waitForTimeout(500);
+    const found = await page.evaluate(() => {
+      const footer = document.querySelector("[data-open] [class*=__footer]");
+      return [...footer.querySelectorAll("button")].map((button) => {
+        const { bottom, height } = button.getBoundingClientRect();
+        return { height, lines: Math.round(button.querySelector("[class*=__text]").clientHeight / (height > 60 ? 48 : 24)), up: Math.round(footer.getBoundingClientRect().bottom - bottom) };
+      });
+    });
+    for (const { height, lines, up } of found) if (Math.abs(height - high) > 1 || lines !== 1 || up) report(`dialog: with letters of ${letters} a button (${name}) is ${height}px high, ${up}px above the edge, with ${lines} lines`);
+    await page.close();
+  }
+}
+
 /** A page that lets through what is under it, with a picture that would mix with the shade. White changes nothing there. */
 const THIN = { background: "linear-gradient(#fff, #fff) rgb(255 0 0 / .5)", backgroundBlendMode: "multiply" };
 /** Where scroll bars take room, the strip that is kept for the one of the page is as dark as the page. */
@@ -281,6 +299,7 @@ const all = (...checks) => async (tools) => {
 export const checks = {
   "alert-dialog": all(checkAnswers, checkLongAnswers, (tools) => checkStrip(tools, "alert-dialog", "삭제"), (tools) => checkStrip(tools, "alert-dialog", "삭제", {}, THIN)),
   dialog: all(
+    checkButtonHeights,
     (tools) => checkStrip(tools, "dialog", "큰 창"),
     (tools) => checkBodies(tools, "dialog", ["약관", { focus: "" }], "약관"),
   ),

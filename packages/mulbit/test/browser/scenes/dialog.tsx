@@ -117,6 +117,32 @@ export default function Scene() {
           </Dialog.Footer>
         </Dialog.Content>
       </Dialog.Root>
+      <Dialog.Root defaultOpen={first === "beside"}>
+        {opener("값 옆의 버튼")}
+        <Dialog.Content title="주문할까요?">
+          <Dialog.Footer>
+            <div>
+              32,000원
+              <br />
+              배송비 3,000원 따로
+              <br />
+              내일 도착
+            </div>
+            <Dialog.Close render={<ActionButton>결제하기</ActionButton>} />
+          </Dialog.Footer>
+        </Dialog.Content>
+      </Dialog.Root>
+      <Dialog.Root defaultOpen={first === "boxed"}>
+        {opener("상자 안의 버튼")}
+        <Dialog.Content size="small" title="지금 시작할까요?">
+          <Dialog.Footer>
+            <div style={{ display: "flex", gap: 8 }}>
+              <Dialog.Close render={<ActionButton variant="neutralWeak" style={{ flex: 1 }}>나중에 다시 하기</ActionButton>} />
+              <Dialog.Close render={<ActionButton style={{ flex: 1 }}>지금 바로 시작하기</ActionButton>} />
+            </div>
+          </Dialog.Footer>
+        </Dialog.Content>
+      </Dialog.Root>
       <Dialog.Root defaultOpen={first === "large"}>
         {opener("큰 창")}
         <Dialog.Content size="large" title="큰 창">
