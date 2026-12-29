@@ -89,6 +89,8 @@ import { countCharacters, Field, FieldControl } from "@mulbit/react";
 
 `name`을 준 입력은 폼에 값을 담고, 폼을 되돌리면(`reset`) `defaultValue`로 함께 돌아갑니다. React의 form action이 끝난 뒤에도 그때의 `defaultValue`에서 다시 시작합니다. `value`로 직접 관리하는 값과 부품으로 조립한 [Select](#select)는 그대로 남으므로, 폼의 `onReset`에서 직접 되돌리세요.
 
+보내는 동안처럼 여러 입력을 한꺼번에 막으려면 `<fieldset disabled={sending}>`으로 감쌉니다. 안에 있는 이 시스템의 입력은 모두 꺼진 모습이 되고, 바뀌거나 보내지지 않습니다. HTML에서처럼 그 fieldset의 첫 `<legend>` 안에 있는 입력은 그대로 쓸 수 있습니다.
+
 ## Guidelines
 
 ### 설명은 적기 전에 필요한 것만 쓰기

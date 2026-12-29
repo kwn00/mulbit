@@ -5,6 +5,7 @@ import { type CSSProperties, forwardRef, type ReactNode, useId } from "react";
 import { switchRecipe, type SwitchVariants } from "../../generated/recipes/switch.ts";
 import { cx } from "../../utils/class-name.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { useDisabled } from "../../utils/use-disabled.ts";
 import { FieldPart } from "../field/field.tsx";
 import { useChecked } from "../field/use-field-value.ts";
 import { useSwitchDrop } from "./use-switch-drop.ts";
@@ -24,6 +25,7 @@ export const Switch = forwardRef<HTMLElement, SwitchProps>(function Switch(
   const [variants, rest] = switchRecipe.split(props);
   const classes = switchRecipe(variants);
   const checked = useChecked(rest);
+  const [disabled, within] = useDisabled(rest.disabled);
   const id = useId();
   const alone = !label && !description;
   const control = (
@@ -35,7 +37,8 @@ export const Switch = forwardRef<HTMLElement, SwitchProps>(function Switch(
       data-base-ui-swipe-ignore="x"
       {...rest}
       {...checked}
-      ref={useMergedRefs<HTMLElement>(ref, useSwitchDrop())}
+      disabled={disabled}
+      ref={useMergedRefs<HTMLElement>(ref, within, useSwitchDrop())}
       className={cx(classes.control, alone && className)}
       style={alone ? style : undefined}
     >

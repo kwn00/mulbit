@@ -6,6 +6,8 @@ import { field } from "../../generated/recipes/field.ts";
 import { visuallyHidden } from "../../generated/recipes/visually-hidden.ts";
 import { useLabels } from "../../labels.tsx";
 import { cx } from "../../utils/class-name.ts";
+import { useMergedRefs } from "../../utils/refs.ts";
+import { useDisabled } from "../../utils/use-disabled.ts";
 import { warnOnce } from "../../utils/warn.ts";
 
 /** What every input of this system can be given: its name, what is said about it, and its state. */
@@ -88,11 +90,12 @@ export function FieldPart({ always = false, children }: { always?: boolean; chil
  * Any other element inside has to be given its name with `aria-label`.
  */
 export const Field = forwardRef<HTMLDivElement, FieldRootProps>(function Field(
-  { label, hideLabel, indicator, description, errorMessage, invalid, required, disabled, name, className, style, children, group, count = 0, maxCount },
+  { label, hideLabel, indicator, description, errorMessage, invalid, required, disabled: own, name, className, style, children, group, count = 0, maxCount },
   ref,
 ) {
   const labels = useLabels();
   const classes = field();
+  const [disabled, within] = useDisabled(own);
   const counts = maxCount !== undefined;
   const over = counts ? Math.max(0, count - maxCount) : 0;
   const wrong = invalid ?? (!!errorMessage || over > 0);
@@ -100,7 +103,7 @@ export const Field = forwardRef<HTMLDivElement, FieldRootProps>(function Field(
   const excess = useSpokenExcess(over);
   const scope = useMemo(() => ({ required, group }), [required, group]);
   return (
-    <BaseField.Root ref={ref} className={cx(classes.root, className)} style={style} invalid={wrong} disabled={disabled} name={name}>
+    <BaseField.Root ref={useMergedRefs<HTMLDivElement>(ref, within)} className={cx(classes.root, className)} style={style} invalid={wrong} disabled={disabled} name={name}>
       {label && (
         <div className={cx(classes.header, hideLabel && visuallyHidden())}>
           <BaseField.Label className={classes.label} {...(group ? { nativeLabel: false, render: <div /> } : {})}>
