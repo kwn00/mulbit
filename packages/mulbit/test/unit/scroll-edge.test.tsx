@@ -1,6 +1,6 @@
 import path from "node:path";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { createRef, type CSSProperties, type RefObject } from "react";
+import { createRef, type CSSProperties, type RefObject, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
 import { readTokens } from "../../scripts/lib/tokens.ts";
@@ -12,14 +12,23 @@ import { expectAccessible } from "./a11y.ts";
 
 /** What the bar is told about the page behind it. */
 let tell: ((ground: Partial<GroundView>) => void) | undefined;
+/** The same for each element that is asked about. */
+const asked = new Map<Element, NonNullable<typeof tell>>();
 vi.mock("../../src/glass/ground.ts", async (original) => ({
   ...(await original<object>()),
-  watchGround: (_node: Element, listener: typeof tell) => {
+  watchGround: (node: Element, listener: NonNullable<typeof tell>) => {
     tell = listener;
-    return () => (tell = undefined);
+    asked.set(node, listener);
+    return () => {
+      if (tell === listener) tell = undefined;
+      if (asked.get(node) === listener) asked.delete(node);
+    };
   },
 }));
-beforeEach(() => (tell = undefined));
+beforeEach(() => {
+  tell = undefined;
+  asked.clear();
+});
 
 /** Who wants to know when an element has another size. */
 const looks = vi.hoisted(() => new Set<() => (() => void) | void>());
@@ -82,6 +91,50 @@ it("goes at the end of the page when it is at the bottom, and can be told what s
   expect(share(edge)).toBe("1");
   scroll(screen.getByTestId("list"), 600);
   expect(share(edge)).toBe("0");
+});
+
+it("follows what scrolls when another box takes its place, or when it comes later", () => {
+  const list = createRef<HTMLDivElement>() as RefObject<HTMLDivElement | null>;
+  let come = (_name: string) => {};
+  /** Draws itself anew without the bar beside it. */
+  function Screen() {
+    const [name, setName] = useState("");
+    come = setName;
+    return name ? <div key={name} ref={list} data-testid={name} /> : null;
+  }
+  render(
+    <>
+      <Screen />
+      <ScrollEdge data-testid="edge" side="bottom" scroller={list} />
+    </>,
+  );
+  const edge = screen.getByTestId("edge");
+  expect(share(edge)).toBe("0");
+  for (const name of ["first", "second"]) {
+    act(() => come(name));
+    act(() => scroll(screen.getByTestId(name), 200));
+    expect(share(edge)).toBe("1");
+    act(() => scroll(screen.getByTestId(name), 600));
+    expect(share(edge)).toBe("0");
+  }
+});
+
+it("sees another box at once when the bar is drawn with it", () => {
+  const list = createRef<HTMLDivElement>() as RefObject<HTMLDivElement | null>;
+  const heights = vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(function (this: Element) {
+    return this.id === "long" ? 1000 : 0;
+  });
+  const Page = ({ id }: { id: string }) => (
+    <>
+      <div key={id} id={id} ref={list} />
+      <ScrollEdge data-testid="edge" side="bottom" scroller={list} />
+    </>
+  );
+  const { rerender } = render(<Page id="short" />);
+  expect(share(screen.getByTestId("edge"))).toBe("0");
+  rerender(<Page id="long" />);
+  expect(share(screen.getByTestId("edge"))).toBe("1");
+  heights.mockRestore();
 });
 
 it.each([
@@ -173,6 +226,43 @@ it("dims over dark content, once it is known", async () => {
   expect(edge).not.toHaveAttribute("data-over-bright");
   act(() => tell?.({ brightness: 0.46, known: true, pending: false }));
   expect(edge).toHaveAttribute("data-over-bright");
+});
+
+it("goes by what is behind the title, and by the whole bar only for the shade of a page that has scrolled", async () => {
+  const at = (brightness: number) => ({ brightness, known: true, pending: false });
+  const { container, rerender } = render(<TopNavigation.Root title="밤바다 여관" subtitle="방 두 개" />);
+  const edge = container.querySelector(".mulbit-scroll-edge__root") as HTMLElement;
+  const bar = screen.getByRole("banner");
+  const heading = screen.getByRole("heading").parentElement!;
+  await vi.waitFor(() => expect(asked.has(heading)).toBe(true));
+  // One look will do as long as the title lies over something bright.
+  act(() => asked.get(heading)!(at(0.9)));
+  expect(edge).toHaveAttribute("data-over-bright");
+  expect([...asked.keys()]).toEqual([heading]);
+  // Dark in the middle of something bright: at rest the title is all that counts.
+  act(() => asked.get(heading)!(at(0.1)));
+  act(() => asked.get(bar)!(at(0.8)));
+  expect(edge).toHaveAttribute("data-over-dark");
+  // A shade from side to side would make the bright page beside it grey.
+  const page = document.documentElement;
+  page.scrollTop = 100;
+  fireEvent.scroll(document);
+  act(() => asked.get(heading)!(at(0.1)));
+  expect(edge).toHaveAttribute("data-over-bright");
+  act(() => asked.get(bar)!(at(0.2)));
+  expect(edge).toHaveAttribute("data-over-dark");
+  act(() => asked.get(heading)!(at(0.9)));
+  expect(edge).toHaveAttribute("data-over-bright");
+  expect([...asked.keys()]).toEqual([heading]);
+  // Where the box may be much wider, only the words count. Without words it is the bar again.
+  for (const next of [<TopNavigation.Root key="wide" title="밤바다 여관"><input aria-label="찾기" /></TopNavigation.Root>, <TopNavigation.Root key="start" title="밤바다 여관" align="start" />]) {
+    rerender(next);
+    await vi.waitFor(() => expect([...asked.keys()]).toEqual([screen.getByText("밤바다 여관")]));
+    expect(screen.getByText("밤바다 여관")).not.toBe(screen.getByRole("heading"));
+  }
+  rerender(<TopNavigation.Root />);
+  await vi.waitFor(() => expect([...asked.keys()]).toEqual([screen.getByRole("banner")]));
+  page.scrollTop = 0;
 });
 
 it("is a band of the page for who wants less transparency, and leaves the text on it as it is", async () => {

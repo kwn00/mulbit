@@ -104,6 +104,24 @@
   font-family: var(--mulbit-font-family-sans);
 }
 
+/* What the screen keeps for itself on either side, such as the notch of a phone held sideways, by the way one reads. */
+:root {
+  --mulbit-safe-start: env(safe-area-inset-left);
+  --mulbit-safe-end: env(safe-area-inset-right);
+}
+[dir="rtl"] {
+  --mulbit-safe-start: env(safe-area-inset-right);
+  --mulbit-safe-end: env(safe-area-inset-left);
+}
+
+/*
+ * What the page hides is gone, whatever box it is. Any `display` of ours would weigh more than that of the browser.
+ * What a search in the page may find (`until-found`) has a box, and the browser hides what is in it.
+ */
+[class*="mulbit-"][hidden]:not([hidden="until-found"]) {
+  display: none !important;
+}
+
 /*
  * What is chosen is told by what it is filled with, and that is left out on paper to save ink. Only this is printed all
  * the same. What is not chosen would have letters as white as the paper when they are made for a dark page.

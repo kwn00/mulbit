@@ -70,7 +70,15 @@ export default defineSlotRecipe({
       _onGlass: { color: color.fg.onGlassMuted },
     },
     // As high as the first line of the title: whatever stands in it is centred on that line and moves nothing.
-    trailing: { display: "flex", alignItems: "center", gap: dimension.x1, flexShrink: 0, height: lineHeight.t6 },
+    trailing: {
+      display: "flex",
+      alignItems: "center",
+      gap: dimension.x1,
+      flexShrink: 0,
+      height: lineHeight.t6,
+      // A badge leaves the title some seven letters, or half of the line, and ends in an ellipsis. Buttons take what they need.
+      "&:has(> .mulbit-badge__root)": { maxWidth: "max(50%, 100% - 8em)", "& > .mulbit-badge__root": { flexShrink: 1, minWidth: 0 } },
+    },
     // It takes the room that is left, so that the footers of cards in a row line up.
     body: { flex: "1 1 auto", minWidth: 0, ...text("t5"), wordBreak: "keep-all", overflowWrap: "break-word" },
     footer: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: dimension.x2, marginBlockStart: "auto" },
@@ -95,6 +103,8 @@ export default defineSlotRecipe({
       // Straight in the card it reaches out to the edges, and its corners have the same centre as the card's.
       ".mulbit-card__root > &": {
         "--mulbit-card-media-corner": corner("(var(--mulbit-card-radius) - var(--mulbit-card-media-inset))"),
+        // It would be as wide without that. But WebKit works out the height of a `ratio` from a width without the margins.
+        width: "calc(100% + 2 * (var(--mulbit-card-padding) - var(--mulbit-card-media-inset)))",
         marginInline: "calc(var(--mulbit-card-media-inset) - var(--mulbit-card-padding))",
         borderRadius: 0,
         "&:first-child": {

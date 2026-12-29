@@ -1,5 +1,6 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe, type StyleObject } from "../recipe/define.ts";
+import { ON_CORNER } from "./notification-badge.ts";
 import { FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, ITEM, magnified, merge, onHighlight, PLAIN_SETTING, raisedDrop, raisedFromPane, resetButton, text, truncate, underLens, unmarked, worn } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, material, radius, zIndex } = vars;
@@ -206,7 +207,7 @@ export default defineSlotRecipe({
       [PRESSED]: { scale: "0.86", transition: `scale ${duration.press} ${easing.standard}` },
       _reducedMotion: { [PRESSED]: { scale: "1" } },
       ...cutOut("dot", dimension.x2),
-      ...cutOut("count", "1.125rem"),
+      ...cutOut("count", ON_CORNER),
     }),
     // Both drawings lie on each other, and the one that is not meant is not seen.
     glyph: {
@@ -217,6 +218,7 @@ export default defineSlotRecipe({
     },
     // On the corner of the icon. It comes after the label, so that it is read after it.
     badge: {
+      "--mulbit-notification-badge-corner": ON_CORNER,
       position: "absolute",
       top: `calc(50% - (${ICON} + ${GAP} + ${LINE}) / 2 + ${BADGE.middle})`,
       // It grows away from the icon.

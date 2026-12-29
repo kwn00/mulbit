@@ -38,7 +38,7 @@ import { ScrollEdge } from "@mulbit/react";
 
 아래에 붙는 바에는 `side="bottom"`을 줍니다. 위로 갈수록 옅어지고, 끝까지 내리면 사라집니다.
 
-바가 스크롤되는 영역의 안이 아니라 옆에 있다면 그 영역의 `ref`를 `scroller`로 넘기세요. 넘기지 않으면 바를 감싼 요소 중에서 가장 가까운 스크롤 영역이나 페이지를 봅니다. 그 영역이 스크롤되지 않으면 아무것도 나타나지 않습니다.
+바가 스크롤되는 영역의 안이 아니라 옆에 있다면 그 영역의 `ref`를 `scroller`로 넘기세요. 넘기지 않으면 바를 감싼 요소 중에서 가장 가까운 스크롤 영역이나 페이지를 봅니다. 그 영역이 스크롤되지 않으면 아무것도 나타나지 않습니다. `ref`가 다른 요소로 바뀌면 새 요소를 봅니다.
 
 <Example name="scroll-edge/bottom" bg="dawn" height={520} />
 
@@ -59,7 +59,7 @@ import { ScrollEdge } from "@mulbit/react";
 
 <Example name="scroll-edge/over-picture" bg="reef" height={520} />
 
-유리로 된 버튼은 스스로 바뀌고, [Top Navigation](#top-navigation)은 제목까지 함께 바꿉니다. `hard`에는 이 두 속성이 붙지 않습니다.
+유리로 된 버튼은 스스로 바뀌고, [Top Navigation](#top-navigation)은 제목까지 함께 바꿉니다. 직접 만든 바에서는 바 전체의 평균 밝기를 보고, Top Navigation에서는 제목 바로 뒤를 봅니다. `hard`에는 이 두 속성이 붙지 않습니다.
 
 ## Guidelines
 

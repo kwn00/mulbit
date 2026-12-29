@@ -2,6 +2,7 @@
  * The scenes in the engines of Firefox and Safari:  node test/browser/engines.mjs firefox|webkit [scene,…] [--port 5241] [--shard 1/2]
  *   - each runs without an error in both themes, draws something and fits a screen of 320px
  *   - what opens a dialog, a menu or a list does so, and Escape closes it
+ *   - a picture in a card has the shape it is given
  *   - a drop that is held bends what is under it in WebKit, on its own elements, and nothing does so in Firefox
  * `npx playwright install firefox webkit` fetches both. `run.mjs` checks much more, in Chromium.
  */
@@ -69,6 +70,14 @@ for (const scene of scenes) {
         await page.waitForTimeout(500);
         await page.keyboard.press("Escape");
         await settled(false).catch(() => report(`${scene}: Escape does not close it again`));
+      }
+      if (scene === "card") {
+        const wrong = await page.evaluate(() => [...document.querySelectorAll("[style*='--mulbit-card-media-ratio']")].flatMap((node) => {
+          const { width, height } = node.getBoundingClientRect();
+          const ratio = Number(node.style.getPropertyValue("--mulbit-card-media-ratio"));
+          return Math.abs(width / ratio - height) > 1 ? [`${width}x${height} and not ${ratio}`] : [];
+        }));
+        if (wrong.length) report(`${scene}: a picture is ${wrong.join(", ")}`);
       }
       if (HOLDS[scene]) {
         const target = page.locator(HOLDS[scene]).first();

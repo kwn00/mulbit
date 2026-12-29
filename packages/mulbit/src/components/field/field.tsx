@@ -40,12 +40,14 @@ export interface FieldRootProps extends FieldProps {
   count?: number | undefined;
   /** How many characters there is room for. With more than that the field is marked as wrong. */
   maxCount?: number | undefined;
+  hidden?: boolean | undefined;
 }
 
-/** The names of the props above, taken out of a component's own. */
-export function splitFieldProps<P extends FieldProps>(props: P): [FieldProps, Omit<P, keyof FieldProps>] {
-  const { label, hideLabel, indicator, description, errorMessage, invalid, required, disabled, name, ...rest } = props;
-  return [{ label, hideLabel, indicator, description, errorMessage, invalid, required, disabled, name }, rest];
+type Hidden = Pick<FieldRootProps, "hidden">;
+/** The names of the props above, taken out of a component's own. What is hidden is so with its label and its box. */
+export function splitFieldProps<P extends FieldProps & Hidden>(props: P): [FieldProps & Hidden, Omit<P, keyof (FieldProps & Hidden)>] {
+  const { label, hideLabel, indicator, description, errorMessage, invalid, required, disabled, name, hidden, ...rest } = props;
+  return [{ label, hideLabel, indicator, description, errorMessage, invalid, required, disabled, name, hidden }, rest];
 }
 
 /** Tells the developer about an input that a screen reader could not name. */
@@ -90,7 +92,7 @@ export function FieldPart({ always = false, children }: { always?: boolean; chil
  * Any other element inside has to be given its name with `aria-label`.
  */
 export const Field = forwardRef<HTMLDivElement, FieldRootProps>(function Field(
-  { label, hideLabel, indicator, description, errorMessage, invalid, required, disabled: own, name, className, style, children, group, count = 0, maxCount },
+  { label, hideLabel, indicator, description, errorMessage, invalid, required, disabled: own, name, className, style, children, group, count = 0, maxCount, hidden },
   ref,
 ) {
   const labels = useLabels();
@@ -103,7 +105,7 @@ export const Field = forwardRef<HTMLDivElement, FieldRootProps>(function Field(
   const excess = useSpokenExcess(over);
   const scope = useMemo(() => ({ required, group }), [required, group]);
   return (
-    <BaseField.Root ref={useMergedRefs<HTMLDivElement>(ref, within)} className={cx(classes.root, className)} style={style} invalid={wrong} disabled={disabled} name={name}>
+    <BaseField.Root ref={useMergedRefs<HTMLDivElement>(ref, within)} className={cx(classes.root, className)} style={style} invalid={wrong} disabled={disabled} name={name} hidden={hidden}>
       {label && (
         <div className={cx(classes.header, hideLabel && visuallyHidden())}>
           <BaseField.Label className={classes.label} {...(group ? { nativeLabel: false, render: <div /> } : {})}>

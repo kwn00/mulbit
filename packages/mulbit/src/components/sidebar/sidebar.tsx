@@ -104,7 +104,7 @@ const wayOf = (focused: Element): Way => (focused.matches(":focus-visible") ? "k
 /**
  * Goes around the sidebar and the page, and holds the state. The page lies under the pane from edge to edge.
  * `--mulbit-sidebar-space` is the width to keep clear of: `<main style={{ paddingInlineStart: "var(--mulbit-sidebar-space)" }}>`.
- * It is 0 while the sidebar is closed or lies over a narrow page.
+ * It is 0 while the sidebar is closed or lies over a narrow page. The notch of a phone on that side is in it.
  */
 export const SidebarRoot = forwardRef<HTMLDivElement, SidebarRootProps>(function SidebarRoot(
   { open, defaultOpen = true, onOpenChange, value, defaultValue = null, onValueChange, className, children, ...props },
@@ -138,6 +138,12 @@ export const SidebarRoot = forwardRef<HTMLDivElement, SidebarRootProps>(function
 
   const [ownValue, setOwnValue] = useState<string | null>(defaultValue);
   const current = value === undefined ? ownValue : value;
+  // Another page has come, also by the way back of the browser. The reader wants to see it.
+  const [page, setPage] = useState(current);
+  if (page !== current) {
+    setPage(current);
+    setOver(false);
+  }
 
   const show = (next: boolean, event: Event) => {
     if (next === shown) return;
@@ -296,7 +302,7 @@ export const SidebarGroup = forwardRef<HTMLDivElement, SidebarGroupProps>(functi
       <div {...props} ref={ref} className={cx(classes.group, className)}>
         {label && (
           <div id={id} className={classes.groupLabel}>
-            {label}
+            <span className={classes.label}>{label}</span>
           </div>
         )}
         {list}
@@ -306,7 +312,7 @@ export const SidebarGroup = forwardRef<HTMLDivElement, SidebarGroupProps>(functi
   return (
     <Collapsible.Root {...props} ref={ref} className={cx(classes.group, className)} open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       <Collapsible.Trigger id={id} className={classes.groupLabel}>
-        {label}
+        <span className={classes.label}>{label}</span>
         <span className={classes.chevron} aria-hidden>
           <ChevronDownIcon />
         </span>

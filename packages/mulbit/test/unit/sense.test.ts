@@ -107,6 +107,8 @@ describe("what CSS paints", () => {
     expect(cellAt(copy, 0, 0)).toEqual([1, 1, 0]);
     expect(cellAt(copy, 1.5 / 24, 0)).toEqual([0, 1, 0]);
     expect(cellAt(copy, 2.5 / 24, 0)[2]).toBe(1);
+    // Half way between white and black. One cell of a wide picture may be larger than what lies over it.
+    expect(cellAt(copy, 1 / 24, 0)[0]).toBeCloseTo(0.5);
   });
 });
 

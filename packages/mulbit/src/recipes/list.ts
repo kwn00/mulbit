@@ -28,6 +28,7 @@ export default defineSlotRecipe({
       ...text("t4", "semibold"),
       color: color.fg.neutralMuted,
       wordBreak: "keep-all",
+      overflowWrap: "break-word",
       _onGlass: { color: color.fg.onGlassMuted },
     },
     headerSuffix: { flexShrink: 0, display: "flex", alignItems: "center", height: vars.lineHeight.t4, ...text("t4"), color: color.fg.neutralMuted, _onGlass: { color: color.fg.onGlassMuted } },
@@ -60,6 +61,15 @@ export default defineSlotRecipe({
       minWidth: 0,
       paddingBlock: dimension.x3_5,
       paddingInlineEnd: room,
+      // Buttons go below the text when they leave it no room for some six letters in a line. One control of up to 64px, such as
+      // a switch or the button of a menu, never does. Nor does a field to choose from, which gets narrower itself.
+      "&:has(> .mulbit-list__suffix :is(a,button):not([role=combobox]))": {
+        flexWrap: "wrap",
+        // As much above them as there is below, where they reach into the padding.
+        rowGap: dimension.x3_5,
+        "& > :first-child": { flexBasis: `min(6em, 100% - 64px - ${dimension.x3})` },
+        "& > :last-child": { flexWrap: "wrap", maxWidth: "100%" },
+      },
     },
     content: {
       ...resetButton,
@@ -159,7 +169,7 @@ export default defineSlotRecipe({
         },
         // From where the text begins. It lies on the last line of the row above, so that all rows are as high.
         body: {
-          ":not(:first-child) > &": { marginBlockStart: "-1px", borderBlockStart: `1px solid ${color.stroke.neutralSubtle}` },
+          ":not([hidden]) ~ * > &": { marginBlockStart: "-1px", borderBlockStart: `1px solid ${color.stroke.neutralSubtle}` },
         },
       },
     },

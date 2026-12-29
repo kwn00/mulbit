@@ -1,5 +1,7 @@
 import { childrenOf } from "../../utils/children.ts";
 
+/** On the words that lie on a bar without glass of their own: the edge goes by what is behind them. */
+export const EDGE_TEXT = "data-edge-text";
 /** Over how many pixels of scrolling the edge comes. */
 const RANGE = 24;
 

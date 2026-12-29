@@ -14,6 +14,7 @@ import { useOverflowFade } from "../../utils/use-overflow-fade.ts";
 import { LENS, ROOM, useTravellingMark } from "../../utils/use-travelling-mark.ts";
 import { warnOnce } from "../../utils/warn.ts";
 import { ScrollEdge } from "../scroll-edge/scroll-edge.tsx";
+import { EDGE_TEXT } from "../scroll-edge/watch-scroll.ts";
 import { watchPage } from "./watch-page.ts";
 
 export interface TopNavigationRootProps
@@ -57,6 +58,9 @@ export const TopNavigationRoot = forwardRef<HTMLElement, TopNavigationRootProps>
 ) {
   const [variants, rest] = topNavigation.split(props);
   const heading = filled(title) || filled(subtitle) || filled(children);
+  // In the middle the box is as wide as the longer of the two lines. At the start, or with tabs or a search in it, it may be
+  // much wider than the title is.
+  const fits = !filled(title) || (variants.align !== "start" && !filled(children));
   const classes = topNavigation({ ...variants, withSubtitle: filled(subtitle), bare: !heading });
   const Heading = `h${headingLevel}` as const;
   return (
@@ -64,8 +68,8 @@ export const TopNavigationRoot = forwardRef<HTMLElement, TopNavigationRootProps>
       {scrollEdge && <ScrollEdge variant={scrollEdge === "hard" ? "hard" : "soft"} />}
       {filled(leading) && <Capsule className={classes.leading}>{leading}</Capsule>}
       {heading && (
-        <div className={classes.heading}>
-          {filled(title) && <Heading className={classes.title}>{title}</Heading>}
+        <div className={classes.heading} {...(fits ? { [EDGE_TEXT]: "" } : {})}>
+          {filled(title) && <Heading className={classes.title}>{fits ? title : <span {...{ [EDGE_TEXT]: "" }}>{title}</span>}</Heading>}
           {filled(subtitle) && <p className={classes.subtitle}>{subtitle}</p>}
           {children}
         </div>
