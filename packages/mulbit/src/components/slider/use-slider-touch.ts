@@ -82,8 +82,9 @@ export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLEleme
     let other = false;
     /** The finger is told of by touches as well. A pen may not be, and then the slider looks for nothing among them. */
     let touches = false;
+    let finger = false;
     const onDown = (event: PointerEvent) => {
-      const finger = isFinger(event);
+      finger = isFinger(event);
       // A mouse drags from anywhere, and a sheet around it stays where it is. A finger beside the thumbs pulls the sheet.
       control.toggleAttribute("data-base-ui-swipe-ignore", !finger);
       other = latest.current.drops.isOther(event);
@@ -105,6 +106,9 @@ export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLEleme
       // The slider listens for the end from this press on, and would take that of any finger for it. So this comes first.
       page.addEventListener("pointerup", hide, { signal: during.signal });
     };
+    // Safari would mark the text that a mouse comes by on its way. The slider gives the focus to a thumb itself. What the
+    // browser makes of a tap is left alone: beside the thumbs it puts the keyboard of a phone away.
+    const onMouseDown = (event: MouseEvent) => finger || control.hasAttribute("data-disabled") || event.preventDefault();
     // It looks among these for its own finger, and waits for that. Nobody else on the page is to find them there.
     const hide = (event: PointerEvent) => touches && event.pointerId !== touch.current?.pointer && Object.assign(event, { changedTouches: [] });
     const show = (event: PointerEvent) => delete (event as { changedTouches?: unknown }).changedTouches;
@@ -161,10 +165,12 @@ export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLEleme
       if (clientX !== undefined) page.dispatchEvent(new PointerEvent("pointermove", { pointerId, pointerType, buttons: 1, clientX, clientY }));
     };
     control.addEventListener("pointerdown", onDown);
+    control.addEventListener("mousedown", onMouseDown);
     control.addEventListener("touchstart", onTouchStart, { capture: true, passive: true });
     off.current = () => {
       forget();
       control.removeEventListener("pointerdown", onDown);
+      control.removeEventListener("mousedown", onMouseDown);
       control.removeEventListener("touchstart", onTouchStart, true);
     };
   }, []);
