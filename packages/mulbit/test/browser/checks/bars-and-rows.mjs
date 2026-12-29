@@ -1,0 +1,248 @@
+/**
+ * What stands in bars and rows, on a narrow phone, with letters twice as large, beside a notch and on pages that change:
+ * nothing covers anything, nothing is cut off, a title can be read on what is right behind it, and a bar follows the
+ * screen that scrolls.
+ */
+const scene = "bars-and-rows";
+/** Everything gets another size at once, which is more than the observers in a page can tell in one frame. */
+const letters = async (page, size) => {
+  await page.evaluate((size) => {
+    window.__swapped = true;
+    document.documentElement.style.fontSize = size;
+  }, size);
+  await page.waitForTimeout(200);
+  await page.evaluate(() => void (window.__swapped = false));
+};
+
+async function checkRows({ open, report }) {
+  for (const [width, size] of [[390, "16px"], [360, "16px"], [320, "16px"], [390, "32px"], [320, "32px"]]) {
+    const page = await open(scene, { bg: "plain" }, { width, height: 900 });
+    await letters(page, size);
+    const at = `${width}px wide, letters of ${size}`;
+    const found = await page.evaluate(() => {
+      const found = [];
+      const box = (node) => node.getBoundingClientRect();
+      /** What is written, and not the box it has. */
+      const words = (node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getBoundingClientRect();
+      };
+      const meet = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+      const badge = document.querySelector("[data-in-column]");
+      const [button, count] = [box(badge.querySelector("button")), box(badge.querySelector("[class*=__badge]"))];
+      if (count.left > button.right) found.push(`the badge of a button in a column is ${count.left - button.right}px beside it`);
+      const beside = Object.fromEntries(["long", "switch", "more", "value"].map((id) => {
+        const row = document.getElementById(id);
+        const [content, suffix] = [".mulbit-list__content", ".mulbit-list__suffix"].map((part) => row.querySelector(part));
+        for (const text of content.children) {
+          for (const each of suffix.children.length ? suffix.children : [suffix]) if (meet(words(text), box(each))) found.push(`"${each.textContent}" covers "${text.textContent}"`);
+        }
+        for (const each of suffix.children) if (box(each).right > box(row).right + 0.5) found.push(`"${each.textContent}" is out of its row`);
+        return [id, box(suffix).top < box(content).bottom - 1];
+      }));
+      for (const id of ["switch", "more", "value"]) if (!beside[id]) found.push(`what stands at the end of "${id}" has gone below the text`);
+      const [title, suffix] = [".mulbit-list__headerTitle", ".mulbit-list__headerSuffix"].map((part) => words(document.querySelector(part)));
+      if (meet(title, suffix)) found.push("the title of a list lies over what is beside it");
+      for (const node of document.querySelectorAll(".mulbit-avatar__fallback")) {
+        const [text, circle] = [words(node), box(node.closest("[class*=__root]"))];
+        // In a group the next one begins at three quarters. Nothing of the smallest is as it is with letters of 100 %.
+        const covered = node.closest(".mulbit-avatar__group") && node.closest("[class*=__root]").nextElementSibling ? circle.width / 4 : 0;
+        const slack = circle.width < 30 ? 3 : 0.5;
+        if (text.left < circle.left - slack || text.right > circle.right - covered + slack || text.top < circle.top - 0.5 || text.bottom > circle.bottom + 0.5) found.push(`"${node.textContent}" is cut off in a circle of ${circle.width}px`);
+      }
+      for (const card of document.querySelectorAll(".mulbit-card__header")) {
+        const [heading, ...trailing] = [card.querySelector(".mulbit-card__heading"), ...card.querySelector(".mulbit-card__trailing").children];
+        // Three words, of which none is broken.
+        const longest = parseFloat(getComputedStyle(document.documentElement).fontSize) * 2.2;
+        if (heading.offsetWidth < longest) found.push(`"${trailing[0].textContent}" leaves the title of a card ${heading.offsetWidth}px`);
+        if (trailing.some((each) => box(each).right > box(card).right + 0.5)) found.push(`"${trailing[0].textContent}" is out of its card`);
+        if (trailing.some((each) => each.matches("button") && each.scrollWidth > each.clientWidth)) found.push("a button in a card is cut off");
+      }
+      for (const node of document.querySelectorAll("[data-hidden] *, li[hidden]")) if (box(node).width && !node.closest("[hidden]")) found.push(`${node.className.split(" ")[0]} is hidden and can be seen`);
+      if (document.querySelector("[data-hidden]").offsetHeight || document.querySelector("li[hidden]").offsetHeight) found.push("what is hidden takes room");
+      const wide = document.documentElement.scrollWidth - innerWidth;
+      if (wide > 0) found.push(`the page is ${wide}px too wide`);
+      return { found, beside };
+    });
+    for (const each of found.found) report(`${scene}, ${at}: ${each}`);
+    if (width === 390 && size === "16px" && !found.beside.long) report(`${scene}, ${at}: buttons have gone below the text although there is room beside it`);
+    await page.close();
+  }
+  // What the browser hides itself, but may find, has its box.
+  const page = await open(scene);
+  const shown = await page.evaluate(() => {
+    const node = document.querySelector("[data-hidden] > button");
+    node.setAttribute("hidden", "until-found");
+    return getComputedStyle(node).display;
+  });
+  if (shown === "none") report(`${scene}: what a search in the page may find cannot be found`);
+  await page.close();
+}
+
+/** How well the title can be read, at the worst of its spots. */
+async function readable(page, { brightnessOf, ratio }) {
+  const title = page.locator(".mulbit-top-navigation__title");
+  const { clip, ink } = await title.evaluate((node) => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const { x, y, width, height } = range.getBoundingClientRect();
+    return { clip: { x, y, width, height }, ink: getComputedStyle(node).color };
+  });
+  await title.evaluate((node) => (node.style.visibility = "hidden"));
+  const [letters, ...spots] = await brightnessOf(page, clip, ink);
+  await title.evaluate((node) => (node.style.visibility = ""));
+  return Math.min(...spots.map((spot) => ratio(letters, spot)));
+}
+async function checkTitle(tools) {
+  const { open, report } = tools;
+  for (const options of [{}, { align: "start" }, { subtitle: "1" }]) {
+    for (const under of ["house", "tree"]) {
+      for (const theme of ["light", "dark"]) {
+        const page = await open(scene, { show: "bar", under, theme, ...options }, { width: 390, height: 500 });
+        for (const y of [0, 60]) {
+          await page.evaluate((y) => scrollTo(0, y), y);
+          await page.waitForTimeout(900);
+          const least = await readable(page, tools);
+          // Its letters are large and bold.
+          if (!(least >= 3)) report(`${scene}: over a ${under} (${theme}, ${JSON.stringify(options)}, scrolled by ${y}px) the title has only ${least.toFixed(2)}:1`);
+        }
+        await page.close();
+      }
+    }
+  }
+  // Something dark that is no wider than the title leaves the rest of a white page white.
+  const page = await open(scene, { show: "bar", under: "cards", theme: "light" }, { width: 390, height: 500 });
+  await page.evaluate(() => scrollTo(0, 330));
+  await page.waitForTimeout(900);
+  const [, ...spots] = await tools.brightnessOf(page, { x: 70, y: 4, width: 30, height: 30 }, "red");
+  if (Math.min(...spots) < 0.95) report(`${scene}: a dark card under the title makes the white page beside it grey (${Math.min(...spots).toFixed(2)})`);
+  // The bar does without a title for a while, and has another one then.
+  const back = page.getByRole("button", { name: "뒤로" });
+  await page.evaluate(() => scrollTo(0, 0));
+  for (let i = 0; i < 2; i++) await back.click();
+  await page.waitForTimeout(600);
+  if (!(await page.locator(".mulbit-scroll-edge__root[data-over-bright]").count())) report(`${scene}: the bar does not know what is behind a title that has come later`);
+  await page.close();
+}
+
+/** A dock follows the screen that has taken the place of the one before, also when that comes later, without the dock being drawn again. */
+async function checkDock({ openOnPhone, report }) {
+  for (const late of [false, true]) {
+    const { page, drag } = await openOnPhone(scene, { show: "dock", ...(late ? { late: "1" } : {}) });
+    const nav = () => page.evaluate(() => ({ small: document.querySelector("nav").hasAttribute("data-minimized"), edge: document.querySelector("nav > .mulbit-scroll-edge__root").style.getPropertyValue("--mulbit-scrolled") }));
+    for (const [at, name] of [["home", "홈"], ["map", "지도"], ["me", "나"]]) {
+      if (at !== "home") {
+        await page.getByRole("link", { name }).or(page.getByRole("button", { name })).tap();
+        await page.waitForTimeout(500);
+      }
+      const which = `${scene}: a screen that ${late ? "comes later" : at === "home" ? "is there" : "has taken the place of another"} (${at})`;
+      await page.waitForSelector(`[data-screen=${at}]`);
+      await drag({ x: 60, y: 420 }, [0, -240]);
+      let now = await nav();
+      if (!now.small) report(`${which}: the dock stays large while it scrolls down`);
+      if (now.edge !== "1") report(`${which}: the edge under the dock is not there (${now.edge})`);
+      await drag({ x: 60, y: 300 }, [0, 90]);
+      now = await nav();
+      if (now.small) report(`${which}: the dock stays small on the way up`);
+      await page.waitForTimeout(600);
+    }
+    await page.close();
+  }
+  // Letters twice as large: the icons stay as they are, and so do the badges on them.
+  for (const [show, icon] of [["dock", ".mulbit-bottom-navigation__icon"], ["drawer", ".mulbit-sidebar__icon"]]) {
+    const { page } = await openOnPhone(scene, { show, rail: "1" }, show === "dock" ? 390 : 900);
+    const covered = () => page.evaluate((icon) => {
+      const boxes = (part) => [...document.querySelectorAll(part)].map((node) => node.getBoundingClientRect());
+      return boxes("[class*=__badge] [class*=notification-badge__badge], [class*=__suffix] [class*=notification-badge__badge]").map((badge) =>
+        boxes(icon).map((each) => Math.round((Math.max(0, Math.min(badge.right, each.right) - Math.max(badge.left, each.left)) * Math.max(0, Math.min(badge.bottom, each.bottom) - Math.max(badge.top, each.top)) * 100) / (each.width * each.height))));
+    }, icon);
+    const before = await covered();
+    await letters(page, "32px");
+    const after = await covered();
+    if (!before.length || after.some((row, i) => row.some((share, j) => share > before[i][j] + 1))) report(`${scene}: with large letters the badges in the ${show} cover ${JSON.stringify(after)} percent of the icons, and ${JSON.stringify(before)} without`);
+    await page.close();
+  }
+}
+
+/** A sidebar keeps clear of the notch and of what else the screen has at its edges, and what stands beside it does so once. */
+async function checkDrawer({ open, report }) {
+  const phones = { upright: [390, 844, { top: 59, bottom: 34 }], "on its side": [700, 330, { left: 59, right: 59, bottom: 21 }], "on its side, with room": [844, 390, { left: 59, right: 59, bottom: 21 }] };
+  for (const [name, [width, height, insets]] of Object.entries(phones)) {
+    for (const [side, variant] of [["start", "floating"], ["end", "docked"], ["start", "docked"]]) {
+      for (const dir of ["ltr", "rtl"]) {
+        const page = await open(scene, { show: "drawer", side, variant }, { width, height }, { hasTouch: true });
+        const input = await page.context().newCDPSession(page);
+        await input.send("Emulation.setSafeAreaInsetsOverride", { insets });
+        await page.evaluate((dir) => void (document.documentElement.dir = dir), dir);
+        const which = `${scene}: ${variant} at the ${side}, ${dir}, on a phone ${name}`;
+        if (width < 768) await page.locator("main button").first().tap();
+        await page.waitForTimeout(1100);
+        const found = await page.evaluate(({ top = 0, bottom = 0, left = 0, right = 0 }) => {
+          const boxes = (part) => [...document.querySelectorAll(part)].map((node) => [node, node.getBoundingClientRect()]);
+          const out = boxes(".mulbit-sidebar__title, .mulbit-sidebar__header button, .mulbit-sidebar__icon").filter(([, box]) => box.top < top || box.left < left || box.right > innerWidth - right);
+          const [[, pane]] = boxes(".mulbit-sidebar__content");
+          const [[, heading]] = boxes(".mulbit-top-navigation__title");
+          const space = parseFloat(getComputedStyle(document.querySelector("[data-sidebar]")).getPropertyValue("--mulbit-sidebar-space"));
+          const atLeft = pane.left < innerWidth / 2;
+          const beside = space && Math.min(...boxes(".mulbit-top-navigation__title, .mulbit-top-navigation__trailing").map(([, box]) => (atLeft ? box.left - pane.right : pane.left - box.right)));
+          return { out: out.map(([node]) => node.textContent || node.className.split(" ")[0]), beside, heading: heading.width, space, taken: atLeft ? pane.right : innerWidth - pane.left, last: innerHeight - bottom - boxes(".mulbit-sidebar__body")[0][1].bottom };
+        }, insets);
+        if (found.out.length) report(`${which}: ${found.out.join(", ")} is under what the screen keeps for itself`);
+        if (found.last < -0.5) report(`${which}: what scrolls in it ends ${-found.last}px too low`);
+        if (found.space && Math.abs(found.space - found.taken - (variant === "floating" ? 8 : 0)) > 0.5) report(`${which}: it takes ${found.taken}px and says ${found.space}px`);
+        if (found.space && (found.beside < 8 || found.beside > 32)) report(`${which}: the bar beside it begins ${found.beside}px from it`);
+        // Closed, nothing of it is left.
+        await page.locator(".mulbit-sidebar__header button").tap();
+        await page.waitForTimeout(1200);
+        const left = await page.evaluate(() => {
+          const pane = document.querySelector(".mulbit-sidebar__content")?.getBoundingClientRect();
+          return pane ? Math.max(0, Math.min(innerWidth, pane.right + 40) - Math.max(0, pane.left - 40)) : 0;
+        });
+        if (left) report(`${which}: ${left}px of it can be seen when it is closed`);
+        await page.close();
+      }
+    }
+  }
+  const page = await open(scene, { show: "drawer" }, { width: 900, height: 700 });
+  for (const size of ["16px", "20px", "32px"]) {
+    await letters(page, size);
+    const cut = await page.evaluate(() => [...document.querySelectorAll("button.mulbit-sidebar__groupLabel")].filter((row) => row.lastElementChild.getBoundingClientRect().right > row.getBoundingClientRect().right).map((row) => row.textContent));
+    if (cut.length) report(`${scene}: with letters of ${size} the arrow of "${cut.join('" and "')}" is out of its row`);
+  }
+  await page.close();
+}
+
+/** A drawer goes when the page becomes another one, by whatever way. */
+async function checkWayBack({ openOnPhone, report }) {
+  const { page } = await openOnPhone(scene, { show: "drawer" });
+  const menu = page.locator("main button").first();
+  const isOpen = () => page.evaluate(() => !!document.querySelector("[role=dialog][data-open]"));
+  const wait = () => page.waitForTimeout(900);
+  await menu.tap();
+  await wait();
+  await page.getByRole("link", { name: "orders" }).tap();
+  await wait();
+  if (await isOpen()) report(`${scene}: the drawer stays when an item in it has been pressed`);
+  await menu.tap();
+  await wait();
+  if (!(await isOpen())) report(`${scene}: the drawer does not open on the second page`);
+  await page.goBack();
+  await wait();
+  if (await isOpen()) report(`${scene}: the drawer stays on the way back`);
+  // Nothing of that is left for the next time.
+  await menu.tap();
+  await wait();
+  if (!(await isOpen())) report(`${scene}: the drawer does not open again after the way back`);
+  await page.close();
+}
+
+export const checks = {
+  async [scene](tools) {
+    await checkRows(tools);
+    await checkTitle(tools);
+    await checkDock(tools);
+    await checkDrawer(tools);
+    await checkWayBack(tools);
+  },
+};
