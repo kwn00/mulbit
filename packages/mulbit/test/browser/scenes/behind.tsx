@@ -11,15 +11,15 @@ import { HStack } from "../../../src/components/stack/index.ts";
 import { CalendarIcon, SearchIcon, UserIcon } from "../../../src/icons.tsx";
 
 /**
- * Grounds that are hard to see, in a light page: `&show=rows|levels|folded|short|screen|modal|sticky|fixed|theme|stirred|shades|hero|comes|panel|rule|film|box|cut`. `data-behind` says what the panes
+ * Grounds that are hard to see, in a light page: `&show=rows|levels|folded|short|screen|modal|sticky|fixed|theme|stirred|shades|hero|comes|panel|rule|film|box|cut|parts|under|tile`. `data-behind` says what the panes
  * in it are to be, and `run.mjs` looks whether they are. On `stirred` it brings the dark thing behind each pane first, one
  * after the other, by the change its row is named after, while a dot goes on moving elsewhere, or as many as `&dots=150`.
  */
 const NIGHT = "#04101c";
 const all: CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%" };
 const pill: CSSProperties = { display: "inline-block", padding: "6px 14px" };
-const Row = ({ is, style, children }: { is: "dark" | "light"; style?: CSSProperties; children: ReactNode }) => (
-  <div data-behind={is} style={{ position: "relative", height: 48, padding: 8, background: "#fff", color: "#000", ...style }}>
+const Row = ({ is, style, children, ...rest }: { is: "dark" | "light"; style?: CSSProperties; className?: string; children: ReactNode }) => (
+  <div data-behind={is} {...rest} style={{ position: "relative", height: 48, padding: 8, background: "#fff", color: "#000", ...style }}>
     {children}
   </div>
 );
@@ -168,6 +168,102 @@ const Levels = () => (
     </Row>
   </>
 );
+
+const dark = `content:"";position:absolute;background:${NIGHT}`;
+/** By class: what each has as a shade. The glass in it is at its left, and in some also at its right. */
+const PARTS: Record<string, string> = {
+  "is-half": `&::after{${dark};inset:0 50% 0 0}`,
+  "is-two": `&::before{${dark};z-index:1;inset:0 50% 0 0}&::after{${dark};inset:0 0 0 50%}`,
+  "is-layer": `&>.layer{pointer-events:none}&>.layer::before{${dark};inset:0}`,
+  "is-flow": `&{padding:0!important}&>img{display:block;width:100%;height:48px}&::before{${dark};inset:0;pointer-events:none}`,
+  "is-beside": `&>.beside::after{${dark};inset:0;z-index:1}&>.layer{pointer-events:none;background:#fff}`,
+  "is-speck": `&::before{${dark};left:0;right:0;top:23px;height:1px}&::after{${dark};left:50px;top:16px;width:14px;height:14px}`,
+  "is-gleam": `&{overflow:hidden}&::after{${dark};inset:0;transform:translateX(-50%)}`,
+};
+const WHITE = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='10'><rect width='80' height='10' fill='white'/></svg>";
+const At = ({ side, is, children }: { side: "left" | "right"; is: "dark" | "light"; children: ReactNode }) => (
+  <div data-behind={is} style={{ position: "absolute", zIndex: 2, [side]: 16, top: 8, pointerEvents: "auto" }}>
+    <GlassSurface shape="pill" style={pill}>
+      {children}
+    </GlassSurface>
+  </div>
+);
+/** Shades over a part, two of them and one on a layer that the pointer goes through, drawings that it goes through, and rows of tables. */
+const Parts = () => (
+  <>
+    <style>{Object.entries(PARTS).map(([name, css]) => `.${name}{${css}}`).join("")}</style>
+    {Object.keys(PARTS).map((name) => {
+      const layer = <div className="layer" style={all} />;
+      const left = <At side="left" is={name === "is-speck" ? "light" : "dark"}>{name}</At>;
+      return (
+        <Row key={name} is="dark" style={{ width: 340 }} className={name}>
+          {name === "is-flow" && <img src={WHITE} alt="" />}
+          {name === "is-beside" && <div className="beside" style={all} />}
+          {name === "is-layer" ? <div className="layer" style={all}>{left}</div> : layer}
+          {name !== "is-layer" && left}
+          {["is-half", "is-two", "is-gleam"].includes(name) && <At side="right" is={name === "is-two" ? "dark" : "light"}>{`${name}, right`}</At>}
+        </Row>
+      );
+    })}
+    <Row is="dark" style={{ width: 340 }}>
+      <svg aria-hidden viewBox="0 0 10 10" preserveAspectRatio="none" style={{ ...all, pointerEvents: "none" }}>
+        <defs>
+          <rect width="10" height="10" fill="#fff" />
+        </defs>
+        <g fill={NIGHT}>
+          <path d="M0 0H4L6 10H0Z" />
+        </g>
+      </svg>
+      <At side="left" is="dark">drawing</At>
+      <At side="right" is="light">drawing, right</At>
+    </Row>
+    {["tr", "tbody", "colgroup"].map((name) => {
+      const on = (part: string) => ({ background: part === name ? NIGHT : undefined });
+      return (
+        <table key={name} style={{ width: 356, height: 64, borderSpacing: 0, background: "#fff" }}>
+          <colgroup style={on("colgroup")}>
+            <col />
+          </colgroup>
+          <tbody style={on("tbody")}>
+            <tr style={on("tr")}>
+              <td style={{ position: "relative" }}>
+                <At side="left" is="dark">{name}</At>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      );
+    })}
+  </>
+);
+
+/** The background of the page is the shade of its body, which stays where it is. */
+const Under = () => (
+  <main data-behind="dark" style={{ height: 1600 }}>
+    <style>{`body{position:relative}body::before{content:"";position:fixed;z-index:-1;inset:0;background:${NIGHT}}`}</style>
+    <GlassSurface shape="pill" style={{ ...pill, position: "absolute", left: 40, top: 900 }}>
+      12명
+    </GlassSurface>
+  </main>
+);
+
+/** A tile whose button is only there under the pointer, with a cover that can be another one by then. `&shade` gives it a shade with the button. */
+function Tile() {
+  const [isNight, setIsNight] = useState(false);
+  return (
+    <main style={{ minHeight: "100vh", background: "#fff" }}>
+      <style>{`.play{visibility:hidden}.tile:hover .play{visibility:visible}[data-shade].tile:hover{background:${NIGHT}!important}`}</style>
+      <div className="tile" data-shade={new URLSearchParams(location.search).has("shade") ? "" : undefined} style={{ position: "relative", height: 180, background: isNight ? NIGHT : "#f3efe6" }}>
+        <div className="play" style={{ position: "absolute", left: 20, top: 120 }}>
+          <ActionButton variant="glass">재생</ActionButton>
+        </div>
+      </div>
+      <button style={{ marginTop: 80 }} onClick={() => setIsNight(!isNight)}>
+        다음 곡
+      </button>
+    </main>
+  );
+}
 
 /** Dark pictures that are folded away over a white ground, where the glass is. */
 function Folded() {
@@ -509,7 +605,7 @@ const Box = ({ around, row }: { around?: CSSProperties; row?: CSSProperties }) =
 /** The same in boxes that cut them off and do not scroll themselves, past which no observer looks ahead. */
 const Cut = () => <Box around={{ overflow: "clip" }} row={{ contain: "paint" }} />;
 
-const SHOWS = { rows: Rows, levels: Levels, folded: Folded, short: Short, screen: Screen, modal: Modal, sticky: Sticky, fixed: Fixed, theme: Theme, stirred: Stirred, shades: Shades, hero: Hero, comes: Comes, panel: Panel, rule: Rule, film: Film, box: Box, cut: Cut };
+const SHOWS = { rows: Rows, levels: Levels, folded: Folded, short: Short, screen: Screen, modal: Modal, sticky: Sticky, fixed: Fixed, theme: Theme, stirred: Stirred, shades: Shades, hero: Hero, comes: Comes, panel: Panel, rule: Rule, film: Film, box: Box, cut: Cut, parts: Parts, under: Under, tile: Tile };
 export default function Scene() {
   const Show = SHOWS[(new URLSearchParams(location.search).get("show") ?? "rows") as keyof typeof SHOWS];
   return <Show />;
