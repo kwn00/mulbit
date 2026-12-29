@@ -7,8 +7,10 @@ import { Switch } from "../../../src/components/switch/index.ts";
 import { Tabs } from "../../../src/components/tabs/index.ts";
 import { TextField } from "../../../src/components/text-field/index.ts";
 
-/** `&open=snap` opens one of them at once. */
-const first = new URLSearchParams(location.search).get("open") ?? "list";
+/** `&open=snap` opens one of them at once, and `&points=0.5,0.9` says at which heights that one rests. */
+const query = new URLSearchParams(location.search);
+const first = query.get("open") ?? "list";
+const points = (query.get("points") ?? "0.5,1").split(",").map(Number);
 const opener = (label: string) => <BottomSheet.Trigger render={<ActionButton variant="glass">{label}</ActionButton>} />;
 const places = ["물안개 전망대", "초록 온실", "모래톱 산책로", "바람 언덕", "작은 등대", "갈대 습지", "돌다리 옛길", "별 보는 마당", "은빛 갯벌", "솔숲 쉼터", "달맞이 정자", "노을 부두"];
 
@@ -51,7 +53,7 @@ export default function Scene() {
           </BottomSheet.Body>
         </BottomSheet.Content>
       </BottomSheet.Root>
-      <BottomSheet.Root defaultOpen={first === "snap"} snapPoints={[0.5, 1]}>
+      <BottomSheet.Root defaultOpen={first === "snap"} snapPoints={points}>
         {opener("두 높이")}
         <BottomSheet.Content title="가까운 곳" description="위로 끌면 더 많이 보여요.">
           <BottomSheet.Body>

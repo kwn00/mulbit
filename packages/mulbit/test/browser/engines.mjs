@@ -4,6 +4,7 @@
  *   - what opens a dialog, a menu or a list does so, and Escape closes it
  *   - a picture in a card has the shape it is given
  *   - in a table a date has one line, and a calendar is not squeezed
+ *   - a sheet is glass at every height that leaves some of the page in sight
  *   - a drop that is held bends what is under it in WebKit, on its own elements, and nothing does so in Firefox
  * `npx playwright install firefox webkit` fetches both. `run.mjs` checks much more, in Chromium.
  */
@@ -79,6 +80,16 @@ for (const scene of scenes) {
           return Math.abs(width / ratio - height) > 1 ? [`${width}x${height} and not ${ratio}`] : [];
         }));
         if (wrong.length) report(`${scene}: a picture is ${wrong.join(", ")}`);
+      }
+      if (scene === "bottom-sheet" && theme === "light") {
+        const sheet = await open(scene, theme, { width: 390, height: 844 }, { open: "snap", points: "0.5,0.7,0.9" });
+        for (const key of ["Home", "ArrowUp", "End"]) {
+          await sheet.locator("[role=dialog] [role=slider]").press(key);
+          await sheet.waitForTimeout(900);
+          const opaque = await sheet.evaluate(() => getComputedStyle(document.querySelector(".mulbit-bottom-sheet__pane"), "::after").opacity);
+          if (opaque > 0.01) report(`${scene}: is ${opaque} opaque at a height that leaves some of the page in sight (${key})`);
+        }
+        await sheet.close();
       }
       if (HOLDS[scene]) {
         const target = page.locator(HOLDS[scene]).first();

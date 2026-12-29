@@ -573,7 +573,7 @@ async function checkOneLayer() {
       }
     }
     await press(195, 5);
-    await page.waitForTimeout(500);
+    for (let i = 0; i < 20 && (await dialog.count()); i++) await page.waitForTimeout(100);
     if (await dialog.count()) report(`dialog: ${how} beside it does not close it`);
     await page.close();
   }

@@ -16,23 +16,26 @@ function attachFooter(footer: HTMLElement): (() => void) | undefined {
   const { style } = footer.ownerDocument.documentElement;
   const tell = () => {
     const space = [...taken.values()].at(-1);
-    if (space) style.setProperty(SPACE, `${space}px`);
-    else style.removeProperty(SPACE);
+    const value = space ? `${space}px` : "";
+    // It is asked in every frame in which a sheet changes its height, and mostly says the same.
+    if (style.getPropertyValue(SPACE) !== value) style.setProperty(SPACE, value);
   };
+  const pane = popup.querySelector(part("pane")) ?? popup;
   const look = () => {
     // On its way out it no longer counts, or what is said about it would come down only after it.
     if (popup.hasAttribute("data-open")) {
       // They move as one, so what lies between them is the same all the way. The gap below is that at the side, and
       // under that is the keyboard.
-      const pane = (popup.querySelector(part("pane")) ?? popup).getBoundingClientRect();
+      const { bottom, left } = pane.getBoundingClientRect();
       const below = parseFloat(getComputedStyle(viewport).paddingBottom) || 0;
-      taken.set(footer, Math.ceil(pane.bottom - footer.getBoundingClientRect().top + pane.left - popup.getBoundingClientRect().left + below));
+      taken.set(footer, Math.round(bottom - footer.getBoundingClientRect().top + left - popup.getBoundingClientRect().left + below));
     } else taken.delete(footer);
     tell();
   };
   const sizes = new ResizeObserver(look);
-  sizes.observe(footer);
-  sizes.observe(viewport);
+  // With heights to rest at the pane is cut too short for a moment when the keyboard comes, and the footer sticks out of
+  // it, until the sheet has gone up.
+  for (const node of [footer, viewport, pane]) sizes.observe(node);
   const states = new MutationObserver(look);
   states.observe(popup, { attributes: true, attributeFilter: ["data-open"] });
   look();

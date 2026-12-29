@@ -2,14 +2,14 @@
  * Where scroll bars take room, the page keeps the place of its own while a dialog is open, or all of it would move. No
  * element reaches into that strip, not even a veil over the whole screen. All that is painted there is the colour of the
  * page, without its pictures. So the colour takes on the shade of the veils, and where the page is, a picture in the
- * colour as it was lies over it.
+ * colour as it was lies over it. That colour may let through what is under the page, and must not let the shade through.
  */
 
 /** Every veil that is there, with its colour and how much it hides, 0 to 1. */
 const veils = new Map<Element, { ink: string; share: number }>();
 /** The colour of the page without them. */
 let plain: string;
-/** The picture that keeps it, and those that the page has itself, which lie over that. */
+/** The pictures that keep it, and those that the page has itself, which lie over them. */
 let kept: Keyframe;
 let shade: Animation | undefined;
 
@@ -29,13 +29,18 @@ function look({ documentElement: root, body }: Document): void {
   const own = getComputedStyle(root);
   // What the root does not have itself it takes from the body.
   const owner = own.backgroundImage === "none" && isClear(own.backgroundColor) ? body : root;
-  const { backgroundColor, backgroundImage, backgroundRepeat } = getComputedStyle(owner);
+  const { backgroundColor, backgroundImage, backgroundRepeat, backgroundBlendMode } = getComputedStyle(owner);
   plain = isClear(backgroundColor) ? "Canvas" : backgroundColor;
   const pictures = backgroundImage === "none" ? [] : (backgroundImage.match(PICTURE) ?? []);
-  const repeats = backgroundRepeat.split(", ");
+  /** What each of its pictures has of its own, and then what ours have. */
+  const list = (theirs: string, ours: string) => {
+    const values = theirs.split(", ");
+    return [...pictures.map((_, i) => values[i % values.length]), ours, ours].join();
+  };
   kept = {
-    backgroundImage: [...(pictures.length ? [backgroundImage] : []), `linear-gradient(${plain}, ${plain})`].join(),
-    backgroundRepeat: [...pictures.map((_, i) => repeats[i % repeats.length]), "repeat"].join(),
+    backgroundImage: [...(pictures.length ? [backgroundImage] : []), ...[plain, "Canvas"].map((color) => `linear-gradient(${color}, ${color})`)].join(),
+    backgroundRepeat: list(backgroundRepeat, "repeat"),
+    backgroundBlendMode: list(backgroundBlendMode, "normal"),
   };
   // It may just be on its way to another colour. What is over and holds its end does not count.
   const turning = owner.getAnimations().filter(({ playState }) => playState === "running");

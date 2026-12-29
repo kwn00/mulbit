@@ -100,8 +100,28 @@ async function checkLongAnswers({ open, report }) {
   }
 }
 
+/** That a button is as high as its label needs, whatever stands beside it, and that a label has one line where its button cannot grow. */
+async function checkButtonHeights({ open, report }) {
+  for (const [name, letters, high] of [["beside", "100%", 44], ["boxed", "100%", 44], ["boxed", "200%", 72]]) {
+    const page = await open("dialog", { open: name }, { width: 390, height: 760 });
+    await page.evaluate((letters) => (document.documentElement.style.fontSize = letters), letters);
+    await page.waitForTimeout(500);
+    const found = await page.evaluate(() => {
+      const footer = document.querySelector("[data-open] [class*=__footer]");
+      return [...footer.querySelectorAll("button")].map((button) => {
+        const { bottom, height } = button.getBoundingClientRect();
+        return { height, lines: Math.round(button.querySelector("[class*=__text]").clientHeight / (height > 60 ? 48 : 24)), up: Math.round(footer.getBoundingClientRect().bottom - bottom) };
+      });
+    });
+    for (const { height, lines, up } of found) if (Math.abs(height - high) > 1 || lines !== 1 || up) report(`dialog: with letters of ${letters} a button (${name}) is ${height}px high, ${up}px above the edge, with ${lines} lines`);
+    await page.close();
+  }
+}
+
+/** A page that lets through what is under it, with a picture that would mix with the shade. White changes nothing there. */
+const THIN = { background: "linear-gradient(#fff, #fff) rgb(255 0 0 / .5)", backgroundBlendMode: "multiply" };
 /** Where scroll bars take room, the strip that is kept for the one of the page is as dark as the page. */
-async function checkStrip({ browser, report }, scene, name, options = {}) {
+async function checkStrip({ browser, report }, scene, name, options = {}, ground = {}) {
   const own = await browser.browserType().launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
   try {
     const size = { width: scene === "sidebar" ? 480 : 1000, height: 700 };
@@ -110,6 +130,7 @@ async function checkStrip({ browser, report }, scene, name, options = {}) {
     await page.waitForSelector("html[data-ready]");
     // The page has come in with an animation that holds its end.
     await page.addStyleTag({ content: "#root{min-height:200vh}main{background:none!important}body{animation:in .1s both}@keyframes in{from{opacity:.9}}" });
+    await page.evaluate((ground) => Object.assign(document.body.style, ground), ground);
     await page.waitForTimeout(400);
     /** The colour of the page beside the strip, and that of the strip. */
     const look = async () => {
@@ -125,7 +146,7 @@ async function checkStrip({ browser, report }, scene, name, options = {}) {
     };
     const apart = ([page, strip]) => Math.max(...page.map((value, i) => Math.abs(value - strip[i])));
     const [before] = await look();
-    const what = `${scene}: beside the veil of ${name}${options.theme ? " in the dark" : ""}`;
+    const what = `${scene}: beside the veil of ${name}${options.theme ? " in the dark" : ""}${ground.background ? " on a page one can see through" : ""}`;
     const opener = page.getByRole("button", { name, exact: true }).first();
     await press(page, opener);
     await page.waitForTimeout(1000);
@@ -224,14 +245,31 @@ async function checkRests({ open, report }) {
     const seen = await page.evaluate(() => {
       const box = (part) => document.querySelector(`.mulbit-bottom-sheet__${part}`).getBoundingClientRect();
       const { top, bottom } = box("body");
-      return { rows: [...document.querySelectorAll(".mulbit-bottom-sheet__body li")].filter((row) => row.getBoundingClientRect().bottom <= bottom + 2 && row.getBoundingClientRect().top >= top).length, out: box("footer").bottom - box("pane").bottom, title: box("title").top };
+      const opaque = getComputedStyle(document.querySelector(".mulbit-bottom-sheet__pane"), "::after").opacity;
+      return { opaque, rows: [...document.querySelectorAll(".mulbit-bottom-sheet__body li")].filter((row) => row.getBoundingClientRect().bottom <= bottom + 2 && row.getBoundingClientRect().top >= top).length, out: box("footer").bottom - box("pane").bottom, title: box("title").top };
     });
-    if (seen.rows < (height < 350 ? 1 : 2) || seen.out > -8 || seen.title < 0) report(`bottom-sheet: on a screen of ${width} × ${height} it shows ${JSON.stringify(seen)}`);
+    if (seen.rows < (height < 350 ? 1 : 2) || seen.out > -8 || seen.title < 0 || seen.opaque > 0.01) report(`bottom-sheet: on a screen of ${width} × ${height} it shows ${JSON.stringify(seen)}`);
     // Turned upright it is half of the screen again.
     await page.setViewportSize({ width: height, height: 844 });
     await page.waitForTimeout(900);
     const top = await page.evaluate(() => Math.round(document.querySelector(".mulbit-bottom-sheet__pane").getBoundingClientRect().top));
     if (top !== 422) report(`bottom-sheet: turned upright it stands at ${top}px`);
+    await page.close();
+  }
+  // As much of the page stays in sight as the highest height leaves of it, and it is glass there.
+  for (const [width, height, letters] of [[844, 390, "100%"], [390, 844, "200%"]]) {
+    const page = await open("bottom-sheet", { open: "snap", points: "0.5,0.9" }, { width, height });
+    await page.evaluate((letters) => {
+      document.documentElement.style.fontSize = letters;
+      dispatchEvent(new Event("resize"));
+    }, letters);
+    await page.getByRole("slider").press("End");
+    await page.waitForTimeout(900);
+    const [top, opaque] = await page.evaluate(() => {
+      const pane = document.querySelector(".mulbit-bottom-sheet__pane");
+      return [pane.getBoundingClientRect().top, getComputedStyle(pane, "::after").opacity];
+    });
+    if (Math.abs(top - height / 10) > 1 || opaque > 0.01) report(`bottom-sheet: at 0.9 of ${width} × ${height} with letters of ${letters} it stands at ${top}px and is ${opaque} opaque`);
     await page.close();
   }
 }
@@ -255,6 +293,28 @@ async function checkAboveSheet({ open, report }) {
     await page.close();
   }
 }
+/** The same over the software keyboard, which is there at once, while the sheet takes its time to go up. */
+async function checkAboveKeyboard({ open, report }) {
+  const page = await open("snackbar", { sheet: "write" }, { width: 390, height: 844 }, { hasTouch: true, isMobile: true });
+  await page.waitForTimeout(600);
+  await page.getByLabel("후기").tap();
+  await page.waitForTimeout(300);
+  await page.evaluate(() => {
+    Object.defineProperty(visualViewport, "height", { configurable: true, value: 506 });
+    visualViewport.dispatchEvent(new Event("resize"));
+  });
+  await page.waitForTimeout(1200);
+  // On an iPhone a tap on a button leaves the focus in the field, and the keyboard stays.
+  const send = page.getByRole("button", { name: "후기 남기기" });
+  await send.evaluate((node) => node.click());
+  await page.waitForTimeout(1200);
+  const button = await send.boundingBox();
+  if (!(button.y + button.height < 506)) report(`snackbar: the button of a sheet ends at ${button.y + button.height}px and the keyboard begins at 506px`);
+  const { y, height } = await page.locator(".mulbit-snackbar__root").boundingBox();
+  if (!(Math.abs(button.y - y - height - 8) <= 1.5)) report(`snackbar: over a sheet and the keyboard it lies ${button.y - y - height}px above the buttons`);
+  await page.close();
+}
+
 /** That the time of a snackbar goes on when a finger has been on it. */
 async function checkFingers({ openOnPhone, middleOf, report }) {
   for (const [what, by, two] of [["a finger that rests", [0, 0]], ["a small swipe", [6, 0]], ["a swipe that throws one of two away", [160, 0], true]]) {
@@ -276,13 +336,14 @@ const all = (...checks) => async (tools) => {
   for (const check of checks) await check(tools);
 };
 export const checks = {
-  "alert-dialog": all(checkAnswers, checkLongAnswers, (tools) => checkStrip(tools, "alert-dialog", "삭제")),
+  "alert-dialog": all(checkAnswers, checkLongAnswers, (tools) => checkStrip(tools, "alert-dialog", "삭제"), (tools) => checkStrip(tools, "alert-dialog", "삭제", {}, THIN)),
   dialog: all(
+    checkButtonHeights,
     (tools) => checkStrip(tools, "dialog", "큰 창"),
     (tools) => checkBodies(tools, "dialog", ["약관", { focus: "" }], "약관"),
   ),
   "bottom-sheet": all((tools) => checkStrip(tools, "bottom-sheet", "목록"), (tools) => checkStrip(tools, "bottom-sheet", "목록", { theme: "dark" }), checkRests),
   sidebar: (tools) => checkStrip(tools, "sidebar", "사이드바", { closed: 1, in: "page" }),
   popover: (tools) => checkBodies(tools, "popover", ["소리", { focus: "소리 크기" }], "끝에 버튼"),
-  snackbar: all(checkAboveSheet, checkFingers),
+  snackbar: all(checkAboveSheet, checkAboveKeyboard, checkFingers),
 };
