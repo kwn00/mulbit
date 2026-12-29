@@ -1,7 +1,7 @@
 import path from "node:path";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createRef } from "react";
+import { createRef, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
 import { readTokens } from "../../scripts/lib/tokens.ts";
@@ -173,6 +173,29 @@ it("goes from a narrow page when that becomes another one, as on the way back, a
   rerender(<App value={null} />);
   await open();
   expect(isOpen()).toBe(true);
+});
+
+it("opens over a narrow page with a press that changes the page as well, and stays when the first page comes later", async () => {
+  makeNarrow();
+  const Page = () => {
+    const [value, setValue] = useState("home");
+    return (
+      <Sidebar.Root value={value}>
+        <Sidebar.Content aria-label="음악">{value}</Sidebar.Content>
+        <Sidebar.Trigger onClick={() => setValue("live")} />
+      </Sidebar.Root>
+    );
+  };
+  const { unmount } = render(<Page />);
+  fireEvent.click(screen.getByRole("button"));
+  expect(screen.getByRole("dialog")).toHaveTextContent("live");
+  unmount();
+  const { rerender } = render(<App value={null} />);
+  fireEvent.click(screen.getByTestId("outside"));
+  rerender(<App value="home" />);
+  expect(screen.getByRole("dialog")).toHaveAttribute("data-open");
+  rerender(<App value="live" />);
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 });
 
 it("has the name of a group in an element of its own, which can end in an ellipsis beside the arrow", () => {

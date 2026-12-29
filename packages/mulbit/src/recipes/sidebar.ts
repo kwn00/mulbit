@@ -45,6 +45,9 @@ const beyond = (from: number, to: number) => {
   return `linear-gradient(var(--mulbit-bleed-to), transparent ${at(from)}, #000 ${at(to)})`;
 };
 
+/** One thing at each end of a row. */
+const ends: StyleObject = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: dimension.x2 };
+
 /** Without the plate that browsers put behind text there. */
 const onHighlight: StyleObject = { background: "Highlight", color: "HighlightText", forcedColorAdjust: "none" };
 
@@ -117,10 +120,10 @@ export default defineSlotRecipe({
     group: { "* + &:not(:has(> [id]))": { marginBlockStart: dimension.x3 } },
     groupLabel: {
       ...resetButton,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: dimension.x2,
+      ...ends,
+      // A label of several things, such as a name and a button, does the same with them. It cuts off a name that is too long, but
+      // not the ring of the button.
+      "& > .mulbit-sidebar__label:has(> *)": { ...ends, margin: "-4px", padding: "4px" },
       width: "100%",
       minHeight: dimension.touchTarget,
       paddingInline: `${dimension.x2_5} ${dimension.x3}`,
