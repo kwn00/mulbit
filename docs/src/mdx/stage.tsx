@@ -4,12 +4,12 @@ import { BACKDROPS, type Backdrop, useBackdrop } from "../settings.ts";
 
 export interface StageProps {
   /** What lies behind, until the reader picks something else. */
-  bg?: Backdrop;
+  bg?: Backdrop | undefined;
   /** The least height in px. @default 300 */
-  height?: number;
-  align?: "center" | "start" | "stretch";
+  height?: number | undefined;
+  align?: "center" | "start" | "stretch" | undefined;
   /** Space round the example in px, for the shadows and for a thumb that is held, which grows out of its row. @default 40 */
-  padding?: number;
+  padding?: number | undefined;
   children?: ReactNode;
 }
 

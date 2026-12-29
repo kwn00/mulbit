@@ -72,7 +72,7 @@ export function App() {
     // Links set the hash, which is a step in the history as well: only a step back restores the place.
     const back = goesBack && !target && !!positions.get(route.slug) && !clicked.current;
     if (target) target.scrollIntoView();
-    else scrollTo({ top: back ? positions.get(route.slug) : 0, behavior: "instant" });
+    else scrollTo({ top: (back && positions.get(route.slug)) || 0, behavior: "instant" });
     goesBack = false;
     clicked.current = false;
     if (!first.current && !target) title.current?.focus({ preventScroll: true });

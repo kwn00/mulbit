@@ -36,9 +36,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 ### 바탕색 정하기
 
-글꼴은 Pretendard가 함께 들어 있어 따로 준비할 것이 없습니다. 바탕색과 여백처럼 페이지 자체의 스타일은 건드리지 않으므로 토큰으로 직접 지정하세요.
+글꼴은 Pretendard가 함께 들어 있어 따로 준비할 것이 없습니다. 바탕색과 여백처럼 페이지 자체의 스타일은 건드리지 않으므로 토큰으로 직접 지정하세요. 문서의 예제는 너비와 높이에 안쪽 여백까지 들어 있다고 보고 썼으므로 `box-sizing`도 함께 정합니다.
 
 ```css title="global.css"
+@layer base {
+  *, ::before, ::after { box-sizing: border-box; }
+}
+
 body {
   margin: 0;
   color: var(--mulbit-color-fg-neutral);

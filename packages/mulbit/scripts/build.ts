@@ -188,6 +188,7 @@ async function generate(): Promise<void> {
       'export * from "./glass/index.ts";',
       'export * from "./labels.tsx";',
       'export { DirectionProvider, type DirectionProviderProps } from "@base-ui/react/direction-provider";',
+      'export { CSPProvider, type CSPProviderProps } from "@base-ui/react/csp-provider";',
       'export * from "./theme/index.ts";',
       ...folders.map((name) => `export * from "./components/${name}/index.ts";`),
       "",

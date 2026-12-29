@@ -5,9 +5,9 @@ export const DEFAULT_STORAGE_KEY = "mulbit-color-mode";
 
 export interface ThemeScriptOptions {
   /** What applies until the reader has chosen. @default "system" */
-  defaultMode?: ColorMode;
+  defaultMode?: ColorMode | undefined;
   /** Where the choice is kept in `localStorage`. */
-  storageKey?: string;
+  storageKey?: string | undefined;
 }
 
 export const DEFAULT_TINTING = 0.5;
@@ -15,9 +15,9 @@ export const DEFAULT_TINTING_KEY = "mulbit-glass-tinting";
 
 export interface GlassTintingOptions {
   /** What applies until the reader has chosen: 0 is the clearest glass, 1 is as good as solid. @default 0.5 */
-  defaultTinting?: number;
+  defaultTinting?: number | undefined;
   /** Where the choice is kept in `localStorage`. */
-  storageKey?: string;
+  storageKey?: string | undefined;
 }
 
 const text = (value: string) => JSON.stringify(value).replace(/</g, "\\u003c");

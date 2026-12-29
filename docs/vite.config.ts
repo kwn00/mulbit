@@ -60,7 +60,7 @@ export default defineConfig(({ mode }) => ({
   optimizeDeps: {
     include: ["react", "react-dom", "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime", ...parts.split(" ").map((part) => `@base-ui/react/${part}`)],
   },
-  server: { port: Number(process.env.DOCS_PORT ?? 5173), strictPort: true, host: "127.0.0.1", hmr: process.env.DOCS_HMR === "off" ? false : undefined },
+  server: { port: Number(process.env.DOCS_PORT ?? 5173), strictPort: true, host: "127.0.0.1", hmr: process.env.DOCS_HMR !== "off" },
   build: {
     outDir: mode === "slim" ? "dist-slim" : "dist",
     assetsInlineLimit: 0,

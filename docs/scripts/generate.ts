@@ -199,7 +199,7 @@ const put = (file: string, text: string) => {
 put(path.join(docs, ".generated/manifest.json"), JSON.stringify(pages));
 put(path.join(docs, ".generated/props.json"), JSON.stringify(props));
 
-const version = JSON.parse(read(pkg, "package.json")).version as string;
+const { version, homepage } = JSON.parse(read(pkg, "package.json")) as Record<string, string>;
 const about = "Mulbit(물빛)은 React용 리퀴드 글래스 디자인시스템입니다. 디자인 토큰, 뒤 배경을 실제로 굴절시키는 유리 재질, 접근성을 갖춘 컴포넌트를 npm 패키지 `@mulbit/react` 하나로 제공합니다.";
 const index = [
   "# Mulbit",
@@ -214,7 +214,8 @@ const index = [
 put(path.join(docs, "public/llms.txt"), index);
 put(path.join(docs, "public/llms-full.txt"), [index, ...markdown.values()].join("\n---\n\n"));
 for (const folder of [path.join(docs, "public/llms"), path.join(pkg, "llms")]) {
-  for (const [slug, text] of markdown) put(path.join(folder, `${slug}.md`), text);
+  // These two lie beside that folder on the site, and are not in the package.
+  for (const [slug, text] of markdown) put(path.join(folder, `${slug}.md`), text.replaceAll("](./llms", folder.startsWith(docs) ? "](../llms" : `](${homepage}/llms`));
   for (const name of readdirSync(folder)) if (name.endsWith(".md") && name !== "index.md" && !markdown.has(name.slice(0, -3))) rmSync(path.join(folder, name));
 }
 put(path.join(pkg, "llms/index.md"), index.replaceAll("(llms/", "("));

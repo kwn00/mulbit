@@ -19,7 +19,7 @@ const round: CSSProperties = { width: 44, height: 44, display: "grid", placeItem
 const word: CSSProperties = { height: 44, padding: "0 18px", display: "grid", placeItems: "center", fontWeight: 600 };
 const row: CSSProperties = { display: "flex", alignItems: "center", gap: 12 };
 
-function Button({ label, children, onClick, id, union, style, shape }: { label: string; children: ReactNode; onClick?: () => void; id?: string; union?: string; style?: CSSProperties; shape?: "pill" | "rounded" }) {
+function Button({ label, children, onClick, id, union, style, shape }: { label: string; children: ReactNode; onClick?: () => void; id?: string; union?: string | undefined; style?: CSSProperties; shape?: "pill" | "rounded" }) {
   return (
     <GlassGroupItem render={<button type="button" onClick={onClick} />} aria-label={label} id={id} union={union} shape={shape} style={{ ...round, ...style }}>
       {children}

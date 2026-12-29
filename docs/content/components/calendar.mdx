@@ -50,7 +50,7 @@ const [day, setDay] = useState("");
 
 ### Week and language
 
-한국의 달력처럼 일요일에서 시작합니다. `weekStartsOn`이 `1`이면 월요일부터입니다. 언어는 [Theming](#theming)의 `LabelsProvider`를 따릅니다. 달력 하나만 다른 언어로 보여주려면 그 달력을 `LabelsProvider`로 감싸세요. `locale`은 날짜를 적는 언어만 바꾸고 버튼의 이름은 그대로 둡니다.
+한국의 달력처럼 일요일에서 시작합니다. `weekStartsOn`이 `1`이면 월요일부터입니다. 언어는 [Theming](#theming)의 `LabelsProvider`를 따릅니다. 달력 하나만 다른 언어로 보여주려면 그 달력을 `LabelsProvider`로 감싸세요. `locale`은 날짜를 적는 언어만 바꾸고 버튼의 이름은 그대로 둡니다. 둘 다 바꾸려면 아래처럼 겹쳐 감쌉니다. Next.js의 서버 컴포넌트에서는 `{ ...enLabels }`로 펼치면 비어 있어 한국어로 남습니다.
 
 <Example name="calendar/week-start" bg="dawn" height={400} />
 

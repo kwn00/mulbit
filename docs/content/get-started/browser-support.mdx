@@ -67,4 +67,10 @@ Chrome, Edge, 삼성 인터넷이 Chromium 계열입니다. iPhone과 iPad에서
 
 굴절에 쓰는 이미지는 브라우저 안에서 만들어 `data:` 주소로 넘깁니다. CSP를 쓴다면 `img-src`에 `data:`를 허용하세요. 막혀 있으면 굴절 없이 흐린 유리로 보입니다.
 
+컴포넌트는 크기와 자리를 `style` 속성으로 적습니다. 서버에서 그린 페이지라면 `style-src-attr 'unsafe-inline'`도 허용하세요. nonce는 `style` 속성에 통하지 않으므로, 빼면 숨어 있어야 할 입력 칸이 보입니다. `style-src`에 nonce를 쓴다면 앱을 `<CSPProvider nonce={nonce}>`로 감싸세요. Select를 열 때 넣는 `<style>`에 그 값이 붙습니다.
+
+```http
+Content-Security-Policy: img-src 'self' data:; script-src 'self' 'nonce-…'; style-src 'self' 'nonce-…'; style-src-attr 'unsafe-inline'
+```
+
 테마와 유리의 진하기를 먼저 적용하는 [`getThemeScript()`](#theming--color-mode-switch)와 `getGlassTintingScript()`는 인라인 스크립트입니다. `script-src`에 nonce를 쓴다면 같은 값을 `<script nonce={nonce}>`로 넘기세요.

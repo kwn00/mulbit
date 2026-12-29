@@ -52,7 +52,7 @@ it("takes the clean-up function that a ref returns", () => {
 });
 
 /** An element with a ref that is another function in every render, as Base UI makes one of an inline ref in `render`. */
-const Drawn = ({ use, name = "a" }: { use: () => RefCallback<HTMLElement>; name?: string }) => {
+const Drawn = ({ use, name = "a" }: { use: () => RefCallback<HTMLElement>; name?: string | undefined }) => {
   const ref = use();
   return <div key={name} data-testid={name} ref={(node) => ref(node)} />;
 };

@@ -2,6 +2,7 @@
 export * from "./glass/index.ts";
 export * from "./labels.tsx";
 export { DirectionProvider, type DirectionProviderProps } from "@base-ui/react/direction-provider";
+export { CSPProvider, type CSPProviderProps } from "@base-ui/react/csp-provider";
 export * from "./theme/index.ts";
 export * from "./components/accordion/index.ts";
 export * from "./components/action-button/index.ts";

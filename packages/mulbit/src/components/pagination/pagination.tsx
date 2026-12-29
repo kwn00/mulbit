@@ -43,8 +43,8 @@ interface CellProps {
   label: string;
   /** Left out where there is nowhere to go. */
   link?: ReactElement<Record<string, unknown>> | undefined;
-  current?: boolean;
-  disabled?: boolean;
+  current?: boolean | undefined;
+  disabled?: boolean | undefined;
   onPress(event: Event): void;
   children: ReactNode;
 }

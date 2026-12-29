@@ -25,23 +25,23 @@ export const STEP_PROPERTY = "--mulbit-glass-tone-step";
 
 export interface LensOptions {
   /** Width of the rounded rim in px on a pane as high as a button. It is wider on a larger pane, up to 1.8 times. @default 16 */
-  bezel?: number;
+  bezel?: number | undefined;
   /** The rim is no wider than this share of the shorter side. @default 0.29 */
-  share?: number;
+  share?: number | undefined;
   /** How far the edge throws the eye towards the middle, in widths of the rim. @default 2.55 */
-  bend?: number;
+  bend?: number | undefined;
   /** How far the colours split at the rim (0 to about 0.1). Costs three passes instead of one. @default 0 */
-  dispersion?: number;
+  dispersion?: number | undefined;
   /** How much light there is on the rim, as a share of the usual. @default 1 */
-  light?: number;
+  light?: number | undefined;
   /** Leaves the flat middle as sharp as it is, for small letters under it. Costs four passes more. @default false */
-  crisp?: boolean;
+  crisp?: boolean | undefined;
   /**
    * Lets the pane come out of nothing when it is put on the page: the bend and the light grow from none to all
    * of it. What Base UI opens and closes does so without being asked, and so does whatever has its
    * `data-starting-style` and `data-ending-style`. Not with reduced motion. @default false
    */
-  materialize?: boolean;
+  materialize?: boolean | undefined;
   /**
    * For Safari, which cannot bend the page behind a pane: an element in the pane that shows the same as what lies behind
    * it, in the same place. It is bent there instead, and stays `hidden` everywhere else. Cut it off with
@@ -52,7 +52,7 @@ export interface LensOptions {
 
 export interface PaneOptions extends LensOptions {
   /** `false` only tells the recipe how thick the glass is, and bends nothing. */
-  refraction?: boolean;
+  refraction?: boolean | undefined;
   /** Which tone the reader can make clearer or fuller, see `--mulbit-glass-tinting`. */
   tone?: Clearable | undefined;
 }

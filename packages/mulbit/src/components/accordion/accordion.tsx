@@ -39,7 +39,9 @@ export const AccordionRoot = forwardRef<HTMLDivElement, AccordionRootProps>(func
   );
 });
 
-export interface AccordionItemProps extends BaseAccordion.Item.Props {
+export interface AccordionItemProps extends Omit<BaseAccordion.Item.Props, "disabled"> {
+  /** It can neither be opened nor closed. */
+  disabled?: boolean | undefined;
   /** Its name in the `value` of the accordion. */
   value?: string | undefined;
 }
@@ -52,7 +54,7 @@ export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(func
   const pane = useGlass({ material: "thick", elevation: "bar", disabled: !glass });
   return (
     <BaseAccordion.Item
-      {...props}
+      {...(props as BaseAccordion.Item.Props)}
       ref={useMergedRefs<HTMLDivElement>(ref, pane.ref)}
       className={withClass(cx(pane.className, classes.item), className)}
     />
