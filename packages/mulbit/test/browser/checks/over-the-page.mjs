@@ -235,7 +235,7 @@ async function checkRests({ open, report }) {
   }
 }
 
-/** That a snackbar lies above the buttons of an open sheet, and that a finger on it does not keep it. */
+/** That a snackbar lies above the buttons of an open sheet, and comes down as the sheet goes. */
 async function checkAboveSheet({ open, report }) {
   for (const [sheet, letters, width] of [["plain", "100%", 390], ["plain", "200%", 320], ["snap", "100%", 390], ["snap", "200%", 390]]) {
     const page = await open("snackbar", { sheet }, { width, height: 844 }, { hasTouch: true });
@@ -244,25 +244,26 @@ async function checkAboveSheet({ open, report }) {
     const send = page.getByRole("button", { name: "후기 남기기" });
     await send.tap();
     await page.waitForTimeout(1200);
-    const gap = await page.evaluate(() => document.querySelector(".mulbit-bottom-sheet__footer").getBoundingClientRect().top - document.querySelector(".mulbit-snackbar__root").getBoundingClientRect().bottom);
-    if (Math.abs(gap - 8) > 1.5) report(`snackbar: over a sheet (${sheet}, letters of ${letters}) it lies ${gap}px above the buttons`);
+    const bottomOf = () => page.locator(".mulbit-snackbar__root").evaluateAll(([node]) => node?.getBoundingClientRect().bottom);
+    const gap = (await page.evaluate(() => document.querySelector(".mulbit-bottom-sheet__footer").getBoundingClientRect().top)) - (await bottomOf());
+    if (!(Math.abs(gap - 8) <= 1.5)) report(`snackbar: over a sheet (${sheet}, letters of ${letters}) it lies ${gap}px above the buttons`);
     await page.getByRole("button", { name: "나중에 남기기" }).tap();
     await page.waitForTimeout(1200);
-    const low = await page.evaluate(() => innerHeight - document.querySelector(".mulbit-snackbar__root").getBoundingClientRect().bottom);
-    if (Math.abs(low - 12) > 1.5) report(`snackbar: once the sheet is gone it lies ${low}px above the edge`);
+    const low = 844 - (await bottomOf());
+    if (!(Math.abs(low - 12) <= 1.5)) report(`snackbar: once the sheet is gone it lies ${low}px above the edge`);
     await page.close();
   }
 }
+/** That the time of a snackbar goes on when a finger has been on it. */
 async function checkFingers({ openOnPhone, middleOf, report }) {
-  for (const [what, by, two] of [["a tap", [0, 0]], ["a small swipe", [6, 0]], ["a swipe that throws one of two away", [160, 0], true]]) {
+  for (const [what, by, two] of [["a finger that rests", [0, 0]], ["a small swipe", [6, 0]], ["a swipe that throws one of two away", [160, 0], true]]) {
     const { page, drag } = await openOnPhone("snackbar", {});
     const show = page.getByRole("button", { name: "알리기" });
     await show.tap();
     if (two) await show.tap();
     await page.waitForTimeout(700);
     const at = await middleOf(page.locator(".mulbit-snackbar__root[data-front]"));
-    if (by[0]) await drag(at, by);
-    else await page.touchscreen.tap(at.x, at.y);
+    await drag(at, by);
     await page.waitForTimeout(5200);
     const left = await page.locator(".mulbit-snackbar__root").count();
     if (left) report(`snackbar: ${left} stay after ${what}`);
