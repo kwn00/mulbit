@@ -89,6 +89,8 @@ export default defineSlotRecipe({
       },
       // A ring that is transparent is drawn all the same in these colours, around every row.
       _forcedColors: { outlineColor: "Canvas", _focusVisible: { outlineColor: "Highlight" } },
+      // The ring is for the keys (see `tellPointer`).
+      "[data-by-pointer] &": { outlineStyle: "none" },
     },
     icon: {},
     text: { flex: "1 1 auto", minWidth: 0 },

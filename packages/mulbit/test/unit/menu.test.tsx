@@ -274,3 +274,23 @@ it("runs a command once when it is pressed after a press that opened the menu", 
   await userEvent.click(item);
   expect(pick).toHaveBeenCalledOnce();
 });
+
+it("says while a pointer goes over the rows, so that the ring is for the keys alone", async () => {
+  render(
+    <Menu.Root>
+      {Trigger}
+      <Menu.Content>
+        <Menu.Item>복제</Menu.Item>
+        <Menu.Item>삭제</Menu.Item>
+      </Menu.Content>
+    </Menu.Root>,
+  );
+  screen.getByRole("button", { name: "편집" }).focus();
+  await userEvent.keyboard("{Enter}");
+  const row = await screen.findByRole("menuitem", { name: "삭제" });
+  expect(row.closest("[data-by-pointer]")).toBeNull();
+  fireEvent.pointerMove(row);
+  expect(row.closest("[data-by-pointer]")).not.toBeNull();
+  await userEvent.keyboard("{ArrowUp}");
+  expect(row.closest("[data-by-pointer]")).toBeNull();
+});

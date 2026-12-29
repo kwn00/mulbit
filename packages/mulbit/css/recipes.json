@@ -8311,6 +8311,9 @@
      "_forcedColors": {
       "color": "GrayText"
      }
+    },
+    "[data-by-pointer] &": {
+     "outlineStyle": "none"
     }
    },
    "icon": {},

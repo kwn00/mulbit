@@ -20,7 +20,7 @@ import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { lettersOf, useKoreanTypeahead } from "../../utils/korean-typeahead.ts";
 import { useInLayer } from "../../utils/layers.ts";
-import { useMergedRefs } from "../../utils/refs.ts";
+import { useAttached, useMergedRefs } from "../../utils/refs.ts";
 import { over, useAnchor, usePopOut } from "../../utils/use-pop-out.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
 
@@ -88,6 +88,24 @@ function useFirstRelease() {
   return { ref, end };
 }
 
+/**
+ * Rows get the focus from the pointer that goes over them. Safari draws a ring around whatever a script focuses, unless a
+ * pointer has given the focus to something before, and there no button takes it. So the list says that it was a pointer.
+ */
+function tellPointer(list: HTMLElement) {
+  const popup = list.closest("[role=menu]")!;
+  const pointer = () => list.setAttribute("data-by-pointer", "");
+  const key = () => list.removeAttribute("data-by-pointer");
+  list.addEventListener("pointermove", pointer, { passive: true });
+  list.addEventListener("pointerdown", pointer, { passive: true });
+  popup.addEventListener("keydown", key, true);
+  return () => {
+    list.removeEventListener("pointermove", pointer);
+    list.removeEventListener("pointerdown", pointer);
+    popup.removeEventListener("keydown", key, true);
+  };
+}
+
 const MenuPopup = forwardRef<HTMLDivElement, PopupProps>(function MenuPopup(
   { side, align, sideOffset, alignOffset, collisionPadding = 12, container, className, children, onKeyDownCapture, onMouseUpCapture, ...props },
   ref,
@@ -99,6 +117,7 @@ const MenuPopup = forwardRef<HTMLDivElement, PopupProps>(function MenuPopup(
   const release = useFirstRelease();
   const returnFocus = useReturnFocus(props.finalFocus !== undefined);
   const find = useKoreanTypeahead();
+  const list = useAttached(tellPointer);
   return (
     <BaseMenu.Portal container={container} {...useScopedTheme()}>
       <BaseMenu.Positioner
@@ -123,7 +142,7 @@ const MenuPopup = forwardRef<HTMLDivElement, PopupProps>(function MenuPopup(
           ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, anchorRef, popOut, release.ref, returnFocus, useInLayer())}
           className={withClass(cx(pane.className, classes.popup), className)}
         >
-          <div className={classes.list} role="presentation">
+          <div ref={list} className={classes.list} role="presentation">
             {children}
           </div>
         </BaseMenu.Popup>

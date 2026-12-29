@@ -4729,6 +4729,10 @@
   }
 }
 
+[data-by-pointer] .mulbit-menu__item {
+  outline-style: none;
+}
+
 .mulbit-menu__text {
   flex: auto;
   min-width: 0;
