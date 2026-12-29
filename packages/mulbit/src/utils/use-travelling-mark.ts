@@ -7,6 +7,8 @@ import { createDrop, type DropFrame } from "./liquid-drop.ts";
 import { useAttached } from "./refs.ts";
 
 const CHOICE = ["data-checked", "data-active", "aria-current", "aria-selected"];
+/** On a row that is drawn in to one of its items. */
+const DRAWN_IN = "data-small";
 /** How much smaller the row is seen in the lens, on each side, when it is drawn anew in there. */
 const SUNK = [3.4, 2.8] as const;
 
@@ -26,6 +28,11 @@ export interface TravellingMarkOptions {
   axis?: Axis | undefined;
   /** Scrolls the container sideways to keep the chosen one in view. */
   reveal?: boolean | undefined;
+  /**
+   * Whether there is no row to be seen under the way of the mark. It is where it belongs at once then. Asked when another
+   * one is chosen, and when `data-small` comes or goes. It has to stay the same function.
+   */
+  gone?: ((container: HTMLElement) => boolean) | undefined;
 }
 
 interface Place {
@@ -55,7 +62,7 @@ function placeOf(part: HTMLElement, container: HTMLElement): Place {
  * `right`, `up` or `down`. It travels when another one is chosen and never when only the layout changed.
  * `data-held` is there while the mark is held down, and `data-under` is on the item that is under the lens.
  */
-export function useTravellingMark({ chosen, items, axis = "x", reveal = false }: TravellingMarkOptions): RefCallback<HTMLElement> {
+export function useTravellingMark({ chosen, items, axis = "x", reveal = false, gone }: TravellingMarkOptions): RefCallback<HTMLElement> {
   const attach = useCallback(
     (container: HTMLElement) => {
       if (typeof ResizeObserver === "undefined") return;
@@ -157,7 +164,8 @@ export function useTravellingMark({ chosen, items, axis = "x", reveal = false }:
           return;
         }
         const place = placeOf(target, container);
-        const glide = travel && at !== undefined && at[axis] !== place[axis];
+        const hidden = !!gone?.(container);
+        const glide = travel && !hidden && at !== undefined && at[axis] !== place[axis];
         if (!container.hasAttribute("data-mark")) container.setAttribute("data-mark", "still");
         for (const name of ["x", "y", "width", "height"] as const) set(name, place[name]);
         body.rest = [place.width, place.height];
@@ -166,7 +174,11 @@ export function useTravellingMark({ chosen, items, axis = "x", reveal = false }:
           ready();
           if (!drop.held) look();
           drop.place(middle(place), true, at![length] / place[length]);
-        } else drop.place(middle(place), false);
+        } else {
+          // It may be on its way as the row goes.
+          if (hidden) drop.stop();
+          drop.place(middle(place), false);
+        }
         // Also when the row has become too narrow for it, but not when the reader has scrolled away from it.
         if (reveal && (travel || at === undefined || (seen && container.clientWidth !== room && !isSeen(place)))) show(place, travel);
         at = place;
@@ -182,9 +194,9 @@ export function useTravellingMark({ chosen, items, axis = "x", reveal = false }:
       };
       const choices = new MutationObserver((records) => {
         if (records.some((record) => record.type === "childList")) watch();
-        measure(records.some((record) => record.type === "attributes" && record.attributeName !== "dir"));
+        measure(records.some((record) => record.type === "attributes" && CHOICE.includes(record.attributeName!)));
       });
-      choices.observe(container, { subtree: true, childList: true, attributes: true, attributeFilter: CHOICE });
+      choices.observe(container, { subtree: true, childList: true, attributes: true, attributeFilter: [...CHOICE, DRAWN_IN] });
       // A page that turns round moves the chosen one without changing a size.
       choices.observe(document.documentElement, { attributes: true, attributeFilter: ["dir"] });
       watch();
@@ -290,7 +302,7 @@ export function useTravellingMark({ chosen, items, axis = "x", reveal = false }:
         container.removeAttribute("data-mark");
       };
     },
-    [chosen, items, axis, reveal],
+    [chosen, items, axis, reveal, gone],
   );
   return useAttached(attach);
 }

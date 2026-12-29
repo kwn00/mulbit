@@ -96,6 +96,9 @@ export interface BottomNavigationRootProps
   onMinimizedChange?: ((minimized: boolean, details: { event: Event }) => void) | undefined;
 }
 
+/** Drawn in, or on its way out of that: there is only the page beside its pane, which comes first in it. */
+const isDrawnIn = (dock: HTMLElement) => dock.hasAttribute("data-small") || dock.firstElementChild!.clientWidth < dock.clientWidth - 8;
+
 const filled = (node: unknown) => node !== undefined && node !== null && node !== false;
 
 /** The pane is only there with something on it, so it is a component of its own. */
@@ -136,7 +139,7 @@ export const BottomNavigationRoot = forwardRef<HTMLElement, BottomNavigationRoot
   const classes = bottomNavigation(variants);
   const pane = useGlass({ material: "regular", elevation: "bar", interactive: true });
   // Drawn in, there is nowhere to drag the mark to.
-  const mark = useTravellingMark({ chosen: "[aria-current=page]", items: ":not([data-small]) > [data-dock-item]" });
+  const mark = useTravellingMark({ chosen: "[aria-current=page]", items: ":not([data-small]) > [data-dock-item]", gone: isDrawnIn });
   const root = useRef<HTMLElement>(null);
   const dock = useRef<HTMLDivElement>(null);
 
