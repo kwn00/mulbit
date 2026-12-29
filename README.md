@@ -1,53 +1,59 @@
 # Mulbit
 
-뒤가 비치고 휘어 보이는 유리로 만든 React 디자인시스템 **Mulbit(물빛)** 의 저장소입니다. 패키지 소개와 사용법은 [`packages/mulbit/README.md`](./packages/mulbit/README.md)에, 문서는 [mulbit-kohl.vercel.app](https://mulbit-kohl.vercel.app)에 있습니다.
+English | [한국어](./README.ko.md)
+
+The repository of **Mulbit** (물빛, the light on water), a liquid glass design system for React. What it is and how to use it is in [`packages/mulbit/README.md`](./packages/mulbit/README.md); the docs, in Korean for now, are at [mulbit-kohl.vercel.app](https://mulbit-kohl.vercel.app).
+
+```sh
+npm install @mulbit/react
+```
 
 ```
-packages/mulbit   npm에 올리는 패키지 (토큰, 레시피, 유리 엔진, 컴포넌트)
-skills/mulbit     AI 코딩 도구용 스킬. 패키지를 빌드할 때 그 안에도 복사됩니다
-docs              문서 사이트
+packages/mulbit   the npm package (tokens, recipes, glass engine, components)
+skills/mulbit     the skill for AI coding tools, copied into the package when it is built
+docs              the docs site
 ```
 
-## AI 코딩 도구용 스킬
+## Skill for AI coding tools
 
 ```sh
 npx skills add kwn00/mulbit
 ```
 
-쓰고 있는 도구에 Mulbit의 규칙과 컴포넌트를 고르는 방법을 넣어 줍니다. 자세한 방법은 [Working with AI](https://mulbit-kohl.vercel.app/#ai)에 있습니다.
+It teaches your tool the rules of Mulbit and how to choose a component. [Working with AI](https://mulbit-kohl.vercel.app/#ai) tells more.
 
-## 개발
+## Development
 
-Node.js 22.18 이상과 pnpm 10이 필요합니다.
+Node.js 22.18 or later and pnpm 10 are required.
 
 ```sh
 pnpm install
-pnpm dev           # 문서 사이트를 띄웁니다. 패키지의 소스를 바로 씁니다
-pnpm generate      # 토큰이나 레시피를 고친 뒤 CSS와 타입을 다시 만듭니다
-pnpm check         # 빌드, 타입, 테스트, 패키지 검사
-pnpm test:browser  # 실제 브라우저에서 모든 장면을 검사합니다
-pnpm docs:build    # docs/dist에 정적 사이트를 만듭니다
+pnpm dev           # starts the docs site on the source of the package
+pnpm generate      # makes the CSS and the types again after a change of tokens or recipes
+pnpm check         # build, types, tests, package
+pnpm test:browser  # checks all scenes in a real browser
+pnpm docs:build    # makes a static site in docs/dist
 ```
 
-구조와 규칙은 [`AGENTS.md`](./AGENTS.md)에 있습니다.
+How it is built and the rules are in [`AGENTS.md`](./AGENTS.md).
 
-## 배포
+## Release
 
-1. `packages/mulbit/package.json`의 `version`을 올리고, `packages/mulbit/CHANGELOG.md`와 문서의 `changelog.mdx`에 바뀐 것을 적습니다.
-2. `main`에 올립니다. 문서 사이트는 바로 바뀝니다.
-3. [`release.yml`](./.github/workflows/release.yml)이 모든 검사를 다시 하고 패키지를 만든 뒤 승인을 기다립니다. GitHub의 Actions에서 Release를 열어 **Review deployments**를 누르고 승인하면 npm에 올라가고, 버전 태그와 릴리스가 생깁니다.
+1. Raise the `version` in `packages/mulbit/package.json`, and write what changed into `packages/mulbit/CHANGELOG.md` and `docs/content/updates/changelog.mdx`.
+2. Push to `main`. The docs site changes at once.
+3. [`release.yml`](./.github/workflows/release.yml) checks everything again, packs, and waits for an approval. Open the Release run under Actions, choose **Review deployments** and approve: the package goes to npm, and the version gets a tag and a release.
 
-승인하기 전에 `main`에 다시 올리면 기다리던 것은 취소되고, 새 코드로 처음부터 다시 합니다. 승인은 30일 동안 기다립니다.
+A push to `main` before the approval ends what is waiting and starts again with the new code. An approval can wait for 30 days.
 
-npm의 Trusted Publisher에는 이렇게 등록합니다.
+The Trusted Publisher on npm has these values:
 
-| 항목 | 값 |
+| Field | Value |
 | --- | --- |
 | Organization or user | `kwn00` |
 | Repository | `mulbit` |
 | Workflow filename | `release.yml` |
-| Environment name | `npm` (선택 항목이지만 꼭 적습니다. 비우면 승인을 거치지 않은 배포도 받습니다) |
+| Environment name | `npm` (npm calls it optional, but do not leave it out: without it npm also takes a release nobody has approved) |
 | Allowed actions | `npm publish` |
 
-- 등록하고 2일 안에 첫 배포가 성공해야 합니다. 지나면 지우고 다시 등록하므로, 새 버전을 올리기 직전에 등록합니다.
-- 값은 고칠 수 없습니다. `release.yml`의 이름을 바꾸면 지우고 다시 등록합니다.
+- The first release has to succeed within 2 days, or the entry expires and has to be made again. So make it right before a new version goes out.
+- The values cannot be changed. If `release.yml` gets another name, delete the entry and make a new one.
