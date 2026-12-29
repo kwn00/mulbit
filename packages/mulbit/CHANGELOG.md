@@ -25,6 +25,7 @@
 
 ### 추가된 것
 
+- Bottom Navigation: `minimizeMode="scale"`을 더했습니다. `minimizeOnScroll`을 켠 독이 항목 하나로 줄어드는 대신, 모든 항목을 둔 채 전체가 84%로 작아집니다. 기본값은 지금과 같은 `collapse`입니다.
 - 보안 정책(CSP)에 `nonce`를 쓰는 페이지를 위해 Base UI의 `CSPProvider`를 함께 내보냅니다.
 
 ### 고친 것: 고르는 목록

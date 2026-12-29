@@ -72,16 +72,22 @@ export interface BottomNavigationRootProps
   /** At the end, apart from the dock: a `<BottomNavigation.Search>` or a `<BottomNavigation.IconButton>`. */
   trailing?: ReactNode;
   /**
-   * On a pane of its own over the dock, such as what is playing. When the bar is minimized it moves in
-   * between the dock and what is at the end. Given as a function it can show less then.
+   * On a pane of its own over the dock, such as what is playing. When the dock is drawn in to one item it moves in
+   * between that and what is at the end. Given as a function it can show less then: only there it is `minimized`.
    */
   accessory?: ReactNode | ((state: { minimized: boolean }) => ReactNode);
   /**
-   * Makes room while one scrolls down: only the chosen item stays, as a round button. All of it comes back on
-   * the way up, at the top of the page, on a press and with the focus of the keyboard.
+   * Makes room while one scrolls down, in the way `minimizeMode` says. All of it comes back on the way up, at the top of
+   * the page, on a press and with the focus of the keyboard.
    * @default false
    */
   minimizeOnScroll?: boolean | undefined;
+  /**
+   * What minimized means: `collapse` leaves only the chosen item, as a round button. `scale` keeps all of the bar as it
+   * is and makes it a size smaller, and every item can still be pressed.
+   * @default "collapse"
+   */
+  minimizeMode?: "collapse" | "scale" | undefined;
   /** What scrolls under the bar, when the bar is not in it. @default the nearest element around it that scrolls */
   scroller?: RefObject<Element | null> | undefined;
   /**
@@ -124,6 +130,7 @@ export const BottomNavigationRoot = forwardRef<HTMLElement, BottomNavigationRoot
     trailing,
     accessory,
     minimizeOnScroll = false,
+    minimizeMode = "collapse",
     scroller,
     scrollEdge,
     minimized,
@@ -149,8 +156,10 @@ export const BottomNavigationRoot = forwardRef<HTMLElement, BottomNavigationRoot
   const asked = minimized ?? ownMinimized;
   const [closeSearch, setCloseSearch] = useState<Close | null>(null);
   const searching = closeSearch !== null;
-  const drawnIn = asked && !searching;
-  const small = asked || searching;
+  // The search needs all of the row, and draws the dock in to one item in either way.
+  const scaled = asked && minimizeMode === "scale" && !searching;
+  const drawnIn = asked && !scaled && !searching;
+  const small = drawnIn || searching;
 
   const minimize = (next: boolean, event: Event) => {
     if (next === asked) return;
@@ -161,6 +170,8 @@ export const BottomNavigationRoot = forwardRef<HTMLElement, BottomNavigationRoot
     if (next === current) return;
     if (value === undefined) setOwn(next);
     onValueChange?.(next, { event });
+    // Another page begins with all of the bar.
+    if (scaled) minimize(false, event);
   };
   useMinimizing(minimizeOnScroll && !searching, root, scroller, asked, minimize);
 
@@ -216,6 +227,7 @@ export const BottomNavigationRoot = forwardRef<HTMLElement, BottomNavigationRoot
           className={classes.row}
           data-spread={raised || filled(trailing) ? "" : undefined}
           data-raised={raised ? "" : undefined}
+          data-scaled={scaled ? "" : undefined}
         >
           {raised && (
             <Accessory className={classes.accessory}>
@@ -227,9 +239,9 @@ export const BottomNavigationRoot = forwardRef<HTMLElement, BottomNavigationRoot
             className={classes.dock}
             data-marked=""
             data-small={small ? "" : undefined}
-            // An item that the keyboard goes to has to be seen. The search is not left that way.
+            // An item that the keyboard goes to has to be seen, and in its full size. The search is not left that way.
             onFocus={(event) => {
-              if (drawnIn && event.target.matches(":focus-visible:not([data-stays])")) minimize(false, event.nativeEvent);
+              if ((drawnIn || scaled) && event.target.matches(`:focus-visible${scaled ? "" : ":not([data-stays])"}`)) minimize(false, event.nativeEvent);
             }}
           >
             <span ref={pane.ref} className={cx(pane.className, classes.pane)} data-mulbit-layer="" aria-hidden />
@@ -260,8 +272,8 @@ export interface BottomNavigationItemProps extends Omit<RenderProps<"button">, "
 }
 
 /**
- * A button, or a link with `render={<a href="/home" />}`. When it is all that is left of a minimized bar, a
- * press brings the others back and does nothing else.
+ * A button, or a link with `render={<a href="/home" />}`. When it is all that is left of the bar, a press brings the
+ * others back and does nothing else.
  */
 export const BottomNavigationItem = forwardRef<HTMLButtonElement, BottomNavigationItemProps>(function BottomNavigationItem(
   { value, icon, activeIcon, badge, render, className, children, onClick, ...props },

@@ -6,7 +6,7 @@ import { NotificationBadge } from "../../../src/components/notification-badge/in
 import { SearchIcon } from "../../../src/icons.tsx";
 
 /**
- * A page that scrolls under the bar, as on a phone: `&items=4&trailing=search|button|menu|none&accessory=none&tone=neutral`.
+ * A page that scrolls under the bar, as on a phone: `&items=4&trailing=search|button|menu|none&accessory=none&tone=neutral&mode=scale`.
  */
 // As an image: axe takes a plain colour behind the bar for what its words stand on.
 const PAGE = "linear-gradient(var(--mulbit-color-bg-layer-default), var(--mulbit-color-bg-layer-default))";
@@ -68,6 +68,7 @@ export default function Scene() {
         value={value}
         onValueChange={setValue}
         minimizeOnScroll
+        minimizeMode={(query.get("mode") as "scale" | null) ?? "collapse"}
         tone={(query.get("tone") as "brand" | null) ?? "brand"}
         accessory={query.get("accessory") === "none" ? undefined : Playing}
         trailing={

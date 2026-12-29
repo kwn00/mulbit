@@ -10211,6 +10211,8 @@ li > .mulbit-sidebar__item {
   gap: var(--mulbit-dimension-x2);
   min-width: 0;
   max-width: 100%;
+  transform-origin: 50% calc(100% - max(62px, calc(var(--mulbit-dimension-x7) + 1px + var(--mulbit-line-height-t1) + var(--mulbit-dimension-x4))) / 2);
+  transition: scale calc(var(--mulbit-duration-morph) * 1.25) var(--mulbit-easing-settle);
   display: flex;
   position: relative;
 }
@@ -10222,6 +10224,10 @@ li > .mulbit-sidebar__item {
 
 .mulbit-bottom-navigation__row[data-raised] {
   padding-top: calc(max(var(--mulbit-dimension-x12), calc(var(--mulbit-line-height-t3) + var(--mulbit-line-height-t2) + var(--mulbit-dimension-x2))) + var(--mulbit-dimension-x2));
+}
+
+.mulbit-bottom-navigation__row[data-scaled] {
+  scale: .84;
 }
 
 .mulbit-bottom-navigation__dock {

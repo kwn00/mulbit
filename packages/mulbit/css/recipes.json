@@ -1916,6 +1916,11 @@
     },
     "&[data-raised]": {
      "paddingTop": "calc(max(var(--mulbit-dimension-x12), calc(var(--mulbit-line-height-t3) + var(--mulbit-line-height-t2) + var(--mulbit-dimension-x2))) + var(--mulbit-dimension-x2))"
+    },
+    "transformOrigin": "50% calc(100% - max(62px, calc(var(--mulbit-dimension-x7) + 1px + var(--mulbit-line-height-t1) + var(--mulbit-dimension-x4))) / 2)",
+    "transition": "scale calc(var(--mulbit-duration-morph) * 1.25) var(--mulbit-easing-settle)",
+    "&[data-scaled]": {
+     "scale": "0.84"
     }
    },
    "dock": {

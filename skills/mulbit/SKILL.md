@@ -56,7 +56,7 @@ This skill may be newer than the package. When something named here is missing f
 | Several of many | `ComboboxField multiple` | `CheckboxGroup` |
 | Filters | `ChipGroup` | `SegmentedControl` |
 | Sections of one page | `Tabs` | `BottomNavigation`, `TopNavigation.Tabs` |
-| The roots of an app on a phone | `BottomNavigation`, with `BottomNavigation.Search` in `trailing` and what is playing in `accessory` | `Tabs` |
+| The roots of an app on a phone | `BottomNavigation`, with `BottomNavigation.Search` in `trailing` and what is playing in `accessory`. It keeps its size unless you set `minimizeOnScroll`: then one item is left of it, or with `minimizeMode="scale"` all of them, smaller | `Tabs` |
 | Two to six roots of a site or an app on a wide screen | `TopNavigation.Tabs`, inside `TopNavigation.Root` or a bar of your own | `Tabs`, a row of links of your own |
 | More places than that, or groups of them | `Sidebar` (a drawer on narrow pages by itself) | `BottomNavigation` |
 | Must be answered before going on | `AlertDialog`; `anchored` when the question belongs to the button just pressed | `Dialog` |

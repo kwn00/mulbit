@@ -284,6 +284,48 @@ it("keeps its size while the page scrolls, unless it is asked to make room", () 
   undo();
 });
 
+it("only gets smaller in the mode for that, with every item to press", async () => {
+  const undo = tallPage();
+  const [told, change] = [vi.fn(), vi.fn()];
+  const accessory = vi.fn(() => <span>여름밤의 물빛</span>);
+  const { container } = render(<Example defaultValue="home" minimizeOnScroll minimizeMode="scale" onMinimizedChange={told} onValueChange={change} accessory={accessory} />);
+  const isScaled = () => !!container.querySelector("[data-scaled]");
+  scrollTo(90);
+  expect(told).toHaveBeenCalledExactlyOnceWith(true, { event: expect.any(Event) });
+  expect(isScaled()).toBe(true);
+  // Nothing of it is drawn in, and what lies over the dock stays there.
+  expect(nav()).not.toHaveAttribute("data-minimized");
+  expect(container.querySelector("[data-small]")).toBeNull();
+  expect(accessory).toHaveBeenLastCalledWith({ minimized: false });
+  // The chosen one can be pressed again, as the page may go to its top by that.
+  fireEvent.click(screen.getByRole("button", { name: "홈" }));
+  expect(isScaled()).toBe(true);
+  // Another page begins with all of it.
+  fireEvent.click(screen.getByRole("button", { name: "나" }));
+  expect(change).toHaveBeenCalledExactlyOnceWith("me", { event: expect.any(Event) });
+  expect(isScaled()).toBe(false);
+  scrollTo(200);
+  expect(isScaled()).toBe(true);
+  scrollTo(180);
+  expect(isScaled()).toBe(false);
+  scrollTo(300);
+  await userEvent.tab();
+  expect(isScaled()).toBe(false);
+  expect(told.mock.calls.map(([to]) => to)).toEqual([true, false, true, false, true, false]);
+  undo();
+});
+
+it("opens its search in full size, whatever the mode is", async () => {
+  const { container } = render(<Example defaultValue="home" minimizeMode="scale" defaultMinimized trailing={<BottomNavigation.Search />} />);
+  expect(container.querySelector("[data-scaled]")).not.toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "검색" }));
+  expect(container.querySelector("[data-scaled]")).toBeNull();
+  expect(container.querySelector("[data-small]")).not.toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "홈" }));
+  expect(container.querySelector("[data-scaled]")).not.toBeNull();
+  await expectAccessible();
+});
+
 it("keeps the finger that holds a link, and leaves a mouse its menu", async () => {
   vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(80);
   render(

@@ -309,8 +309,62 @@ async function checkWayBack({ openOnPhone, report }) {
   await page.close();
 }
 
+/** A dock that only gets smaller does so around its middle, with all that stands beside it and over it, and answers a finger where it is seen. */
+async function checkScaledDock({ openOnPhone, middleOf, report }) {
+  const phone = "bottom-navigation-phone";
+  const { page, drag } = await openOnPhone(phone, { mode: "scale", value: "home" });
+  const look = () => page.evaluate(() => {
+    const box = (part) => document.querySelector(`.mulbit-bottom-navigation__${part}`).getBoundingClientRect();
+    const [dock, accessory, search] = [box("dock"), box("accessory"), box("search")];
+    return { share: dock.width / document.querySelector(".mulbit-bottom-navigation__dock").offsetWidth, middle: dock.top + dock.height / 2, across: (dock.left + search.right) / 2, gaps: [dock.top - accessory.bottom, search.left - dock.right].map(Math.round).join(), chosen: document.querySelector("[aria-current=page] .mulbit-bottom-navigation__label").textContent };
+  });
+  const down = async () => {
+    await drag({ x: 60, y: 420 }, [0, -240]);
+    await page.waitForTimeout(700);
+    return look();
+  };
+  const whole = await look();
+  const small = await down();
+  if (Math.abs(small.share - 0.84) > 0.005) report(`${phone}: after scrolling down the dock has ${small.share} of its size`);
+  if (Math.abs(small.middle - whole.middle) > 0.6 || Math.abs(small.across - whole.across) > 0.6) report(`${phone}: the smaller dock has moved from ${whole.across}, ${whole.middle} to ${small.across}, ${small.middle}`);
+  if (whole.gaps !== "8,8" || small.gaps !== "7,7") report(`${phone}: around the dock there are ${whole.gaps}px, and ${small.gaps}px while it is smaller`);
+  await drag({ x: 60, y: 300 }, [0, 90]);
+  await page.waitForTimeout(700);
+  if ((await look()).share !== 1) report(`${phone}: the dock stays smaller on the way up`);
+  // An item is hit where it is seen, and the mark goes along with the finger.
+  await down();
+  const item = (name) => page.getByRole("button", { name, exact: true });
+  const last = await middleOf(item("보관함"));
+  await page.touchscreen.tap(last.x, last.y);
+  await page.waitForTimeout(700);
+  const tapped = await look();
+  if (tapped.chosen !== "보관함" || tapped.share !== 1) report(`${phone}: a tap on the last item of the smaller dock leads to ${tapped.chosen}, with the dock at ${tapped.share}`);
+  await down();
+  const [from, to] = [await middleOf(item("보관함")), await middleOf(item("새 음악"))];
+  let off = Infinity;
+  await drag(from, [to.x - from.x, 0], async () => {
+    off = await page.evaluate((x) => {
+      const { left, width } = document.querySelector("[data-drop-lens]").getBoundingClientRect();
+      return left + width / 2 - x;
+    }, to.x);
+  });
+  await page.waitForTimeout(900);
+  const dragged = await look();
+  if (Math.abs(off) > 6) report(`${phone}: the drop of the smaller dock is ${off}px beside the finger`);
+  if (dragged.chosen !== "새 음악") report(`${phone}: the drop of the smaller dock is put down on ${dragged.chosen}`);
+  // The search has all of the row.
+  await down();
+  const search = await middleOf(item("검색"));
+  await page.touchscreen.tap(search.x, search.y);
+  await page.waitForTimeout(1000);
+  const { right, height } = await page.evaluate(() => document.querySelector(".mulbit-bottom-navigation__search").getBoundingClientRect());
+  if (Math.abs(right - 370) > 1 || Math.abs(height - 48) > 1) report(`${phone}: the search of a smaller dock ends at ${right}px and is ${height}px high`);
+  await page.close();
+}
+
 export const checks = {
   card: checkCards,
+  "bottom-navigation-phone": checkScaledDock,
   async [scene](tools) {
     await checkRows(tools);
     await checkTitle(tools);

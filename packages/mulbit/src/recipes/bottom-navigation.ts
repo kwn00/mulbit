@@ -22,6 +22,9 @@ const beside = (side: "left" | "right") => `max(${EDGE}, env(safe-area-inset-${s
 /** The magnifier in the field, as a share of the one on the button. */
 const SEARCH_ICON = ".7";
 
+/** How much of its size is left of the bar when it only gets smaller, as measured on phones. A row of 54px can still be hit then. */
+const SCALED = "0.84";
+
 /** The way from one shape to another. */
 const MORPH = `calc(${duration.morph} * 1.25) ${easing.settle}`;
 /** For what must not swing: an icon that would leave the middle of its glass. */
@@ -100,6 +103,10 @@ export default defineSlotRecipe({
       // With something beside it or over it the dock has a width to fill, and its neighbour stands at the end of it.
       "&[data-spread]": { flex: "0 1 28rem", justifyContent: "space-between" },
       "&[data-raised]": { paddingTop: `calc(${SMALL} + ${BETWEEN})` },
+      // Around the middle of the dock, which stays where it is. As a transform nothing in it is laid out or bent anew.
+      transformOrigin: `50% calc(100% - ${HEIGHT} / 2)`,
+      transition: `scale ${MORPH}`,
+      "&[data-scaled]": { scale: SCALED },
     },
     dock: {
       position: "relative",
