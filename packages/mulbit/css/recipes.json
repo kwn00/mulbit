@@ -1154,17 +1154,15 @@
      "flex": "1 1 calc(50% - var(--mulbit-dimension-x2_5) / 2)",
      "minWidth": "fit-content"
     },
-    "& > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly)": {
-     "height": "fit-content",
-     "minHeight": "var(--mulbit-button-height)",
-     "paddingBlock": ".25lh"
+    "& > .mulbit-action-button__root": {
+     "minHeight": "var(--mulbit-button-height)"
     },
     "& > .mulbit-action-button__root .mulbit-action-button__text": {
+     "display": "-webkit-box",
+     "WebkitBoxOrient": "vertical",
+     "WebkitLineClamp": 1,
      "whiteSpace": "normal",
-     "wordBreak": "keep-all",
-     "overflowWrap": "anywhere",
-     "textAlign": "center",
-     "textWrap": "balance"
+     "wordBreak": "break-all"
     },
     "paddingInline": "var(--mulbit-dimension-x3_5)",
     "[data-open] &": {
@@ -2844,17 +2842,15 @@
      "flex": "1 1 calc(50% - var(--mulbit-dimension-x2) / 2)",
      "minWidth": "fit-content"
     },
-    "& > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly)": {
-     "height": "fit-content",
-     "minHeight": "var(--mulbit-button-height)",
-     "paddingBlock": ".25lh"
+    "& > .mulbit-action-button__root": {
+     "minHeight": "var(--mulbit-button-height)"
     },
     "& > .mulbit-action-button__root .mulbit-action-button__text": {
+     "display": "-webkit-box",
+     "WebkitBoxOrient": "vertical",
+     "WebkitLineClamp": 1,
      "whiteSpace": "normal",
-     "wordBreak": "keep-all",
-     "overflowWrap": "anywhere",
-     "textAlign": "center",
-     "textWrap": "balance"
+     "wordBreak": "break-all"
     },
     "paddingInline": "var(--mulbit-dimension-x5)"
    },
@@ -6428,17 +6424,15 @@
      "flex": "1 1 calc(50% - var(--mulbit-dimension-x2) / 2)",
      "minWidth": "fit-content"
     },
-    "& > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly)": {
-     "height": "fit-content",
-     "minHeight": "var(--mulbit-button-height)",
-     "paddingBlock": ".25lh"
+    "& > .mulbit-action-button__root": {
+     "minHeight": "var(--mulbit-button-height)"
     },
     "& > .mulbit-action-button__root .mulbit-action-button__text": {
+     "display": "-webkit-box",
+     "WebkitBoxOrient": "vertical",
+     "WebkitLineClamp": 1,
      "whiteSpace": "normal",
-     "wordBreak": "keep-all",
-     "overflowWrap": "anywhere",
-     "textAlign": "center",
-     "textWrap": "balance"
+     "wordBreak": "break-all"
     },
     "paddingInline": "var(--mulbit-dimension-x6)"
    },

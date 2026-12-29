@@ -74,9 +74,8 @@ export const softScroll = (inset: string, { controls = false } = {}): StyleObjec
 
 /**
  * Two answers side by side. As soon as one of them needs more than its half they lie one over the
- * other, and the one that goes on is on top: `wrap-reverse` turns the lines round and not the row. One that is longer
- * than all of the width, as with large letters, goes on in another line. Only one that lies in the footer itself: in a
- * box of the page a button keeps its height, and its label the dots at its end.
+ * other, and the one that goes on is on top: `wrap-reverse` turns the lines round and not the row. A label that is longer
+ * than all of the width, as with large letters, ends in dots.
  */
 export const answers: StyleObject = {
   display: "flex",
@@ -85,9 +84,11 @@ export const answers: StyleObject = {
   gap: dimension.x2,
   // Weightier than the class of a button, which has a smaller least width.
   "& > :nth-child(n)": { flex: `1 1 calc(50% - ${dimension.x2} / 2)`, minWidth: "fit-content" },
-  // As high as it was with one line, and with as much above and below them with more. `auto` would make it as high as what is beside it.
-  "& > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly)": { height: "fit-content", minHeight: "var(--mulbit-button-height)", paddingBlock: ".25lh" },
-  "& > .mulbit-action-button__root .mulbit-action-button__text": { whiteSpace: "normal", wordBreak: "keep-all", overflowWrap: "anywhere", textAlign: "center", textWrap: "balance" },
+  // Where a page puts them in a column, that would be their height.
+  "& > .mulbit-action-button__root": { minHeight: "var(--mulbit-button-height)" },
+  // The dots of `truncate` need `nowrap`, and then `fit-content` is never less than the whole label. This may break anywhere,
+  // and shows one line of it.
+  "& > .mulbit-action-button__root .mulbit-action-button__text": { display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 1, whiteSpace: "normal", wordBreak: "break-all" },
 };
 
 /** The round button in the corner of a pane. */

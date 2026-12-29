@@ -79,22 +79,24 @@ async function checkAnswers({ open, report }) {
   await page.close();
 }
 
-/** That an answer longer than the dialog goes on in another line with large letters, and that small ones change nothing. */
+/** That an answer longer than the dialog ends in dots with large letters, and has one line however large they are. */
 async function checkLongAnswers({ open, report }) {
   for (const [scene, name] of [["alert-dialog", "labels"], ["dialog", "labels"]]) {
-    for (const [letters, width, high] of [["100%", 390, 44], ["200%", 320, 120], ["200%", 390, 120]]) {
+    for (const [letters, width, high, long] of [["100%", 390, 44, false], ["200%", 320, 72, true], ["200%", 390, 72, true]]) {
       const page = await open(scene, { open: name }, { width, height: 760 });
       await page.evaluate((letters) => (document.documentElement.style.fontSize = letters), letters);
       await page.waitForTimeout(500);
-      const { out, height } = await page.evaluate(() => {
+      const { out, height, cut, lines } = await page.evaluate(() => {
         const pane = document.querySelector("[data-open]:is([role=dialog],[role=alertdialog])").getBoundingClientRect();
         const last = [...document.querySelectorAll("[class*=__footer] > button")].at(-1);
         const { left, right, height } = last.getBoundingClientRect();
         const text = last.querySelector("[class*=__text]");
-        return { out: Math.max(pane.left - left, right - pane.right, text.scrollWidth - text.clientWidth), height };
+        const { lineHeight } = getComputedStyle(text);
+        return { out: Math.max(pane.left - left, right - pane.right), height, cut: text.scrollHeight > text.clientHeight + 1, lines: text.clientHeight / parseFloat(lineHeight) };
       });
       if (out > 0) report(`${scene}: with letters of ${letters} on ${width}px an answer goes ${out}px too far`);
-      if (Math.abs(height - high) > 1) report(`${scene}: with letters of ${letters} on ${width}px an answer is ${height}px high and not ${high}`);
+      if (Math.abs(height - high) > 1 || Math.abs(lines - 1) > 0.1) report(`${scene}: with letters of ${letters} on ${width}px an answer is ${height}px high with ${lines} lines, and not ${high}px with one`);
+      if (cut !== long) report(`${scene}: with letters of ${letters} on ${width}px an answer ${cut ? "ends" : "does not end"} in dots`);
       await page.close();
     }
   }

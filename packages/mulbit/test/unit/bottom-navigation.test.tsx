@@ -272,6 +272,18 @@ it("makes room while the page scrolls down, and comes back on the way up and at 
   undo();
 });
 
+it("keeps its size while the page scrolls, unless it is asked to make room", () => {
+  const undo = tallPage();
+  const change = vi.fn();
+  render(<Example defaultValue="home" onMinimizedChange={change} />);
+  for (const top of [90, 400, 380, 500]) {
+    scrollTo(top);
+    expect(nav()).not.toHaveAttribute("data-minimized");
+  }
+  expect(change).not.toHaveBeenCalled();
+  undo();
+});
+
 it("keeps the finger that holds a link, and leaves a mouse its menu", async () => {
   vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(80);
   render(

@@ -218,18 +218,16 @@
       min-width: fit-content;
     }
 
-    .mulbit-alert-dialog__footer > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly) {
-      height: fit-content;
+    .mulbit-alert-dialog__footer > .mulbit-action-button__root {
       min-height: var(--mulbit-button-height);
-      padding-block: .25lh;
     }
 
     .mulbit-alert-dialog__footer > .mulbit-action-button__root .mulbit-action-button__text {
+      -webkit-line-clamp: 1;
       white-space: normal;
-      word-break: keep-all;
-      overflow-wrap: anywhere;
-      text-align: center;
-      text-wrap: balance;
+      word-break: break-all;
+      -webkit-box-orient: vertical;
+      display: -webkit-box;
     }
 
     [data-open] .mulbit-alert-dialog__footer {
