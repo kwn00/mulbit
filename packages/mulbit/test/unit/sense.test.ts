@@ -166,6 +166,41 @@ describe("senseGround", () => {
     expect(ground(pane)!.brightness).toBeCloseTo(0.75);
   });
 
+  it("takes what has an opacity for one thing, however much lies in it", () => {
+    const dark = "pointer-events: none; position: absolute; background-color: rgb(0, 0, 0)";
+    const at = box(0, 0, 500, 500);
+    for (const passed of ["", "pointer-events: none; "]) {
+      const hero = put(document.body, "background-color: rgb(255, 255, 255)", at);
+      const layer = put(hero, `${passed}position: absolute; opacity: 0.4`, at);
+      const pane = put(document.body, "", PANE);
+      for (let i = 0; i < 4; i++) {
+        put(layer, dark, at);
+        expect(ground(pane)!.brightness, `${i + 1} in it`).toBeCloseTo(0.6);
+      }
+      // One in it that fades as well, over what does not.
+      layer.replaceChildren();
+      put(layer, "position: absolute; background-color: rgb(255, 255, 255)", at);
+      const inner = put(layer, "position: absolute; opacity: 0.5", at);
+      for (let i = 0; i < 2; i++) put(inner, dark, at);
+      expect(ground(pane)!.brightness).toBeCloseTo(0.8);
+      // What lies beneath it is still looked for, however much of it is covered.
+      layer.replaceChildren();
+      put(layer, dark, at);
+      put(hero, dark, at);
+      hero.prepend(hero.lastElementChild!);
+      expect(ground(pane)!.brightness).toBeCloseTo(0);
+      // A background goes with it, and so does what cannot be read.
+      layer.replaceChildren();
+      hero.firstElementChild!.remove();
+      layer.style.backgroundColor = "rgb(0, 0, 0)";
+      layer.style.backgroundImage = "linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))";
+      expect(ground(pane)!.brightness).toBeCloseTo(0.6);
+      put(layer, "position: absolute", at, {}, "iframe");
+      expect(ground(pane)!.sure).toBeCloseTo(0.6);
+      document.body.replaceChildren();
+    }
+  });
+
   it("falls down to the page", () => {
     document.body.style.backgroundColor = "rgb(0, 0, 0)";
     const pane = put(document.body, "", PANE);
@@ -557,6 +592,20 @@ describe("senseGround", () => {
       expect(both()).toEqual([0, 0]);
       side.style.zIndex = "0";
       expect(both()).toEqual([1, 1]);
+    });
+  });
+
+  it("does not see a shade that has been put beneath the background of what its element is in", () => {
+    const section = put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const card = put(section, "position: relative; width: 500px; height: 500px", box(0, 0, 500, 500), { class: "card" });
+    const pane = put(card, "position: absolute; z-index: 1", PANE);
+    dressed(`.card::before{${NIGHT};z-index:-1;width:500px;height:500px}`, () => {
+      // The browser finds the card again behind the section, for its shade.
+      document.elementsFromPoint = () => [pane, card, section, card, document.body, document.documentElement];
+      expect(ground(pane)!.brightness).toBeCloseTo(1);
+      section.style.isolation = "isolate";
+      document.elementsFromPoint = () => [pane, card, card, section, document.body, document.documentElement];
+      expect(ground(pane)!.brightness).toBe(0);
     });
   });
 
