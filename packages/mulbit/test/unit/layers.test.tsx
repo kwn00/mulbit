@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -86,6 +86,70 @@ it.each(Object.keys(around).flatMap((name) => Object.keys(within).map((what) => 
   await userEvent.click(beside(), { pointerEventsCheck: 0 });
   await waitFor(() => expect(outer()).not.toBeInTheDocument());
   expect(change).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: "outside-press" }));
+});
+
+it.each(["DateField", "ComboboxField", "Popover"])("does so too where the focus alone is kept in, and one press is told of twice: %s", async (what) => {
+  const [element, open, seen] = within[what]!;
+  render(
+    <Dialog.Root modal="trap-focus" onOpenChange={change}>
+      <Dialog.Trigger render={<ActionButton>예약하기</ActionButton>} />
+      <Dialog.Content title="예약">{element}</Dialog.Content>
+    </Dialog.Root>,
+  );
+  await userEvent.click(screen.getByRole("button", { name: "예약하기" }));
+  await screen.findByRole("dialog", { name: "예약" });
+  change.mockClear();
+  await userEvent.click(open());
+  await waitFor(() => expect(seen()).toBeInTheDocument());
+  await userEvent.click(document.body);
+  await waitFor(() => expect(seen()).not.toBeInTheDocument());
+  expect(change).not.toHaveBeenCalled();
+  await userEvent.click(document.body);
+  await waitFor(() => expect(outer()).not.toBeInTheDocument());
+});
+
+it("keeps a popover when the press that closes the list in it moves the focus to the page", async () => {
+  render(
+    <>
+      {around.Popover!(within.ComboboxField![0])}
+      <button>다른 곳</button>
+    </>,
+  );
+  await userEvent.click(screen.getByRole("button", { name: "예약하기" }));
+  await userEvent.click(within.ComboboxField![1]());
+  await screen.findByRole("listbox");
+  await userEvent.click(screen.getByRole("button", { name: "다른 곳", hidden: true }));
+  await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+  expect(outer()).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "다른 곳", hidden: true }));
+  await waitFor(() => expect(outer()).not.toBeInTheDocument());
+});
+
+it("closes a dialog with the second press when what is open in it stays, and at once by a click without a press", async () => {
+  const { unmount } = render(
+    around.Dialog!(
+      <Popover.Root open>
+        <Popover.Trigger render={<ActionButton>안내</ActionButton>} />
+        <Popover.Content title="안내">물이 깊어요</Popover.Content>
+      </Popover.Root>,
+    ),
+  );
+  await userEvent.click(screen.getByRole("button", { name: "예약하기" }));
+  await screen.findByRole("dialog", { name: "안내" });
+  await userEvent.click(beside(), { pointerEventsCheck: 0 });
+  await new Promise((done) => setTimeout(done, 20));
+  expect(outer()).toBeInTheDocument();
+  await userEvent.click(beside(), { pointerEventsCheck: 0 });
+  await waitFor(() => expect(outer()).not.toBeInTheDocument());
+  unmount();
+  render(around.Dialog!(within.DateField![0]));
+  await userEvent.click(screen.getByRole("button", { name: "예약하기" }));
+  await userEvent.click(within.DateField![1]());
+  await userEvent.click((await screen.findAllByRole("button", { name: /15일/ }))[0]!);
+  await waitFor(() => expect(screen.queryByRole("grid")).not.toBeInTheDocument());
+  await new Promise((done) => setTimeout(done, 20));
+  act(() => (beside() as HTMLElement).click());
+  await waitFor(() => expect(outer()).not.toBeInTheDocument());
 });
 
 it("closes the drawer of a sidebar after what is open in it", async () => {

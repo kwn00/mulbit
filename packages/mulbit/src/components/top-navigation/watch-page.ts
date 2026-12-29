@@ -21,7 +21,8 @@ function goesAlong(node: Element): boolean {
 }
 
 /** Whether one writes in it. The page scrolls to that with every letter, and to all else only when it gets the focus. */
-const isWritten = (node: EventTarget | null) => node instanceof Element && node.matches("input,textarea,[contenteditable]");
+const isWritten = (node: EventTarget | null) =>
+  node instanceof Element && node.matches("input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=submit],[type=reset],[type=file],[type=color],[type=image]),textarea,[contenteditable]");
 
 /**
  * Keeps `data-over-page` on a bar while the page itself scrolls under it and the keyboard is on something that goes along
@@ -34,7 +35,9 @@ export function watchPage(bar: HTMLElement): (() => void) | undefined {
   const tell = (now: boolean) => void bar.toggleAttribute("data-over-page", now);
   // A page that snaps to its parts as it scrolls would snap to other places. It may begin to at any time.
   const snaps = () => (getComputedStyle(page.documentElement).scrollSnapType || "none") !== "none";
-  const goes = (node: EventTarget | null) => over && node instanceof Element && !snaps() && goesAlong(node);
+  // What stays that far away by itself, such as a heading that a link leads to, needs no more.
+  const isClear = (node: Element) => parseFloat(getComputedStyle(node).scrollMarginTop) >= (bar.offsetHeight || 1);
+  const goes = (node: EventTarget | null) => over && node instanceof Element && !snaps() && !isClear(node) && goesAlong(node);
   const isOn = (node: EventTarget | null) => goes(node) && (node as Element).matches(":focus-visible");
   // Chromium scrolls to what gets the focus before it tells of that, and after it has told of what loses it. So there is
   // room from then on, and none any more if it turns out that the keyboard has not done it.

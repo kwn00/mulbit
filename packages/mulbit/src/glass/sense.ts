@@ -61,8 +61,8 @@ interface Surface {
   text: { ink: Shade; size: number } | undefined;
   /** A `::before` or `::after` that covers it: a shade over a picture. */
   veil: Surface | undefined;
-  /** Of such a shade: its level in the element if it lies over what is there, and nothing if it lies beneath that. */
-  over: number | undefined;
+  /** Of such a shade: its level in the element, and whether it comes last there. */
+  over: readonly [level: number, last: boolean] | undefined;
   /** The pointer goes through that, so no hit test says that it lies over the children. */
   veiled: boolean;
 }
@@ -259,8 +259,8 @@ function veilOf(node: Element, name: "::before" | "::after", box: CSSStyleDeclar
   if (parseFloat(style.width) < parseFloat(box.width) * 0.9 || parseFloat(style.height) < parseFloat(box.height) * 0.9) return;
   const surface = paint(style, parseFloat(style.opacity) || 0);
   const level = parseInt(style.zIndex, 10) || 0;
-  if (level > 0 || (level === 0 && name === "::after")) surface.over = level;
-  surface.veiled = style.pointerEvents === "none" && surface.over !== undefined;
+  surface.over = [level, name === "::after"];
+  surface.veiled = style.pointerEvents === "none" && (level > 0 || (level === 0 && name === "::after"));
   return surface.colour || surface.layers ? surface : undefined;
 }
 
@@ -459,6 +459,8 @@ class Column {
   strange = false;
   /** All that is there behind the element, before anything is said of how it looks. */
   list: readonly Element[] = [];
+  /** All that is there in front of it. */
+  front: ReadonlySet<Element> = new Set();
   /** How much of that has been gone through until something covered the rest, and that with what the pointer goes through in it. */
   depth = 0;
   passed: readonly Element[] = [];
@@ -750,29 +752,48 @@ function layVeil(column: Column, node: Element, surface = surfaceOf(node)): void
   column.met.add(node);
   layDown(column, lifts(surface), () => boxOf(node));
 }
-/** The shades that lie over something although it comes first, as no hit test finds it: those of what it is in, from the outside. */
-function layShadesOver(column: Column, node: Element, own: Element): void {
-  const around: Element[] = [];
-  for (let each = node.parentElement; each && each !== document.body; each = each.parentElement) around.unshift(each);
-  for (const each of around) {
-    const over = surfaceOf(each)?.veil?.over;
-    if (over === undefined || heightOf(node, each)[0] > over || !within(boxOf(each), column.x, column.y)) continue;
-    // Whether it lies over the glass as well nobody can tell, if the pointer goes through all of it.
-    if (column.list.includes(each) || !each.contains(own)) layVeil(column, each);
+/**
+ * Whether the shade of an element is drawn over something in it: the last one of a level is, and any that is placed over
+ * what is not. `isOverShade` asks the same about the shade which that has itself.
+ */
+function isShaded(node: Element, by: Element, isOverShade = false): boolean {
+  const over = surfaceOf(by)?.veil?.over;
+  if (!over) return false;
+  let [level, placed] = heightOf(node, by);
+  const own = isOverShade ? surfaceOf(node)?.veil?.over : undefined;
+  if (own) {
+    // Its level counts there as well, unless something in between keeps it to itself.
+    let each: Element | null = node;
+    while (each && each !== by && standingOf(each).level === undefined && !standingOf(each).closed) each = each.parentElement;
+    if (each === by) [level, placed] = [own[0], 1];
   }
+  return over[0] > level || (over[0] === level && (over[1] || !placed));
+}
+/** The shades that lie over something although it comes first, as no hit test finds it: its own and those of what it is in, from the front. */
+function layShadesOver(column: Column, node: Element, own: Element): void {
+  const shades = surfaceOf(node)?.veil && !node.contains(own) ? [node] : [];
+  for (let each = node.parentElement; each && each !== document.body; each = each.parentElement) {
+    if (!isShaded(node, each) || !within(boxOf(each), column.x, column.y)) continue;
+    // It has been hit in front of the glass.
+    if (column.front.has(each) && !surfaceOf(each)!.veil!.veiled) continue;
+    // Whether it lies over the glass as well nobody can tell, if the pointer goes through all of it.
+    if (!column.list.includes(each) && each.contains(own)) continue;
+    const at = shades.findIndex((other) => isShaded(other, each, true));
+    shades.splice(at < 0 ? shades.length : at, 0, each);
+  }
+  for (const each of shades) layVeil(column, each);
 }
 function paintGhost(column: Column, node: Element, own: Element): void {
   if (column.left < COVERED) return;
   const surface = surfaceOf(node)!;
-  column.said ??= surface.said;
   layShadesOver(column, node, own);
   if (column.left < COVERED) return;
+  column.said ??= surface.said;
   if (node.hasAttribute("inert") && column.said === undefined) {
     // No hit test tells what is in it. An empty layer hides nothing.
     if (node.firstChild || surface.colour || surface.layers || surface.media) column.hide(surface.fade);
     return;
   }
-  if (!node.contains(own)) layVeil(column, node, surface);
   paintNode(column, node, surface);
 }
 
@@ -973,11 +994,12 @@ const presentAt = (list: readonly Element[], x: number, y: number) =>
   list.flatMap((node) => [node, ...ghostsOf(node).filter((ghost) => within(boxOf(ghost), x, y))]);
 
 /** What is seen at a point: of all that is found there, from one place in it on. `over` keeps what lies over the element. */
-function look([x, y]: Point, own: Element, tops: readonly Raised[], over: Map<Element, boolean>, all: readonly Element[], start = behind(all, own, x, y)): Column {
+function look([x, y]: Point, own: Element, tops: readonly Raised[], over: Map<Element, boolean>, all: readonly Element[], start = behind(all, own, x, y), front: ReadonlySet<Element> = new Set(all.slice(0, start))): Column {
   const column = new Column(x, y);
   if (start === undefined) return column;
   column.found = true;
   const list = (column.list = all.slice(start));
+  column.front = front;
   const put = <Each>(map: Map<number, Each[]>, at: number, each: Each) => map.get(at)?.push(each) ?? map.set(at, [each]);
   // A shade that lies over all that is in an element comes before the first of that.
   const veils = new Map<number, Element[]>();
@@ -988,7 +1010,8 @@ function look([x, y]: Point, own: Element, tops: readonly Raised[], over: Map<El
   const near: Element[] = [];
   for (let each = own.parentElement; each && each !== document.body && !all.includes(each); each = each.parentElement) near.push(each);
   for (const node of presentIn(column, own, over, [...list, ...near].flatMap((each) => ghostsOf(each)))) {
-    const at = list.findIndex((each) => liesOver(node, each));
+    // Found twice, the first is a shade, and that may lie over it.
+    const at = list.findIndex((each, i) => liesOver(node, each) && !(list.indexOf(each, i + 1) > 0 && each !== node && each.contains(node) && isShaded(node, each) && !(surfaceOf(node)!.veil && !isShaded(node, each, true))));
     put(unseen, at < 0 ? list.length : at, node);
   }
   const paintAt = (i: number) => {
@@ -1099,7 +1122,7 @@ export function senseGround(node: Element, own: Element = node, hasty = false, b
   const around = raisedAround(own);
   const over = new Map<Element, boolean>();
   const columns = blind
-    ? last!.columns.map(({ found, x, y, list }) => look([x + box.left - last!.box.left, y + box.top - last!.box.top], own, around, over, list, found ? 0 : undefined))
+    ? last!.columns.map(({ found, x, y, list, front }) => look([x + box.left - last!.box.left, y + box.top - last!.box.top], own, around, over, list, found ? 0 : undefined, front))
     : spots.flatMap((_, i) => {
         const point = points.get(i);
         return point ? look(point, own, around, over, pile(root as Document | ShadowRoot, ...point)) : goesOn ? last.columns[i]! : [];

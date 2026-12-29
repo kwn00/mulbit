@@ -15,7 +15,7 @@
 - Dialog, Bottom Sheet, Popover, Sidebar: 안에서 펼친 Date Field, Combobox, Popover를 닫으려고 바깥을 누르면 창까지 닫혀 적던 글이 사라지던 것을 고쳤습니다.
 - Quantity Picker: 페이지를 넘기려던 손가락이 버튼에 닿아도 값이 바뀌지 않습니다. 누른 채 버튼 밖으로 미끄러져도 `onValueCommitted`가 옵니다.
 - 사진 위에 `::after`나 `::before`로 그린 막을 유리와 Top Navigation의 제목이 다시 알아봅니다. 사진에 `pointer-events: none`이 있으면 0.7.1에서 막을 놓쳐, 어두운 화면에 어두운 제목이 놓였습니다.
-- Top Navigation: `scroll-margin-top`을 준 제목으로 키보드로 이동하면 바 아래에 두 배로 떨어져 멈추던 것을 고쳤습니다. 0.7.1에서 생긴 문제입니다.
+- Top Navigation: 키보드로 버튼이나 링크를 눌러 `scroll-margin-top`을 준 제목으로 가면 그만큼 더 아래에 멈추던 것을 고쳤습니다. 0.7.1에서 생긴 문제입니다.
 
 ## 0.7.1
 

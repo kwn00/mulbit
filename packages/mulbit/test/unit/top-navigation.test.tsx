@@ -80,6 +80,8 @@ it("makes room for what the keyboard goes to while the page itself scrolls under
       <div data-base-ui-portal="">
         <button>숨기기</button>
       </div>
+      <h2 tabIndex={-1} aria-label="물때" style={{ scrollMarginTop: 96 }} />
+      <input type="checkbox" aria-label="동의" />
       <div style={{ position: "sticky", left: 0, top: "auto", bottom: "auto" }}>
         <button>첫 칸</button>
       </div>
@@ -117,6 +119,14 @@ it("makes room for what the keyboard goes to while the page itself scrolls under
   // Once it is there the room has done its work, or it would be added to the margin of a heading that a button leads to.
   const frames = () => act(() => new Promise<void>((done) => setTimeout(done, 60)));
   go("답글");
+  expect(over()).toEqual(["page"]);
+  await frames();
+  expect(over()).toEqual([]);
+  // A heading that a link leads to stays clear of the bar by itself, and nobody writes in a box to tick.
+  go("쓰기");
+  go("물때");
+  expect(over()).toEqual([]);
+  go("동의");
   expect(over()).toEqual(["page"]);
   await frames();
   expect(over()).toEqual([]);

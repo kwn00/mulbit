@@ -472,10 +472,40 @@ describe("senseGround", () => {
     const { brightness } = ground(pane)!;
     expect(brightness).toBeGreaterThan(0.1);
     expect(brightness).toBeLessThan(0.8);
-    // And the picture above the shade.
+    // And the picture above the shade, or on the same level and after it.
     picture.style.zIndex = "1";
     layer.style.position = "static";
     expect(ground(pane)!.brightness).toBeCloseTo(1);
+    expect(under(`.card::before{${shade("z-index:1")}}`)).toBe(1);
+    // What the page says of a picture is not said of the shade.
+    picture.style.zIndex = "";
+    picture.setAttribute("data-mulbit-ground", "light");
+    expect(under(`.card::after{${shade()}}`)).toBe(0);
+    picture.removeAttribute("data-mulbit-ground");
+    // Any shade with a place lies over a picture that has none.
+    picture.style.position = "static";
+    expect(under(`.card::before{${shade()}}`)).toBe(0);
+    // The higher one of two comes first, unless the layer keeps its own to itself.
+    layer.style.position = "absolute";
+    const two = `.card::after{${shade()}}.layer::before{${shade("z-index:1").replace("rgb(0,0,0)", "rgb(255,255,255)")}}`;
+    expect(under(two)).toBe(1);
+    layer.style.zIndex = "0";
+    expect(under(two)).toBe(0);
+    sheet.remove();
+  });
+
+  it("does not count a shade that lies over the pane itself, however it finds out", () => {
+    const sheet = document.head.appendChild(document.createElement("style"));
+    sheet.textContent = '.card::after{content:"";position:absolute;width:500px;height:500px;background-color:rgb(255,255,255)}';
+    const card = put(document.body, "width: 500px; height: 500px", box(0, 0, 500, 500), { class: "card" });
+    put(card, "position: absolute; pointer-events: none; background-color: rgb(0, 0, 0)", box(0, 0, 500, 500));
+    const pane = put(card, "", PANE);
+    // The browser finds the card twice: in front of the pane, for its shade, and behind it.
+    document.elementsFromPoint = () => [card, pane, card, document.body, document.documentElement];
+    expect(ground(pane)!.brightness).toBe(0);
+    forgetSurfaces();
+    startLook();
+    expect(senseGround(pane, pane, false, true)!.brightness).toBe(0);
     sheet.remove();
   });
 

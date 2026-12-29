@@ -180,7 +180,7 @@ it("does not count a finger that comes down on a button and scrolls the page", a
 it("goes one step with each tap, and on and on under a finger that rests, which is told as one change", async () => {
   const [change, commit, pressed] = [vi.fn(), vi.fn(), vi.fn()];
   render(
-    <div onClick={pressed}>
+    <div onClickCapture={pressed}>
       <QuantityPicker label="수량" defaultValue={2} max={10} onValueChange={change} onValueCommitted={commit} />
     </div>,
   );
@@ -209,6 +209,26 @@ it("goes one step with each tap, and on and on under a finger that rests, which 
   await after(150);
   expect(input()).toHaveValue(value);
   expect(pressed).toHaveBeenCalledTimes(4);
+});
+
+it("lets a finger go when a mouse comes, and counts what a page makes of a touch", async () => {
+  const commit = vi.fn();
+  render(<QuantityPicker label="수량" defaultValue={2} max={90} onValueCommitted={commit} />);
+  const touch = finger(more());
+  touch.down();
+  await waitFor(() => expect(input()).not.toHaveValue("2"));
+  await userEvent.click(less());
+  const { value } = input() as HTMLInputElement;
+  await after(150);
+  touch.up(false);
+  expect(input()).toHaveValue(value);
+  expect(commit).toHaveBeenLastCalledWith(Number(value), expect.anything());
+  // Some pages turn each touch into a click of their own.
+  const other = finger(more());
+  other.down();
+  other.up(false);
+  (more() as HTMLElement).click();
+  await waitFor(() => expect(input()).toHaveValue(`${Number(value) + 1}`));
 });
 
 it("tells what it has come to when a finger rests until its end, slips off or is taken away", async () => {
