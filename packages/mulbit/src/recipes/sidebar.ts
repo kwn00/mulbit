@@ -1,11 +1,20 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe, type StyleObject } from "../recipe/define.ts";
+import { ON_CORNER } from "./notification-badge.ts";
 import { backdrop, buttonIcon, corners, FOCUS_RING_TRANSITION, focusRing, heldLens, iconSlot, magnified, merge, overlayLevel, raisedDrop, raisedFromPane, resetButton, softScroll, text, truncate } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, radius, zIndex } = vars;
 
 const WIDTH = "var(--mulbit-sidebar-width, 264px)";
 const GAP = "var(--mulbit-sidebar-gap)";
+/** What the screen keeps for itself at the edge that it stands at, such as the notch of a phone that is held sideways. */
+const NOTCH = "var(--mulbit-sidebar-notch)";
+const [TOP, BOTTOM] = ["env(safe-area-inset-top)", "env(safe-area-inset-bottom)"];
+const [START, END] = ["var(--mulbit-safe-start)", "var(--mulbit-safe-end)"];
+/** From that edge to the pane. */
+const OUT = "var(--mulbit-sidebar-out)";
+/** Past the edge, with its shadow. */
+const [PAST_LEFT, PAST_RIGHT] = [`calc(-100% - 48px - ${OUT})`, `calc(100% + 48px + ${OUT})`];
 /** From this width on it stands beside the page. `sidebar.tsx` asks for the same. */
 const NARROW = "@media (max-width: 767.98px)";
 const WIDE = "@media (min-width: 768px)";
@@ -25,6 +34,8 @@ const magnifiedLabel = merge(magnified, { transformOrigin: "left", _rtl: { trans
 /** The edge of a bar beside it goes on beneath its glass. */
 const OVER_BARS = `calc(${zIndex.bar} + 1)`;
 
+/** The light ends where the window does, so far from the pane. */
+const BLOCK = "var(--mulbit-ambience-top) var(--mulbit-ambience-bottom)";
 const BEYOND = `calc(${dimension.x8} * -1)`;
 
 const SPACE = "var(--mulbit-sidebar-space, 0px)";
@@ -46,7 +57,7 @@ export default defineSlotRecipe({
     root: {
       "--mulbit-sidebar-space": "0px",
       transition: `--mulbit-sidebar-space ${duration.d8} ${easing.enter}`,
-      "&[data-open]": { "--mulbit-sidebar-space": `calc(${WIDTH} + ${GAP} * 2)` },
+      "&[data-open]": { "--mulbit-sidebar-space": `calc(${WIDTH} + ${GAP} + max(${GAP}, ${NOTCH}))` },
       _reducedMotion: { transition: "none" },
       "@media (scripting: none)": { "& [data-sidebar-trigger]": { display: "none" } },
     },
@@ -106,7 +117,6 @@ export default defineSlotRecipe({
     group: { "* + &:not(:has(> [id]))": { marginBlockStart: dimension.x3 } },
     groupLabel: {
       ...resetButton,
-      ...truncate,
       display: "flex",
       alignItems: "center",
       justifyContent: "space-between",
@@ -144,7 +154,6 @@ export default defineSlotRecipe({
       _reducedMotion: { transition: "none" },
       // The rings of the rows are not cut off at rest.
       "&[data-open]:not([data-starting-style],[data-ending-style])": { overflow: "visible" },
-      "&[hidden]:not([hidden=until-found])": { display: "none" },
     },
     list: { margin: 0, padding: 0, listStyle: "none", "& > li": { display: "flex" } },
     item: {
@@ -192,6 +201,7 @@ export default defineSlotRecipe({
       // Beside an icon alone there is no room for it. It is on the corner of that, as in the dock, and grows away from it
       // as far as the edge of the pane.
       "[data-icon-only] > &": {
+        "--mulbit-notification-badge-corner": ON_CORNER,
         position: "absolute",
         top: "calc(50% - 8px)",
         insetInlineStart: "calc(50% + 3px)",
@@ -234,8 +244,8 @@ export default defineSlotRecipe({
     side: {
       // The room it takes under the name of its side as well: a bar in the page may stand between two sidebars.
       start: {
-        root: { "--mulbit-sidebar-start": SPACE },
-        content: { "--mulbit-sidebar-away": "calc(-100% - 56px)", insetInlineStart: GAP, "--mulbit-ambience-left": GAP, _rtl: { "--mulbit-sidebar-away": "calc(100% + 56px)", "--mulbit-ambience-left": "initial", "--mulbit-ambience-right": GAP } },
+        root: { "--mulbit-sidebar-notch": START, "--mulbit-sidebar-start": SPACE },
+        content: { "--mulbit-sidebar-notch": START, "--mulbit-sidebar-away": PAST_LEFT, insetInlineStart: OUT, "--mulbit-ambience-left": OUT, _rtl: { "--mulbit-sidebar-away": PAST_RIGHT, "--mulbit-ambience-left": "initial", "--mulbit-ambience-right": OUT } },
         copy: {
           "--mulbit-bleed-to": "to left",
           insetInline: `calc(${SPACE} * -1) 0`,
@@ -244,8 +254,8 @@ export default defineSlotRecipe({
         },
       },
       end: {
-        root: { "--mulbit-sidebar-end": SPACE },
-        content: { "--mulbit-sidebar-away": "calc(100% + 56px)", insetInlineEnd: GAP, "--mulbit-ambience-right": GAP, _rtl: { "--mulbit-sidebar-away": "calc(-100% - 56px)", "--mulbit-ambience-right": "initial", "--mulbit-ambience-left": GAP } },
+        root: { "--mulbit-sidebar-notch": END, "--mulbit-sidebar-end": SPACE },
+        content: { "--mulbit-sidebar-notch": END, "--mulbit-sidebar-away": PAST_RIGHT, insetInlineEnd: OUT, "--mulbit-ambience-right": OUT, _rtl: { "--mulbit-sidebar-away": PAST_LEFT, "--mulbit-ambience-right": "initial", "--mulbit-ambience-left": OUT } },
         copy: {
           "--mulbit-bleed-to": "to right",
           insetInline: `0 calc(${SPACE} * -1)`,
@@ -257,11 +267,12 @@ export default defineSlotRecipe({
     variant: {
       floating: {
         root: { "--mulbit-sidebar-gap": dimension.x2 },
-        content: { "--mulbit-sidebar-gap": dimension.x2, "--mulbit-sidebar-radius": `max(${radius.r3}, calc(var(--mulbit-window-radius, ${radius.r8}) - ${dimension.x2}))` },
+        content: { "--mulbit-sidebar-gap": dimension.x2, "--mulbit-sidebar-out": `max(${GAP}, ${NOTCH})`, "--mulbit-ambience-top": `max(${GAP}, ${TOP})`, "--mulbit-ambience-bottom": `max(${GAP}, ${BOTTOM})`, "--mulbit-sidebar-radius": `max(${radius.r3}, calc(var(--mulbit-window-radius, ${radius.r8}) - ${dimension.x2}))` },
       },
       docked: {
         root: { "--mulbit-sidebar-gap": "0px" },
-        content: { "--mulbit-sidebar-gap": "0px", "--mulbit-sidebar-radius": "0px" },
+        // Its glass goes on to the edge, and what is in it keeps clear of that.
+        content: { "--mulbit-sidebar-gap": "0px", "--mulbit-sidebar-out": "0px", "--mulbit-sidebar-radius": "0px", width: `calc(${WIDTH} + ${NOTCH})`, paddingBlock: `${TOP} ${BOTTOM}` },
       },
     },
     position: {
@@ -274,7 +285,7 @@ export default defineSlotRecipe({
         content: {
           position: "fixed",
           zIndex: OVER_BARS,
-          insetBlock: GAP,
+          insetBlock: BLOCK,
           // From the server it comes for any width. Later on it is not there when the page is too narrow. To hide it
           // here then as well would take the focus away from what is in it.
           [NARROW]: { "&[data-unsure]": { display: "none" } },
@@ -284,7 +295,11 @@ export default defineSlotRecipe({
           },
         },
       },
-      absolute: { content: { position: "absolute", zIndex: OVER_BARS, insetBlock: GAP } },
+      // In a frame in the page it is nowhere near the edges of the screen.
+      absolute: {
+        root: { "--mulbit-sidebar-notch": "0px" },
+        content: { "--mulbit-sidebar-notch": "0px", "--mulbit-ambience-top": GAP, "--mulbit-ambience-bottom": GAP, position: "absolute", zIndex: OVER_BARS, insetBlock: BLOCK, paddingBlock: 0 },
+      },
     },
     tone: {
       brand: { item: { _selected: { color: color.fg.brandContrast, _forcedColors: onHighlight }, "&[data-under]": { color: color.fg.brandContrast, _forcedColors: { color: "HighlightText" } } } },
@@ -294,8 +309,8 @@ export default defineSlotRecipe({
   // The pane goes on outside of the window, so that it has no rim there. Not at the bottom and on the right: what
   // Chromium finds beyond those is black.
   compoundVariants: [
-    { side: "start", variant: "docked", css: { content: { "--mulbit-ambience-pane": `${BEYOND} 0 0 ${BEYOND}`, _rtl: { "--mulbit-ambience-pane": `${BEYOND} 0 0` } } } },
-    { side: "end", variant: "docked", css: { content: { "--mulbit-ambience-pane": `${BEYOND} 0 0`, _rtl: { "--mulbit-ambience-pane": `${BEYOND} 0 0 ${BEYOND}` } } } },
+    { side: "start", variant: "docked", css: { content: { paddingInlineStart: NOTCH, "--mulbit-ambience-pane": `${BEYOND} 0 0 ${BEYOND}`, _rtl: { "--mulbit-ambience-pane": `${BEYOND} 0 0` } } } },
+    { side: "end", variant: "docked", css: { content: { paddingInlineEnd: NOTCH, "--mulbit-ambience-pane": `${BEYOND} 0 0`, _rtl: { "--mulbit-ambience-pane": `${BEYOND} 0 0 ${BEYOND}` } } } },
   ],
   defaultVariants: { side: "start", variant: "floating", position: "fixed", tone: "brand" },
 });

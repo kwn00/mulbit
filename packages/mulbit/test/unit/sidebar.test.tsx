@@ -159,6 +159,29 @@ it("lies over a narrow page, closed at first, and goes when something has been c
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 });
 
+it("goes from a narrow page when that becomes another one, as on the way back, and not before", async () => {
+  makeNarrow();
+  const { rerender } = render(<App value="home" />);
+  const isOpen = () => screen.queryByRole("dialog") !== null;
+  const open = () => userEvent.click(screen.getByTestId("outside"));
+  await open();
+  rerender(<App value="home" className="same" />);
+  expect(isOpen()).toBe(true);
+  rerender(<App value="live" />);
+  await waitFor(() => expect(isOpen()).toBe(false));
+  // Chosen elsewhere while it is closed, it has nothing to close the next time.
+  rerender(<App value={null} />);
+  await open();
+  expect(isOpen()).toBe(true);
+});
+
+it("has the name of a group in an element of its own, which can end in an ellipsis beside the arrow", () => {
+  render(<App />);
+  const fold = screen.getByRole("button", { name: "보관함" });
+  expect(fold.childNodes).toHaveLength(2);
+  expect(fold.firstElementChild).toHaveTextContent("보관함");
+});
+
 it("keeps the focus when the window gets too narrow for it, as when the page is zoomed", async () => {
   const listeners = new Set<() => void>();
   let narrow = false;

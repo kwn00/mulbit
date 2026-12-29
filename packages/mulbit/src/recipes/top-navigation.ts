@@ -7,7 +7,8 @@ const OVER_DARK = ":has(> [data-over-dark]) > * > &";
 const { color, dimension, duration, easing, radius, zIndex } = vars;
 
 const turn = `color ${duration.d8} ${easing.standard}`;
-const besides = (side: "left" | "right") => `max(${dimension.dockGap}, env(safe-area-inset-${side}))`;
+/** Clear of the notch of a phone that is held sideways, unless a sidebar stands there, which keeps clear of it itself. */
+const besides = (side: "start" | "end") => `max(${dimension.dockGap}, var(--mulbit-safe-${side}) - var(--mulbit-sidebar-${side}, 0px))`;
 /** The glass a side shares. It does not rise under a button that cannot be used. */
 const capsule = {
   display: "flex",
@@ -32,8 +33,7 @@ export default defineSlotRecipe({
       minHeight: "60px",
       paddingTop: `max(${dimension.x2}, env(safe-area-inset-top))`,
       paddingBottom: dimension.x2,
-      paddingLeft: besides("left"),
-      paddingRight: besides("right"),
+      paddingInline: `${besides("start")} ${besides("end")}`,
       // What passes under between the buttons can still be pressed.
       pointerEvents: "none",
       "& > :not([aria-hidden])": { pointerEvents: "auto" },
