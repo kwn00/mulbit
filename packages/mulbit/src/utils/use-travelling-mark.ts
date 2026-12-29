@@ -252,6 +252,8 @@ export function useTravellingMark({ chosen, items, axis = "x", reveal = false, g
               return at !== undefined || idle;
             },
             drag(event) {
+              // The row has been drawn in meanwhile.
+              if (gone?.(container)) return void (landing = undefined);
               if (!drop.held) {
                 container.setAttribute("data-held", "");
                 drop.hold();

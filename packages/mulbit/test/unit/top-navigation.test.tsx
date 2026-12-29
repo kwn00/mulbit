@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { NotificationBadge } from "../../src/components/notification-badge/index.ts";
@@ -57,13 +57,13 @@ it("takes another level, and names its button in the language of the labels", ()
   expect(screen.getByRole("link", { name: "Back" })).not.toHaveAttribute("type");
 });
 
-it("knows whether the page itself scrolls under it", async () => {
+it("makes room for what the keyboard goes to while the page itself scrolls under it", async () => {
   let width = 390;
   vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(() => width);
   const sticky = { position: "sticky" } as const;
   const { unmount } = render(
     <>
-      <TopNavigation.Root data-testid="page" title="소식" style={sticky} />
+      <TopNavigation.Root data-testid="page" title="소식" style={sticky} trailing={<TopNavigation.IconButton icon={<svg />} aria-label="더 보기" />} />
       <TopNavigation.Root data-testid="static" title="소식" style={{ position: "static" }} />
       <div style={{ overflowY: "auto" }}>
         <TopNavigation.Root data-testid="box" title="소식" style={sticky} />
@@ -71,16 +71,46 @@ it("knows whether the page itself scrolls under it", async () => {
       <div style={{ position: "fixed" }}>
         <TopNavigation.Root data-testid="layer" title="소식" style={sticky} />
       </div>
+      <button>답글</button>
+      <input aria-label="쓰기" />
+      <aside style={sticky}>
+        <input aria-label="찾기" />
+      </aside>
+      <div data-base-ui-portal="">
+        <button>숨기기</button>
+      </div>
     </>,
   );
-  const over = () => {
-    for (const look of [...looks.values()]) look()?.();
-    return Array.from(document.querySelectorAll("[data-over-page]"), (bar) => bar.getAttribute("data-testid"));
-  };
-  expect(over()).toEqual(["page"]);
-  // Not shown any more, as on a wide screen.
-  width = 0;
+  const look = () => [...looks].forEach(([node, each]) => node.matches("header") && each()?.());
+  const over = () => Array.from(document.querySelectorAll("[data-over-page]"), (bar) => bar.getAttribute("data-testid"));
+  const go = (name: string) => act(() => (screen.queryByRole("button", { name }) ?? screen.getByLabelText(name)).focus());
+  look();
   expect(over()).toEqual([]);
+  go("답글");
+  expect(over()).toEqual(["page"]);
+  // What sticks, or hangs over the page, does not have to come out from under the bar. A browser would scroll the page for it.
+  for (const name of ["더 보기", "찾기", "숨기기"]) {
+    go(name);
+    expect(over()).toEqual([]);
+    go("쓰기");
+    expect(over()).toEqual(["page"]);
+  }
+  act(() => screen.getByLabelText("쓰기").blur());
+  expect(over()).toEqual([]);
+  // Not shown any more, as on a wide screen.
+  go("답글");
+  width = 0;
+  look();
+  expect(over()).toEqual([]);
+  width = 390;
+  // The parts of a page that it snaps to would end up in other places.
+  document.documentElement.style.setProperty("scroll-snap-type", "y mandatory");
+  const snaps = getComputedStyle(document.documentElement).getPropertyValue("scroll-snap-type");
+  look();
+  if (snaps) expect(over()).toEqual([]);
+  document.documentElement.removeAttribute("style");
+  look();
+  expect(over()).toEqual(["page"]);
   unmount();
   await Promise.resolve();
   expect(looks.size).toBe(0);

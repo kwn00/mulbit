@@ -168,9 +168,11 @@ function plan(pane: Pane, view: GroundView, around: Scheme): Plan {
   const now = pane.calm ? 1 : 0;
   const isCalm = view.sure > 0.99 && (theme === "light" ? view.least > BRIGHT[now] : view.most < DEEP[now]);
   const time = performance.now();
-  if (!isCalm) pane.stirred = time;
+  if (!isCalm) pane.stirred = Infinity;
   // Nobody has seen what was behind it before.
   else if (view.fresh) pane.stirred = -Infinity;
+  // From when it came to rest, and not from when it was seen stirred last: that may have been long ago.
+  else if (pane.stirred === Infinity) pane.stirred = time;
   const rest = pane.stirred + STEADY - time;
   const calm = isCalm && rest <= 0;
   // A page that has come to rest is not looked at again.

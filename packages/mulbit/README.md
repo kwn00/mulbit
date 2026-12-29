@@ -67,7 +67,7 @@ body {
 
 Pretendard, a typeface for Korean and Latin, is included. To use another one, change `--mulbit-font-family-sans`.
 
-If you come from an earlier version, read about breaking changes in [`CHANGELOG.md`](https://github.com/kwn00/mulbit/blob/main/packages/mulbit/CHANGELOG.md) first (in Korean).
+If you come from an earlier version, first read [`CHANGELOG.md`](https://github.com/kwn00/mulbit/blob/main/packages/mulbit/CHANGELOG.md), which is in Korean: "달라지는 동작" is what behaves differently, and "호환되지 않는 변경" is what breaks.
 
 ## With AI coding tools
 
@@ -108,4 +108,4 @@ Every push is tested in Chromium with all scenes, and in Firefox and WebKit, the
 
 ## License
 
-MIT. Pretendard, which is included, is under the SIL Open Font License 1.1 (`css/fonts/LICENSE.txt`). The structure and the manners of the API were shaped by the [SEED Design System](https://github.com/daangn/seed-design) of Daangn, and the behaviour builds on [Base UI](https://base-ui.com). `NOTICE` has the details. Mulbit is not affiliated with Daangn.
+MIT. Pretendard, which is included, is under the SIL Open Font License 1.1 (`css/fonts/LICENSE.txt`). The structure and the conventions of the API were shaped by the [SEED Design System](https://github.com/daangn/seed-design) of Daangn, and the behaviour builds on [Base UI](https://base-ui.com). `NOTICE` has the details. Mulbit is not affiliated with Daangn.

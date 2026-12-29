@@ -38,10 +38,10 @@ export default defineSlotRecipe({
       pointerEvents: "none",
       "& > :not([aria-hidden])": { pointerEvents: "auto" },
       // What the keyboard goes to in the page comes to a stop below the bar, which has 8px above and below what is in it,
-      // and 12px more. Not while something in the bar has the focus: browsers take what is sticky for a part of the page,
-      // and would scroll that to bring a button in the bar below the bar, and once more with every letter typed there.
+      // and 12px more. Not while the focus is on anything that sticks or hangs over the page, as in the bar: browsers take
+      // that for a part of the page, and would scroll to bring it below the bar, and once more with every letter typed there.
       // No `rem`, as WebKit does not know the letters of the page yet when it asks the page itself.
-      ":where(:root:has(&[data-over-page]):has(:focus-visible):not(:has(& :focus-visible)))": {
+      ":where(:root:has(&[data-over-page]))": {
         scrollPaddingTop: `calc(max(${dimension.x2}, env(safe-area-inset-top)) + max(64px, 20px + 2.5em))`,
       },
     },

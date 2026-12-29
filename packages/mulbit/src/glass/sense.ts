@@ -153,6 +153,8 @@ interface Trail {
   places: ReadonlyArray<readonly [node: Element, ...place: number[]]>;
   /** As long as they are there, it is what it was, unless something else has come there. */
   lasts: boolean;
+  /** How far the page had been scrolled then. */
+  scrolled: number;
   /** Which of the places has been asked last whether that is so. */
   turn: number;
   ground: Ground;
@@ -176,7 +178,8 @@ function hasStayed(node: Element, box: DOMRect, own: Element, hasty: boolean): G
   const trail = trails.get(node);
   if (!trail?.lasts || trail.own !== own || trail.of !== surfaces || trail.left !== undefined || !isWhole(box) || !isInPlace(trail, box)) return;
   const [across, down] = [box.left - trail.box.left, box.top - trail.box.top];
-  if (!across && !down) return trail.ground;
+  // It rests as well when the page passes by beneath it, and that may bring something between it and what lies behind it.
+  if (!across && !down && trail.scrolled === scrollX + scrollY) return trail.ground;
   if (!hasty) return;
   trail.turn = (trail.turn + 1) % trail.columns.length;
   const { x, y, passed, depth } = trail.columns[trail.turn]!;
@@ -894,6 +897,11 @@ function behind(list: readonly Element[], own: Element, x: number, y: number): n
   const last = list.findLastIndex((each) => own.contains(each));
   if (last >= 0) return last + 1;
   if (!isPassed(styleOf(own)) || isOutOfReach(own, list, x, y)) return;
+  // What is hidden together with it will be behind it when both are shown, and cannot be asked for now.
+  for (let around = parentOf(own); around && styleOf(own).visibility === "hidden" && styleOf(around).visibility === "hidden"; around = parentOf(around)) {
+    const surface = surfaceOf(around);
+    if (surface?.colour || surface?.layers || surface?.veil || around.querySelector("img,picture,video,canvas")) return;
+  }
   const first = list.findIndex((each) => !liesOver(each, own, true));
   return first < 0 ? list.length : first;
 }
@@ -1013,6 +1021,13 @@ export function senseGround(node: Element, own: Element = node, hasty = false, b
     if ((goesOn && i % 2 === left) || !within(shown, x, y)) continue;
     points.set(i, [x, y]);
   }
+  // Only what its own clip-path leaves of it counts, unless that is nothing: then it is still to be shown.
+  const { clipPath } = styleOf(own);
+  if ((clipPath || "none") !== "none") {
+    const area = boxOf(own);
+    const cut = [...points].filter(([, [x, y]]) => !isLeftBy(clipPath, x - area.left, y - area.top, area.width, area.height));
+    if (cut.length < points.size) for (const [i] of cut) points.delete(i);
+  }
   if (!points.size) {
     if (goesOn) return;
     if (shown.right - shown.left < 1 || shown.bottom - shown.top < 1) return null;
@@ -1071,6 +1086,7 @@ export function senseGround(node: Element, own: Element = node, hasty = false, b
     met,
     places: Array.from(met, (each) => [each, ...placeOf(each, box)] as const),
     lasts: isWhole(box) && !ground.pending && !ground.moving && !columns.some((column) => column.fixed),
+    scrolled: scrollX + scrollY,
     turn: 0,
     ground,
   });

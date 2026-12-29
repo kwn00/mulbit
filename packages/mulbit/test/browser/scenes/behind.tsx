@@ -11,7 +11,7 @@ import { HStack } from "../../../src/components/stack/index.ts";
 import { CalendarIcon, SearchIcon, UserIcon } from "../../../src/icons.tsx";
 
 /**
- * Grounds that are hard to see, in a light page: `&show=rows|levels|folded|short|screen|modal|sticky|theme|stirred|box|cut`. `data-behind` says what the panes
+ * Grounds that are hard to see, in a light page: `&show=rows|levels|folded|short|screen|modal|sticky|fixed|theme|stirred|shades|panel|box|cut`. `data-behind` says what the panes
  * in it are to be, and `run.mjs` looks whether they are. On `stirred` it brings the dark thing behind each pane first, one
  * after the other, by the change its row is named after, while a dot goes on moving elsewhere, or as many as `&dots=150`.
  */
@@ -93,6 +93,11 @@ const Rows = () => (
       </GlassSurface>
       <GlassSurface shape="pill" style={{ ...pill, clipPath: "inset(0 100% 0 0)" }}>
         펼쳐지는 버튼
+      </GlassSurface>
+    </Row>
+    <Row is="dark" style={{ background: `linear-gradient(90deg, ${NIGHT} 72px, #fff 72px)` }}>
+      <GlassSurface shape="pill" style={{ ...pill, clipPath: "inset(0 50% 0 0)" }}>
+        반만 보이는 이름
       </GlassSurface>
     </Row>
     <Row is="dark">
@@ -206,6 +211,66 @@ const Sticky = () => (
     </GlassSurface>
   </main>
 );
+
+/** The same the other way round: what is dark passes between a pane and a background that both stay where they are. */
+const Fixed = () => (
+  <>
+    <div style={{ position: "fixed", inset: 0, background: "#fff" }} />
+    <div style={{ height: 700 }} />
+    <div style={{ position: "relative", height: 260, background: NIGHT }} />
+    <div style={{ height: 900 }} />
+    <GlassSurface shape="pill" style={{ ...pill, position: "fixed", left: 40, top: 480 }}>
+      위로
+    </GlassSurface>
+  </>
+);
+
+const SHADES: Record<string, string> = {
+  after: "&:hover::after{content:'';position:absolute;inset:0;background:#04101c}",
+  display: "& > i{display:none}&:hover > i{display:block}",
+  visibility: "& > i{visibility:hidden}&:hover > i{visibility:visible}",
+};
+/** Cards that get a shade as soon as the pointer is on them. Nothing tells of it but a link or a glass button there. */
+const Shades = () => (
+  <main style={{ minHeight: "100vh", padding: 8, background: "#fff" }}>
+    <style>{`${Object.entries(SHADES).map(([name, css]) => `[data-shade=${name}]{${css}}`).join("")}a{transition:color .15s}a:hover{color:#c06}`}</style>
+    {Object.keys(SHADES).map((name) =>
+      [0, 1].map((i) => (
+        <div key={i} data-shade={name} style={{ position: "relative", height: 60, marginTop: 8, overflow: "hidden" }}>
+          {name !== "after" && <i style={{ ...all, background: NIGHT }} />}
+          <HStack gap="x4" style={{ position: "relative", zIndex: 1, padding: 8 }}>
+            {name === "display" ? (
+              <ActionButton variant="glass" size="small">
+                담기
+              </ActionButton>
+            ) : (
+              <a href="#more">더 보기</a>
+            )}
+            <GlassSurface shape="pill" data-beside style={pill}>
+              12명
+            </GlassSurface>
+          </HStack>
+        </div>
+      )),
+    )}
+  </main>
+);
+
+/** A dark viewer over a light page, which is there all the time and hidden. */
+function Panel() {
+  const [open, setOpen] = useState(false);
+  return (
+    <main style={{ minHeight: "100vh", background: "#fff" }}>
+      <button onClick={() => setOpen(!open)}>사진 보기</button>
+      <style>{".viewer{visibility:hidden;opacity:0;transition:opacity .25s,visibility .25s}.viewer.is-open{visibility:visible;opacity:1}"}</style>
+      <div className={open ? "viewer is-open" : "viewer"} style={{ position: "fixed", inset: "60px 0 0", background: NIGHT }}>
+        <GlassSurface shape="pill" style={{ ...pill, margin: 20 }}>
+          1 / 12
+        </GlassSurface>
+      </div>
+    </main>
+  );
+}
 
 /** A dark page under a bar, and `&new` for what else is there once it has become light. */
 function Theme() {
@@ -339,7 +404,7 @@ const Box = ({ around, row }: { around?: CSSProperties; row?: CSSProperties }) =
 /** The same in boxes that cut them off and do not scroll themselves, past which no observer looks ahead. */
 const Cut = () => <Box around={{ overflow: "clip" }} row={{ contain: "paint" }} />;
 
-const SHOWS = { rows: Rows, levels: Levels, folded: Folded, short: Short, screen: Screen, modal: Modal, sticky: Sticky, theme: Theme, stirred: Stirred, box: Box, cut: Cut };
+const SHOWS = { rows: Rows, levels: Levels, folded: Folded, short: Short, screen: Screen, modal: Modal, sticky: Sticky, fixed: Fixed, theme: Theme, stirred: Stirred, shades: Shades, panel: Panel, box: Box, cut: Cut };
 export default function Scene() {
   const Show = SHOWS[(new URLSearchParams(location.search).get("show") ?? "rows") as keyof typeof SHOWS];
   return <Show />;

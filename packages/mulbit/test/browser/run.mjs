@@ -715,23 +715,61 @@ async function checkDragsInSheet() {
   }
 }
 
-/** That a pane sees what stays on the screen while it scrolls over that and away from it again, though nothing on the page says so. */
-async function checkSticky() {
-  const page = await open("behind", { bg: "plain", show: "sticky" }, { width: 390, height: 700 });
+/** That a pane sees what stays on the screen while it scrolls over that and away from it again, or what passes by while it stays, though nothing on the page says so. */
+async function checkSticky(show) {
+  const page = await open("behind", { bg: "plain", show }, { width: 390, height: 700 });
   const pane = page.locator(".mulbit-glass");
   await page.waitForTimeout(1000);
   await page.mouse.move(200, 400);
   for (const [by, theme] of [[40, "dark"], [-40, null]]) {
-    if ((await pane.getAttribute("data-mulbit-theme")) === theme) report(`behind/sticky: it is ${theme ?? "light"} before it has come there`);
+    if ((await pane.getAttribute("data-mulbit-theme")) === theme) report(`behind/${show}: it is ${theme ?? "light"} before it has come there`);
     for (let i = 0; i < 9; i++) {
       await page.mouse.wheel(0, by);
       await page.waitForTimeout(50);
     }
     for (let i = 0; i < 20 && (await pane.getAttribute("data-mulbit-theme")) !== theme; i++) await page.waitForTimeout(100);
     if ((await pane.getAttribute("data-mulbit-theme")) === theme) continue;
-    report(`behind/sticky: it does not turn ${theme ?? "light"} when it scrolls there`);
+    report(`behind/${show}: it does not turn ${theme ?? "light"} when it scrolls there`);
     break;
   }
+  await page.close();
+}
+
+/** That the other glass on a card is right as well when a shade comes onto it with the pointer, each time. */
+async function checkShades() {
+  const page = await open("behind", { bg: "plain", show: "shades" }, { width: 390, height: 700 });
+  await page.waitForTimeout(1200);
+  const cards = page.locator("[data-shade]");
+  const wrong = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("[data-shade]")].filter((card) => (card.querySelector("[data-beside]").dataset.mulbitTheme === "dark") !== card.matches(":hover")).map((card) => card.dataset.shade),
+    );
+  // More often than something can be new on the page.
+  for (const at of [0, 1, 0, 1, 2, 3, 2, 3, 4, 5, 4, 5]) {
+    await cards.nth(at).locator("a,button").hover();
+    await page.waitForTimeout(500);
+    for (let i = 0; i < 6 && (await wrong()).length; i++) await page.waitForTimeout(100);
+    for (const name of await wrong()) report(`behind/shades: glass on a card is wrong after a shade has come or gone by ${name}`);
+  }
+  await page.close();
+}
+
+/** That glass on a panel which is hidden and shown again looks as it did from its first frame. */
+async function checkPanel() {
+  const page = await open("behind", { bg: "plain", show: "panel" }, { width: 390, height: 700 });
+  const button = page.getByRole("button");
+  const pane = page.locator(".mulbit-glass");
+  await page.waitForTimeout(800);
+  await button.click();
+  for (let i = 0; i < 20 && (await pane.getAttribute("data-mulbit-theme")) !== "dark"; i++) await page.waitForTimeout(100);
+  await button.click();
+  await page.waitForTimeout(1500);
+  const seen = await page.evaluate(async () => {
+    document.querySelector("button").click();
+    await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+    return document.querySelector(".mulbit-glass").dataset.mulbitTheme;
+  });
+  if (seen !== "dark") report("behind/panel: glass on a dark panel is light when the panel is shown again");
   await page.close();
 }
 
@@ -1005,7 +1043,8 @@ async function checkDockMenu() {
 
 /**
  * What the keyboard goes back to comes to a stop below a bar at the top of the page. The bar is sticky: with room for it
- * at the top of the page a browser would scroll that for a button in the bar, and with every letter typed there.
+ * at the top of the page a browser would scroll that for a button in the bar, and with every letter typed there. The same
+ * holds for all else that sticks, and for the menu of a button in the bar.
  */
 async function checkTopBar() {
   const page = await open("navigation", {}, { width: 390, height: 700 });
@@ -1026,14 +1065,23 @@ async function checkTopBar() {
     await act();
     await page.waitForTimeout(100);
     const by = (await page.evaluate(() => scrollY)) - 600;
-    if (by) report(`navigation: ${what} in the bar at the top moves the page by ${by}px`);
+    if (by) report(`navigation: ${what} moves the page by ${by}px`);
   };
   const { x, y } = await page.getByLabel("찾기").boundingBox();
   // Not `click()`, which scrolls by itself.
-  await moved("a press on a field", () => page.mouse.click(x + 20, y + 5));
-  await moved("a letter", () => page.keyboard.type("a"));
-  await moved("Tab to a button", () => page.keyboard.press("Tab"));
+  await moved("a press on a field in the bar at the top", () => page.mouse.click(x + 20, y + 5));
+  await moved("a letter in the bar at the top", () => page.keyboard.type("a"));
+  await moved("Tab to a button in the bar at the top", () => page.keyboard.press("Tab"));
+  await moved("a menu in the bar at the top", () => page.keyboard.press("Enter").then(() => page.waitForTimeout(600)));
+  await moved("an arrow key in a menu of the bar at the top", () => page.keyboard.press("ArrowDown"));
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => document.querySelector("[role=tablist]").before(Object.assign(document.createElement("input"), { ariaLabel: "옆", style: "position:sticky;top:90px;z-index:9;display:block;width:80px" })));
+  const beside = await page.getByLabel("옆").boundingBox();
+  await moved("a press on a field that sticks", () => page.mouse.click(beside.x + 20, 98));
+  await moved("a letter in a field that sticks", () => page.keyboard.type("a"));
   const over = () => page.evaluate(() => document.querySelector("header").hasAttribute("data-over-page"));
+  if (await over()) report("navigation: a field that sticks is kept clear of the bar at the top");
+  await page.keyboard.press("Tab");
   if (!(await over())) report("navigation: the bar at the top does not know that the page scrolls under it");
   await page.addStyleTag({ content: "header{display:none!important}" });
   await page.waitForTimeout(200);
@@ -1196,7 +1244,9 @@ try {
   if (scenes.includes("glass-group")) await checkCut("glass-group", ".mulbit-glass-group__pane");
   if (scenes.includes("behind")) {
     await checkBehind();
-    await checkSticky();
+    for (const show of ["sticky", "fixed"]) await checkSticky(show);
+    await checkShades();
+    await checkPanel();
     await checkThemeInView();
     for (const dots of [0, 1, 150]) await checkStirred(dots);
     for (const show of ["box", "cut"]) await checkBox(show);

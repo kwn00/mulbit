@@ -98,9 +98,17 @@ export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLEleme
       page.addEventListener("pointerup", onUp, first);
       // And before a sheet around it.
       page.defaultView!.addEventListener("touchmove", onTouchMove, { ...first, passive: false });
+      // The slider listens for the end from this press on, and would take that of any finger for it. So this comes first.
+      page.addEventListener("pointerup", hide, { signal: during.signal });
     };
-    // The slider would go by the last finger that it has heard of here.
-    const onTouchStart = (event: TouchEvent) => other && event.stopPropagation();
+    // It looks among these for its own finger, and waits for that. Nobody else on the page is to find them there.
+    const hide = (event: PointerEvent) => event.pointerId !== touch.current?.pointer && Object.assign(event, { changedTouches: [] });
+    const show = (event: PointerEvent) => delete (event as { changedTouches?: unknown }).changedTouches;
+    const onTouchStart = (event: TouchEvent) => {
+      // The slider would go by the last finger that it has heard of here.
+      if (other) event.stopPropagation();
+      else if (during) page.addEventListener("pointerup", show, { signal: during.signal });
+    };
     const onMove = (event: PointerEvent) => {
       const now = touch.current;
       if (event.pointerId !== now?.pointer) return;
@@ -137,8 +145,7 @@ export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLEleme
     const onUp = (event: PointerEvent) => {
       const now = touch.current;
       const { timeStamp, pointerId, pointerType, clientY } = event;
-      // The slider would end with the first finger that is lifted. It looks among these for its own, and waits for that.
-      if (pointerId !== now?.pointer) return void Object.assign(event, { changedTouches: [] });
+      if (pointerId !== now?.pointer) return;
       forget();
       if (now.does !== "slide" || calm()) return;
       const speed = speedOf(now, timeStamp);
@@ -161,6 +168,8 @@ export function useSliderTouch(given: SliderTouch): { ref: RefCallback<HTMLEleme
       const now = touchOf(details);
       // Nor does it slide by another finger on the page.
       if (now && (now.does !== "slide" || (details.event as PointerEvent).pointerId !== now.pointer)) return details.cancel();
+      // Nor by a finger that touches the screen while a mouse holds the thumb.
+      if (details.reason === "drag" && latest.current.drops.isOther(details.event as PointerEvent)) return details.cancel();
       latest.current.change(next, details);
       if (now) now.told ||= !details.isCanceled;
     },

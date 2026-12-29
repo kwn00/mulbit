@@ -3,6 +3,7 @@ import { readAtOnce, whenLoaded } from "./paint.ts";
 import { forgetSurfaces, forgetSurfacesOf, forgetTrail, type Ground, senseGround, startLook, stirUp, turnedSince } from "./sense.ts";
 import { seeAhead } from "./sight.ts";
 import { PLAIN_QUERIES } from "./support.ts";
+import { parentOf } from "../utils/children.ts";
 import { isNear, sizes } from "./together.ts";
 
 /** Milliseconds between two looks while the page scrolls. */
@@ -442,6 +443,25 @@ const HEARD = ["load", "loadeddata", "play", "pause", "seeked", "fullscreenchang
 /** What has arrived somewhere. */
 const ENDS = ["transitionend", "animationend"];
 
+/** The largest element around it that is still a part of the page, such as a card, and does not hold most of it. */
+function cardOf(node: Element): Element {
+  let card = node;
+  for (let around = parentOf(node); around && around !== document.body; around = parentOf(around)) {
+    const { width, height } = around.getBoundingClientRect();
+    if (width * height > (innerWidth * innerHeight) / 2) break;
+    card = around;
+  }
+  return card;
+}
+/** The pointer or the focus is on it, or was when this was asked last. */
+const under = new WeakSet<Element>();
+function isUnder(card: Element): boolean {
+  const was = under.delete(card);
+  const is = card.matches(":hover,:focus-within");
+  if (is) under.add(card);
+  return is || was;
+}
+
 /** Listens to all attributes, or only to those that can change what is around an element. */
 let listen: ((toAll: boolean) => void) | undefined;
 
@@ -466,6 +486,9 @@ function start(): () => void {
     else {
       const node = drawingOf(target) ?? target;
       const glass = target.closest(".mulbit-glass");
+      const card = cardOf(glass ?? node);
+      // With the pointer something new may have come onto the card as well, such as a shade, or have gone from it.
+      if (isUnder(card)) stir(card);
       if (!glass || names.some((name) => MOVES.test(name))) stir(node);
       // What has set it off, a pointer or the focus, may be over more than this, such as the card it is on.
       if (!glass) return wonder([node], [event.type]);

@@ -51,7 +51,7 @@ body {
 #root { isolation: isolate; }
 ```
 
-0.1.0에서 올린다면 [`CHANGELOG.md`](./CHANGELOG.md)의 호환되지 않는 변경을 먼저 읽으세요.
+이전 버전에서 올린다면 [`CHANGELOG.md`](./CHANGELOG.md)의 "달라지는 동작"과 "호환되지 않는 변경"을 먼저 읽으세요.
 
 ## AI 코딩 도구와 쓰기
 

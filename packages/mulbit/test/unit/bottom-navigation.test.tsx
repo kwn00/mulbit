@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { expect, it, vi } from "vitest";
@@ -199,6 +199,37 @@ it("does not send the mark over the page while the dock is drawn in, or on its w
     vi.useRealTimers();
     vi.restoreAllMocks();
   }
+});
+
+it("puts the mark back when the dock is drawn in while a finger has hold of it, and chooses nothing", async () => {
+  let pane = 240;
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(80);
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (this: HTMLElement) {
+    return this.matches("[class*=__pane]") ? pane : 240;
+  });
+  vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (this: HTMLElement) {
+    return this.textContent?.startsWith("나") ? 160 : this.textContent?.includes("대화") ? 80 : 0;
+  });
+  const told = vi.fn();
+  const { rerender } = render(<Example value="home" onValueChange={told} minimized={false} />);
+  const dock = current()!.parentElement!;
+  const drag = (small: boolean) => {
+    fireEvent.pointerDown(current()!, { button: 0, buttons: 1, isPrimary: true, pointerId: 1, clientX: 40 });
+    fireEvent.pointerMove(document, { buttons: 1, pointerId: 1, clientX: 120 });
+    if (small) {
+      pane = 60;
+      rerender(<Example value="home" onValueChange={told} minimized />);
+    }
+    fireEvent.pointerMove(document, { buttons: 1, pointerId: 1, clientX: 200 });
+    fireEvent.pointerUp(document, { pointerId: 1 });
+  };
+  drag(false);
+  expect(told).toHaveBeenLastCalledWith("me", expect.anything());
+  told.mockClear();
+  drag(true);
+  await waitFor(() => expect(dock.style.getPropertyValue("--mulbit-mark-x")).toBe("0px"));
+  expect(told).not.toHaveBeenCalled();
+  vi.restoreAllMocks();
 });
 
 const nav = () => screen.getByRole("navigation");

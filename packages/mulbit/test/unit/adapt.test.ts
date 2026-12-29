@@ -465,6 +465,20 @@ describe("a calm ground", () => {
     expect(changes).toEqual([false]);
     await later(500);
     expect(changes).toEqual([false, true]);
+    // It has come to rest over a picture for longer than that, and is sent on: the time is counted from there.
+    const go = async (ground: typeof plain, ms: number) => {
+      sense.ground = ground;
+      document.dispatchEvent(new Event("scroll"));
+      await later(ms);
+    };
+    await go(picture, 5000);
+    await go(plain, 1000);
+    await go(picture, 5000);
+    expect(changes).toEqual([false, true, false]);
+    await go(plain, 1000);
+    expect(changes).toEqual([false, true, false]);
+    await later(1000);
+    expect(changes).toEqual([false, true, false, true]);
     watcher.disconnect();
   });
 

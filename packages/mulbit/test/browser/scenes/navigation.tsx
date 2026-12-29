@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { BottomNavigation } from "../../../src/components/bottom-navigation/index.ts";
+import { Menu } from "../../../src/components/menu/index.ts";
 import { NotificationBadge } from "../../../src/components/notification-badge/index.ts";
 import { Tabs } from "../../../src/components/tabs/index.ts";
 import { TopNavigation } from "../../../src/components/top-navigation/index.ts";
@@ -23,7 +24,20 @@ export default function Scene() {
   const [page, setPage] = useState<string>("home");
   return (
     <div style={{ background: "var(--mulbit-color-bg-layer-default)", minHeight: "100vh", paddingBottom: 100 }}>
-      <TopNavigation.Root title="물가 마을" leading={<TopNavigation.BackButton />} trailing={<TopNavigation.IconButton icon={<MoreIcon />} aria-label="더 보기" />} />
+      <TopNavigation.Root
+        title="물가 마을"
+        leading={<TopNavigation.BackButton />}
+        trailing={
+          <Menu.Root>
+            <Menu.Trigger render={<TopNavigation.IconButton icon={<MoreIcon />} aria-label="더 보기" />} />
+            <Menu.Content>
+              {["공유하기", "이름 바꾸기", "숨기기"].map((name) => (
+                <Menu.Item key={name}>{name}</Menu.Item>
+              ))}
+            </Menu.Content>
+          </Menu.Root>
+        }
+      />
       <Tabs.Root defaultValue="all">
         <Tabs.List aria-label="모아보기" fullWidth>
           <Tabs.Trigger value="all">전체</Tabs.Trigger>

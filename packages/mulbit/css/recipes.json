@@ -14780,7 +14780,7 @@
     "& > :not([aria-hidden])": {
      "pointerEvents": "auto"
     },
-    ":where(:root:has(&[data-over-page]):has(:focus-visible):not(:has(& :focus-visible)))": {
+    ":where(:root:has(&[data-over-page]))": {
      "scrollPaddingTop": "calc(max(var(--mulbit-dimension-x2), env(safe-area-inset-top)) + max(64px, 20px + 2.5em))"
     }
    },

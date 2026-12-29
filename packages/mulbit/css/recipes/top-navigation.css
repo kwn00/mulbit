@@ -22,7 +22,7 @@
       pointer-events: auto;
     }
 
-    :where(:root:has(.mulbit-top-navigation__root[data-over-page]):has(:focus-visible):not(:has(.mulbit-top-navigation__root :focus-visible))) {
+    :where(:root:has(.mulbit-top-navigation__root[data-over-page])) {
       scroll-padding-top: calc(max(var(--mulbit-dimension-x2), env(safe-area-inset-top)) + max(64px, 20px + 2.5em));
     }
 

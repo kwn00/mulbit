@@ -459,6 +459,48 @@ it("hears only of the finger that has hold of a thumb, and saves what is seen", 
   expect(told.slice(-2)).toEqual(["20,70", "saved 20,70"]);
 });
 
+it("leaves the event of another finger as it is for the page, and is not moved by a finger while a mouse holds a thumb", () => {
+  // jsdom only knows the pointer of a mouse with the id 1.
+  vi.spyOn(HTMLElement.prototype, "setPointerCapture").mockReturnValue();
+  const { told, finger, other, container } = touched(<Slider aria-label="가격대" defaultValue={[40, 60]} />);
+  const heard: boolean[] = [];
+  const hear = (event: Event) => void heard.push("changedTouches" in event);
+  // On its way down, where it is, and on its way up.
+  window.addEventListener("pointerup", hear, true);
+  container.addEventListener("pointerup", hear);
+  window.addEventListener("pointerup", hear);
+  finger.down(80, 10, 0);
+  finger.move(60, 10);
+  other.down(120, 10, 1);
+  other.up(120, 10);
+  finger.move(40, 10, 300);
+  finger.up(40, 10);
+  window.removeEventListener("pointerup", hear, true);
+  window.removeEventListener("pointerup", hear);
+  expect(heard).toEqual(Array(6).fill(false));
+  expect(told).toEqual(["30,60", "20,60", "saved 20,60"]);
+  const [thumb] = container.querySelectorAll(".mulbit-slider__reach");
+  fireEvent.pointerDown(thumb!, { pointerId: 9, pointerType: "mouse", isPrimary: true, button: 0, buttons: 1, clientX: 40, clientY: 10 });
+  other.down(120, 10, 1);
+  other.move(160, 10);
+  fireEvent.pointerUp(document, { pointerId: 9, pointerType: "mouse", isPrimary: true, clientX: 40, clientY: 10 });
+  expect(told.filter((each) => !each.startsWith("saved"))).toEqual(["30,60", "20,60"]);
+});
+
+it("gives the focus to the thumb that slides when two in one place are pulled apart at once", async () => {
+  for (const [to, index] of [[80, 0], [120, 1]] as const) {
+    const { finger, container } = touched(<Slider aria-label="가격대" defaultValue={[50, 50]} />);
+    finger.down(100, 10, 1 - index);
+    finger.move(to, 10);
+    await waitFor(() => expect(container.querySelectorAll("input")[index]).toHaveFocus());
+    // Nor does it go to the other one after that.
+    await new Promise((done) => setTimeout(done, 60));
+    expect(container.querySelectorAll("input")[index]).toHaveFocus();
+    finger.up(to, 10);
+    cleanup();
+  }
+});
+
 it("can be taken again when the page has not been told that the finger is gone", () => {
   // jsdom only knows the pointer of a mouse.
   vi.spyOn(HTMLElement.prototype, "setPointerCapture").mockReturnValue();
