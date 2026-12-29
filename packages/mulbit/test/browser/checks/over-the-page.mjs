@@ -100,8 +100,10 @@ async function checkLongAnswers({ open, report }) {
   }
 }
 
+/** A page that lets through what is under it, with a picture that would mix with the shade. White changes nothing there. */
+const THIN = { background: "linear-gradient(#fff, #fff) rgb(255 0 0 / .5)", backgroundBlendMode: "multiply" };
 /** Where scroll bars take room, the strip that is kept for the one of the page is as dark as the page. */
-async function checkStrip({ browser, report }, scene, name, options = {}) {
+async function checkStrip({ browser, report }, scene, name, options = {}, ground = {}) {
   const own = await browser.browserType().launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
   try {
     const size = { width: scene === "sidebar" ? 480 : 1000, height: 700 };
@@ -110,6 +112,7 @@ async function checkStrip({ browser, report }, scene, name, options = {}) {
     await page.waitForSelector("html[data-ready]");
     // The page has come in with an animation that holds its end.
     await page.addStyleTag({ content: "#root{min-height:200vh}main{background:none!important}body{animation:in .1s both}@keyframes in{from{opacity:.9}}" });
+    await page.evaluate((ground) => Object.assign(document.body.style, ground), ground);
     await page.waitForTimeout(400);
     /** The colour of the page beside the strip, and that of the strip. */
     const look = async () => {
@@ -125,7 +128,7 @@ async function checkStrip({ browser, report }, scene, name, options = {}) {
     };
     const apart = ([page, strip]) => Math.max(...page.map((value, i) => Math.abs(value - strip[i])));
     const [before] = await look();
-    const what = `${scene}: beside the veil of ${name}${options.theme ? " in the dark" : ""}`;
+    const what = `${scene}: beside the veil of ${name}${options.theme ? " in the dark" : ""}${ground.background ? " on a page one can see through" : ""}`;
     const opener = page.getByRole("button", { name, exact: true }).first();
     await press(page, opener);
     await page.waitForTimeout(1000);
@@ -276,7 +279,7 @@ const all = (...checks) => async (tools) => {
   for (const check of checks) await check(tools);
 };
 export const checks = {
-  "alert-dialog": all(checkAnswers, checkLongAnswers, (tools) => checkStrip(tools, "alert-dialog", "삭제")),
+  "alert-dialog": all(checkAnswers, checkLongAnswers, (tools) => checkStrip(tools, "alert-dialog", "삭제"), (tools) => checkStrip(tools, "alert-dialog", "삭제", {}, THIN)),
   dialog: all(
     (tools) => checkStrip(tools, "dialog", "큰 창"),
     (tools) => checkBodies(tools, "dialog", ["약관", { focus: "" }], "약관"),
