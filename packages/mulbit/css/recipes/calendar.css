@@ -32,6 +32,7 @@
       justify-content: space-between;
       align-items: center;
       display: flex;
+      container-type: inline-size;
     }
 
     .mulbit-calendar__title {
@@ -50,7 +51,7 @@
       padding: 0;
       padding-inline: var(--mulbit-dimension-x2);
       border-radius: var(--mulbit-radius-full);
-      font-size: var(--mulbit-font-size-t5);
+      font-size: min(var(--mulbit-font-size-t5), max(16px, (100cqi - 116px) / .7 / var(--mulbit-calendar-letters)));
       line-height: var(--mulbit-line-height-t5);
       font-weight: var(--mulbit-font-weight-bold);
       word-break: keep-all;
@@ -208,9 +209,13 @@
       display: grid;
     }
 
+    .mulbit-calendar__weekdays {
+      container-type: inline-size;
+    }
+
     .mulbit-calendar__weekday {
       height: max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5));
-      font-size: var(--mulbit-font-size-t3);
+      font-size: min(var(--mulbit-font-size-t3), max(13px, 17cqi / var(--mulbit-calendar-letters)));
       line-height: var(--mulbit-line-height-t3);
       font-weight: var(--mulbit-font-weight-medium);
       color: var(--mulbit-color-fg-neutral-subtle);
@@ -440,7 +445,7 @@
     }
 
     .mulbit-calendar__wheels {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, calc(3.5 * max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)))));
       height: 100%;
       display: grid;
       position: relative;
@@ -476,6 +481,7 @@
       overflow: hidden auto;
       -webkit-mask: linear-gradient(#0000, #000 40% 60%, #0000);
       mask: linear-gradient(#0000, #000 40% 60%, #0000);
+      container-type: inline-size;
     }
 
     .mulbit-calendar__wheel:focus-visible {
@@ -501,7 +507,7 @@
     .mulbit-calendar__option {
       height: max(var(--mulbit-dimension-x10), calc(var(--mulbit-line-height-t6) * 1.5));
       scroll-snap-align: center;
-      font-size: var(--mulbit-font-size-t6);
+      font-size: min(var(--mulbit-font-size-t6), max(18px, 160cqi / var(--mulbit-calendar-letters)));
       line-height: var(--mulbit-line-height-t6);
       font-weight: var(--mulbit-font-weight-regular);
       color: var(--mulbit-color-fg-neutral-subtle);

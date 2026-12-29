@@ -4,6 +4,12 @@
   @layer mulbit-base, mulbit-glass;
 
   @layer mulbit {
+    @keyframes mulbit-alert-dialog-hold {
+      0%, 99.9% {
+        pointer-events: none;
+      }
+    }
+
     .mulbit-alert-dialog__backdrop {
       background: var(--mulbit-color-bg-overlay);
       opacity: 1;
@@ -210,6 +216,24 @@
     .mulbit-alert-dialog__footer > :nth-child(n) {
       flex: 1 1 calc(50% - var(--mulbit-dimension-x2_5) / 2);
       min-width: fit-content;
+    }
+
+    .mulbit-alert-dialog__footer > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly) {
+      height: auto;
+      min-height: var(--mulbit-button-height);
+      padding-block: .25lh;
+    }
+
+    .mulbit-alert-dialog__footer .mulbit-action-button__text {
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    [data-open] .mulbit-alert-dialog__footer {
+      animation: .5s mulbit-alert-dialog-hold;
     }
 
     .mulbit-alert-dialog__popup--size_small {

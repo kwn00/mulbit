@@ -127,6 +127,15 @@
       display: flex;
     }
 
+    .mulbit-card__trailing:has( > .mulbit-badge__root) {
+      max-width: max(50%, 100% - 8em);
+    }
+
+    .mulbit-card__trailing:has( > .mulbit-badge__root) > .mulbit-badge__root {
+      flex-shrink: 1;
+      min-width: 0;
+    }
+
     .mulbit-card__body {
       min-width: 0;
       font-size: var(--mulbit-font-size-t5);
@@ -174,6 +183,7 @@
 
     .mulbit-card__root > .mulbit-card__media {
       --mulbit-card-media-corner: calc((var(--mulbit-card-radius) - var(--mulbit-card-media-inset)) * var(--mulbit-corner-reach));
+      width: calc(100% + 2 * (var(--mulbit-card-padding) - var(--mulbit-card-media-inset)));
       margin-inline: calc(var(--mulbit-card-media-inset) - var(--mulbit-card-padding));
       border-radius: 0;
     }

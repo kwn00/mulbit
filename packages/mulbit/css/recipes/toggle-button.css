@@ -298,8 +298,9 @@
     }
 
     .mulbit-toggle-button__root--size_xsmall {
-      height: max(var(--mulbit-dimension-x8), calc(var(--mulbit-line-height-t3) * 1.5));
-      min-width: max(var(--mulbit-dimension-x8), calc(var(--mulbit-line-height-t3) * 1.5));
+      --mulbit-button-height: max(var(--mulbit-dimension-x8), calc(var(--mulbit-line-height-t3) * 1.5));
+      height: var(--mulbit-button-height);
+      min-width: var(--mulbit-button-height);
       padding-inline: var(--mulbit-dimension-x3);
       gap: var(--mulbit-dimension-x1);
       font-size: var(--mulbit-font-size-t3);
@@ -328,8 +329,9 @@
     }
 
     .mulbit-toggle-button__root--size_small {
-      height: max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5));
-      min-width: max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5));
+      --mulbit-button-height: max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5));
+      height: var(--mulbit-button-height);
+      min-width: var(--mulbit-button-height);
       padding-inline: var(--mulbit-dimension-x3_5);
       gap: var(--mulbit-dimension-x1);
       font-size: var(--mulbit-font-size-t4);
@@ -358,8 +360,9 @@
     }
 
     .mulbit-toggle-button__root--size_medium {
-      height: max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5));
-      min-width: max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5));
+      --mulbit-button-height: max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5));
+      height: var(--mulbit-button-height);
+      min-width: var(--mulbit-button-height);
       padding-inline: var(--mulbit-dimension-x4_5);
       gap: var(--mulbit-dimension-x1_5);
       font-size: var(--mulbit-font-size-t5);
@@ -388,8 +391,9 @@
     }
 
     .mulbit-toggle-button__root--size_large {
-      height: max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5));
-      min-width: max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5));
+      --mulbit-button-height: max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5));
+      height: var(--mulbit-button-height);
+      min-width: var(--mulbit-button-height);
       padding-inline: var(--mulbit-dimension-x6);
       gap: var(--mulbit-dimension-x2);
       font-size: var(--mulbit-font-size-t6);

@@ -121,9 +121,11 @@
 
     .mulbit-avatar__fallback {
       white-space: nowrap;
-      place-items: center;
       width: 100%;
       height: 100%;
+      font-size: min(1em, var(--mulbit-avatar-letters, var(--mulbit-avatar-size) * .46));
+      place-items: center;
+      line-height: 1;
       display: grid;
     }
 
@@ -168,6 +170,7 @@
     }
 
     .mulbit-avatar__group {
+      --mulbit-avatar-letters: max(11px, var(--mulbit-avatar-size) * .375);
       vertical-align: middle;
       isolation: isolate;
       align-items: center;
@@ -175,6 +178,7 @@
     }
 
     .mulbit-avatar__rest {
+      font-size: min(1em, var(--mulbit-avatar-letters, var(--mulbit-avatar-size) * .46));
       min-width: var(--mulbit-avatar-size);
       height: var(--mulbit-avatar-size);
       border-radius: var(--mulbit-radius-full);
@@ -186,6 +190,7 @@
       place-items: center;
       margin-inline-start: calc(var(--mulbit-avatar-size) * -.25);
       padding-inline: .4em;
+      line-height: 1;
       display: grid;
     }
 

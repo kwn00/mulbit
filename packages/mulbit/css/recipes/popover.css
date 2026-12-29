@@ -176,6 +176,11 @@
       }
     }
 
+    .mulbit-popover__body:not([data-overflow]) {
+      padding-bottom: var(--mulbit-dimension-x3);
+      margin-bottom: calc(var(--mulbit-dimension-x3) * -1);
+    }
+
     .mulbit-popover__body[data-overflow] {
       -webkit-mask: linear-gradient(transparent, #000 var(--mulbit-edge-start, 0px), #000 calc(100% - var(--mulbit-edge-end, 0px)), transparent);
       mask: linear-gradient(transparent, #000 var(--mulbit-edge-start, 0px), #000 calc(100% - var(--mulbit-edge-end, 0px)), transparent);

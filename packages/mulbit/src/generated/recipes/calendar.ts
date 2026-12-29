@@ -4,11 +4,11 @@ import { createSlotRecipe } from "../../recipe/runtime.ts";
 export interface CalendarVariants {
 }
 
-export type CalendarSlot = "root" | "header" | "title" | "titleIcon" | "turns" | "turn" | "body" | "grid" | "week" | "weekday" | "weeks" | "cell" | "day" | "wheels" | "wheel" | "option";
+export type CalendarSlot = "root" | "header" | "title" | "titleIcon" | "turns" | "turn" | "body" | "grid" | "week" | "weekdays" | "weekday" | "weeks" | "cell" | "day" | "wheels" | "wheel" | "option";
 
 export const calendar = /* @__PURE__ */ createSlotRecipe<CalendarSlot, CalendarVariants>(
   "mulbit-calendar",
-  ["root","header","title","titleIcon","turns","turn","body","grid","week","weekday","weeks","cell","day","wheels","wheel","option"],
+  ["root","header","title","titleIcon","turns","turn","body","grid","week","weekdays","weekday","weeks","cell","day","wheels","wheel","option"],
   {},
   {},
 );

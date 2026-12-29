@@ -2,13 +2,15 @@
 import { createSlotRecipe } from "../../recipe/runtime.ts";
 
 export interface DateFieldVariants {
+  /** @default "large" */
+  size?: "medium" | "large" | undefined;
 }
 
-export type DateFieldSlot = "positioner" | "popup" | "content" | "body" | "footer" | "clear";
+export type DateFieldSlot = "trigger" | "value" | "positioner" | "popup" | "content" | "body" | "footer" | "clear";
 
 export const dateField = /* @__PURE__ */ createSlotRecipe<DateFieldSlot, DateFieldVariants>(
   "mulbit-date-field",
-  ["positioner","popup","content","body","footer","clear"],
-  {},
-  {},
+  ["trigger","value","positioner","popup","content","body","footer","clear"],
+  {"size":["medium","large"]},
+  {"size":"large"},
 );

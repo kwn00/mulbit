@@ -9,6 +9,7 @@
       flex-wrap: wrap;
       min-width: 0;
       display: flex;
+      position: relative;
     }
 
     .mulbit-chip__root {

@@ -414,13 +414,13 @@
     }
 
     :has( > * > .mulbit-notification-badge__root--kind_count[data-shown]) > .mulbit-bottom-navigation__icon {
-      -webkit-mask: radial-gradient(circle calc(1.125rem / 2 + 2px) at calc(var(--mulbit-dimension-x4_5) + 1.125rem / 2) 4px, #0000 calc(100% - .5px), #000);
-      mask: radial-gradient(circle calc(1.125rem / 2 + 2px) at calc(var(--mulbit-dimension-x4_5) + 1.125rem / 2) 4px, #0000 calc(100% - .5px), #000);
+      -webkit-mask: radial-gradient(circle calc(min(1.125rem, 18px) / 2 + 2px) at calc(var(--mulbit-dimension-x4_5) + min(1.125rem, 18px) / 2) 4px, #0000 calc(100% - .5px), #000);
+      mask: radial-gradient(circle calc(min(1.125rem, 18px) / 2 + 2px) at calc(var(--mulbit-dimension-x4_5) + min(1.125rem, 18px) / 2) 4px, #0000 calc(100% - .5px), #000);
     }
 
     [dir="rtl"] :has( > * > .mulbit-notification-badge__root--kind_count[data-shown]) > .mulbit-bottom-navigation__icon {
-      -webkit-mask: radial-gradient(circle calc(1.125rem / 2 + 2px) at calc(100% - var(--mulbit-dimension-x4_5) - 1.125rem / 2) 4px, #0000 calc(100% - .5px), #000);
-      mask: radial-gradient(circle calc(1.125rem / 2 + 2px) at calc(100% - var(--mulbit-dimension-x4_5) - 1.125rem / 2) 4px, #0000 calc(100% - .5px), #000);
+      -webkit-mask: radial-gradient(circle calc(min(1.125rem, 18px) / 2 + 2px) at calc(100% - var(--mulbit-dimension-x4_5) - min(1.125rem, 18px) / 2) 4px, #0000 calc(100% - .5px), #000);
+      mask: radial-gradient(circle calc(min(1.125rem, 18px) / 2 + 2px) at calc(100% - var(--mulbit-dimension-x4_5) - min(1.125rem, 18px) / 2) 4px, #0000 calc(100% - .5px), #000);
     }
 
     .mulbit-bottom-navigation__glyph {
@@ -445,6 +445,7 @@
     }
 
     .mulbit-bottom-navigation__badge {
+      --mulbit-notification-badge-corner: min(1.125rem, 18px);
       top: calc(50% - (var(--mulbit-dimension-x7) + 1px + var(--mulbit-line-height-t1)) / 2 + 4px);
       pointer-events: none;
       display: inline-flex;

@@ -99,6 +99,27 @@
       font-family: var(--mulbit-font-family-sans);
     }
 
+    :root {
+      --mulbit-safe-start: env(safe-area-inset-left);
+      --mulbit-safe-end: env(safe-area-inset-right);
+    }
+
+    [dir="rtl"] {
+      --mulbit-safe-start: env(safe-area-inset-right);
+      --mulbit-safe-end: env(safe-area-inset-left);
+    }
+
+    [class*="mulbit-"][hidden]:not([hidden="until-found"]) {
+      display: none !important;
+    }
+
+    @media print {
+      :is(.mulbit-checkbox__control, .mulbit-radio-group__control, .mulbit-switch__control, .mulbit-chip__root, .mulbit-toggle-button__root):is([data-checked], [data-indeterminate], [data-pressed]), .mulbit-calendar__day[data-selected], .mulbit-calendar__cell[data-band]:before, .mulbit-pagination__item[aria-current], .mulbit-segmented-control__indicator, .mulbit-tabs__indicator, .mulbit-slider__track, .mulbit-progress-bar__track {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
     @property --mulbit-glass-thickness {
       syntax: "<number>";
       inherits: false;

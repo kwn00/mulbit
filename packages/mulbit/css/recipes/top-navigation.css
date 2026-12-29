@@ -11,8 +11,7 @@
       min-height: 60px;
       padding-top: max(var(--mulbit-dimension-x2), env(safe-area-inset-top));
       padding-bottom: var(--mulbit-dimension-x2);
-      padding-left: max(var(--mulbit-dimension-dock-gap), env(safe-area-inset-left));
-      padding-right: max(var(--mulbit-dimension-dock-gap), env(safe-area-inset-right));
+      padding-inline: max(var(--mulbit-dimension-dock-gap), var(--mulbit-safe-start) - var(--mulbit-sidebar-start, 0px)) max(var(--mulbit-dimension-dock-gap), var(--mulbit-safe-end) - var(--mulbit-sidebar-end, 0px));
       pointer-events: none;
       display: grid;
       position: relative;

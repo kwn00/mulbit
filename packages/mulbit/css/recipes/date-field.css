@@ -4,6 +4,12 @@
   @layer mulbit-base, mulbit-glass;
 
   @layer mulbit {
+    .mulbit-date-field__value {
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
     .mulbit-date-field__positioner {
       z-index: var(--mulbit-z-index-popup);
       outline: none;
@@ -162,7 +168,7 @@
 
     .mulbit-date-field__body .mulbit-calendar__body {
       --mulbit-calendar-weeks: 6;
-      min-height: min(var(--mulbit-calendar-height), max(0px, (20px + max(var(--mulbit-dimension-x11), var(--mulbit-line-height-t5)) + var(--mulbit-date-field-under, 0px) + max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)) + max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + 48px - var(--available-height)) * 999));
+      min-height: min(var(--mulbit-calendar-height), max(0px, (20px + max(var(--mulbit-dimension-x11), var(--mulbit-line-height-t5)) + var(--mulbit-date-field-under, 0px) + max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)) + var(--mulbit-dimension-x6) - var(--available-height)) * 999));
       flex-direction: column;
       display: flex;
     }
@@ -281,6 +287,16 @@
 
     .mulbit-date-field__clear:active:not(:disabled, [data-disabled], [aria-disabled="true"]) {
       background: var(--mulbit-color-bg-on-glass-weak-pressed);
+    }
+
+    .mulbit-date-field__trigger--size_medium {
+      height: auto;
+      padding-block: calc((max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) - var(--mulbit-line-height-t5)) / 2);
+    }
+
+    .mulbit-date-field__trigger--size_large {
+      height: auto;
+      padding-block: calc((max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t5) * 1.5)) - var(--mulbit-line-height-t5)) / 2);
     }
   }
 }

@@ -290,6 +290,7 @@
       gap: var(--mulbit-dimension-x2_5);
       min-height: 42px;
       color: var(--mulbit-color-fg-on-glass);
+      outline-offset: -2px;
       cursor: pointer;
       -webkit-user-select: none;
       user-select: none;
@@ -314,11 +315,26 @@
       cursor: not-allowed;
     }
 
+    @media (forced-colors: none) {
+      [data-by-keys] .mulbit-select__item[data-highlighted] {
+        outline: 2px solid var(--mulbit-color-stroke-focus-ring);
+      }
+    }
+
     @media (forced-colors: active) {
       .mulbit-select__item[data-highlighted] {
         color: highlighttext;
         forced-color-adjust: none;
         background: highlight;
+      }
+
+      .mulbit-select__item:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+        color: graytext;
+        background: none;
+      }
+
+      .mulbit-select__item:is(:disabled, [data-disabled], [aria-disabled="true"])[data-highlighted] {
+        outline: 2px solid highlight;
       }
     }
 

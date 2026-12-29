@@ -27,6 +27,7 @@
       font-weight: var(--mulbit-font-weight-semibold);
       color: var(--mulbit-color-fg-neutral-muted);
       word-break: keep-all;
+      overflow-wrap: break-word;
       flex: 1 1 0;
       margin: 0;
     }
@@ -100,6 +101,20 @@
       flex: 1 1 0;
       padding-inline-end: var(--mulbit-dimension-x4);
       display: flex;
+    }
+
+    .mulbit-list__body:has( > .mulbit-list__suffix :is(a, button):not([role="combobox"])) {
+      row-gap: var(--mulbit-dimension-x3_5);
+      flex-wrap: wrap;
+    }
+
+    .mulbit-list__body:has( > .mulbit-list__suffix :is(a, button):not([role="combobox"])) > :first-child {
+      flex-basis: min(6em, 100% - 64px - var(--mulbit-dimension-x3));
+    }
+
+    .mulbit-list__body:has( > .mulbit-list__suffix :is(a, button):not([role="combobox"])) > :last-child {
+      flex-wrap: wrap;
+      max-width: 100%;
     }
 
     .mulbit-list__content {
@@ -317,7 +332,7 @@
       }
     }
 
-    :not(:first-child) > .mulbit-list__body--variant_inset {
+    :not([hidden]) ~ * > .mulbit-list__body--variant_inset {
       border-block-start: 1px solid var(--mulbit-color-stroke-neutral-subtle);
       margin-block-start: -1px;
     }

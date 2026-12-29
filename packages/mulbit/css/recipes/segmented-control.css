@@ -149,7 +149,7 @@
     .mulbit-segmented-control__item:before, .mulbit-segmented-control__item:after {
       content: "";
       width: var(--mulbit-segmented-control-room);
-      flex: 0 999 auto;
+      flex: 0 99999 auto;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -370,6 +370,12 @@
 
     .mulbit-segmented-control__item--variant_glass:is(:disabled, [data-disabled], [aria-disabled="true"]) {
       color: var(--mulbit-color-fg-on-glass-disabled);
+    }
+
+    @media (forced-colors: active) {
+      .mulbit-segmented-control__item--variant_glass:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+        color: graytext;
+      }
     }
 
     [data-marked]:not([data-mark]) > .mulbit-segmented-control__item--variant_glass:is([data-checked], [aria-checked="true"]) {

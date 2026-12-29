@@ -343,7 +343,7 @@
     }
 
     .mulbit-snackbar__region--placement_bottom {
-      bottom: calc(max(var(--mulbit-dimension-dock-gap), env(safe-area-inset-bottom)) + var(--mulbit-snackbar-offset, 0px) + var(--mulbit-dock-space, 0px));
+      bottom: max(max(var(--mulbit-dimension-dock-gap), env(safe-area-inset-bottom)) + var(--mulbit-snackbar-offset, 0px) + var(--mulbit-dock-space, 0px), var(--mulbit-sheet-space, 0px) + var(--mulbit-dimension-x2));
     }
 
     .mulbit-snackbar__root--placement_bottom {

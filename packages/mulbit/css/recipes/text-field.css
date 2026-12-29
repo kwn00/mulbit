@@ -8,9 +8,10 @@
       min-width: 0;
       color: var(--mulbit-color-fg-neutral);
       transition: background-color var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard);
+      width: 100%;
+      height: var(--mulbit-text-field-height);
       cursor: text;
       align-items: center;
-      width: 100%;
       display: flex;
       position: relative;
     }
@@ -89,6 +90,13 @@
       }
     }
 
+    .mulbit-text-field__root[data-affix] {
+      height: auto;
+      padding-block: calc((var(--mulbit-text-field-height) - 1lh) / 2);
+      flex-wrap: wrap;
+      row-gap: 0;
+    }
+
     .mulbit-text-field__input {
       appearance: none;
       color: inherit;
@@ -138,6 +146,16 @@
       display: none;
     }
 
+    [data-affix] > .mulbit-text-field__input {
+      min-height: var(--mulbit-text-field-height);
+      margin-block: calc(calc((var(--mulbit-text-field-height) - 1lh) / 2) * -1);
+      flex-basis: clamp(0px, 99em - 1782px, 7ch);
+    }
+
+    [data-affix] > .mulbit-text-field__input:has( + button) {
+      padding-inline-end: 34px;
+    }
+
     .mulbit-text-field__prefixIcon {
       color: var(--mulbit-color-fg-neutral-muted);
       -webkit-user-select: none;
@@ -157,9 +175,10 @@
       color: var(--mulbit-color-fg-neutral-muted);
       -webkit-user-select: none;
       user-select: none;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
       unicode-bidi: plaintext;
       flex-shrink: 0;
+      max-width: 100%;
     }
 
     :is(.mulbit-glass, .mulbit-on-glass) .mulbit-text-field__prefix {
@@ -174,9 +193,10 @@
       color: var(--mulbit-color-fg-neutral-muted);
       -webkit-user-select: none;
       user-select: none;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
       unicode-bidi: plaintext;
       flex-shrink: 0;
+      max-width: 100%;
     }
 
     :is(.mulbit-glass, .mulbit-on-glass) .mulbit-text-field__suffix {
@@ -246,6 +266,14 @@
       }
     }
 
+    [data-affix] > .mulbit-text-field__clear {
+      margin-inline-start: -34px;
+    }
+
+    .mulbit-text-field__clear:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      display: none;
+    }
+
     @starting-style {
       .mulbit-text-field__clear {
         opacity: 0;
@@ -291,7 +319,7 @@
     }
 
     .mulbit-text-field__root--size_medium {
-      height: max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5));
+      --mulbit-text-field-height: max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5));
       padding-inline: var(--mulbit-dimension-x3_5);
       gap: var(--mulbit-dimension-x2);
       --mulbit-corner: var(--mulbit-radius-r3);
@@ -333,7 +361,7 @@
     }
 
     .mulbit-text-field__root--size_large {
-      height: max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t5) * 1.5));
+      --mulbit-text-field-height: max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t5) * 1.5));
       padding-inline: var(--mulbit-dimension-x4_5);
       gap: var(--mulbit-dimension-x2_5);
       --mulbit-corner: var(--mulbit-radius-r4);
@@ -377,6 +405,10 @@
     .mulbit-text-field__root--shape_pill {
       border-radius: var(--mulbit-radius-full);
       corner-shape: round;
+    }
+
+    .mulbit-text-field__root--shape_pill[data-affix] {
+      border-radius: calc(var(--mulbit-text-field-height) / 2);
     }
   }
 }

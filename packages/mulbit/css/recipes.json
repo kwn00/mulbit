@@ -666,8 +666,9 @@
    "size": {
     "xsmall": {
      "root": {
-      "height": "max(var(--mulbit-dimension-x8), calc(var(--mulbit-line-height-t3) * 1.5))",
-      "minWidth": "max(var(--mulbit-dimension-x8), calc(var(--mulbit-line-height-t3) * 1.5))",
+      "--mulbit-button-height": "max(var(--mulbit-dimension-x8), calc(var(--mulbit-line-height-t3) * 1.5))",
+      "height": "var(--mulbit-button-height)",
+      "minWidth": "var(--mulbit-button-height)",
       "paddingInline": "var(--mulbit-dimension-x3)",
       "gap": "var(--mulbit-dimension-x1)",
       "fontSize": "var(--mulbit-font-size-t3)",
@@ -694,8 +695,9 @@
     },
     "small": {
      "root": {
-      "height": "max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5))",
-      "minWidth": "max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5))",
+      "--mulbit-button-height": "max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5))",
+      "height": "var(--mulbit-button-height)",
+      "minWidth": "var(--mulbit-button-height)",
       "paddingInline": "var(--mulbit-dimension-x3_5)",
       "gap": "var(--mulbit-dimension-x1)",
       "fontSize": "var(--mulbit-font-size-t4)",
@@ -722,8 +724,9 @@
     },
     "medium": {
      "root": {
-      "height": "max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5))",
-      "minWidth": "max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5))",
+      "--mulbit-button-height": "max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5))",
+      "height": "var(--mulbit-button-height)",
+      "minWidth": "var(--mulbit-button-height)",
       "paddingInline": "var(--mulbit-dimension-x4_5)",
       "gap": "var(--mulbit-dimension-x1_5)",
       "fontSize": "var(--mulbit-font-size-t5)",
@@ -750,8 +753,9 @@
     },
     "large": {
      "root": {
-      "height": "max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5))",
-      "minWidth": "max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5))",
+      "--mulbit-button-height": "max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5))",
+      "height": "var(--mulbit-button-height)",
+      "minWidth": "var(--mulbit-button-height)",
       "paddingInline": "var(--mulbit-dimension-x6)",
       "gap": "var(--mulbit-dimension-x2)",
       "fontSize": "var(--mulbit-font-size-t6)",
@@ -1150,7 +1154,29 @@
      "flex": "1 1 calc(50% - var(--mulbit-dimension-x2_5) / 2)",
      "minWidth": "fit-content"
     },
-    "paddingInline": "var(--mulbit-dimension-x3_5)"
+    "& > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly)": {
+     "height": "auto",
+     "minHeight": "var(--mulbit-button-height)",
+     "paddingBlock": ".25lh"
+    },
+    "& .mulbit-action-button__text": {
+     "whiteSpace": "normal",
+     "wordBreak": "keep-all",
+     "overflowWrap": "anywhere",
+     "textAlign": "center",
+     "textWrap": "balance"
+    },
+    "paddingInline": "var(--mulbit-dimension-x3_5)",
+    "[data-open] &": {
+     "animation": "mulbit-alert-dialog-hold .5s"
+    }
+   }
+  },
+  "keyframes": {
+   "alert-dialog-hold": {
+    "0%, 99.9%": {
+     "pointerEvents": "none"
+    }
    }
   },
   "variants": {
@@ -1452,6 +1478,8 @@
     "width": "100%",
     "height": "100%",
     "whiteSpace": "nowrap",
+    "fontSize": "min(1em, var(--mulbit-avatar-letters, var(--mulbit-avatar-size) * .46))",
+    "lineHeight": 1,
     "& > svg": {
      "width": "58%",
      "height": "58%"
@@ -1485,6 +1513,7 @@
     }
    },
    "group": {
+    "--mulbit-avatar-letters": "max(11px, var(--mulbit-avatar-size) * .375)",
     "display": "inline-flex",
     "alignItems": "center",
     "verticalAlign": "middle",
@@ -1494,6 +1523,8 @@
     "display": "grid",
     "placeItems": "center",
     "flexShrink": 0,
+    "fontSize": "min(1em, var(--mulbit-avatar-letters, var(--mulbit-avatar-size) * .46))",
+    "lineHeight": 1,
     "minWidth": "var(--mulbit-avatar-size)",
     "height": "var(--mulbit-avatar-size)",
     "paddingInline": ".4em",
@@ -2171,9 +2202,9 @@
      }
     },
     ":has(> * > .mulbit-notification-badge__root--kind_count[data-shown]) > &": {
-     "mask": "radial-gradient(circle calc(1.125rem / 2 + 2px) at calc(var(--mulbit-dimension-x4_5) + 1.125rem / 2) 4px, #0000 calc(100% - .5px), #000)",
+     "mask": "radial-gradient(circle calc(min(1.125rem, 18px) / 2 + 2px) at calc(var(--mulbit-dimension-x4_5) + min(1.125rem, 18px) / 2) 4px, #0000 calc(100% - .5px), #000)",
      "_rtl": {
-      "mask": "radial-gradient(circle calc(1.125rem / 2 + 2px) at calc(100% - var(--mulbit-dimension-x4_5) - 1.125rem / 2) 4px, #0000 calc(100% - .5px), #000)"
+      "mask": "radial-gradient(circle calc(min(1.125rem, 18px) / 2 + 2px) at calc(100% - var(--mulbit-dimension-x4_5) - min(1.125rem, 18px) / 2) 4px, #0000 calc(100% - .5px), #000)"
      }
     }
    },
@@ -2196,6 +2227,7 @@
     }
    },
    "badge": {
+    "--mulbit-notification-badge-corner": "min(1.125rem, 18px)",
     "position": "absolute",
     "top": "calc(50% - (var(--mulbit-dimension-x7) + 1px + var(--mulbit-line-height-t1)) / 2 + 4px)",
     "insetInlineStart": "calc(50% - var(--mulbit-dimension-x7) / 2 + var(--mulbit-dimension-x4_5))",
@@ -2788,6 +2820,10 @@
     "scrollbarColor": "var(--mulbit-color-fg-disabled) transparent",
     "paddingBlock": "var(--mulbit-dimension-x1)",
     "marginBlock": "calc(var(--mulbit-dimension-x1) * -1)",
+    "&:not([data-overflow])": {
+     "paddingBottom": "var(--mulbit-dimension-x3)",
+     "marginBottom": "calc(var(--mulbit-dimension-x3) * -1)"
+    },
     "paddingInline": "var(--mulbit-dimension-x3)",
     "marginInline": "calc(var(--mulbit-dimension-x5) - var(--mulbit-dimension-x3))",
     "borderRadius": "var(--mulbit-radius-r3)",
@@ -2807,6 +2843,18 @@
     "& > :nth-child(n)": {
      "flex": "1 1 calc(50% - var(--mulbit-dimension-x2) / 2)",
      "minWidth": "fit-content"
+    },
+    "& > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly)": {
+     "height": "auto",
+     "minHeight": "var(--mulbit-button-height)",
+     "paddingBlock": ".25lh"
+    },
+    "& .mulbit-action-button__text": {
+     "whiteSpace": "normal",
+     "wordBreak": "keep-all",
+     "overflowWrap": "anywhere",
+     "textAlign": "center",
+     "textWrap": "balance"
     },
     "paddingInline": "var(--mulbit-dimension-x5)"
    },
@@ -3406,6 +3454,7 @@
    "body",
    "grid",
    "week",
+   "weekdays",
    "weekday",
    "weeks",
    "cell",
@@ -3438,7 +3487,8 @@
     "display": "flex",
     "alignItems": "center",
     "justifyContent": "space-between",
-    "minHeight": "var(--mulbit-dimension-x11)"
+    "minHeight": "var(--mulbit-dimension-x11)",
+    "containerType": "inline-size"
    },
    "title": {
     "appearance": "none",
@@ -3474,7 +3524,7 @@
     "marginInlineStart": "calc(var(--mulbit-dimension-x2) * -1)",
     "paddingInline": "var(--mulbit-dimension-x2)",
     "borderRadius": "var(--mulbit-radius-full)",
-    "fontSize": "var(--mulbit-font-size-t5)",
+    "fontSize": "min(var(--mulbit-font-size-t5), max(16px, (100cqi - 116px) / 0.7 / var(--mulbit-calendar-letters)))",
     "lineHeight": "var(--mulbit-line-height-t5)",
     "fontWeight": "var(--mulbit-font-weight-bold)",
     "wordBreak": "keep-all",
@@ -3580,11 +3630,14 @@
     "display": "grid",
     "gridTemplateColumns": "repeat(7, minmax(0, max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5))))"
    },
+   "weekdays": {
+    "containerType": "inline-size"
+   },
    "weekday": {
     "display": "grid",
     "placeItems": "center",
     "height": "max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5))",
-    "fontSize": "var(--mulbit-font-size-t3)",
+    "fontSize": "min(var(--mulbit-font-size-t3), max(13px, 17cqi / var(--mulbit-calendar-letters)))",
     "lineHeight": "var(--mulbit-line-height-t3)",
     "fontWeight": "var(--mulbit-font-weight-medium)",
     "color": "var(--mulbit-color-fg-neutral-subtle)",
@@ -3767,7 +3820,7 @@
    "wheels": {
     "position": "relative",
     "display": "grid",
-    "gridTemplateColumns": "1fr 1fr",
+    "gridTemplateColumns": "repeat(2, minmax(0, calc(3.5 * max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)))))",
     "height": "100%",
     "_before": {
      "content": "\"\"",
@@ -3804,6 +3857,7 @@
     "overflowY": "auto",
     "overscrollBehavior": "contain",
     "scrollSnapType": "y mandatory",
+    "containerType": "inline-size",
     "scrollbarWidth": "none",
     "&::-webkit-scrollbar": {
      "display": "none"
@@ -3815,7 +3869,7 @@
     "placeItems": "center",
     "height": "max(var(--mulbit-dimension-x10), calc(var(--mulbit-line-height-t6) * 1.5))",
     "scrollSnapAlign": "center",
-    "fontSize": "var(--mulbit-font-size-t6)",
+    "fontSize": "min(var(--mulbit-font-size-t6), max(18px, 160cqi / var(--mulbit-calendar-letters)))",
     "lineHeight": "var(--mulbit-line-height-t6)",
     "fontWeight": "var(--mulbit-font-weight-regular)",
     "color": "var(--mulbit-color-fg-neutral-subtle)",
@@ -4255,7 +4309,14 @@
     "alignItems": "center",
     "gap": "var(--mulbit-dimension-x1)",
     "flexShrink": 0,
-    "height": "var(--mulbit-line-height-t6)"
+    "height": "var(--mulbit-line-height-t6)",
+    "&:has(> .mulbit-badge__root)": {
+     "maxWidth": "max(50%, 100% - 8em)",
+     "& > .mulbit-badge__root": {
+      "flexShrink": 1,
+      "minWidth": 0
+     }
+    }
    },
    "body": {
     "flex": "1 1 auto",
@@ -4298,6 +4359,7 @@
     },
     ".mulbit-card__root > &": {
      "--mulbit-card-media-corner": "calc((var(--mulbit-card-radius) - var(--mulbit-card-media-inset)) * var(--mulbit-corner-reach))",
+     "width": "calc(100% + 2 * (var(--mulbit-card-padding) - var(--mulbit-card-media-inset)))",
      "marginInline": "calc(var(--mulbit-card-media-inset) - var(--mulbit-card-padding))",
      "borderRadius": 0,
      "&:first-child": {
@@ -4670,6 +4732,7 @@
   ],
   "base": {
    "group": {
+    "position": "relative",
     "display": "flex",
     "flexWrap": "wrap",
     "gap": "var(--mulbit-dimension-spacing-x-between-chips)",
@@ -5620,6 +5683,7 @@
     "borderRadius": "calc(42px / 2)",
     "color": "var(--mulbit-color-fg-on-glass)",
     "outline": "none",
+    "outlineOffset": "-2px",
     "cursor": "pointer",
     "userSelect": "none",
     "_highlighted": {
@@ -5632,11 +5696,33 @@
      "color": "var(--mulbit-color-fg-on-glass-disabled)",
      "cursor": "not-allowed"
     },
+    "@media (forced-colors: none)": {
+     "[data-by-keys] &[data-highlighted]": {
+      "outline": "2px solid var(--mulbit-color-stroke-focus-ring)"
+     },
+     "@media (prefers-contrast: more)": {
+      "&[data-highlighted]:not(:hover)": {
+       "outline": "2px solid var(--mulbit-color-stroke-focus-ring)"
+      }
+     },
+     ":where([data-mulbit-contrast=\"more\"]) &": {
+      "&[data-highlighted]:not(:hover)": {
+       "outline": "2px solid var(--mulbit-color-stroke-focus-ring)"
+      }
+     }
+    },
     "_forcedColors": {
      "_highlighted": {
       "background": "Highlight",
       "color": "HighlightText",
       "forcedColorAdjust": "none"
+     },
+     "_disabled": {
+      "background": "none",
+      "color": "GrayText",
+      "_highlighted": {
+       "outline": "2px solid Highlight"
+      }
      }
     }
    },
@@ -5830,6 +5916,8 @@
   "name": "date-field",
   "description": "날짜나 기간을 달력에서 고르는 필드입니다.",
   "slots": [
+   "trigger",
+   "value",
    "positioner",
    "popup",
    "content",
@@ -5838,6 +5926,11 @@
    "clear"
   ],
   "base": {
+   "value": {
+    "whiteSpace": "normal",
+    "wordBreak": "keep-all",
+    "overflowWrap": "anywhere"
+   },
    "positioner": {
     "zIndex": "var(--mulbit-z-index-popup)",
     "outline": "none",
@@ -5973,7 +6066,7 @@
      "display": "flex",
      "flexDirection": "column",
      "--mulbit-calendar-weeks": "6",
-     "minHeight": "min(var(--mulbit-calendar-height), max(0px, (20px + max(var(--mulbit-dimension-x11), var(--mulbit-line-height-t5)) + var(--mulbit-date-field-under, 0px) + max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)) + max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + 48px - var(--available-height)) * 999))"
+     "minHeight": "min(var(--mulbit-calendar-height), max(0px, (20px + max(var(--mulbit-dimension-x11), var(--mulbit-line-height-t5)) + var(--mulbit-date-field-under, 0px) + max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)) + var(--mulbit-dimension-x6) - var(--available-height)) * 999))"
     },
     "& .mulbit-calendar__body[data-wheels]": {
      "--mulbit-calendar-height": "clamp(120px, var(--available-height) - (20px + max(var(--mulbit-dimension-x11), var(--mulbit-line-height-t5)) + var(--mulbit-date-field-under, 0px)), 6 * (max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t6) * 1.5)) + var(--mulbit-dimension-x0_5)) + max(var(--mulbit-dimension-x7), calc(var(--mulbit-line-height-t3) * 1.5)))",
@@ -6070,6 +6163,25 @@
      "background": "var(--mulbit-color-bg-on-glass-weak-pressed)"
     }
    }
+  },
+  "variants": {
+   "size": {
+    "medium": {
+     "trigger": {
+      "height": "auto",
+      "paddingBlock": "calc((max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5)) - var(--mulbit-line-height-t5)) / 2)"
+     }
+    },
+    "large": {
+     "trigger": {
+      "height": "auto",
+      "paddingBlock": "calc((max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t5) * 1.5)) - var(--mulbit-line-height-t5)) / 2)"
+     }
+    }
+   }
+  },
+  "defaultVariants": {
+   "size": "large"
   }
  },
  {
@@ -6261,6 +6373,10 @@
     "scrollbarColor": "var(--mulbit-color-fg-disabled) transparent",
     "paddingBlock": "var(--mulbit-dimension-x1)",
     "marginBlock": "calc(var(--mulbit-dimension-x1) * -1)",
+    "&:not([data-overflow])": {
+     "paddingBottom": "var(--mulbit-dimension-x3)",
+     "marginBottom": "calc(var(--mulbit-dimension-x3) * -1)"
+    },
     "paddingInline": "var(--mulbit-dimension-x3)",
     "marginInline": "calc(var(--mulbit-dimension-x6) - var(--mulbit-dimension-x3))",
     "borderRadius": "var(--mulbit-radius-r3)",
@@ -6279,6 +6395,18 @@
     "& > :nth-child(n)": {
      "flex": "1 1 calc(50% - var(--mulbit-dimension-x2) / 2)",
      "minWidth": "fit-content"
+    },
+    "& > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly)": {
+     "height": "auto",
+     "minHeight": "var(--mulbit-button-height)",
+     "paddingBlock": ".25lh"
+    },
+    "& .mulbit-action-button__text": {
+     "whiteSpace": "normal",
+     "wordBreak": "keep-all",
+     "overflowWrap": "anywhere",
+     "textAlign": "center",
+     "textWrap": "balance"
     },
     "paddingInline": "var(--mulbit-dimension-x6)"
    },
@@ -6469,6 +6597,7 @@
   ],
   "base": {
    "root": {
+    "position": "relative",
     "display": "flex",
     "flexDirection": "column",
     "gap": "var(--mulbit-dimension-x2)",
@@ -7722,6 +7851,7 @@
     "fontWeight": "var(--mulbit-font-weight-semibold)",
     "color": "var(--mulbit-color-fg-neutral-muted)",
     "wordBreak": "keep-all",
+    "overflowWrap": "break-word",
     "_onGlass": {
      "color": "var(--mulbit-color-fg-on-glass-muted)"
     }
@@ -7782,7 +7912,18 @@
     "gap": "var(--mulbit-dimension-x3)",
     "minWidth": 0,
     "paddingBlock": "var(--mulbit-dimension-x3_5)",
-    "paddingInlineEnd": "var(--mulbit-dimension-x4)"
+    "paddingInlineEnd": "var(--mulbit-dimension-x4)",
+    "&:has(> .mulbit-list__suffix :is(a,button):not([role=combobox]))": {
+     "flexWrap": "wrap",
+     "rowGap": "var(--mulbit-dimension-x3_5)",
+     "& > :first-child": {
+      "flexBasis": "min(6em, 100% - 64px - var(--mulbit-dimension-x3))"
+     },
+     "& > :last-child": {
+      "flexWrap": "wrap",
+      "maxWidth": "100%"
+     }
+    }
    },
    "content": {
     "appearance": "none",
@@ -7982,7 +8123,7 @@
       }
      },
      "body": {
-      ":not(:first-child) > &": {
+      ":not([hidden]) ~ * > &": {
        "marginBlockStart": "-1px",
        "borderBlockStart": "1px solid var(--mulbit-color-stroke-neutral-subtle)"
       }
@@ -8428,6 +8569,7 @@
     "position": "relative",
     "display": "inline-flex",
     "flexShrink": 0,
+    "width": "fit-content",
     "maxWidth": "100%",
     "maxHeight": "100%",
     "verticalAlign": "middle"
@@ -8460,7 +8602,7 @@
     "borderRadius": "var(--mulbit-radius-full)",
     "color": "var(--mulbit-color-fg-on-critical-solid)",
     "background": "var(--mulbit-color-bg-critical-solid)",
-    "fontSize": "var(--mulbit-font-size-t1)",
+    "fontSize": "calc(var(--mulbit-notification-badge-size) * 11 / 18)",
     "lineHeight": 1,
     "fontWeight": "var(--mulbit-font-weight-bold)",
     "fontVariantNumeric": "tabular-nums",
@@ -8492,7 +8634,7 @@
     },
     "count": {
      "root": {
-      "--mulbit-notification-badge-size": "1.125rem",
+      "--mulbit-notification-badge-size": "var(--mulbit-notification-badge-corner, 1.125rem)",
       "--mulbit-notification-badge-out": "var(--mulbit-dimension-x1)"
      },
      "badge": {
@@ -8502,6 +8644,9 @@
    },
    "attached": {
     "true": {
+     "root": {
+      "--mulbit-notification-badge-corner": "min(1.125rem, 18px)"
+     },
      "badge": {
       "position": "absolute",
       "top": "min(12.5%, var(--mulbit-dimension-x3))",
@@ -8843,6 +8988,10 @@
     "scrollbarColor": "var(--mulbit-color-fg-disabled) transparent",
     "paddingBlock": "var(--mulbit-dimension-x1)",
     "marginBlock": "calc(var(--mulbit-dimension-x1) * -1)",
+    "&:not([data-overflow])": {
+     "paddingBottom": "var(--mulbit-dimension-x3)",
+     "marginBottom": "calc(var(--mulbit-dimension-x3) * -1)"
+    },
     "paddingInline": "var(--mulbit-dimension-x3)",
     "marginInline": "calc(var(--mulbit-dimension-x5) - var(--mulbit-dimension-x3))",
     "borderRadius": "var(--mulbit-radius-r3)",
@@ -10257,12 +10406,12 @@
     "paddingInline": "var(--mulbit-dimension-x1_5)",
     "_before": {
      "content": "\"\"",
-     "flex": "0 999 auto",
+     "flex": "0 99999 auto",
      "width": "var(--mulbit-segmented-control-room)"
     },
     "_after": {
      "content": "\"\"",
-     "flex": "0 999 auto",
+     "flex": "0 99999 auto",
      "width": "var(--mulbit-segmented-control-room)"
     },
     "borderRadius": "var(--mulbit-radius-full)",
@@ -10438,7 +10587,10 @@
      },
      "item": {
       "_disabled": {
-       "color": "var(--mulbit-color-fg-on-glass-disabled)"
+       "color": "var(--mulbit-color-fg-on-glass-disabled)",
+       "_forcedColors": {
+        "color": "GrayText"
+       }
       },
       "[data-marked]:not([data-mark]) > &": {
        "_checked": {
@@ -10788,6 +10940,7 @@
     "borderRadius": "calc(42px / 2)",
     "color": "var(--mulbit-color-fg-on-glass)",
     "outline": "none",
+    "outlineOffset": "-2px",
     "cursor": "pointer",
     "userSelect": "none",
     "_highlighted": {
@@ -10800,11 +10953,23 @@
      "color": "var(--mulbit-color-fg-on-glass-disabled)",
      "cursor": "not-allowed"
     },
+    "@media (forced-colors: none)": {
+     "[data-by-keys] &[data-highlighted]": {
+      "outline": "2px solid var(--mulbit-color-stroke-focus-ring)"
+     }
+    },
     "_forcedColors": {
      "_highlighted": {
       "background": "Highlight",
       "color": "HighlightText",
       "forcedColorAdjust": "none"
+     },
+     "_disabled": {
+      "background": "none",
+      "color": "GrayText",
+      "_highlighted": {
+       "outline": "2px solid Highlight"
+      }
      }
     }
    },
@@ -11016,7 +11181,7 @@
     "--mulbit-sidebar-space": "0px",
     "transition": "--mulbit-sidebar-space var(--mulbit-duration-d8) var(--mulbit-easing-enter)",
     "&[data-open]": {
-     "--mulbit-sidebar-space": "calc(var(--mulbit-sidebar-width, 264px) + var(--mulbit-sidebar-gap) * 2)"
+     "--mulbit-sidebar-space": "calc(var(--mulbit-sidebar-width, 264px) + var(--mulbit-sidebar-gap) + max(var(--mulbit-sidebar-gap), var(--mulbit-sidebar-notch)))"
     },
     "_reducedMotion": {
      "transition": "none"
@@ -11273,9 +11438,6 @@
     "textAlign": "inherit",
     "textDecoration": "none",
     "cursor": "default",
-    "overflow": "hidden",
-    "textOverflow": "ellipsis",
-    "whiteSpace": "nowrap",
     "display": "flex",
     "alignItems": "center",
     "justifyContent": "space-between",
@@ -11350,9 +11512,6 @@
     },
     "&[data-open]:not([data-starting-style],[data-ending-style])": {
      "overflow": "visible"
-    },
-    "&[hidden]:not([hidden=until-found])": {
-     "display": "none"
     }
    },
    "list": {
@@ -11531,6 +11690,7 @@
      "color": "inherit"
     },
     "[data-icon-only] > &": {
+     "--mulbit-notification-badge-corner": "min(1.125rem, 18px)",
      "position": "absolute",
      "top": "calc(50% - 8px)",
      "insetInlineStart": "calc(50% + 3px)",
@@ -11619,16 +11779,18 @@
    "side": {
     "start": {
      "root": {
+      "--mulbit-sidebar-notch": "var(--mulbit-safe-start)",
       "--mulbit-sidebar-start": "var(--mulbit-sidebar-space, 0px)"
      },
      "content": {
-      "--mulbit-sidebar-away": "calc(-100% - 56px)",
-      "insetInlineStart": "var(--mulbit-sidebar-gap)",
-      "--mulbit-ambience-left": "var(--mulbit-sidebar-gap)",
+      "--mulbit-sidebar-notch": "var(--mulbit-safe-start)",
+      "--mulbit-sidebar-away": "calc(-100% - 48px - var(--mulbit-sidebar-out))",
+      "insetInlineStart": "var(--mulbit-sidebar-out)",
+      "--mulbit-ambience-left": "var(--mulbit-sidebar-out)",
       "_rtl": {
-       "--mulbit-sidebar-away": "calc(100% + 56px)",
+       "--mulbit-sidebar-away": "calc(100% + 48px + var(--mulbit-sidebar-out))",
        "--mulbit-ambience-left": "initial",
-       "--mulbit-ambience-right": "var(--mulbit-sidebar-gap)"
+       "--mulbit-ambience-right": "var(--mulbit-sidebar-out)"
       }
      },
      "copy": {
@@ -11648,16 +11810,18 @@
     },
     "end": {
      "root": {
+      "--mulbit-sidebar-notch": "var(--mulbit-safe-end)",
       "--mulbit-sidebar-end": "var(--mulbit-sidebar-space, 0px)"
      },
      "content": {
-      "--mulbit-sidebar-away": "calc(100% + 56px)",
-      "insetInlineEnd": "var(--mulbit-sidebar-gap)",
-      "--mulbit-ambience-right": "var(--mulbit-sidebar-gap)",
+      "--mulbit-sidebar-notch": "var(--mulbit-safe-end)",
+      "--mulbit-sidebar-away": "calc(100% + 48px + var(--mulbit-sidebar-out))",
+      "insetInlineEnd": "var(--mulbit-sidebar-out)",
+      "--mulbit-ambience-right": "var(--mulbit-sidebar-out)",
       "_rtl": {
-       "--mulbit-sidebar-away": "calc(-100% - 56px)",
+       "--mulbit-sidebar-away": "calc(-100% - 48px - var(--mulbit-sidebar-out))",
        "--mulbit-ambience-right": "initial",
-       "--mulbit-ambience-left": "var(--mulbit-sidebar-gap)"
+       "--mulbit-ambience-left": "var(--mulbit-sidebar-out)"
       }
      },
      "copy": {
@@ -11683,6 +11847,9 @@
      },
      "content": {
       "--mulbit-sidebar-gap": "var(--mulbit-dimension-x2)",
+      "--mulbit-sidebar-out": "max(var(--mulbit-sidebar-gap), var(--mulbit-sidebar-notch))",
+      "--mulbit-ambience-top": "max(var(--mulbit-sidebar-gap), env(safe-area-inset-top))",
+      "--mulbit-ambience-bottom": "max(var(--mulbit-sidebar-gap), env(safe-area-inset-bottom))",
       "--mulbit-sidebar-radius": "max(var(--mulbit-radius-r3), calc(var(--mulbit-window-radius, var(--mulbit-radius-r8)) - var(--mulbit-dimension-x2)))"
      }
     },
@@ -11692,7 +11859,10 @@
      },
      "content": {
       "--mulbit-sidebar-gap": "0px",
-      "--mulbit-sidebar-radius": "0px"
+      "--mulbit-sidebar-out": "0px",
+      "--mulbit-sidebar-radius": "0px",
+      "width": "calc(var(--mulbit-sidebar-width, 264px) + var(--mulbit-sidebar-notch))",
+      "paddingBlock": "env(safe-area-inset-top) env(safe-area-inset-bottom)"
      }
     }
    },
@@ -11713,7 +11883,7 @@
      "content": {
       "position": "fixed",
       "zIndex": "calc(var(--mulbit-z-index-bar) + 1)",
-      "insetBlock": "var(--mulbit-sidebar-gap)",
+      "insetBlock": "var(--mulbit-ambience-top) var(--mulbit-ambience-bottom)",
       "@media (max-width: 767.98px)": {
        "&[data-unsure]": {
         "display": "none"
@@ -11734,10 +11904,17 @@
      }
     },
     "absolute": {
+     "root": {
+      "--mulbit-sidebar-notch": "0px"
+     },
      "content": {
+      "--mulbit-sidebar-notch": "0px",
+      "--mulbit-ambience-top": "var(--mulbit-sidebar-gap)",
+      "--mulbit-ambience-bottom": "var(--mulbit-sidebar-gap)",
       "position": "absolute",
       "zIndex": "calc(var(--mulbit-z-index-bar) + 1)",
-      "insetBlock": "var(--mulbit-sidebar-gap)"
+      "insetBlock": "var(--mulbit-ambience-top) var(--mulbit-ambience-bottom)",
+      "paddingBlock": 0
      }
     }
    },
@@ -11769,6 +11946,7 @@
     "variant": "docked",
     "css": {
      "content": {
+      "paddingInlineStart": "var(--mulbit-sidebar-notch)",
       "--mulbit-ambience-pane": "calc(var(--mulbit-dimension-x8) * -1) 0 0 calc(var(--mulbit-dimension-x8) * -1)",
       "_rtl": {
        "--mulbit-ambience-pane": "calc(var(--mulbit-dimension-x8) * -1) 0 0"
@@ -11781,6 +11959,7 @@
     "variant": "docked",
     "css": {
      "content": {
+      "paddingInlineEnd": "var(--mulbit-sidebar-notch)",
       "--mulbit-ambience-pane": "calc(var(--mulbit-dimension-x8) * -1) 0 0",
       "_rtl": {
        "--mulbit-ambience-pane": "calc(var(--mulbit-dimension-x8) * -1) 0 0 calc(var(--mulbit-dimension-x8) * -1)"
@@ -12553,7 +12732,7 @@
    "placement": {
     "bottom": {
      "region": {
-      "bottom": "calc(max(var(--mulbit-dimension-dock-gap), env(safe-area-inset-bottom)) + var(--mulbit-snackbar-offset, 0px) + var(--mulbit-dock-space, 0px))"
+      "bottom": "max(max(var(--mulbit-dimension-dock-gap), env(safe-area-inset-bottom)) + var(--mulbit-snackbar-offset, 0px) + var(--mulbit-dock-space, 0px), var(--mulbit-sheet-space, 0px) + var(--mulbit-dimension-x2))"
      },
      "root": {
       "--mulbit-snackbar-away": -1,
@@ -13732,7 +13911,14 @@
     "display": "flex",
     "alignItems": "center",
     "width": "100%",
-    "cursor": "text"
+    "height": "var(--mulbit-text-field-height)",
+    "cursor": "text",
+    "&[data-affix]": {
+     "flexWrap": "wrap",
+     "rowGap": 0,
+     "height": "auto",
+     "paddingBlock": "calc((var(--mulbit-text-field-height) - 1lh) / 2)"
+    }
    },
    "input": {
     "appearance": "none",
@@ -13770,6 +13956,14 @@
     "textOverflow": "ellipsis",
     "&::-webkit-search-cancel-button": {
      "display": "none"
+    },
+    "[data-affix] > &": {
+     "minHeight": "var(--mulbit-text-field-height)",
+     "marginBlock": "calc(calc((var(--mulbit-text-field-height) - 1lh) / 2) * -1)",
+     "flexBasis": "clamp(0px, (1em - 18px) * 99, 7ch)",
+     "&:has(+ button)": {
+      "paddingInlineEnd": "34px"
+     }
     }
    },
    "prefix": {
@@ -13782,7 +13976,8 @@
     ":has(> :disabled) > &": {
      "color": "inherit"
     },
-    "whiteSpace": "nowrap",
+    "maxWidth": "100%",
+    "overflowWrap": "anywhere",
     "unicodeBidi": "plaintext"
    },
    "suffix": {
@@ -13795,7 +13990,8 @@
     ":has(> :disabled) > &": {
      "color": "inherit"
     },
-    "whiteSpace": "nowrap",
+    "maxWidth": "100%",
+    "overflowWrap": "anywhere",
     "unicodeBidi": "plaintext"
    },
    "prefixIcon": {
@@ -13853,6 +14049,12 @@
     "width": "var(--mulbit-dimension-x6)",
     "height": "var(--mulbit-dimension-x6)",
     "marginInlineEnd": "-4px",
+    "[data-affix] > &": {
+     "marginInlineStart": "-34px"
+    },
+    "_disabled": {
+     "display": "none"
+    },
     "borderRadius": "var(--mulbit-radius-full)",
     "userSelect": "none",
     "transition": "color var(--mulbit-duration-color) var(--mulbit-easing-standard), opacity var(--mulbit-duration-color) var(--mulbit-easing-standard), outline-color var(--mulbit-duration-color) var(--mulbit-easing-standard)",
@@ -13902,7 +14104,7 @@
    "size": {
     "medium": {
      "root": {
-      "height": "max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5))",
+      "--mulbit-text-field-height": "max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5))",
       "paddingInline": "var(--mulbit-dimension-x3_5)",
       "gap": "var(--mulbit-dimension-x2)",
       "--mulbit-corner": "var(--mulbit-radius-r3)",
@@ -13941,7 +14143,7 @@
     },
     "large": {
      "root": {
-      "height": "max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t5) * 1.5))",
+      "--mulbit-text-field-height": "max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t5) * 1.5))",
       "paddingInline": "var(--mulbit-dimension-x4_5)",
       "gap": "var(--mulbit-dimension-x2_5)",
       "--mulbit-corner": "var(--mulbit-radius-r4)",
@@ -13984,7 +14186,10 @@
     "pill": {
      "root": {
       "borderRadius": "var(--mulbit-radius-full)",
-      "cornerShape": "round"
+      "cornerShape": "round",
+      "&[data-affix]": {
+       "borderRadius": "calc(var(--mulbit-text-field-height) / 2)"
+      }
      }
     }
    }
@@ -14455,8 +14660,9 @@
    "size": {
     "xsmall": {
      "root": {
-      "height": "max(var(--mulbit-dimension-x8), calc(var(--mulbit-line-height-t3) * 1.5))",
-      "minWidth": "max(var(--mulbit-dimension-x8), calc(var(--mulbit-line-height-t3) * 1.5))",
+      "--mulbit-button-height": "max(var(--mulbit-dimension-x8), calc(var(--mulbit-line-height-t3) * 1.5))",
+      "height": "var(--mulbit-button-height)",
+      "minWidth": "var(--mulbit-button-height)",
       "paddingInline": "var(--mulbit-dimension-x3)",
       "gap": "var(--mulbit-dimension-x1)",
       "fontSize": "var(--mulbit-font-size-t3)",
@@ -14483,8 +14689,9 @@
     },
     "small": {
      "root": {
-      "height": "max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5))",
-      "minWidth": "max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5))",
+      "--mulbit-button-height": "max(var(--mulbit-dimension-x9), calc(var(--mulbit-line-height-t4) * 1.5))",
+      "height": "var(--mulbit-button-height)",
+      "minWidth": "var(--mulbit-button-height)",
       "paddingInline": "var(--mulbit-dimension-x3_5)",
       "gap": "var(--mulbit-dimension-x1)",
       "fontSize": "var(--mulbit-font-size-t4)",
@@ -14511,8 +14718,9 @@
     },
     "medium": {
      "root": {
-      "height": "max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5))",
-      "minWidth": "max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5))",
+      "--mulbit-button-height": "max(var(--mulbit-dimension-x11), calc(var(--mulbit-line-height-t5) * 1.5))",
+      "height": "var(--mulbit-button-height)",
+      "minWidth": "var(--mulbit-button-height)",
       "paddingInline": "var(--mulbit-dimension-x4_5)",
       "gap": "var(--mulbit-dimension-x1_5)",
       "fontSize": "var(--mulbit-font-size-t5)",
@@ -14539,8 +14747,9 @@
     },
     "large": {
      "root": {
-      "height": "max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5))",
-      "minWidth": "max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5))",
+      "--mulbit-button-height": "max(var(--mulbit-dimension-x13), calc(var(--mulbit-line-height-t6) * 1.5))",
+      "height": "var(--mulbit-button-height)",
+      "minWidth": "var(--mulbit-button-height)",
       "paddingInline": "var(--mulbit-dimension-x6)",
       "gap": "var(--mulbit-dimension-x2)",
       "fontSize": "var(--mulbit-font-size-t6)",
@@ -14774,8 +14983,7 @@
     "minHeight": "60px",
     "paddingTop": "max(var(--mulbit-dimension-x2), env(safe-area-inset-top))",
     "paddingBottom": "var(--mulbit-dimension-x2)",
-    "paddingLeft": "max(var(--mulbit-dimension-dock-gap), env(safe-area-inset-left))",
-    "paddingRight": "max(var(--mulbit-dimension-dock-gap), env(safe-area-inset-right))",
+    "paddingInline": "max(var(--mulbit-dimension-dock-gap), var(--mulbit-safe-start) - var(--mulbit-sidebar-start, 0px)) max(var(--mulbit-dimension-dock-gap), var(--mulbit-safe-end) - var(--mulbit-sidebar-end, 0px))",
     "pointerEvents": "none",
     "& > :not([aria-hidden])": {
      "pointerEvents": "auto"
