@@ -137,6 +137,18 @@ const Levels = () => (
         grid
       </GlassSurface>
     </Row>
+    {/* The shade of a card over its photo, neither of which any hit test tells of in the order they are drawn. */}
+    <style>{`.shaded::after{content:"";position:absolute;inset:0;background:rgb(4 16 28 / 0.8)}`}</style>
+    {["none", undefined].map((pointerEvents) => (
+      <Row key={`${pointerEvents}`} is="dark" style={{ padding: 0 }}>
+        <div className="shaded" style={{ ...all, pointerEvents: pointerEvents as "none" }}>
+          <div style={{ ...all, background: "#fff", pointerEvents: "none" }} />
+        </div>
+        <GlassSurface shape="pill" style={{ ...pill, position: "absolute", left: 16, top: 12 }}>
+          막을 씌운 사진
+        </GlassSurface>
+      </Row>
+    ))}
     <Row is="light">
       <div style={{ height: 1 }} />
       <div style={{ ...all, background: NIGHT, pointerEvents: "none" }} />

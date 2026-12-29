@@ -20,6 +20,9 @@ function goesAlong(node: Element): boolean {
   return true;
 }
 
+/** Whether one writes in it. The page scrolls to that with every letter, and to all else only when it gets the focus. */
+const isWritten = (node: EventTarget | null) => node instanceof Element && node.matches("input,textarea,[contenteditable]");
+
 /**
  * Keeps `data-over-page` on a bar while the page itself scrolls under it and the keyboard is on something that goes along
  * with the page. That then comes to a stop below the bar. Returns a function that ends it.
@@ -35,11 +38,16 @@ export function watchPage(bar: HTMLElement): (() => void) | undefined {
   const isOn = (node: EventTarget | null) => goes(node) && (node as Element).matches(":focus-visible");
   // Chromium scrolls to what gets the focus before it tells of that, and after it has told of what loses it. So there is
   // room from then on, and none any more if it turns out that the keyboard has not done it.
-  const look = ({ type, target, relatedTarget }: FocusEvent) => tell(type === "focus" ? isOn(target) : goes(relatedTarget));
+  const look = ({ type, target, relatedTarget }: FocusEvent) => {
+    tell(type === "focus" ? isOn(target) : goes(relatedTarget));
+    // The room has done its work once that is there. If it stayed, a heading with a margin of its own, to which a button or
+    // a link leads, would come to a stop that much lower.
+    if (type === "focus" && !isWritten(target)) requestAnimationFrame(() => requestAnimationFrame(() => page.activeElement === target && tell(false)));
+  };
   for (const type of ["blur", "focus"] as const) page.addEventListener(type, look, true);
   const stop = sizes.observe(bar, () => {
     over = isOverPage(bar);
-    const now = isOn(page.activeElement);
+    const now = isWritten(page.activeElement) && isOn(page.activeElement);
     return () => tell(now);
   });
   return () => {

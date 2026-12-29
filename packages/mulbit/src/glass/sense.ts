@@ -61,6 +61,8 @@ interface Surface {
   text: { ink: Shade; size: number } | undefined;
   /** A `::before` or `::after` that covers it: a shade over a picture. */
   veil: Surface | undefined;
+  /** Of such a shade: its level in the element if it lies over what is there, and nothing if it lies beneath that. */
+  over: number | undefined;
   /** The pointer goes through that, so no hit test says that it lies over the children. */
   veiled: boolean;
 }
@@ -246,6 +248,7 @@ const paint = (style: CSSStyleDeclaration, fade: number, filter?: Surface["filte
   fit: undefined,
   text: undefined,
   veil: undefined,
+  over: undefined,
   veiled: false,
 });
 
@@ -256,7 +259,8 @@ function veilOf(node: Element, name: "::before" | "::after", box: CSSStyleDeclar
   if (parseFloat(style.width) < parseFloat(box.width) * 0.9 || parseFloat(style.height) < parseFloat(box.height) * 0.9) return;
   const surface = paint(style, parseFloat(style.opacity) || 0);
   const level = parseInt(style.zIndex, 10) || 0;
-  surface.veiled = style.pointerEvents === "none" && (level > 0 || (level === 0 && name === "::after"));
+  if (level > 0 || (level === 0 && name === "::after")) surface.over = level;
+  surface.veiled = style.pointerEvents === "none" && surface.over !== undefined;
   return surface.colour || surface.layers ? surface : undefined;
 }
 
@@ -443,6 +447,8 @@ class Column {
   readonly texts: Element[] = [];
   /** What the pointer goes through and has been asked for. */
   readonly ghosts = new Set<Element>();
+  /** Whose shade has been laid down, which there is only once. */
+  readonly shaded = new Set<Element>();
   /** All that has had a part in it. */
   readonly met = new Set<Element>();
   /** Something in it stays behind while the page scrolls. */
@@ -736,16 +742,37 @@ function presentIn(column: Column, own: Element, over: Map<Element, boolean>, fo
   }
   return present;
 }
+/** The `::before` or `::after` of an element that lies over all of it, or behind what is in it. */
+function layVeil(column: Column, node: Element, surface = surfaceOf(node)): void {
+  if (!surface?.veil || column.shaded.has(node)) return;
+  column.shaded.add(node);
+  // It may cover the rest, and then what it is drawn by is not met any more.
+  column.met.add(node);
+  layDown(column, lifts(surface), () => boxOf(node));
+}
+/** The shades that lie over something although it comes first, as no hit test finds it: those of what it is in, from the outside. */
+function layShadesOver(column: Column, node: Element, own: Element): void {
+  const around: Element[] = [];
+  for (let each = node.parentElement; each && each !== document.body; each = each.parentElement) around.unshift(each);
+  for (const each of around) {
+    const over = surfaceOf(each)?.veil?.over;
+    if (over === undefined || heightOf(node, each)[0] > over || !within(boxOf(each), column.x, column.y)) continue;
+    // Whether it lies over the glass as well nobody can tell, if the pointer goes through all of it.
+    if (column.list.includes(each) || !each.contains(own)) layVeil(column, each);
+  }
+}
 function paintGhost(column: Column, node: Element, own: Element): void {
   if (column.left < COVERED) return;
   const surface = surfaceOf(node)!;
   column.said ??= surface.said;
+  layShadesOver(column, node, own);
+  if (column.left < COVERED) return;
   if (node.hasAttribute("inert") && column.said === undefined) {
     // No hit test tells what is in it. An empty layer hides nothing.
     if (node.firstChild || surface.colour || surface.layers || surface.media) column.hide(surface.fade);
     return;
   }
-  if (surface.veil && !node.contains(own)) layDown(column, lifts(surface), () => boxOf(node));
+  if (!node.contains(own)) layVeil(column, node, surface);
   paintNode(column, node, surface);
 }
 
@@ -965,11 +992,7 @@ function look([x, y]: Point, own: Element, tops: readonly Raised[], over: Map<El
     put(unseen, at < 0 ? list.length : at, node);
   }
   const paintAt = (i: number) => {
-    for (const node of new Set(veils.get(i))) {
-      // It may cover the rest, and then what it is drawn by is not met below.
-      column.met.add(node);
-      layDown(column, lifts(surfaceOf(node)!), () => boxOf(node));
-    }
+    for (const node of veils.get(i) ?? []) layVeil(column, node);
     for (const node of fromFront(unseen.get(i) ?? [])) paintGhost(column, node, own);
   };
   const waiting = new Map<number, Array<() => void>>();
@@ -991,7 +1014,7 @@ function look([x, y]: Point, own: Element, tops: readonly Raised[], over: Map<El
       // Found twice, it is its veil that lies in front.
       const again = list.indexOf(node, i + 1) > 0;
       column.said ??= surface.said;
-      if (surface.veil && !surface.veil.veiled && list.indexOf(node) === i) layDown(column, lifts(surface), () => boxOf(node));
+      if (!surface.veil?.veiled) layVeil(column, node, surface);
       // It does not count as ground: lines that pass by would make the brightness go up and down.
       if (surface.text && !again && surface.fade > 0.3 && column.said === undefined) column.texts.push(node);
       // The background of what the next ones are in lies behind them.

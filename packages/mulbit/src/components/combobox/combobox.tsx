@@ -9,6 +9,7 @@ import { useLabels } from "../../labels.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { isMeant } from "../../utils/korean-search.ts";
+import { useInLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { splitTheme } from "../../utils/split-theme.ts";
 import { ProgressCircle } from "../progress-circle/progress-circle.tsx";
@@ -245,7 +246,7 @@ export const ComboboxContent = forwardRef(function ComboboxContent(
   return (
     <BaseCombobox.Portal container={container} {...useScopedTheme()}>
       <BaseCombobox.Positioner className={classes.positioner} side={side} align={align} sideOffset={sideOffset} collisionPadding={12}>
-        <BaseCombobox.Popup {...props} ref={useMergedRefs<HTMLDivElement>(ref, pane.ref)} className={withClass(cx(pane.className, classes.popup), className)}>
+        <BaseCombobox.Popup {...props} ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, useInLayer())} className={withClass(cx(pane.className, classes.popup), className)}>
           {/* Both stay there, empty or not: a screen reader only tells what changes in them. */}
           <BaseCombobox.Status>
             {loading && (

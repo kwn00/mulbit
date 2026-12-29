@@ -18,6 +18,7 @@ import { CheckIcon, ChevronRightIcon } from "../../icons.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { useKoreanTypeahead } from "../../utils/korean-typeahead.ts";
+import { useInLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { over, useAnchor, usePopOut } from "../../utils/use-pop-out.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
@@ -76,7 +77,12 @@ function useFirstRelease() {
     const start = from.current;
     from.current = "released";
     if (start === "released") return;
-    if (!start || Math.hypot(event.clientX - start.x, event.clientY - start.y) < DRAG) event.stopPropagation();
+    if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) >= DRAG) return;
+    event.stopPropagation();
+    // The button waits for it on the page, to know that the next one over a row is a press of its own. So it comes from
+    // beside the rows, where the menu does not take it for a press that ended elsewhere.
+    const { clientX, clientY, button } = event;
+    event.currentTarget.parentElement?.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX, clientY, button }));
   };
   return { ref, end };
 }
@@ -113,7 +119,7 @@ const MenuPopup = forwardRef<HTMLDivElement, PopupProps>(function MenuPopup(
             onKeyDownCapture?.(event);
             if (!event.defaultPrevented) find(event);
           }}
-          ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, anchorRef, popOut, release.ref, returnFocus)}
+          ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, anchorRef, popOut, release.ref, returnFocus, useInLayer())}
           className={withClass(cx(pane.className, classes.popup), className)}
         >
           <div className={classes.list} role="presentation">

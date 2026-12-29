@@ -8,6 +8,7 @@ import { CloseIcon } from "../../icons.tsx";
 import { useLabels } from "../../labels.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
+import { LayerProvider, useInLayer, useLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { over, overGlass, useAnchor, usePopOut } from "../../utils/use-pop-out.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
@@ -17,7 +18,14 @@ import { useOpenerFocus } from "./use-opener-focus.ts";
 
 export type PopoverRootProps<Payload = unknown> = BasePopover.Root.Props<Payload>;
 /** Holds the state. The page around it stays usable, unless it is `modal`. */
-export const PopoverRoot = BasePopover.Root;
+export function PopoverRoot<Payload = unknown>({ onOpenChange, ...props }: PopoverRootProps<Payload>) {
+  const { layer, isKept } = useLayer();
+  return (
+    <LayerProvider value={layer}>
+      <BasePopover.Root<Payload> {...props} onOpenChange={(open, details) => void (isKept(open, details) || onOpenChange?.(open, details))} />
+    </LayerProvider>
+  );
+}
 
 export type PopoverHandle<Payload = unknown> = BasePopover.Handle<Payload>;
 /**
@@ -89,7 +97,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(fu
       <BasePopover.Positioner className={classes.positioner} anchor={anchor} side={side} align={align} sideOffset={sideOffset === "over" ? over : (sideOffset ?? ((given) => overGlass(popup.current, given, 8)))} collisionPadding={12}>
         <BasePopover.Popup
           {...props}
-          ref={useMergedRefs<HTMLDivElement>(ref, popup, pane.ref, anchorRef, popOut, returnFocus, useOpenerFocus())}
+          ref={useMergedRefs<HTMLDivElement>(ref, popup, pane.ref, anchorRef, popOut, returnFocus, useOpenerFocus(), useInLayer(true))}
           className={withClass(cx(pane.className, classes.popup), className)}
         >
           <div className={classes.content}>

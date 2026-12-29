@@ -50,7 +50,13 @@ export default function Scene() {
           <Tabs.Trigger value="walk">산책길</Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="all">
-          {new URLSearchParams(location.search).has("field") && <ComboboxField label="장소" options={places} style={{ margin: "900px 16px 0" }} />}
+          {new URLSearchParams(location.search).has("field") && (
+            <>
+              <button onClick={() => document.querySelector("h2")!.scrollIntoView()}>장소 찾기로 가기</button>
+              <ComboboxField label="장소" options={places} style={{ margin: "900px 16px 0" }} />
+              <h2 style={{ scrollMarginTop: 72 }}>다른 곳</h2>
+            </>
+          )}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, padding: 16 }}>
             {hues.map((name, at) => (
               <figure key={at} style={{ margin: 0 }}>

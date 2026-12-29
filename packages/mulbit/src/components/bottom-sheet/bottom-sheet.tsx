@@ -20,6 +20,7 @@ import { useLabels } from "../../labels.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { detailsOf } from "../../utils/event-details.ts";
+import { LayerProvider, useLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
 import { useSoftEdges } from "../../utils/use-soft-edges.ts";
@@ -58,6 +59,7 @@ export function BottomSheetRoot<Payload = unknown>({
   onOpenChangeComplete,
   ...props
 }: BottomSheetRootProps<Payload>) {
+  const { layer, isKept } = useLayer();
   const first = defaultSnapPoint ?? snapPoints?.[0] ?? null;
   const [own, setOwn] = useState<SnapPoint | null>(first);
   const closing = useRef(false);
@@ -75,22 +77,24 @@ export function BottomSheetRoot<Payload = unknown>({
     [snapPoints, active],
   );
   return (
-    <SnappingContext.Provider value={snapping}>
-      <ModelessContext.Provider value={props.modal !== undefined && props.modal !== true}>
-        <Drawer.Root<Payload>
-          {...props}
-          {...(snapping ? { snapPoints, snapPoint: active, onSnapPointChange: change } : {})}
-          onOpenChange={(open, details) => {
-            onOpenChange?.(open, details);
-            closing.current = !open && !details.isCanceled;
-          }}
-          onOpenChangeComplete={(open) => {
-            if (!open) setOwn(first);
-            onOpenChangeComplete?.(open);
-          }}
-        />
-      </ModelessContext.Provider>
-    </SnappingContext.Provider>
+    <LayerProvider value={layer}>
+      <SnappingContext.Provider value={snapping}>
+        <ModelessContext.Provider value={props.modal !== undefined && props.modal !== true}>
+          <Drawer.Root<Payload>
+            {...props}
+            {...(snapping ? { snapPoints, snapPoint: active, onSnapPointChange: change } : {})}
+            onOpenChange={(open, details) => {
+              if (!isKept(open, details)) onOpenChange?.(open, details);
+              closing.current = !open && !details.isCanceled;
+            }}
+            onOpenChangeComplete={(open) => {
+              if (!open) setOwn(first);
+              onOpenChangeComplete?.(open);
+            }}
+          />
+        </ModelessContext.Provider>
+      </SnappingContext.Provider>
+    </LayerProvider>
   );
 }
 

@@ -11,6 +11,7 @@ import { useLabels } from "../../labels.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx } from "../../utils/class-name.ts";
 import { dayFormat } from "../../utils/days.ts";
+import { useInLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { useAnchor, usePopOut } from "../../utils/use-pop-out.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
@@ -126,7 +127,7 @@ export const DateField = forwardRef(function DateField(
         <BasePopover.Portal {...useScopedTheme()}>
           <BasePopover.Positioner className={classes.positioner} anchor={anchor} side="bottom" align="start" sideOffset={8} collisionPadding={12}>
             <BasePopover.Popup
-              ref={useMergedRefs<HTMLDivElement>(pane.ref, anchorRef, popOut, useReturnFocus(false))}
+              ref={useMergedRefs<HTMLDivElement>(pane.ref, anchorRef, popOut, useReturnFocus(false), useInLayer())}
               className={cx(pane.className, classes.popup)}
               aria-label={typeof fieldProps.label === "string" ? fieldProps.label : (rest["aria-label"] ?? labels.calendar)}
               initialFocus={() => days.current?.querySelector<HTMLElement>('[data-day][tabindex="0"]')}

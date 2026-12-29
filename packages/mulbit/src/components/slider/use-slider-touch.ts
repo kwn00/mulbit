@@ -4,7 +4,8 @@ import type { Slider } from "@base-ui/react/slider";
 import { type RefCallback, useCallback, useInsertionEffect, useRef } from "react";
 import { detailsOf } from "../../utils/event-details.ts";
 import { calm } from "../../utils/liquid-drop.ts";
-import { isBeside, isFinger, type Told } from "./use-slider-drops.ts";
+import { isFinger } from "../../utils/finger.ts";
+import { isBeside, type Told } from "./use-slider-drops.ts";
 
 type Change = NonNullable<Slider.Root.Props["onValueChange"]>;
 type Commit = NonNullable<Slider.Root.Props["onValueCommitted"]>;

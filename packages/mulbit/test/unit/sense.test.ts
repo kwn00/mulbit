@@ -449,6 +449,36 @@ describe("senseGround", () => {
     expect(ground(pane)!.brightness).toBe(0);
   });
 
+  it("sees the shade that a card has over a picture which the pointer goes through, wherever that is in it", () => {
+    const sheet = document.head.appendChild(document.createElement("style"));
+    const shade = (more = "") => `content:"";position:absolute;width:500px;height:500px;background-color:rgb(0,0,0);${more}`;
+    const card = put(document.body, "width: 500px; height: 500px", box(0, 0, 500, 500), { class: "card" });
+    const layer = put(card, "position: absolute; width: 500px; height: 500px; pointer-events: none", box(0, 0, 500, 500), { class: "layer" });
+    const picture = put(layer, "position: absolute; pointer-events: none; background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
+    const pane = put(card, "position: absolute; z-index: 1", PANE);
+    const under = (rule: string) => {
+      sheet.textContent = rule;
+      return Math.round(ground(pane)!.brightness);
+    };
+    for (const name of ["card", "layer"]) {
+      expect(under(`.${name}::after{${shade()}}`), name).toBe(0);
+      expect(under(`.${name}::before{${shade("z-index:1")}}`), name).toBe(0);
+      // This one lies beneath the picture.
+      expect(under(`.${name}::before{${shade()}}`), name).toBe(1);
+    }
+    // Laid down once: half of the light still comes through.
+    expect(ground(pane)!.brightness).toBeCloseTo(1);
+    sheet.textContent = `.card::after{${shade().replace("rgb(0,0,0)", "rgba(0,0,0,0.5)")}}`;
+    const { brightness } = ground(pane)!;
+    expect(brightness).toBeGreaterThan(0.1);
+    expect(brightness).toBeLessThan(0.8);
+    // And the picture above the shade.
+    picture.style.zIndex = "1";
+    layer.style.position = "static";
+    expect(ground(pane)!.brightness).toBeCloseTo(1);
+    sheet.remove();
+  });
+
   it("sees a shade that lies over a picture, and what a bar itself lays under the pane", () => {
     put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
     const bar = put(document.body, "pointer-events: none; position: fixed", box(0, 90, 500, 80));

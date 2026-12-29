@@ -15,6 +15,7 @@ import { useMergedRefs } from "../../utils/refs.ts";
 import { tenSteps } from "../../utils/steps.ts";
 import { Field, type FieldProps, splitFieldProps, warnWithoutName } from "../field/field.tsx";
 import { useFieldValue } from "../field/use-field-value.ts";
+import { useFingerSteps } from "./use-finger-steps.ts";
 
 export interface QuantityPickerProps
   extends Omit<
@@ -47,7 +48,7 @@ export interface QuantityPickerProps
 
 export const QuantityPicker = forwardRef<HTMLInputElement, QuantityPickerProps>(function QuantityPicker(
   {
-    value, defaultValue, onValueChange, min = 0, max, step = 1, format, className, style, classNames,
+    value, defaultValue, onValueChange, onValueCommitted, onClick, min = 0, max, step = 1, format, className, style, classNames,
     "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, ...props
   },
   ref,
@@ -69,6 +70,7 @@ export const QuantityPicker = forwardRef<HTMLInputElement, QuantityPickerProps>(
     "--mulbit-quantity-picker-written": written(number),
   } as CSSProperties;
   const slot = (name: QuantityPickerSlot) => cx(classes[name], classNames?.[name]);
+  const steps = useFingerSteps(onValueCommitted);
 
   return (
     <Field {...fieldProps} className={cx(slot("field"), className)} style={{ ...digits, ...style }}>
@@ -87,10 +89,17 @@ export const QuantityPicker = forwardRef<HTMLInputElement, QuantityPickerProps>(
           // An empty input is somebody about to write another number. If they don't, the last one comes back.
           if (next === null) return details.cancel();
           onValueChange?.(next, details);
-          if (!details.isCanceled) setNumber(next);
+          if (details.isCanceled) return;
+          setNumber(next);
+          steps.changed();
+        }}
+        onValueCommitted={steps.commit}
+        onClick={(event) => {
+          if (steps.isOurs()) event.stopPropagation();
+          else onClick?.(event);
         }}
       >
-        <NumberField.Decrement className={slot("button")} aria-label={labels.decrease}>
+        <NumberField.Decrement {...steps.button} className={slot("button")} aria-label={labels.decrease}>
           <span className={slot("icon")} aria-hidden>
             <MinusIcon />
           </span>
@@ -103,7 +112,7 @@ export const QuantityPicker = forwardRef<HTMLInputElement, QuantityPickerProps>(
           {...(ariaLabelledBy ? { "aria-labelledby": ariaLabelledBy } : {})}
           aria-roledescription={labels.numberField}
         />
-        <NumberField.Increment className={slot("button")} aria-label={labels.increase}>
+        <NumberField.Increment {...steps.button} className={slot("button")} aria-label={labels.increase}>
           <span className={slot("icon")} aria-hidden>
             <PlusIcon />
           </span>

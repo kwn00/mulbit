@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { ActionButton } from "../../../src/components/action-button/index.ts";
 import { AlertDialog } from "../../../src/components/alert-dialog/index.ts";
+import { ComboboxField } from "../../../src/components/combobox/index.ts";
+import { DateField } from "../../../src/components/date-field/index.ts";
 import { Dialog } from "../../../src/components/dialog/index.ts";
+import { Popover } from "../../../src/components/popover/index.ts";
 import { TextField } from "../../../src/components/text-field/index.ts";
 
 /** `&open=form` opens one of them at once. */
@@ -58,6 +61,14 @@ export default function Scene() {
             </AlertDialog.Content>
           </AlertDialog.Root>
         </div>
+      </Form>
+      <Form name="fields" label="칸이 많은 창">
+        <DateField label="날짜" defaultValue="2026-05-14" />
+        <ComboboxField label="장소" options={["나루", "바다", "호수"].map((name) => ({ value: name, label: name }))} />
+        <Popover.Root>
+          <Popover.Trigger render={<ActionButton variant="neutralWeak" size="small">안내</ActionButton>} />
+          <Popover.Content title="안내">사진은 보관함에도 남아 있어요.</Popover.Content>
+        </Popover.Root>
       </Form>
       <Dialog.Root defaultOpen={first === "long"}>
         {opener("긴 글")}

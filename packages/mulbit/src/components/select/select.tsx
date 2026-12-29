@@ -8,6 +8,7 @@ import { CheckIcon, ChevronDownIcon } from "../../icons.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { useKoreanTypeahead } from "../../utils/korean-typeahead.ts";
+import { useInLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { useAnchor, usePopOut } from "../../utils/use-pop-out.ts";
 
@@ -87,7 +88,7 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(func
       >
         <BaseSelect.Popup
           {...props}
-          ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, anchorRef, popOut)}
+          ref={useMergedRefs<HTMLDivElement>(ref, pane.ref, anchorRef, popOut, useInLayer())}
           className={withClass(cx(pane.className, classes.popup), className)}
           onKeyDownCapture={(event) => {
             onKeyDownCapture?.(event);

@@ -18,7 +18,8 @@
  * distances in the docs keep it clear of a button,
  * and, on glass-surface, that the lens is there, bends what is behind it, and goes when it is switched off. There and
  * on glass-group, that a pane which the window cuts off looks like the rest of it, on a screen with a device ratio of 2.
- * On slider, that a finger moves the thumb alone, and scrolls the page from all else of it, and that either of two thumbs
+ * On menu, that a press runs a command once, on dialog, that a press beside it closes one layer, and on quantity-picker, that a
+ * finger which scrolls the page changes no number. On slider, that a finger moves the thumb alone, and scrolls the page from all else of it, and that either of two thumbs
  * can be taken where they are close to each other, on toolbar, that a finger, the wheel and the keyboard bring all of a
  * crowded group into view, and that no group changes while a menu of it is open, and on bottom-sheet, that the sheet stays where it is
  * while something in it is dragged to the side. On slider and switch, that more contrast draws their edges.
@@ -515,6 +516,106 @@ async function checkFingerOnSlider() {
   const slid = await change(thumb, 0.5, [-20, -20], [-60, 30]);
   if (!(slid.value < 0) || slid.down || slid.aside || !slid.lifted) report(`slider: a finger that goes to the side on its thumb does ${JSON.stringify(slid)}`);
   await page.close();
+}
+
+/** That a finger which scrolls the page from a button changes nothing, that a tap is one step, and that a finger that rests goes on. */
+async function checkFingerOnPicker() {
+  const { page, drag } = await openOnPhone("quantity-picker");
+  await page.addStyleTag({ content: "body{padding-block:400px 1200px}" });
+  const plus = page.getByRole("textbox", { name: "감귤 수량" }).locator("xpath=following-sibling::button");
+  const value = async () => +(await page.getByRole("textbox", { name: "감귤 수량" }).inputValue());
+  const press = async (by, rest) => {
+    await plus.evaluate((node) => scrollTo(0, node.getBoundingClientRect().top + scrollY - 400));
+    await page.waitForTimeout(100);
+    const [was, from] = [await value(), await page.evaluate(() => scrollY)];
+    const { x, y, width, height } = await plus.boundingBox();
+    await drag({ x: x + width / 2, y: y + height / 2 }, by, undefined, rest);
+    await page.waitForTimeout(150);
+    return { more: (await value()) - was, down: (await page.evaluate(() => scrollY)) - from };
+  };
+  for (const rest of [20, 100, 250]) {
+    const { more, down } = await press([0, -200], rest);
+    if (more || down < 100) report(`quantity-picker: a finger that scrolls from a button after ${rest}ms goes ${down}px and ${more} steps`);
+  }
+  // `drag` rests a third of a second by itself.
+  await page.touchscreen.tap(...(await plus.boundingBox().then(({ x, y, width, height }) => [x + width / 2, y + height / 2])));
+  await page.waitForTimeout(100);
+  if ((await value()) !== 3) report(`quantity-picker: a tap goes from 2 to ${await value()}`);
+  const { more } = await press([0, 0], 600);
+  if (more < 3) report(`quantity-picker: under a finger that rests for a second it goes on by ${more}`);
+  await page.close();
+}
+
+/** That a command is run once when it is pressed with a mouse, after a press that has opened the menu and took its time. */
+async function checkMenuPress() {
+  const page = await open("menu", {}, { width: 800, height: 700 });
+  await page.evaluate(() => {
+    window.runs = 0;
+    addEventListener("click", ({ target }) => target.closest("[role=menuitem]") && window.runs++, true);
+  });
+  const press = async (locator, held) => {
+    const { x, y, width, height } = await locator.boundingBox();
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(held);
+    await page.mouse.up();
+  };
+  for (const held of [30, 90, 250]) {
+    await page.evaluate(() => (window.runs = 0));
+    await press(page.getByRole("button", { name: "편집" }), held);
+    await page.waitForTimeout(500);
+    if (!(await page.getByRole("menu").count())) report(`menu: it does not stay open after a press of ${held}ms`);
+    await press(page.getByRole("menuitem", { name: "복제" }), 60);
+    await page.waitForTimeout(500);
+    const runs = await page.evaluate(() => window.runs);
+    if (runs !== 1) report(`menu: after a press of ${held}ms one press on a row runs it ${runs} times`);
+  }
+  // A press that goes on to a row and ends there chooses it.
+  await page.evaluate(() => (window.runs = 0));
+  const { x, y } = await page.getByRole("button", { name: "편집" }).boundingBox();
+  await page.mouse.move(x + 20, y + 20);
+  await page.mouse.down();
+  await page.waitForTimeout(400);
+  const row = await page.getByRole("menuitem", { name: "복제" }).boundingBox();
+  await page.mouse.move(row.x + 40, row.y + 20, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  const runs = await page.evaluate(() => window.runs);
+  if (runs !== 1) report(`menu: a press that ends on a row runs it ${runs} times`);
+  await page.close();
+}
+
+/** That a press beside a dialog closes what is open in it, and the dialog only with the next one. */
+async function checkOneLayer() {
+  for (const device of [{}, { hasTouch: true, isMobile: true }]) {
+    const how = device.hasTouch ? "a tap" : "a click";
+    const page = await open("dialog", { open: "none" }, { width: 390, height: 800 }, device);
+    const press = (x, y) => (device.hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+    const on = async (locator) => {
+      const { x, y, width, height } = await locator.boundingBox();
+      await press(x + Math.min(width / 2, 60), y + height / 2);
+      await page.waitForTimeout(500);
+    };
+    await on(page.getByRole("button", { name: "칸이 많은 창" }));
+    const dialog = page.getByRole("dialog", { name: "앨범 이름 바꾸기", includeHidden: true });
+    const inside = { 날짜: page.getByRole("grid"), 장소: page.getByRole("listbox"), 안내: page.getByRole("dialog", { name: "안내" }) };
+    for (const [name, popup] of Object.entries(inside)) {
+      await on(name === "안내" ? page.getByRole("button", { name }) : page.getByRole("combobox", { name }));
+      if (!(await popup.count())) report(`dialog: ${how} does not open ${name}`);
+      await press(195, 5);
+      // On its way out it is still there for a moment.
+      for (let i = 0; i < 20 && (await popup.count()); i++) await page.waitForTimeout(100);
+      if (await popup.count()) report(`dialog: ${how} beside it does not close ${name}`);
+      if (!(await dialog.count())) {
+        report(`dialog: ${how} beside ${name} closes the dialog around it as well`);
+        await on(page.getByRole("button", { name: "칸이 많은 창" }));
+      }
+    }
+    await press(195, 5);
+    await page.waitForTimeout(500);
+    if (await dialog.count()) report(`dialog: ${how} beside it does not close it`);
+    await page.close();
+  }
 }
 
 /** Two thumbs with less than the width of one between them, of which either was used last and lies on top. And another finger on the page. */
@@ -1175,6 +1276,15 @@ async function checkTopBar() {
 /** That the page stays where it is while one goes through a list that opens above its field, up to the bar at the top. */
 async function checkListBelowBar() {
   const page = await open("navigation", { field: 1 }, { width: 390, height: 700 });
+  // The room that the bar makes for what gets the focus is not added to the margin of a heading.
+  await page.getByRole("tab", { name: "전체" }).focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await page.waitForTimeout(100);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  const at = await page.locator("h2").evaluate((node) => Math.round(node.getBoundingClientRect().top));
+  if (at !== 72) report(`navigation: a heading with a margin of 72px that a key has led to comes to a stop at ${at}px`);
   const field = page.getByRole("combobox");
   await field.evaluate((node) => scrollBy(0, node.getBoundingClientRect().top - 400));
   const { x, y } = await field.boundingBox();
@@ -1379,7 +1489,12 @@ try {
   if (scenes.includes("navigation")) await checkTopBar();
   if (scenes.includes("snackbar")) await checkAboveButton();
   if (scenes.includes("button-group")) await checkWhole();
-  if (scenes.includes("quantity-picker")) await checkPickers();
+  if (scenes.includes("quantity-picker")) {
+    await checkPickers();
+    await checkFingerOnPicker();
+  }
+  if (scenes.includes("menu")) await checkMenuPress();
+  if (scenes.includes("dialog")) await checkOneLayer();
   if (scenes.includes("top-navigation-tabs")) await Promise.all([checkMark("light"), checkMark("dark")]);
   if (scenes.includes("adaptive")) await Promise.all([checkAdaptation("on"), checkAdaptation("off")]);
 } finally {

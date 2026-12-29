@@ -2,6 +2,7 @@
 
 import { type RefCallback, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { attachDropLens, type DropBody, paintDrop } from "../../utils/drop-body.ts";
+import { isFinger } from "../../utils/finger.ts";
 import type { Part } from "../../glass/own.ts";
 import { createDrop, type Drop } from "../../utils/liquid-drop.ts";
 
@@ -14,7 +15,6 @@ const COARSE = 1 / 24;
 /** A change of more than this many px at once is a jump, which the thumb swims. */
 const JUMP = 12;
 
-export const isFinger = ({ pointerType }: { pointerType: string }) => pointerType === "touch" || pointerType === "pen";
 /** Whether a press is that of a finger beside the thumbs, which does nothing. */
 export const isBeside = (event: { pointerType: string; target: EventTarget | null }) => isFinger(event) && !(event.target as Element).closest("[data-drop]");
 /** Whether a press on a thumb takes hold of it. What a finger can take it by is larger than it is, and a mouse has to be on it. */

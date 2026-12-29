@@ -8,6 +8,7 @@ import { CloseIcon } from "../../icons.tsx";
 import { useLabels } from "../../labels.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
+import { LayerProvider, useLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { usePopOut } from "../../utils/use-pop-out.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
@@ -19,11 +20,14 @@ const ModelessContext = createContext(false);
 
 export type DialogRootProps<Payload = unknown> = BaseDialog.Root.Props<Payload>;
 /** Holds the state. The page behind cannot be used while it is open, unless `modal` is `false` or `"trap-focus"`. */
-export function DialogRoot<Payload = unknown>(props: DialogRootProps<Payload>) {
+export function DialogRoot<Payload = unknown>({ onOpenChange, ...props }: DialogRootProps<Payload>) {
+  const { layer, isKept } = useLayer();
   return (
-    <ModelessContext.Provider value={props.modal !== undefined && props.modal !== true}>
-      <BaseDialog.Root<Payload> {...props} />
-    </ModelessContext.Provider>
+    <LayerProvider value={layer}>
+      <ModelessContext.Provider value={props.modal !== undefined && props.modal !== true}>
+        <BaseDialog.Root<Payload> {...props} onOpenChange={(open, details) => void (isKept(open, details) || onOpenChange?.(open, details))} />
+      </ModelessContext.Provider>
+    </LayerProvider>
   );
 }
 

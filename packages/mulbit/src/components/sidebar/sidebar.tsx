@@ -24,6 +24,7 @@ import { useLabels } from "../../labels.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { buttonProps } from "../../utils/button-props.ts";
 import { cx } from "../../utils/class-name.ts";
+import { LayerProvider, useLayer } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import type { RenderProps } from "../../utils/types.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
@@ -208,16 +209,17 @@ export const SidebarContent = forwardRef<HTMLElement, SidebarContentProps>(funct
       ? { ...props, style: { display: "contents" }, children }
       : { ...props, ...look, "data-open": shown ? "" : undefined, "data-unsure": unsure ? "" : undefined, children: <>{layers}{children}</> },
   });
+  const { layer, isKept } = useLayer();
   const inside = <InsideContext.Provider value>{element}</InsideContext.Provider>;
   if (!narrow) return inside;
   return (
-    <Drawer.Root open={shown} onOpenChange={(open, details) => show(open, details.event)} swipeDirection={fromLeft ? "left" : "right"}>
+    <Drawer.Root open={shown} onOpenChange={(open, details) => void (isKept(open, details) || show(open, details.event))} swipeDirection={fromLeft ? "left" : "right"}>
       <Drawer.Portal {...theme}>
         <Drawer.Backdrop className={classes.backdrop} />
         <Drawer.Viewport className={classes.viewport}>
           <Drawer.Popup {...name} {...look} ref={returnFocus}>
             {layers}
-            {inside}
+            <LayerProvider value={layer}>{inside}</LayerProvider>
           </Drawer.Popup>
         </Drawer.Viewport>
       </Drawer.Portal>

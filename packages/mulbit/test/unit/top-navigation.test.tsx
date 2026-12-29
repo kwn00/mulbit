@@ -7,13 +7,14 @@ import { enLabels, LabelsProvider } from "../../src/labels.tsx";
 import { expectAccessible } from "./a11y.ts";
 
 /** Who wants to know when an element has another size. */
-const looks = vi.hoisted(() => new Map<Element, () => (() => void) | void>());
+const looks = vi.hoisted(() => new Set<readonly [node: Element, look: () => (() => void) | void]>());
 vi.mock("../../src/glass/together.ts", async (original) => ({
   ...(await original<object>()),
   sizes: {
     observe(node: Element, look: () => (() => void) | void) {
-      looks.set(node, look);
-      return () => void looks.delete(node);
+      const each = [node, look] as const;
+      looks.add(each);
+      return () => void looks.delete(each);
     },
   },
 }));
@@ -113,14 +114,24 @@ it("makes room for what the keyboard goes to while the page itself scrolls under
   fireEvent.focus(next);
   expect(over()).toEqual([]);
   matches.mockRestore();
-  // Not shown any more, as on a wide screen.
+  // Once it is there the room has done its work, or it would be added to the margin of a heading that a button leads to.
+  const frames = () => act(() => new Promise<void>((done) => setTimeout(done, 60)));
   go("답글");
+  expect(over()).toEqual(["page"]);
+  await frames();
+  expect(over()).toEqual([]);
+  // To what one writes in the page scrolls again with every letter.
+  go("쓰기");
+  await frames();
+  expect(over()).toEqual(["page"]);
+  // Not shown any more, as on a wide screen.
   width = 0;
   look();
   expect(over()).toEqual([]);
   width = 390;
   look();
   expect(over()).toEqual(["page"]);
+  go("답글");
   // The parts of a page that it snaps to would end up in other places.
   document.documentElement.style.setProperty("scroll-snap-type", "y mandatory");
   const snaps = getComputedStyle(document.documentElement).getPropertyValue("scroll-snap-type");

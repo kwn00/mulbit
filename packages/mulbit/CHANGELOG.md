@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.7.2
+
+앱에 써 보며 나온 급한 문제 다섯 가지를 고쳤습니다. 사용법은 그대로입니다.
+
+### 달라지는 동작
+
+- Dialog, Bottom Sheet, Popover, 좁은 화면의 Sidebar: 안에서 달력이나 목록, 팝오버를 펼쳐 둔 채 바깥을 누르면 펼친 것만 닫힙니다. 한 번 더 눌러야 창이 닫힙니다.
+- Quantity Picker: 손가락과 펜으로는 버튼에서 뗄 때 값이 바뀝니다. 0.4초 넘게 누르고 있으면 이어서 바뀌고, `onValueCommitted`는 그동안의 변화를 끝에 한 번만 알립니다. 마우스와 키보드는 그대로입니다.
+
+### 고친 것
+
+- Menu: 마우스로 메뉴를 연 다음 항목을 누르면 두 번 실행되던 것을 고쳤습니다. `Menu.CheckboxItem`은 켜졌다가 바로 꺼졌고, 새 탭으로 여는 `Menu.LinkItem`은 탭을 둘 열었습니다.
+- Dialog, Bottom Sheet, Popover, Sidebar: 안에서 펼친 Date Field, Combobox, Popover를 닫으려고 바깥을 누르면 창까지 닫혀 적던 글이 사라지던 것을 고쳤습니다.
+- Quantity Picker: 페이지를 넘기려던 손가락이 버튼에 닿아도 값이 바뀌지 않습니다. 누른 채 버튼 밖으로 미끄러져도 `onValueCommitted`가 옵니다.
+- 사진 위에 `::after`나 `::before`로 그린 막을 유리와 Top Navigation의 제목이 다시 알아봅니다. 사진에 `pointer-events: none`이 있으면 0.7.1에서 막을 놓쳐, 어두운 화면에 어두운 제목이 놓였습니다.
+- Top Navigation: `scroll-margin-top`을 준 제목으로 키보드로 이동하면 바 아래에 두 배로 떨어져 멈추던 것을 고쳤습니다. 0.7.1에서 생긴 문제입니다.
+
 ## 0.7.1
 
 0.7.0을 앱에 써 보며 나온 문제들을 고쳤습니다. 사용법은 그대로입니다.

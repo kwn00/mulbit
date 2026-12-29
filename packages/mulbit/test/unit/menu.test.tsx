@@ -250,3 +250,27 @@ it("does not take the end of the press that opened it for a choice", async () =>
   await press({ x: 40, y: 90 });
   expect(pick).toHaveBeenCalledOnce();
 });
+
+it("runs a command once when it is pressed after a press that opened the menu", async () => {
+  const pick = vi.fn();
+  const heard = vi.fn();
+  render(
+    <Menu.Root>
+      <Menu.Trigger render={<ActionButton>더 보기</ActionButton>} />
+      <Menu.Content>
+        <Menu.Item onClick={pick}>복제</Menu.Item>
+      </Menu.Content>
+    </Menu.Root>,
+  );
+  fireEvent.mouseDown(screen.getByRole("button", { name: "더 보기" }), { button: 0, detail: 1, clientX: 20, clientY: 20 });
+  const item = await screen.findByRole("menuitem", { name: "복제" });
+  document.addEventListener("mouseup", heard);
+  // The menu lies over its button, so the press that has opened it ends over a row.
+  fireEvent.mouseUp(item, { clientX: 20, clientY: 20 });
+  expect(heard).toHaveBeenCalledOnce();
+  document.removeEventListener("mouseup", heard);
+  await new Promise((done) => setTimeout(done, 250));
+  expect(item).toBeInTheDocument();
+  await userEvent.click(item);
+  expect(pick).toHaveBeenCalledOnce();
+});
