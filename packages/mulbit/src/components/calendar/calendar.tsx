@@ -23,6 +23,7 @@ import { cx } from "../../utils/class-name.ts";
 import { addDays, addMonths, besideWeeks, clamp, dayFormat, isDay, lastOf, lettersOf, monthOf, today, weekdayOf, weeksOf } from "../../utils/days.ts";
 import { useLayerAround } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
+import { useDisabled } from "../../utils/use-disabled.ts";
 import { useSoftEdges } from "../../utils/use-soft-edges.ts";
 import { useFieldValue } from "../field/use-field-value.ts";
 import { MonthWheel } from "./month-wheel.tsx";
@@ -91,7 +92,7 @@ const SWIPE = 40;
 export const Calendar = forwardRef(function Calendar(
   {
     range = false, value, defaultValue, onValueChange, month: givenMonth, defaultMonth, onMonthChange, min, max, isDateDisabled,
-    weekStartsOn = 0, locale: givenLocale, readOnly = false, disabled = false, name, form, className, style, onKeyDown: onKeyDownOutside, ...props
+    weekStartsOn = 0, locale: givenLocale, readOnly = false, disabled: own = false, name, form, className, style, onKeyDown: onKeyDownOutside, ...props
   }: CalendarProps<boolean>,
   ref: ForwardedRef<HTMLDivElement>,
 ) {
@@ -100,6 +101,7 @@ export const Calendar = forwardRef(function Calendar(
   const classes = calendar();
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
+  const [disabled, within] = useDisabled(own);
   const [chosen, setChosen] = useFieldValue<CalendarValue>(value, defaultValue ?? (range ? NONE : ""), root);
   const [from, to] = endsOf(chosen);
 
@@ -110,6 +112,8 @@ export const Calendar = forwardRef(function Calendar(
   const month = givenMonth ?? ownMonth ?? monthOf(home);
   const [turned, setTurned] = useState(0);
   const [picksMonth, setPicksMonth] = useState(false);
+  // The wheels are no controls of the browser, and would go on turning.
+  if (picksMonth && disabled) setPicksMonth(false);
   const show = (next: string) => {
     if (next === month) return;
     setTurned(next > month ? 1 : -1);
@@ -244,14 +248,14 @@ export const Calendar = forwardRef(function Calendar(
       role="group"
       aria-label={labels.calendar}
       {...props}
-      ref={useMergedRefs(root, ref)}
+      ref={useMergedRefs<HTMLDivElement>(root, ref, within)}
       className={cx(classes.root, className)}
       style={{ "--mulbit-calendar-weeks": steady ? 6 : weeks.length, "--mulbit-calendar-turned": turned, ...style } as CSSProperties}
       data-disabled={disabled ? "" : undefined}
       onKeyDown={giveUp}
     >
       <div className={classes.header} style={{ "--mulbit-calendar-letters": inTitle } as CSSProperties}>
-        <button type="button" className={classes.title} aria-expanded={picksMonth} disabled={disabled} onClick={() => setPicksMonth(!picksMonth)}>
+        <button type="button" className={classes.title} aria-expanded={picksMonth} disabled={own} onClick={() => setPicksMonth(!picksMonth)}>
           <span id={id} aria-live="polite">
             {title}
           </span>
@@ -326,7 +330,7 @@ export const Calendar = forwardRef(function Calendar(
                           aria-label={end ? `${format.day.of(day)}, ${end}` : format.day.of(day)}
                           aria-current={day === now ? "date" : undefined}
                           aria-disabled={isClosed(day) || undefined}
-                          disabled={disabled}
+                          disabled={own}
                           tabIndex={day === tabbable ? 0 : -1}
                           onClick={() => {
                             setActive(day);
@@ -347,7 +351,7 @@ export const Calendar = forwardRef(function Calendar(
         )}
       </div>
       {/* Of a range that is only begun nothing is sent: it is not yet chosen, and the one before is no longer seen. */}
-      {name && !disabled && (!range ? [from] : begun ? NONE : [from, to]).map((each, i) => <input key={i} type="hidden" name={name} form={form} value={each} />)}
+      {name && !own && (!range ? [from] : begun ? NONE : [from, to]).map((each, i) => <input key={i} type="hidden" name={name} form={form} value={each} />)}
     </div>
   );
 }) as <Range extends boolean = false>(props: CalendarProps<Range> & { ref?: ForwardedRef<HTMLDivElement> | undefined }) => ReactElement;

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { cloneElement, memo, type ReactElement, type ReactNode, StrictMode, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
@@ -6,6 +6,7 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ActionButton } from "../../src/components/action-button/index.ts";
+import { Calendar } from "../../src/components/calendar/index.ts";
 import { Checkbox, CheckboxGroup } from "../../src/components/checkbox/index.ts";
 import { Chip, ChipGroup, ChipGroupItem, ToggleChip } from "../../src/components/chip/index.ts";
 import { ComboboxField, ComboboxInput, ComboboxRoot } from "../../src/components/combobox/index.ts";
@@ -254,6 +255,28 @@ describe("a list that is open when its field is turned off", () => {
     expect(isOpen()).toEqual(["false", "false"]);
     for (const { mock } of [select, combobox]) expect(mock.calls.map(([open]) => open)).toEqual([false]);
   });
+});
+
+it("turns off a calendar with all that is written in it", async () => {
+  render(<form><Lock><Calendar name="day" defaultValue="2026-05-14" data-testid="calendar" /></Lock></form>);
+  const calendar = screen.getByTestId("calendar");
+  expect(calendar).toHaveAttribute("data-disabled");
+  expect(within(calendar).getByRole("grid")).toHaveAttribute("aria-disabled", "true");
+  expect(sent()).toEqual([]);
+  act(() => {
+    flushSync(() => lock(false));
+    calendar.querySelector<HTMLElement>("[data-day][tabindex='0']")!.focus();
+  });
+  expect(calendar.querySelector("[data-day='2026-05-14']")).toHaveFocus();
+  // What is sent in that moment has the day in it.
+  expect(new FormData(document.querySelector("form")!).get("day")).toBe("2026-05-14");
+  await act(async () => {});
+  expect(calendar).not.toHaveAttribute("data-disabled");
+  // The wheels are no controls of the browser.
+  await userEvent.click(within(calendar).getByRole("button", { name: /월 고르기/ }));
+  expect(within(calendar).getAllByRole("listbox")).toHaveLength(2);
+  await act(async () => lock(true));
+  expect(within(calendar).queryByRole("listbox")).toBeNull();
 });
 
 it("goes by every fieldset around it, and leaves what is in the first legend of one alone", async () => {
