@@ -75,6 +75,7 @@ What a pane says about itself. Read it in a recipe, never write it, and put a ne
 - What Chrome 109, Safari 16.4 or Firefox 121 lacks stands in `@supports` (`color-mix`, relative colours, `linear()`). A backdrop filter with variables in it needs `oldSafari()`, and a mask of several layers with variables is written as `maskImage` and `maskComposite`.
 - In `glass.ts`, what is around a pane stands in `:where(…)` and adds no weight. Otherwise a component could not change its pane in `styles.unlayered.css`, where no layer helps it. `run.mjs` compares the two sheets.
 - `resetButton` has `background: none`. Don't spread it on a pane, it would take the tint away.
+- Beside the button of an open menu or popover Base UI puts spans, which `:only-child`, `:last-child` and `children` count. In Safari they have no `aria-hidden`, and some are 1px wide. `ITEM` in `button-group.ts` and `itemsIn` in `use-overflow-fade.ts` leave them out.
 - Right to left is `_rtl` or `[dir="rtl"] &`, never `:dir()`: Lightning CSS turns that into a list of languages.
 
 ## Components

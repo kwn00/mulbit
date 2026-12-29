@@ -5,6 +5,19 @@ import { useAttached } from "./refs.ts";
 
 const FADE = 24;
 
+const childrenOf = (within: Element) => (Array.from(within.children) as HTMLElement[]).filter((child) => !child.hasAttribute("aria-hidden"));
+
+/**
+ * What takes up room in there. What is hidden does not, nor what Base UI puts beside the button of an open menu. That is
+ * out of the flow, and not hidden for a screen reader in Safari.
+ */
+const itemsIn = (within: Element): HTMLElement[] =>
+  childrenOf(within).flatMap((child) => {
+    const { display, position } = getComputedStyle(child);
+    if (display === "contents") return itemsIn(child);
+    return child.offsetWidth && !/fixed|absolute/.test(position) ? [child] : [];
+  });
+
 /**
  * For the `softSides` style: keeps how much of a row lies beyond either end, up to 24px, in `--mulbit-fade-left`
  * and `-right`. `data-overflowing` says that something does. `fit` is called before that whenever there is another size,
@@ -14,10 +27,10 @@ export function useOverflowFade(fit?: (row: HTMLElement, items: HTMLElement[]) =
   const attach = useCallback((row: HTMLElement) => {
     if (typeof ResizeObserver === "undefined") return;
     const itemsOf = () => {
-      const found = (within: Element): HTMLElement[] => (Array.from(within.children) as HTMLElement[]).filter((child) => !child.hasAttribute("aria-hidden"));
-      const items = found(row);
+      const items = itemsIn(row);
       // A component of the page may have put an element around all of them.
-      return items.length === 1 && !items[0]!.matches("a,button,[role]") && found(items[0]!).length > 1 ? found(items[0]!) : items;
+      const inside = items.length === 1 && !items[0]!.matches("a,button,[role]") ? itemsIn(items[0]!) : [];
+      return inside.length > 1 ? inside : items;
     };
     const measure = () => {
       const { direction, paddingLeft, paddingRight } = getComputedStyle(row);
@@ -46,10 +59,9 @@ export function useOverflowFade(fit?: (row: HTMLElement, items: HTMLElement[]) =
       else requestAnimationFrame(fitted);
     });
     const watch = () => {
-      sizes.observe(row);
-      // And of what is around them, if anything is, which tells of an item that has come.
+      // One that is hidden may be shown later. And what is around the items, if anything is, tells of one that has come.
       const items = itemsOf();
-      for (const item of new Set([...items, ...items.map((item) => item.parentElement!)])) sizes.observe(item);
+      for (const node of new Set([row, ...childrenOf(row), ...items, ...items.map((item) => item.parentElement!)])) sizes.observe(node);
     };
     watch();
     // One that comes or goes changes neither the size of the row nor that of the others.

@@ -19,8 +19,13 @@ const size = (item: string, wide: string, space: string, gap: string, step: "t3"
   button: { "--mulbit-button-group-button": button },
 });
 
+/** An item, or what the page has put around one, such as a badge. Not what is hidden, nor what Base UI puts beside the button of an open menu. */
+const ITEM = ":not([data-base-ui-focus-guard],[aria-owns],[hidden])";
+/** One with another beside it. */
+const BESIDE = `${ITEM} ~ *, :has(~ ${ITEM})`;
+
 /** A group of a bar with more than one item, which may lie in an element of the page. A single one has nothing to scroll to. */
-const SEVERAL = "[role=group]:has(> * > :nth-child(2), .mulbit-button-group__item ~ .mulbit-button-group__item)";
+const SEVERAL = `[role=group]:has(> * > ${ITEM} ~ ${ITEM}, .mulbit-button-group__item ~ .mulbit-button-group__item)`;
 
 /** Part of the space around a label. Where there is little room it is given up before the label is cut. */
 const give = { content: '""', flexGrow: 0, flexShrink: 9999 };
@@ -164,7 +169,7 @@ export default defineSlotRecipe({
       withText: {
         item: {
           // Where the items scroll, a label need not give way. One that has the pane to itself is like a button.
-          ".mulbit-button-group__items > &:not(:only-child)": { flexShrink: 0 },
+          [`.mulbit-button-group__items > &:is(${BESIDE})`]: { flexShrink: 0 },
           _vertical: { justifyContent: "flex-start" },
         },
       },
@@ -178,7 +183,7 @@ export default defineSlotRecipe({
           paddingInline: 0,
           "&::before, &::after": { content: "none" },
           // Alone on its pane it makes it round.
-          "&:only-child": { gridTemplateColumns: "minmax(0, var(--mulbit-button-group-item))" },
+          [`&:not(${BESIDE})`]: { gridTemplateColumns: "minmax(0, var(--mulbit-button-group-item))" },
           _vertical: { minWidth: "var(--mulbit-button-group-item)", gridTemplateColumns: "auto" },
         },
         // It need not be round where the letters are large and there is little room, as its icon is no larger.

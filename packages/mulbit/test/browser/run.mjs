@@ -19,7 +19,7 @@
  * on glass-group, that a pane which the window cuts off looks like the rest of it, on a screen with a device ratio of 2.
  * On slider, that a finger moves the thumb alone, and scrolls the page from all else of it, and that either of two thumbs
  * can be taken where they are close to each other, on toolbar, that a finger, the wheel and the keyboard bring all of a
- * crowded group into view, and on bottom-sheet, that the sheet stays where it is
+ * crowded group into view, and that no group changes while a menu of it is open, and on bottom-sheet, that the sheet stays where it is
  * while something in it is dragged to the side. On slider and switch, that more contrast draws their edges.
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -553,6 +553,36 @@ async function checkCloseThumbs() {
   await page.close();
 }
 
+/** Neither the size nor the soft sides of any group change while a menu is open in one of them. */
+async function checkOpenMenus() {
+  for (const width of [320, 390]) {
+    const page = await open("toolbar", {}, { width, height: 1200 });
+    const look = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("[role=group],[role=toolbar]:not(:has([role=group]))")].map((group) => {
+          const row = group.querySelector("[class*=__items]");
+          // Glass swells under a finger, which is no other size.
+          return `${group.ariaLabel} ${group.offsetWidth}: ${[...group.querySelectorAll("button")].map((node) => node.offsetWidth)} ${row?.hasAttribute("data-overflowing") ? row.style.cssText : ""}`;
+        }),
+      );
+    const openers = page.locator("#root [aria-haspopup]");
+    for (let i = 0; i < (await openers.count()); i++) {
+      // One at the end of a crowded group is only seen once that has scrolled.
+      await openers.nth(i).evaluate((node) => node.scrollIntoView({ block: "center", inline: "end" }));
+      await page.waitForTimeout(200);
+      const before = await look();
+      await openers.nth(i).click();
+      await page.waitForTimeout(600);
+      (await look()).forEach((now, at) => now !== before[at] && report(`toolbar, ${width}px: while a menu is open, ${before[at]} is ${now}`));
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(400);
+    }
+    const alone = await page.evaluate(() => ["메뉴 하나", "파일", "막대 밖의 메뉴"].map((name) => document.querySelector(`[aria-label="${name}"]`)).filter((node) => node.offsetWidth !== node.offsetHeight).length);
+    if (alone) report(`toolbar, ${width}px: ${alone} of the groups with one icon are not round`);
+    await page.close();
+  }
+}
+
 /** A group with more icons than room: how a finger, the wheel and the keyboard get to them, and that its glass keeps still. */
 async function checkCrowdedToolbar() {
   const roomy = await open("toolbar", {}, { width: 900, height: 900 });
@@ -1053,7 +1083,10 @@ try {
     await checkEdges("slider", [".mulbit-slider__track", "::before"], [".mulbit-slider__range", "::before"], [".mulbit-slider__thumb", "::after"]);
   }
   if (scenes.includes("switch")) await checkEdges("switch", [".mulbit-switch__track", "::before"], [".mulbit-switch__thumb", "::after"]);
-  if (scenes.includes("toolbar")) await checkCrowdedToolbar();
+  if (scenes.includes("toolbar")) {
+    await checkCrowdedToolbar();
+    await checkOpenMenus();
+  }
   if (scenes.includes("bottom-sheet")) await checkDragsInSheet();
   if (scenes.includes("bottom-navigation-phone")) await checkLoneMarks();
   if (scenes.includes("calendar")) {
