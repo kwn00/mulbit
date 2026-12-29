@@ -32,6 +32,22 @@ export function beginsWith(label: string, typed: string): boolean {
   return keys !== "" && (initialsOf(label).startsWith(keys) || keysOf(label).startsWith(keys));
 }
 
+/** What is drawn in front of a name, and in it. An avatar may have letters of its own. */
+const DRAWN = '[aria-hidden="true"],[role="img"]';
+const EMOJI = /^[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u200d\ufe0f\s]+/u;
+
+/** A label from its first letter on, without an emoji before it. */
+export const lettersOf = (label: string): string => label.replace(EMOJI, "");
+
+/** What a row is called, without its icon and without what stands under its label or after it. */
+function nameOf(row: Element): string {
+  const read = (node: Node): string => {
+    if (node.nodeType === 3) return node.nodeValue ?? "";
+    return node.nodeType !== 1 || (node as Element).matches(DRAWN) ? "" : Array.from(node.childNodes, read).join("");
+  };
+  return row.getAttribute("data-label") ?? lettersOf(read(row.querySelector(".mulbit-select__itemLabel,.mulbit-menu__label") ?? row));
+}
+
 /** How long a search goes on after a key, in ms. As long as Base UI's. */
 const RESET = 750;
 const ITEMS = ':is([role^="menuitem"],[role="option"]):not([data-disabled],[aria-disabled="true"])';
@@ -46,7 +62,7 @@ const FIELDS = "input,textarea,select,[contenteditable]";
  * that is to be found by other words than its own has them in `data-label`.
  */
 export function useKoreanTypeahead(): (event: KeyboardEvent<HTMLElement>) => void {
-  const search = useRef({ typed: "", from: -1, time: 0 });
+  const search = useRef({ typed: "", from: -1, time: 0, again: false });
   return useCallback((event) => {
     const popup = event.currentTarget;
     const target = event.target as Element;
@@ -60,15 +76,15 @@ export function useKoreanTypeahead(): (event: KeyboardEvent<HTMLElement>) => voi
     if (shortcut || !/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(event.key)) return void (now.typed = "");
     const items = Array.from(popup.querySelectorAll<HTMLElement>(ITEMS));
     const current = items.indexOf((popup.getRootNode() as Document | ShadowRoot).activeElement as HTMLElement);
-    const find = (typed: string, from: number) =>
-      [...items.slice(from + 1), ...items.slice(0, from + 1)].find((item) =>
-        beginsWith(item.getAttribute("data-label") ?? item.textContent ?? "", typed),
-      );
+    const find = (typed: string, from: number) => [...items.slice(from + 1), ...items.slice(0, from + 1)].find((item) => beginsWith(nameOf(item), typed));
     if (!now.typed) now.from = current;
+    const same = now.typed !== "" && [...now.typed].every((letter) => letter === event.key);
     let typed = now.typed + event.key;
-    let next = find(typed, now.from);
-    // The same letter again goes on to the next row that begins with it.
-    if (!next && now.typed === event.key) {
+    // The same letter again may be the next one of a word, as "ㄱㄱ" is for "경기". Where it is not, it goes on to the
+    // next row that begins with it, and so does every one after that.
+    let next = same && now.again ? undefined : find(typed, now.from);
+    now.again = same && !next;
+    if (now.again) {
       typed = event.key;
       now.from = current;
       next = find(typed, current);

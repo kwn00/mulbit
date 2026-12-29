@@ -32,7 +32,7 @@ export interface ComboboxFieldProps<Multiple extends boolean = false>
   filter?: ((option: ComboboxFieldOption, query: string) => boolean) | null | undefined;
   /** Called with what is typed at every key, also within a Korean syllable, and with `""` when the search is over. */
   onQueryChange?: ((query: string) => void) | undefined;
-  /** The options are on their way. */
+  /** The options are on their way. Until they are there, Enter neither chooses one nor sends the form. */
   loading?: boolean | undefined;
   /** What is said when nothing was found. @default "결과가 없어요" */
   empty?: ReactNode;

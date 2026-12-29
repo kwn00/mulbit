@@ -1,8 +1,8 @@
 import { vars } from "../generated/vars.ts";
 import { defineSlotRecipe } from "../recipe/define.ts";
-import { optionPane, optionRows } from "./select.ts";
+import { optionPane, optionRows, ROW_RING } from "./select.ts";
 import { fieldBox, fieldInput, glassBox } from "./text-field.ts";
-import { corners, FOCUS_RING_TRANSITION, focusRing, iconSlot, lineBox, resetButton, shield, text, truncate } from "./utils/index.ts";
+import { corners, FOCUS_RING_TRANSITION, focusRing, iconSlot, lineBox, merge, resetButton, shield, text, truncate, whenContrast } from "./utils/index.ts";
 
 const { color, dimension, duration, easing, radius, zIndex } = vars;
 
@@ -125,6 +125,8 @@ export default defineSlotRecipe({
     ...optionPane,
     list: { ...optionPane.list, "&[data-empty]": { padding: 0 } },
     ...optionRows,
+    // The first row is also marked while one types, in a pale shade.
+    item: merge(optionRows.item, { "@media (forced-colors: none)": whenContrast({ "&[data-highlighted]:not(:hover)": ROW_RING }) }),
     empty: { padding: `${dimension.x4} ${dimension.x5}`, color: color.fg.onGlassMuted, wordBreak: "keep-all" },
     status: { display: "flex", alignItems: "center", gap: dimension.x2, padding: `${dimension.x4} ${dimension.x5}`, color: color.fg.onGlassMuted },
   },

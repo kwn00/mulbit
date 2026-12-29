@@ -305,3 +305,98 @@ it("follows what is typed in Safari, where a syllable takes the place of the one
   type("석", "insertReplacementText");
   expect(await screen.findByRole("option", { name: /서귀포/ })).toHaveAttribute("data-highlighted");
 });
+
+it("keeps what is typed when Enter comes before the answer, and neither chooses nor sends the form", async () => {
+  const change = vi.fn();
+  const send = vi.fn((event: React.FormEvent) => event.preventDefault());
+  const down = vi.fn();
+  const field = (options: ComboboxOption[], loading: boolean) => (
+    <form onSubmit={send}>
+      <ComboboxField label="도시" name="city" filter={null} options={options} loading={loading} onValueChange={change} onKeyDown={down} />
+      <button type="submit">보내기</button>
+    </form>
+  );
+  const { rerender } = render(field(cities.slice(0, 2), false));
+  await userEvent.type(input(), "서");
+  // The answer to the letters before is still there, and its first row is marked.
+  rerender(field(cities.slice(0, 2), true));
+  expect(marked()).toBe("서울");
+  await userEvent.type(input(), "귀{Enter}");
+  expect(down).toHaveBeenLastCalledWith(expect.objectContaining({ key: "Enter" }));
+  expect(input()).toHaveValue("서귀");
+  expect(screen.getByRole("listbox", { hidden: true })).toBeInTheDocument();
+  expect(change).not.toHaveBeenCalled();
+  expect(send).not.toHaveBeenCalled();
+  rerender(field(cities.slice(1, 2), false));
+  expect(marked()).toMatch(/^서귀포/);
+  await userEvent.keyboard("{Enter}");
+  expect(change).toHaveBeenCalledExactlyOnceWith("seogwipo", expect.anything());
+  expect(input()).toHaveValue("서귀포");
+  await closed();
+  // With the list closed Enter is for the form, whatever is on its way.
+  rerender(field(cities.slice(1, 2), true));
+  await userEvent.keyboard("{Enter}");
+  expect(send).toHaveBeenCalledOnce();
+});
+
+it("waits with nothing listed as well", async () => {
+  const send = vi.fn((event: React.FormEvent) => event.preventDefault());
+  render(
+    <form onSubmit={send}>
+      <ComboboxField label="도시" name="city" filter={null} options={[]} loading />
+      <button type="submit">보내기</button>
+    </form>,
+  );
+  await userEvent.type(input(), "sea{Enter}");
+  expect(input()).toHaveValue("sea");
+  expect(input()).toHaveAttribute("aria-expanded", "true");
+  expect(send).not.toHaveBeenCalled();
+  // Who does not want to wait closes the list first.
+  await userEvent.keyboard("{Escape}{Enter}");
+  expect(send).toHaveBeenCalledOnce();
+});
+
+it("also waits when it is put together from its parts, on whatever row the arrow keys are", async () => {
+  const change = vi.fn();
+  render(
+    <Combobox.Root items={cities} onValueChange={change}>
+      <Combobox.Input aria-label="도시" />
+      <Combobox.Content loading>{({ value, label }) => <Combobox.Item key={value} value={value}>{label}</Combobox.Item>}</Combobox.Content>
+    </Combobox.Root>,
+  );
+  await userEvent.type(input(), "부{Enter}{ArrowDown}{Enter}");
+  expect(input()).toHaveValue("부");
+  expect(change).not.toHaveBeenCalled();
+});
+
+it("says when the arrow keys have marked a row, and not a pointer or what is typed", async () => {
+  const heard = vi.fn();
+  render(
+    <Combobox.Root items={cities} defaultValue="busan" onItemHighlighted={heard}>
+      <Combobox.Input aria-label="도시" />
+      <Combobox.Content>{({ value, label }) => <Combobox.Item key={value} value={value}>{label}</Combobox.Item>}</Combobox.Content>
+    </Combobox.Root>,
+  );
+  const byKeys = () => screen.getByRole("listbox").closest("[data-by-keys]") !== null;
+  await userEvent.click(input());
+  await screen.findByRole("listbox");
+  expect(byKeys()).toBe(false);
+  await userEvent.keyboard("{ArrowDown}");
+  expect(byKeys()).toBe(true);
+  expect(heard).toHaveBeenCalled();
+  await userEvent.hover(screen.getByRole("option", { name: "서울" }));
+  expect(marked()).toBe("서울");
+  expect(byKeys()).toBe(false);
+  await userEvent.keyboard("{ArrowDown}");
+  expect(byKeys()).toBe(true);
+  await userEvent.clear(input());
+  await userEvent.type(input(), "ㅅ");
+  expect(marked()).toBe("서울");
+  expect(byKeys()).toBe(false);
+  await userEvent.keyboard("{Escape}");
+  await closed();
+  // It opens on what is chosen.
+  await userEvent.keyboard("{ArrowDown}");
+  await screen.findByRole("listbox");
+  expect(byKeys()).toBe(true);
+});

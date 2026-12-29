@@ -33,7 +33,8 @@ export default function Server() {
       <ComboboxField
         label="읽고 있는 책"
         filter={null}
-        options={found.options}
+        // 지난 글자의 답은 새 답을 기다리는 동안 보여주지 않습니다.
+        options={found.query === query ? found.options : []}
         loading={found.query !== query}
         onQueryChange={setQuery}
         empty={query ? `"${query}"에 맞는 책이 없어요` : "제목의 한 글자만 적어도 찾아드려요"}

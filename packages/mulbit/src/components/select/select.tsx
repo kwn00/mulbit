@@ -1,7 +1,7 @@
 "use client";
 
 import { Select as BaseSelect } from "@base-ui/react/select";
-import { forwardRef, type ReactNode } from "react";
+import { createContext, forwardRef, type ReactNode, useContext, useMemo, useState } from "react";
 import { select, type SelectVariants } from "../../generated/recipes/select.ts";
 import { useGlass } from "../../glass/use-glass.ts";
 import { CheckIcon, ChevronDownIcon } from "../../icons.tsx";
@@ -13,8 +13,25 @@ import { useMergedRefs } from "../../utils/refs.ts";
 import { useAnchor, usePopOut } from "../../utils/use-pop-out.ts";
 
 export type SelectRootProps<Value = string, Multiple extends boolean | undefined = false> = BaseSelect.Root.Props<Value, Multiple>;
+/** Whether keys have marked the row, and not a pointer. */
+const ByKeysContext = createContext<readonly [boolean, (byKeys: boolean) => void]>([false, () => {}]);
+
 /** Give it the `items` as `[{ value, label }]`, so that the trigger knows the label of the chosen one before the list was open. */
-export const SelectRoot = BaseSelect.Root;
+export function SelectRoot<Value, Multiple extends boolean | undefined = false>({ onItemHighlighted, ...props }: SelectRootProps<Value, Multiple>) {
+  const [byKeys, setByKeys] = useState(false);
+  const shared = useMemo(() => [byKeys, setByKeys] as const, [byKeys]);
+  return (
+    <ByKeysContext.Provider value={shared}>
+      <BaseSelect.Root<Value, Multiple>
+        {...props}
+        onItemHighlighted={(value, details) => {
+          onItemHighlighted?.(value, details);
+          if (details.reason !== "none") setByKeys(details.reason === "keyboard");
+        }}
+      />
+    </ByKeysContext.Provider>
+  );
+}
 
 export interface SelectTriggerProps extends Omit<BaseSelect.Trigger.Props, "children">, SelectVariants {
   /** Shown while nothing is chosen. It does not take the place of a label. */
@@ -25,10 +42,11 @@ export interface SelectTriggerProps extends Omit<BaseSelect.Trigger.Props, "chil
 }
 
 export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(function SelectTrigger(
-  { placeholder, prefixIcon, className, children, ...props },
+  { placeholder, prefixIcon, className, children, onKeyDown, onPointerDown, ...props },
   ref,
 ) {
   const [variants, rest] = select.split(props);
+  const [, setByKeys] = useContext(ByKeysContext);
   const classes = select(variants);
   const pane = useGlass({ material: "regular", disabled: variants.variant !== "glass" });
   // It has its colour itself: Base UI marks the trigger also while the label of an option for "none" is shown.
@@ -38,6 +56,15 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(f
       {...rest}
       ref={useMergedRefs<HTMLButtonElement>(ref, pane.ref)}
       className={withClass(cx(pane.className, classes.trigger), className)}
+      // What opens the list has marked the row it opens on.
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        setByKeys(true);
+      }}
+      onPointerDown={(event) => {
+        onPointerDown?.(event);
+        setByKeys(false);
+      }}
     >
       {prefixIcon && (
         <span className={classes.prefixIcon} aria-hidden>
@@ -75,6 +102,7 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(func
   const popOut = usePopOut();
   const { anchor, anchorRef } = useAnchor();
   const search = useKoreanTypeahead();
+  const [byKeys, setByKeys] = useContext(ByKeysContext);
   return (
     <BaseSelect.Portal container={container} {...useScopedTheme()}>
       <BaseSelect.Positioner
@@ -95,11 +123,15 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(func
             const row = event.target as Element;
             if (event.defaultPrevented || !row.matches(":focus")) return;
             search(event);
+            if (row.matches(":focus")) return;
+            setByKeys(true);
             // The row that had the focus would answer the same key by taking it back.
-            if (!row.matches(":focus")) event.stopPropagation();
+            event.stopPropagation();
           }}
         >
-          <BaseSelect.List className={classes.list}>{children}</BaseSelect.List>
+          <BaseSelect.List className={classes.list} data-by-keys={byKeys ? "" : undefined}>
+            {children}
+          </BaseSelect.List>
         </BaseSelect.Popup>
       </BaseSelect.Positioner>
     </BaseSelect.Portal>
