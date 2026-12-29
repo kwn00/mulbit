@@ -15,15 +15,21 @@ const WEEKDAYS = lineBox(dimension.x7, "t3");
 const BUTTON = `max(${dimension.x11}, ${vars.lineHeight.t5})`;
 /** What there is above and below the weeks with their names, or the lists of years and months: both of these and the edges. */
 const AROUND = `20px + ${BUTTON} + var(--mulbit-date-field-under, 0px)`;
-/** In a window lower than this not even one week would be clear of the soft edges, with all else that has to be seen. */
-const LOW = `${AROUND} + ${WEEKDAYS} + ${DAY} + 48px`;
+/** In a window lower than this there would be no room for the numbers of even one week, with all else that has to be seen. */
+const LOW = `${AROUND} + ${WEEKDAYS} + ${dimension.x6}`;
 
-/** What is pressed looks like a `Select`, whose classes it has. This is what opens under it. */
+const LINE = vars.lineHeight.t5;
+/** One line in it is as high as in a `Select`, and with a second one it grows. */
+const size = (height: string) => ({ trigger: { height: "auto", paddingBlock: `calc((${lineBox(height, "t5")} - ${LINE}) / 2)` } });
+
+/** What is pressed looks like a `Select`, whose classes it has. This is what is different, and what opens under it. */
 export default defineSlotRecipe({
   name: "date-field",
   description: "날짜나 기간을 달력에서 고르는 필드입니다.",
-  slots: ["positioner", "popup", "content", "body", "footer", "clear"],
+  slots: ["trigger", "value", "positioner", "popup", "content", "body", "footer", "clear"],
   base: {
+    // Nothing else tells the whole day, as the list of a `Select` does, so it is never cut.
+    value: { whiteSpace: "normal", wordBreak: "keep-all", overflowWrap: "anywhere" },
     positioner: { zIndex: zIndex.popup, outline: "none", ...shield },
     popup: {
       ...presence({ from: { scale: scale.enter } }),
@@ -91,4 +97,6 @@ export default defineSlotRecipe({
       _active: { background: color.bg.onGlassWeakPressed },
     },
   },
+  variants: { size: { medium: size(dimension.x11), large: size(dimension.x13) } },
+  defaultVariants: { size: "large" },
 });

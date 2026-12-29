@@ -20,7 +20,8 @@ import { visuallyHidden } from "../../generated/recipes/visually-hidden.ts";
 import { ChevronLeftIcon, ChevronRightIcon } from "../../icons.tsx";
 import { useLabels } from "../../labels.tsx";
 import { cx } from "../../utils/class-name.ts";
-import { addDays, addMonths, clamp, dayFormat, isDay, lastOf, monthOf, today, weekdayOf, weeksOf } from "../../utils/days.ts";
+import { addDays, addMonths, besideWeeks, clamp, dayFormat, isDay, lastOf, lettersOf, monthOf, today, weekdayOf, weeksOf } from "../../utils/days.ts";
+import { useLayerAround } from "../../utils/layers.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { useSoftEdges } from "../../utils/use-soft-edges.ts";
 import { useFieldValue } from "../field/use-field-value.ts";
@@ -95,7 +96,7 @@ export const Calendar = forwardRef(function Calendar(
   ref: ForwardedRef<HTMLDivElement>,
 ) {
   const labels = useLabels();
-  const locale = givenLocale ?? labels.locale;
+  const locale = useMemo(() => besideWeeks(givenLocale ?? labels.locale), [givenLocale, labels.locale]);
   const classes = calendar();
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -115,22 +116,24 @@ export const Calendar = forwardRef(function Calendar(
     setOwnMonth(next);
     onMonthChange?.(next);
   };
-  // A value that comes from outside is shown. One that is chosen here is in sight already, be it by its last day.
-  const [seen, setSeen] = useState(from);
-  if (seen !== from) {
-    setSeen(from);
+  /** The first end of a range, while the other one is still to be chosen. It goes with a reset of the form. */
+  const [begun, setBegun] = useFieldValue(undefined, "", root);
+  // A value that comes from outside is shown, and takes the place of what was begun. One that is chosen here is in sight
+  // already, be it by its last day.
+  const [seen, setSeen] = useState(`${from} ${to}`);
+  if (seen !== `${from} ${to}`) {
+    setSeen(`${from} ${to}`);
+    setBegun("");
     if (from && ownMonth !== undefined && monthOf(from) !== month && monthOf(to) !== month) setOwnMonth(monthOf(from));
   }
 
-  /** The first end of a range, while the other one is still to be chosen. */
-  const [begun, setBegun] = useState<string>();
   /** Where the focus or the pointer is, which the range then reaches to. */
   const [reach, setReach] = useState<string>();
   const [active, setActive] = useState<string>();
   const toFocus = useRef<string>(undefined);
   useEffect(() => {
     if (!toFocus.current) return;
-    root.current?.querySelector<HTMLElement>(`[data-day="${toFocus.current}"]`)?.focus();
+    root.current?.querySelector<HTMLElement>(`[data-day="${toFocus.current}"]`)?.focus({ focusVisible: true });
     toFocus.current = undefined;
   });
 
@@ -162,6 +165,12 @@ export const Calendar = forwardRef(function Calendar(
     }),
     [locale],
   );
+  // Not of the month that is seen, or the title would change its size from one to the next.
+  const [inTitle, inWeekday] = useMemo(() => {
+    const starts = Array.from({ length: 12 }, (_, i) => addMonths("2000-01-01", i));
+    // The first of a month falls on every day of the week within a year.
+    return [lettersOf(starts.map(format.month.of)), lettersOf(starts.map(format.weekday.of))];
+  }, [format]);
 
   function choose(day: string) {
     if (readOnly || isClosed(day)) return;
@@ -175,7 +184,7 @@ export const Calendar = forwardRef(function Calendar(
       return setBegun(day);
     }
     const next = [...endsOf([begun, day])] as [string, string];
-    setBegun(undefined);
+    setBegun("");
     (onValueChange as ((value: [string, string]) => void) | undefined)?.(next);
     setChosen(next);
   }
@@ -185,7 +194,7 @@ export const Calendar = forwardRef(function Calendar(
     if (event.key !== "Escape" || !begun || event.defaultPrevented) return;
     event.preventDefault();
     event.stopPropagation();
-    setBegun(undefined);
+    setBegun("");
   }
   function onKeyDown(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -226,6 +235,8 @@ export const Calendar = forwardRef(function Calendar(
   );
   // What a calendar is in can let the weeks scroll, as the popup of a `DateField` does.
   const edges = useSoftEdges();
+  // There the arrows would move with every month that has a week more or less, and be gone from under the finger.
+  const steady = useLayerAround();
   const title = month ? format.month.of(`${month}-01`) : "\u00a0";
 
   return (
@@ -235,11 +246,11 @@ export const Calendar = forwardRef(function Calendar(
       {...props}
       ref={useMergedRefs(root, ref)}
       className={cx(classes.root, className)}
-      style={{ "--mulbit-calendar-weeks": weeks.length, "--mulbit-calendar-turned": turned, ...style } as CSSProperties}
+      style={{ "--mulbit-calendar-weeks": steady ? 6 : weeks.length, "--mulbit-calendar-turned": turned, ...style } as CSSProperties}
       data-disabled={disabled ? "" : undefined}
       onKeyDown={giveUp}
     >
-      <div className={classes.header}>
+      <div className={classes.header} style={{ "--mulbit-calendar-letters": inTitle } as CSSProperties}>
         <button type="button" className={classes.title} aria-expanded={picksMonth} disabled={disabled} onClick={() => setPicksMonth(!picksMonth)}>
           <span id={id} aria-live="polite">
             {title}
@@ -259,7 +270,7 @@ export const Calendar = forwardRef(function Calendar(
           <MonthWheel month={month} now={now} min={min} max={max} locale={locale} onMonthChange={show} />
         ) : (
           <div role="grid" className={classes.grid} aria-labelledby={id} aria-multiselectable={range || undefined} aria-readonly={readOnly || undefined} aria-disabled={disabled || undefined}>
-            <div role="row" className={classes.week}>
+            <div role="row" className={cx(classes.week, classes.weekdays)} style={{ "--mulbit-calendar-letters": inWeekday } as CSSProperties}>
               {Array.from({ length: 7 }, (_, i) => {
                 // The 4th of January 1970 was a Sunday.
                 const day = addDays("1970-01-04", weekStartsOn + i);
@@ -335,7 +346,8 @@ export const Calendar = forwardRef(function Calendar(
           </div>
         )}
       </div>
-      {name && !disabled && (range ? [from, to] : [from]).map((each, i) => <input key={i} type="hidden" name={name} form={form} value={each} />)}
+      {/* Of a range that is only begun nothing is sent: it is not yet chosen, and the one before is no longer seen. */}
+      {name && !disabled && (!range ? [from] : begun ? NONE : [from, to]).map((each, i) => <input key={i} type="hidden" name={name} form={form} value={each} />)}
     </div>
   );
 }) as <Range extends boolean = false>(props: CalendarProps<Range> & { ref?: ForwardedRef<HTMLDivElement> | undefined }) => ReactElement;

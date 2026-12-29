@@ -32,6 +32,8 @@ const [day, setDay] = useState("");
 
 `range`를 주면 첫날과 마지막 날을 고릅니다. 값은 두 날짜의 배열이고, 어느 쪽을 먼저 눌러도 앞선 날이 앞에 옵니다. `onValueChange`는 둘을 모두 골랐을 때 한 번 불립니다. 고르지 않은 상태는 `["", ""]`입니다.
 
+하루만 고른 동안에는 폼에 빈 값 둘이 담깁니다. 아직 정해진 기간이 없고, 앞서 골라둔 기간은 이미 화면에 없기 때문입니다. 폼을 되돌리거나 `value`를 다른 날짜로 바꾸면 고르던 것은 풀립니다.
+
 <Example name="calendar/range" bg="dawn" height={460} />
 
 ### Limits
@@ -52,6 +54,8 @@ const [day, setDay] = useState("");
 
 한국의 달력처럼 일요일에서 시작합니다. `weekStartsOn`이 `1`이면 월요일부터입니다. 언어는 [Theming](#theming)의 `LabelsProvider`를 따릅니다. 달력 하나만 다른 언어로 보여주려면 그 달력을 `LabelsProvider`로 감싸세요. `locale`은 날짜를 적는 언어만 바꾸고 버튼의 이름은 그대로 둡니다.
 
+달력은 언제나 그레고리력의 한 달입니다. 페르시아어처럼 다른 달력을 쓰는 언어에서도 연도와 월, 읽어주는 날짜는 칸에 맞춰 그레고리력으로 적습니다. 불기나 일본의 연호처럼 해만 다르게 세는 달력은 그대로 따릅니다.
+
 <Example name="calendar/week-start" bg="dawn" height={400} />
 
 ### On glass
@@ -59,6 +63,10 @@ const [day, setDay] = useState("");
 `thick` 유리 위에 그대로 놓을 수 있습니다. 글자색이 유리에 맞게 바뀝니다.
 
 <Example name="calendar/glass" bg="reef" height={420} />
+
+### Height
+
+페이지에 놓인 달력은 그 달의 주만큼 높습니다. `Dialog`, `BottomSheet`, `Popover` 안에서는 언제나 여섯 주만큼 자리를 둡니다. 달마다 높이가 바뀌면 화살표가 손가락 밑에서 옮겨 가기 때문입니다.
 
 ### Read-only and disabled
 

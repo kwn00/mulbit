@@ -23,7 +23,9 @@ import { DateField } from "@mulbit/react";
 
 `Date` 객체로 바꿔야 한다면 `new Date("2026-05-14T00:00")`처럼 시각을 붙이세요. 시각 없이 넘기면 세계 표준시의 자정이 되어 나라에 따라 전날이 됩니다.
 
-달력은 필드 아래에 열리고, 자리가 모자라면 위에 열립니다. 위아래 모두 낮은 화면에서는 고른 날이 보이도록 주만 스크롤되고 연도와 월, 화살표, 요일은 그대로 남습니다. 휴대폰을 가로로 눕혔을 때처럼 그것마저 들어가지 않으면 달력 전체가 스크롤됩니다.
+달력은 필드 아래에 열리고, 자리가 모자라면 위에 열립니다. 위아래 모두 낮은 화면에서는 고른 날이 보이도록 주만 스크롤되고 연도와 월, 화살표, 요일은 그대로 남습니다. 휴대폰을 가로로 눕혔을 때처럼 창이 480px보다 낮으면 달력이 필드를 덮고 창 높이만큼 열립니다.
+
+고른 날짜는 자르지 않고 모두 적습니다. 한 줄에 들어가지 않으면 필드가 두 줄로 높아집니다.
 
 ## Examples
 
@@ -47,7 +49,7 @@ import { DateField } from "@mulbit/react";
 
 ### Format
 
-보이는 모양은 `format`으로 바꿉니다. [Intl.DateTimeFormat](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat)의 옵션입니다. 폼에 담기는 값은 달라지지 않습니다.
+보이는 모양은 `format`으로 바꿉니다. [Intl.DateTimeFormat](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat)의 옵션입니다. 폼에 담기는 값은 달라지지 않습니다. 필드에는 그 언어의 달력으로 적고, 열린 달력은 [그레고리력](#calendar--week-and-language)입니다.
 
 <Example name="date-field/format" bg="dawn" height={540} />
 
@@ -108,4 +110,4 @@ import { DateField } from "@mulbit/react";
 
 <Spec recipe="date-field" />
 
-누르는 버튼의 클래스 이름은 [Select](#select--specification)의 `trigger`와 같고, 달력의 클래스 이름은 [Calendar](#calendar--specification)에 있습니다. 이름, 설명, 오류의 클래스 이름은 [Field](#field)에 있습니다.
+누르는 버튼과 그 안의 날짜에는 [Select](#select--specification)의 `trigger`와 `value` 클래스도 함께 붙고, 달력의 클래스 이름은 [Calendar](#calendar--specification)에 있습니다. 이름, 설명, 오류의 클래스 이름은 [Field](#field)에 있습니다.

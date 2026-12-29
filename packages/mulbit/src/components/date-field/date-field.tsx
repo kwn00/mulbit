@@ -48,6 +48,8 @@ export interface DateFieldProps<Range extends boolean = false> extends CalendarD
   style?: CSSProperties | undefined;
 }
 
+/** In a window lower than this, such as that of a phone on its side, there may be no room for two weeks above or below the field. The calendar then lies over it. */
+const LOW = 480;
 const DAY = { year: "numeric", month: "long", day: "numeric" } as const;
 
 /** A field that opens a calendar to choose a day from, or a range of days. `ref` is the button. */
@@ -64,12 +66,17 @@ export const DateField = forwardRef(function DateField(
   const [fieldProps, rest] = splitFieldProps(others);
   warnWithoutName("DateField", fieldProps, rest);
   const looks = select(variants);
-  const classes = dateField();
+  const classes = dateField({ size: variants.size });
   const box = useGlass({ material: "regular", disabled: variants.variant !== "glass" });
   const trigger = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const days = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [over, setOver] = useState(false);
+  const show = () => {
+    setOver(window.innerHeight < LOW);
+    setOpen(true);
+  };
   const none: CalendarValue = range ? ["", ""] : "";
   const [chosen, setChosen] = useFieldValue<CalendarValue>(value, defaultValue ?? none, input);
   const [from, to] = endsOf(chosen);
@@ -78,7 +85,7 @@ export const DateField = forwardRef(function DateField(
   // `format` is most often written on the spot, and is a new object each time.
   const wanted = JSON.stringify(format ?? (range ? DAY : { ...DAY, weekday: "long" }));
   const write = useMemo(() => dayFormat(locale, JSON.parse(wanted) as Intl.DateTimeFormatOptions), [locale, wanted]);
-  const written = from && (from === to ? write.of(from) : write.between(from, to));
+  const [written, end] = !from ? [] : from === to ? [write.of(from)] : write.between(from, to);
 
   const change = (next: CalendarValue) => {
     (onValueChange as ((value: CalendarValue) => void) | undefined)?.(next);
@@ -93,7 +100,7 @@ export const DateField = forwardRef(function DateField(
 
   return (
     <Field {...fieldProps} className={className} style={style}>
-      <BasePopover.Root open={open} onOpenChange={(next) => setOpen(next)}>
+      <BasePopover.Root open={open} onOpenChange={(next) => (next ? show() : setOpen(false))}>
         <FieldControl
           {...rest}
           ref={useMergedRefs<HTMLElement>(ref as ForwardedRef<HTMLElement>, trigger as RefObject<HTMLElement | null>, box.ref)}
@@ -104,11 +111,11 @@ export const DateField = forwardRef(function DateField(
           role="combobox"
           aria-required={required || undefined}
           aria-readonly={readOnly || undefined}
-          className={cx(box.className, looks.trigger)}
+          className={cx(box.className, looks.trigger, classes.trigger)}
           onKeyDown={(event) => {
             if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
             event.preventDefault();
-            setOpen(true);
+            show();
           }}
           render={<BasePopover.Trigger data-readonly={readOnly ? "" : undefined} />}
         >
@@ -118,14 +125,20 @@ export const DateField = forwardRef(function DateField(
             </span>
           )}
           {/* Servers and browsers do not always agree on the spaces in a date. */}
-          <span className={cx(looks.value, !written && looks.placeholder)} suppressHydrationWarning>
+          <span className={cx(looks.value, classes.value, !written && looks.placeholder)} suppressHydrationWarning>
             {written || placeholder || "\u00a0"}
+            {/* A line ends before all of it, and not within it. */}
+            {end && (
+              <span style={{ display: "inline-block" }} suppressHydrationWarning>
+                {end}
+              </span>
+            )}
           </span>
           {/* The arrow of a `Select` turns round when it is open. */}
           <CalendarIcon className={looks.icon} style={{ rotate: "none" }} />
         </FieldControl>
         <BasePopover.Portal {...useScopedTheme()}>
-          <BasePopover.Positioner className={classes.positioner} anchor={anchor} side="bottom" align="start" sideOffset={8} collisionPadding={12}>
+          <BasePopover.Positioner className={classes.positioner} anchor={anchor} side="bottom" align="start" sideOffset={8} collisionPadding={12} collisionAvoidance={{ side: over ? "shift" : "flip" }}>
             <BasePopover.Popup
               ref={useMergedRefs<HTMLDivElement>(pane.ref, anchorRef, popOut, useReturnFocus(false), useInLayer())}
               className={cx(pane.className, classes.popup)}

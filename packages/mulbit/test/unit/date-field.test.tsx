@@ -147,3 +147,19 @@ it("opens at the day that was chosen, wherever it opens without one", async () =
   await opened();
   await waitFor(() => expect(day("2019-05-10")).toHaveFocus());
 });
+
+it("can end a line between two days, but not within the second one", () => {
+  render(<DateField label="묵을 날" range defaultValue={["2026-12-30", "2027-01-02"]} />);
+  const [text] = field().getElementsByClassName("mulbit-date-field__value");
+  expect(text!.textContent).toMatch(/^2026년 12월 30일.*2027년 1월 2일$/);
+  expect(text!.lastElementChild).toHaveTextContent(/^2027년 1월 2일$/);
+  expect(text!.lastElementChild).toHaveStyle({ display: "inline-block" });
+});
+
+it("is written as the language has it while it is closed, and like the weeks once it is open", async () => {
+  render(<DateField label="날" locale="fa-IR-u-nu-latn" defaultValue="2026-05-14" />);
+  expect(field()).toHaveTextContent(/1405/);
+  await userEvent.click(field());
+  expect(await opened()).toHaveTextContent(/2026/);
+  expect(screen.getByRole("dialog")).not.toHaveTextContent(/1405/);
+});
