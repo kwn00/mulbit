@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { ActionButton } from "../../../src/components/action-button/index.ts";
+import { Calendar } from "../../../src/components/calendar/index.ts";
 import { Checkbox, CheckboxGroup } from "../../../src/components/checkbox/index.ts";
 import { ChipGroup, ChipGroupItem, ToggleChip } from "../../../src/components/chip/index.ts";
 import { DateField } from "../../../src/components/date-field/index.ts";
@@ -107,6 +108,7 @@ const App = ({ children }: { children: ReactNode }) => (
 const hidden: Record<string, ReactNode> = {
   select: <SelectField label="도시" name="city" options={cities} />,
   date: <DateField label="날짜" name="date" />,
+  calendar: <Calendar aria-label="날짜" name="day" />,
   quantity: <QuantityPicker label="인원" name="people" />,
   chips: <ChipGroup aria-label="도시" name="city" defaultValue="a"><ChipGroupItem value="a">서귀포</ChipGroupItem></ChipGroup>,
   label: <TextField label="이름" hideLabel />,

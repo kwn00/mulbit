@@ -4,10 +4,12 @@ import { memo, type ReactNode, StrictMode, useState } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
+import { ActionButton } from "../../src/components/action-button/index.ts";
 import { Checkbox, CheckboxGroup } from "../../src/components/checkbox/index.ts";
 import { Chip, ChipGroup, ChipGroupItem, ToggleChip } from "../../src/components/chip/index.ts";
 import { ComboboxField } from "../../src/components/combobox/index.ts";
 import { DateField } from "../../src/components/date-field/index.ts";
+import { FloatingActionButton } from "../../src/components/floating-action-button/index.ts";
 import { QuantityPicker } from "../../src/components/quantity-picker/index.ts";
 import { RadioGroup, RadioGroupItem } from "../../src/components/radio-group/index.ts";
 import { SegmentedControl, SegmentedControlItem } from "../../src/components/segmented-control/index.ts";
@@ -103,6 +105,20 @@ it("turns off all inputs in a fieldset that is disabled, and turns them on again
 
   await act(async () => lock(true));
   expect(everything().filter((node) => !isOff(node))).toEqual([]);
+});
+
+it("lets buttons in a fieldset that is disabled look like it, but for a link and for the one at work", () => {
+  render(
+    <fieldset disabled>
+      <ActionButton>취소</ActionButton>
+      <FloatingActionButton icon={null} label="쓰기" />
+      <ActionButton loading>보내기</ActionButton>
+      <ActionButton render={<a href="/help" />}>도움말</ActionButton>
+    </fieldset>,
+  );
+  for (const name of ["취소", "쓰기"]) expect(screen.getByRole("button", { name })).toHaveAttribute("data-disabled");
+  expect(screen.getByRole("button", { name: /보내기/ })).not.toHaveAttribute("data-disabled");
+  expect(screen.getByRole("link")).not.toHaveAttribute("aria-disabled");
 });
 
 it("goes by every fieldset around it, and leaves what is in the first legend of one alone", async () => {

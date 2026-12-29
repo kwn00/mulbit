@@ -3465,6 +3465,7 @@
   ],
   "base": {
    "root": {
+    "position": "relative",
     "display": "flex",
     "flexDirection": "column",
     "gap": "var(--mulbit-dimension-x1)",

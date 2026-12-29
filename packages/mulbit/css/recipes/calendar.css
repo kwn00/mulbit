@@ -13,6 +13,7 @@
       font-variant-numeric: tabular-nums;
       flex-direction: column;
       display: flex;
+      position: relative;
     }
 
     :is(.mulbit-glass, .mulbit-on-glass) .mulbit-calendar__root {

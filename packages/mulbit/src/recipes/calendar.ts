@@ -24,6 +24,8 @@ export default defineSlotRecipe({
   slots: ["root", "header", "title", "titleIcon", "turns", "turn", "body", "grid", "week", "weekdays", "weekday", "weeks", "cell", "day", "wheels", "wheel", "option"],
   base: {
     root: {
+      // What is only for screen readers in it would otherwise make a page longer of which only a part scrolls.
+      position: "relative",
       display: "flex",
       flexDirection: "column",
       gap: dimension.x1,

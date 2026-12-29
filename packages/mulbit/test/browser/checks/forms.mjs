@@ -122,7 +122,7 @@ async function checkNames({ open, report }) {
 
 /** What is hidden in an input scrolls along with it. */
 async function checkHidden({ open, report }) {
-  for (const hold of ["select", "date", "quantity", "chips", "label", "count", "slider", "checkbox", "switch"]) {
+  for (const hold of ["select", "date", "calendar", "quantity", "chips", "label", "count", "slider", "checkbox", "switch"]) {
     const page = await open("forms", { show: "hold", hold }, { width: 390, height: 600 });
     const height = await page.evaluate(() => document.scrollingElement.scrollHeight);
     if (height > 600) report(`forms: ${hold} at the end of a box that scrolls makes the page ${height}px high`);
