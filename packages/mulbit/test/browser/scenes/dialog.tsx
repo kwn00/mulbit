@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ActionButton } from "../../../src/components/action-button/index.ts";
 import { AlertDialog } from "../../../src/components/alert-dialog/index.ts";
+import { Checkbox } from "../../../src/components/checkbox/index.ts";
 import { ComboboxField } from "../../../src/components/combobox/index.ts";
 import { DateField } from "../../../src/components/date-field/index.ts";
 import { Dialog } from "../../../src/components/dialog/index.ts";
@@ -83,6 +84,22 @@ export default function Scene() {
           <Dialog.Footer>
             <Dialog.Close render={<ActionButton variant="neutralWeak">닫기</ActionButton>} />
             <Dialog.Close render={<ActionButton>다음 글</ActionButton>} />
+          </Dialog.Footer>
+        </Dialog.Content>
+      </Dialog.Root>
+      <Dialog.Root defaultOpen={first === "terms"}>
+        {opener("약관")}
+        <Dialog.Content title="이용 약관">
+          <Dialog.Body>
+            {paragraphs.map((paragraph) => (
+              <p key={paragraph} style={{ margin: "0 0 14px" }}>
+                {paragraph}
+              </p>
+            ))}
+            <Checkbox label="모두 읽었어요" />
+          </Dialog.Body>
+          <Dialog.Footer>
+            <Dialog.Close render={<ActionButton>닫기</ActionButton>} />
           </Dialog.Footer>
         </Dialog.Content>
       </Dialog.Root>

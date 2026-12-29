@@ -42,8 +42,11 @@ export const softSides: StyleObject = {
  * What scrolls inside a pane, `inset` away from its sides, with `useSoftEdges`: it dissolves where it goes
  * on. The mask is on the content only. On the pane, or on anything with glass in it, it would cut the
  * glass off from the page.
+ *
+ * With `controls` in it there is more room below as long as all of it fits. What a finger can touch of a small one goes
+ * further than what is seen of it, and a last row of them would be something to scroll to.
  */
-export const softScroll = (inset: string): StyleObject => ({
+export const softScroll = (inset: string, { controls = false } = {}): StyleObject => ({
   ...focusRing("inside"),
   flex: "0 1 auto",
   minHeight: 0,
@@ -58,6 +61,7 @@ export const softScroll = (inset: string): StyleObject => ({
   // Room for the focus rings of what is in it, which scrolling would cut, and for its own.
   paddingBlock: dimension.x1,
   marginBlock: `calc(${dimension.x1} * -1)`,
+  ...(controls && { "&:not([data-overflow])": { paddingBottom: dimension.x3, marginBottom: `calc(${dimension.x3} * -1)` } }),
   paddingInline: dimension.x3,
   marginInline: `calc(${inset} - ${dimension.x3})`,
   borderRadius: radius.r3,
@@ -70,7 +74,8 @@ export const softScroll = (inset: string): StyleObject => ({
 
 /**
  * Two answers side by side. As soon as one of them needs more than its half they lie one over the
- * other, and the one that goes on is on top: `wrap-reverse` turns the lines round and not the row.
+ * other, and the one that goes on is on top: `wrap-reverse` turns the lines round and not the row. One that is longer
+ * than all of the width, as with large letters, goes on in another line.
  */
 export const answers: StyleObject = {
   display: "flex",
@@ -79,6 +84,9 @@ export const answers: StyleObject = {
   gap: dimension.x2,
   // Weightier than the class of a button, which has a smaller least width.
   "& > :nth-child(n)": { flex: `1 1 calc(50% - ${dimension.x2} / 2)`, minWidth: "fit-content" },
+  // As high as it was with one line, and with as much above and below them with more.
+  "& > .mulbit-action-button__root:not(.mulbit-action-button__root--layout_iconOnly)": { height: "auto", minHeight: "var(--mulbit-button-height)", paddingBlock: ".25lh" },
+  "& .mulbit-action-button__text": { whiteSpace: "normal", wordBreak: "keep-all", overflowWrap: "anywhere", textAlign: "center", textWrap: "balance" },
 };
 
 /** The round button in the corner of a pane. */

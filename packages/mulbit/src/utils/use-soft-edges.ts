@@ -7,8 +7,10 @@ import { childrenOf } from "./children.ts";
 const EDGE = 24;
 /** Less than this is no content that goes on, but the touch target of a last row. */
 const LEAST = 4;
+/** With this little to scroll to it can be such a target that goes further than the room there is for it while it scrolls. */
+const DOUBT = 12;
 /** What the Tab key goes to. */
-const FOCUSABLE = ':is(a[href],button,input,select,textarea,summary,[tabindex]):not(:disabled,[tabindex="-1"],[aria-hidden=true]),[role=radio]:not([data-disabled])';
+export const FOCUSABLE = ':is(a[href],button,input,select,textarea,summary,[tabindex]):not(:disabled,[tabindex="-1"],[aria-hidden=true]),[role=radio]:not([data-disabled])';
 
 /**
  * For the `softScroll` style: says how much there is to scroll to at either end, so that the content
@@ -24,7 +26,11 @@ export function useSoftEdges(): RefCallback<HTMLElement> {
     if (!node || typeof ResizeObserver === "undefined") return;
     const given = node.hasAttribute("tabindex");
     const measure = () => {
-      const rest = node.scrollHeight - node.clientHeight;
+      let rest = node.scrollHeight - node.clientHeight;
+      if (rest > LEAST && rest <= DOUBT && node.hasAttribute("data-overflow")) {
+        node.removeAttribute("data-overflow");
+        rest = node.scrollHeight - node.clientHeight;
+      }
       const overflows = rest > LEAST;
       node.toggleAttribute("data-overflow", overflows);
       if (!given) {

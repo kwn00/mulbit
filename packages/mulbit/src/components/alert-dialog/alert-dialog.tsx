@@ -9,6 +9,7 @@ import {
   type RefObject,
   useContext,
   useEffect,
+  useId,
   useImperativeHandle,
   useMemo,
   useRef,
@@ -19,18 +20,19 @@ import { useGlass } from "../../glass/use-glass.ts";
 import { useLabels } from "../../labels.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
+import { Named } from "../../utils/named.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { useAnchored, usePopOut } from "../../utils/use-pop-out.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
 import { useSoftEdges } from "../../utils/use-soft-edges.ts";
-import { warnOnce } from "../../utils/warn.ts";
+import { useVeil } from "../../utils/use-veil.ts";
 import { ActionButton, type ActionButtonProps } from "../action-button/action-button.tsx";
 
 interface Answering {
-  /** The action is under way: nothing else can be answered and nothing closes. */
-  busy: boolean;
-  /** Keeps the dialog open until the work is done, and closes it if it went well. */
-  waitFor: (work: PromiseLike<unknown>) => Promise<void>;
+  /** The action that is under way: nothing else can be answered and nothing closes. */
+  busy: string | undefined;
+  /** Keeps the dialog open until the work of an action is done, and closes it if it went well. */
+  waitFor: (work: PromiseLike<unknown>, action: string) => Promise<void>;
   cancel: RefObject<HTMLButtonElement | null>;
   /** Closes it as the answer that changes nothing does. */
   leave: () => void;
@@ -58,7 +60,7 @@ export function AlertDialogRoot<Payload = unknown>({
   actionsRef,
   ...props
 }: AlertDialogRootProps<Payload>) {
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<string>();
   /** How many actions have come to an end that lets it close. */
   const [done, setDone] = useState(0);
   /** What the dialog waits for just now. */
@@ -75,9 +77,9 @@ export function AlertDialogRoot<Payload = unknown>({
       cancel,
       leave: () => actions.current?.close(),
       // It fails with the work, so that an error nobody caught is reported as any other is.
-      waitFor: async (work) => {
+      waitFor: async (work, action) => {
         waited.current = work;
-        setBusy(true);
+        setBusy(action);
         let well = false;
         try {
           well = (await work) !== false;
@@ -88,7 +90,7 @@ export function AlertDialogRoot<Payload = unknown>({
             if (well) {
               actions.current?.close();
               setDone((before) => before + 1);
-            } else setBusy(false);
+            } else setBusy(undefined);
           }
         }
       },
@@ -97,7 +99,7 @@ export function AlertDialogRoot<Payload = unknown>({
   );
   // Whoever holds its state may have kept it open. Then it can be answered again.
   useEffect(() => {
-    if (done && props.open) setBusy(false);
+    if (done && props.open) setBusy(undefined);
   }, [done, props.open]);
   return (
     <AnsweringContext.Provider value={answering}>
@@ -107,13 +109,13 @@ export function AlertDialogRoot<Payload = unknown>({
         onOpenChange={(open, details) => {
           if (!open && waited.current) return details.cancel();
           onOpenChange?.(open, details);
-          if (details.isCanceled) setBusy(false);
+          if (details.isCanceled) setBusy(undefined);
         }}
         onOpenChangeComplete={(open) => {
           if (!open) {
             waited.current = undefined;
             // Only now, or the button would flash its label once more on the way out.
-            setBusy(false);
+            setBusy(undefined);
           }
           onOpenChangeComplete?.(open);
         }}
@@ -157,6 +159,9 @@ export const AlertDialogContent = forwardRef<HTMLDivElement, AlertDialogContentP
   const { cancel, leave } = useAnswering("Content");
   /** Whether what is pressed is beside the dialog. */
   const beside = useRef(false);
+  const footer = useRef<HTMLDivElement>(null);
+  /** Whether the press came while the answers could not be pressed yet (`hold` in the recipe). */
+  const early = useRef(false);
   const [variants, rest] = alertDialog.split(props);
   const classes = alertDialog(variants);
   const pane = useGlass({ material: "thick", elevation: "floating" });
@@ -164,15 +169,27 @@ export const AlertDialogContent = forwardRef<HTMLDivElement, AlertDialogContentP
   const popOut = usePopOut({ far: !anchored });
   const place = useAnchored(anchored);
   const edges = useSoftEdges();
+  const veil = useVeil();
   const returnFocus = useReturnFocus(rest.finalFocus !== undefined);
-  if (!title && !rest["aria-label"] && !rest["aria-labelledby"]) {
-    warnOnce("AlertDialog: give `AlertDialog.Content` a `title` or an `aria-label`.");
-  }
   return (
     <BaseAlertDialog.Portal container={container} {...useScopedTheme()}>
-      <BaseAlertDialog.Backdrop className={classes.backdrop} forceRender />
+      <Named part="AlertDialog" by={title || rest["aria-label"] || rest["aria-labelledby"]} />
+      <BaseAlertDialog.Backdrop ref={veil} className={classes.backdrop} forceRender />
       <BaseAlertDialog.Viewport
         className={classes.viewport}
+        onPointerDownCapture={(event) => {
+          early.current = getComputedStyle(footer.current ?? event.currentTarget).pointerEvents === "none";
+        }}
+        onMouseDownCapture={(event) => {
+          // It would take the focus away from the answer that has it.
+          if (early.current) event.preventDefault();
+        }}
+        onClickCapture={(event) => {
+          // A finger that goes up after that would still press an answer. Keys and screen readers press without a pointer.
+          if (!early.current || !event.detail) return;
+          event.preventDefault();
+          event.stopPropagation();
+        }}
         onPointerDown={(event) => {
           beside.current = event.target === event.currentTarget;
         }}
@@ -197,7 +214,7 @@ export const AlertDialogContent = forwardRef<HTMLDivElement, AlertDialogContentP
                 )}
               </div>
             )}
-            <div className={classes.footer}>
+            <div className={classes.footer} ref={footer}>
               <AnchoredContext.Provider value={anchored}>{children}</AnchoredContext.Provider>
             </div>
           </div>
@@ -216,7 +233,7 @@ export const AlertDialogCancel = forwardRef<HTMLButtonElement, AlertDialogCancel
 ) {
   const labels = useLabels();
   const { busy, cancel } = useAnswering("Cancel");
-  const off = busy || disabled;
+  const off = !!busy || disabled;
   return (
     <BaseAlertDialog.Close
       disabled={off}
@@ -242,11 +259,12 @@ export interface AlertDialogActionProps extends Omit<ActionButtonProps, "variant
 
 /** Does what was asked about. It says "확인" if it is given no label, but the name of the action is better. */
 export const AlertDialogAction = forwardRef<HTMLButtonElement, AlertDialogActionProps>(function AlertDialogAction(
-  { tone = "brand", onClick, children, className, ...props },
+  { tone = "brand", onClick, disabled, children, className, ...props },
   ref,
 ) {
   const labels = useLabels();
   const { busy, waitFor } = useAnswering("Action");
+  const own = useId();
   const grey = useContext(AnchoredContext);
   return (
     <BaseAlertDialog.Close
@@ -254,7 +272,7 @@ export const AlertDialogAction = forwardRef<HTMLButtonElement, AlertDialogAction
       onClick={(event) => {
         const answer = onClick?.(event);
         const later = typeof (answer as PromiseLike<unknown> | undefined)?.then === "function";
-        if (later) void waitFor(answer as PromiseLike<unknown>);
+        if (later) void waitFor(answer as PromiseLike<unknown>, own);
         if (later || answer === false) event.preventBaseUIHandler();
       }}
       render={
@@ -262,7 +280,8 @@ export const AlertDialogAction = forwardRef<HTMLButtonElement, AlertDialogAction
           {...props}
           className={cx(grey && alertDialog({ tone }).action, className)}
           variant={grey ? "neutralWeak" : tone === "critical" ? "criticalSolid" : "brandSolid"}
-          loading={busy}
+          loading={busy === own}
+          disabled={disabled || (!!busy && busy !== own)}
         >
           {children ?? labels.confirm}
         </ActionButton>

@@ -9,6 +9,7 @@ import { AlertCircleIcon, CheckCircleIcon, CloseIcon, InfoCircleIcon } from "../
 import { useLabels } from "../../labels.tsx";
 import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx } from "../../utils/class-name.ts";
+import { isFinger } from "../../utils/finger.ts";
 import { useMergedRefs } from "../../utils/refs.ts";
 import { ProgressCircle } from "../progress-circle/progress-circle.tsx";
 import { attachRegion, manager, type SnackbarData, type SnackbarTone } from "./manager.ts";
@@ -133,6 +134,46 @@ function useSizes(region: { readonly current: HTMLElement | null }, order: strin
   }, [region, order]);
 }
 
+/**
+ * Base UI holds the time while a finger is on a snackbar, and waits for a mouse to leave it. None does after a swipe. After
+ * a tap the browser makes up a mouse that comes, and nothing more. So such a mouse does not count, and as soon as the
+ * finger is gone Base UI is told that the pointer has left.
+ */
+function useFingers(region: { readonly current: HTMLElement | null }, props: Toast.Viewport.Props) {
+  const finger = useRef(false);
+  const goes = () => {
+    if (!finger.current) return;
+    // Once Base UI is through with it. It is said to go to what is around the region, so nobody further out hears that it left.
+    setTimeout(() => region.current?.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: region.current.parentElement })));
+  };
+  return {
+    onPointerDown(event) {
+      props.onPointerDown?.(event);
+      finger.current = isFinger(event);
+    },
+    onPointerOver(event) {
+      props.onPointerOver?.(event);
+      if (!isFinger(event)) finger.current = false;
+    },
+    onPointerUp(event) {
+      props.onPointerUp?.(event);
+      goes();
+    },
+    onPointerCancel(event) {
+      props.onPointerCancel?.(event);
+      goes();
+    },
+    onMouseEnter(event) {
+      props.onMouseEnter?.(event);
+      if (finger.current) event.preventBaseUIHandler();
+    },
+    onMouseMove(event) {
+      props.onMouseMove?.(event);
+      if (finger.current) event.preventBaseUIHandler();
+    },
+  } satisfies Toast.Viewport.Props;
+}
+
 export interface SnackbarRegionProps
   extends Omit<Toast.Viewport.Props, "children" | "render" | "className" | "style">,
     Pick<SnackbarVariants, "placement"> {
@@ -140,7 +181,7 @@ export interface SnackbarRegionProps
   max?: number | undefined;
   /**
    * How much further from the edge, in px or as a CSS length: the height of a bar or a button of your own that is there.
-   * At the bottom it is over a fixed `BottomNavigation` without it. @default 0
+   * At the bottom it is over a fixed `BottomNavigation` and the footer of an open `BottomSheet` without it. @default 0
    */
   offset?: number | string | undefined;
   /** Where the region is put. @default document.body */
@@ -159,10 +200,12 @@ const Stack = forwardRef<HTMLDivElement, Omit<SnackbarRegionProps, "max" | "cont
   const front = toasts.find((toast) => toast.transitionStatus !== "ending") ?? toasts[0];
   useSizes(region, [front?.id, ...toasts.map((toast) => toast.id)].join());
   const away = typeof offset === "number" ? `${offset}px` : offset;
+  const fingers = useFingers(region, props);
   return (
     <Toast.Viewport
       aria-label={labels.notifications}
       {...props}
+      {...fingers}
       ref={useMergedRefs(region, ref)}
       className={cx(recipe({ placement }).region, className)}
       style={{ ...(away && { "--mulbit-snackbar-offset": away }), ...style } as CSSProperties}

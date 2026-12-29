@@ -12,6 +12,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { bottomSheet } from "../../generated/recipes/bottom-sheet.ts";
 import { type GlassMaterial, useGlass } from "../../glass/use-glass.ts";
@@ -21,16 +22,20 @@ import { useScopedTheme } from "../../theme/theme-scope.tsx";
 import { cx, withClass } from "../../utils/class-name.ts";
 import { detailsOf } from "../../utils/event-details.ts";
 import { LayerProvider, useLayer } from "../../utils/layers.ts";
-import { useMergedRefs } from "../../utils/refs.ts";
+import { Named } from "../../utils/named.ts";
+import { useAttached, useMergedRefs } from "../../utils/refs.ts";
 import { useReturnFocus } from "../../utils/use-return-focus.ts";
 import { useSoftEdges } from "../../utils/use-soft-edges.ts";
-import { warnOnce } from "../../utils/warn.ts";
+import { useVeil } from "../../utils/use-veil.ts";
+import { useFooterSpace } from "./use-footer-space.ts";
 
 type SnapPoint = Drawer.Root.SnapPoint;
 type SnapDetails = Drawer.Root.SnapPointChangeEventDetails;
 
 interface Snapping {
   points: readonly SnapPoint[];
+  /** Where it really rests for each of them. */
+  rests: SnapPoint[];
   active: SnapPoint | null;
   change: (point: SnapPoint | null, details: SnapDetails) => void;
 }
@@ -38,10 +43,23 @@ const SnappingContext = createContext<Snapping | null>(null);
 /** Whether the page behind can still be used, so that nothing may lie over it. */
 const ModelessContext = createContext(false);
 
+/** A part of the screen is a part of one that is at least this high, in px with letters of 16px. */
+const LEAST = 600;
+const onResize = (tell: () => void) => {
+  addEventListener("resize", tell);
+  return () => removeEventListener("resize", tell);
+};
+/** The height that parts of the screen are taken from where the screen is lower than that, and otherwise 0. */
+function leastHeight(): number {
+  const least = LEAST * Math.max(1, (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16);
+  return innerHeight < least ? least : 0;
+}
+
 export interface BottomSheetRootProps<Payload = unknown> extends Omit<Drawer.Root.Props<Payload>, "swipeDirection" | "snapToSequentialPoints"> {
   /**
    * The heights it can rest at, from low to high: parts of the screen (`0.5`), or a length in px or rem
-   * (`"320px"`). It opens at the first. Left out, it is as high as what is in it.
+   * (`"320px"`). It opens at the first. Left out, it is as high as what is in it. On a screen lower than 600px, as of a
+   * phone on its side, a part is that of 600px, or there would be no room between the title and the buttons.
    */
   snapPoints?: SnapPoint[] | undefined;
 }
@@ -63,8 +81,11 @@ export function BottomSheetRoot<Payload = unknown>({
   const first = defaultSnapPoint ?? snapPoints?.[0] ?? null;
   const [own, setOwn] = useState<SnapPoint | null>(first);
   const closing = useRef(false);
+  const least = useSyncExternalStore(onResize, () => (snapPoints ? leastHeight() : 0), () => 0);
+  const rest = (point: SnapPoint): SnapPoint => (least && typeof point === "number" && point < 1 ? `${Math.round(point * least)}px` : point);
   const active = snapPoint !== undefined ? snapPoint : own !== null && snapPoints?.includes(own) ? own : first;
-  const change = (next: SnapPoint | null, details: SnapDetails) => {
+  const change = (given: SnapPoint | null, details: SnapDetails) => {
+    const next = snapPoints?.find((point) => rest(point) === given) ?? given;
     onSnapPointChange?.(next, details);
     // Closing sets it back to the first at once. It keeps the height it has on its way out, or its content would jump.
     if (!details.isCanceled && next !== null && !closing.current) setOwn(next);
@@ -73,8 +94,8 @@ export function BottomSheetRoot<Payload = unknown>({
   const latest = useRef(change);
   latest.current = change;
   const snapping = useMemo<Snapping | null>(
-    () => (snapPoints?.length ? { points: snapPoints, active, change: (...given) => latest.current(...given) } : null),
-    [snapPoints, active],
+    () => (snapPoints?.length ? { points: snapPoints, rests: snapPoints.map(rest), active, change: (...given) => latest.current(...given) } : null),
+    [snapPoints, active, least],
   );
   return (
     <LayerProvider value={layer}>
@@ -82,7 +103,7 @@ export function BottomSheetRoot<Payload = unknown>({
         <ModelessContext.Provider value={props.modal !== undefined && props.modal !== true}>
           <Drawer.Root<Payload>
             {...props}
-            {...(snapping ? { snapPoints, snapPoint: active, onSnapPointChange: change } : {})}
+            {...(snapping ? { snapPoints: snapping.rests, snapPoint: active === null ? null : rest(active), onSnapPointChange: change } : {})}
             onOpenChange={(open, details) => {
               if (!isKept(open, details)) onOpenChange?.(open, details);
               closing.current = !open && !details.isCanceled;
@@ -188,6 +209,21 @@ function heights(points: readonly SnapPoint[]): CSSProperties {
   } as CSSProperties;
 }
 
+/**
+ * With heights to rest at it stands at the top of the screen until Base UI has measured it. When it is opened it is still
+ * out of sight then. One that is there from the start is not: it goes to its place at once, and moves only from then on.
+ */
+function attachStill(popup: HTMLElement): (() => void) | undefined {
+  if (popup.hasAttribute("data-starting-style")) return;
+  const end = () => void popup.style.removeProperty("transition");
+  popup.style.transition = "none";
+  let frame = requestAnimationFrame(() => (frame = requestAnimationFrame(end)));
+  return () => {
+    cancelAnimationFrame(frame);
+    end();
+  };
+}
+
 export interface BottomSheetContentProps extends Omit<Drawer.Popup.Props, "title"> {
   /** What it is about. Without one the sheet needs an `aria-label`. */
   title?: ReactNode;
@@ -210,9 +246,8 @@ export const BottomSheetContent = forwardRef<HTMLDivElement, BottomSheetContentP
   const classes = bottomSheet({ closable: showCloseButton, snapping: !!snapping, modeless });
   const pane = useGlass({ material, elevation: "floating" });
   const returnFocus = useReturnFocus(props.finalFocus !== undefined);
-  if (!title && !props["aria-label"] && !props["aria-labelledby"]) {
-    warnOnce("BottomSheet: give `BottomSheet.Content` a `title` or an `aria-label`.");
-  }
+  const still = useAttached(attachStill);
+  const veil = useVeil();
   const inside = (
     <>
       <Grabber className={classes.grabber} />
@@ -236,14 +271,15 @@ export const BottomSheetContent = forwardRef<HTMLDivElement, BottomSheetContentP
     // It lifts the sheet over the software keyboard and keeps the field one types in in sight.
     <Drawer.VirtualKeyboardProvider>
       <Drawer.Portal container={container} {...useScopedTheme()}>
-        {!modeless && <Drawer.Backdrop className={classes.backdrop} forceRender />}
+        <Named part="BottomSheet" by={title || props["aria-label"] || props["aria-labelledby"]} />
+        {!modeless && <Drawer.Backdrop ref={veil} className={classes.backdrop} forceRender />}
         <Drawer.Viewport
           className={classes.viewport}
-          style={snapping ? heights(snapping.points) : undefined}
+          style={snapping ? heights(snapping.rests) : undefined}
         >
           <Drawer.Popup
             {...props}
-            ref={useMergedRefs<HTMLDivElement>(ref, snapping ? undefined : pane.ref, returnFocus)}
+            ref={useMergedRefs<HTMLDivElement>(ref, snapping ? still : pane.ref, returnFocus)}
             className={withClass(cx(!snapping && pane.className, classes.popup), className)}
           >
             {snapping ? (
@@ -277,5 +313,5 @@ export const BottomSheetFooter = forwardRef<HTMLDivElement, BottomSheetFooterPro
   { className, ...props },
   ref,
 ) {
-  return <div {...props} ref={ref} className={cx(bottomSheet().footer, className)} />;
+  return <div {...props} ref={useMergedRefs<HTMLDivElement>(ref, useFooterSpace())} className={cx(bottomSheet().footer, className)} />;
 });

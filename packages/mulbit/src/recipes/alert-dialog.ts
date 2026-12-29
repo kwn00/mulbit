@@ -48,8 +48,17 @@ export default defineSlotRecipe({
       // Without a title it is what is asked.
       "&:first-child": { color: color.fg.onGlass },
     },
-    footer: { ...answers, gap: dimension.x2_5, paddingInline: INSET, "& > :nth-child(n)": { flex: `1 1 calc(50% - ${dimension.x2_5} / 2)`, minWidth: "fit-content" } },
+    footer: {
+      ...answers,
+      gap: dimension.x2_5,
+      paddingInline: INSET,
+      "& > :nth-child(n)": { flex: `1 1 calc(50% - ${dimension.x2_5} / 2)`, minWidth: "fit-content" },
+      // For half a second it takes no press. An answer often lies where the button was that opened the dialog, and the
+      // second half of a double click is no answer. Only pointers have to wait.
+      "[data-open] &": { animation: "mulbit-alert-dialog-hold .5s" },
+    },
   },
+  keyframes: { "alert-dialog-hold": { "0%, 99.9%": { pointerEvents: "none" } } },
   variants: {
     size: {
       small: { popup: { maxWidth: "320px" } },
