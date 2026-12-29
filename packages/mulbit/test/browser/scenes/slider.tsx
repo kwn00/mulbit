@@ -44,6 +44,7 @@ export default function Scene() {
         <div style={column}>
           <Slider label="사용할 수 없음" disabled defaultValue={30} showValue />
           <Slider label="아주 긴 이름을 가진 슬라이더라서 두 줄로 나뉘어도 값과 겹치지 않아요" defaultValue={[25, 75]} showValue description="설명은 한 줄을 모두 써요. 값이 놓인 자리 아래까지 이어져요" />
+          <Slider aria-label="가까운 둘" defaultValue={[46, 52]} />
           <Slider label="따뜻하기" errorMessage="50보다 낮게 맞춰 주세요" defaultValue={80} showValue />
         </div>
       </Columns>

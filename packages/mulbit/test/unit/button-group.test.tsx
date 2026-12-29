@@ -216,12 +216,15 @@ describe("with less room than its icons need", () => {
   /** The room there is in a group, and how wide its icons get in it. */
   let room = 200;
   const wide = (node: HTMLElement) => {
-    if (node.getAttribute("role") === "separator") return 1;
+    if (node.hidden) return 0;
+    if (node.getAttribute("role") === "separator" || node.style.position === "fixed") return 1;
     if (node.matches("[class*=iconOnly]")) return Number.parseFloat(node.parentElement!.style.getPropertyValue("--mulbit-button-group-least")) || 28;
     return 60;
   };
   const from = (node: HTMLElement): number => {
-    const before = node.previousElementSibling as HTMLElement | null;
+    if (wide(node) < 1 || node.style.position === "fixed") return 0;
+    let before = node.previousElementSibling as HTMLElement | null;
+    while (before && !from(before)) before = before.previousElementSibling as HTMLElement | null;
     return before ? from(before) + wide(before) + 2 : 4;
   };
   const inGroup = (node: HTMLElement) => !!node.parentElement?.matches("[class*=__items]");
@@ -259,6 +262,54 @@ describe("with less room than its icons need", () => {
     await waitFor(() => expect(row()).not.toHaveAttribute("data-overflowing"));
     expect(row().style.getPropertyValue("--mulbit-fade-right")).toBe("0px");
     expect(least()).toBe("");
+  });
+
+  it("counts what takes up room, and neither what is hidden nor what lies beside the button of an open menu", async () => {
+    // At first there is nothing to scroll to, and then there is.
+    for (const [width, icons] of [[100, 3], [66, 5]] as const) {
+      room = width;
+      const { unmount } = render(
+        <Toolbar aria-label="편집">
+          <ButtonGroup aria-label="도구">
+            <ButtonGroupItem icon={<svg />} aria-label="첫째" />
+            <Menu.Root>
+              <Menu.Trigger render={<ButtonGroupItem icon={<svg />} aria-label="더 보기" />} />
+              <Menu.Content>
+                <Menu.Item>복사</Menu.Item>
+              </Menu.Content>
+            </Menu.Root>
+            {Array.from({ length: icons - 2 }, (_, i) => (
+              <ButtonGroupItem key={i} icon={<svg />} aria-label={`${i + 3}`} />
+            ))}
+            <input type="file" hidden />
+          </ButtonGroup>
+        </Toolbar>,
+      );
+      const look = () => [row().hasAttribute("data-overflowing"), row().style.cssText];
+      const before = look();
+      expect(before[0]).toBe(icons === 5);
+      expect(least()).toBe(icons === 5 ? "37px" : "");
+      await userEvent.click(button("더 보기"));
+      await waitFor(() => expect(row().querySelectorAll("[data-base-ui-focus-guard],[aria-owns]").length).toBeGreaterThan(3));
+      // In Safari they are there for a screen reader as well.
+      for (const guard of row().querySelectorAll("[data-base-ui-focus-guard]")) guard.removeAttribute("aria-hidden");
+      fireEvent.scroll(row());
+      expect(look()).toEqual(before);
+      unmount();
+    }
+  });
+
+  it("hears of an item that is hidden at first", () => {
+    const observed = vi.spyOn(ResizeObserver.prototype, "observe");
+    render(
+      <Toolbar aria-label="편집">
+        <ButtonGroup aria-label="도구">
+          <ButtonGroupItem icon={<svg />} aria-label="첫째" />
+          <ButtonGroupItem icon={<svg />} aria-label="나중" hidden />
+        </ButtonGroup>
+      </Toolbar>,
+    );
+    expect(observed.mock.calls.map(([node]) => node)).toContain(row().lastElementChild);
   });
 
   // At 28px the end is near the middle of the third one, just after its beginning, and just after its end.

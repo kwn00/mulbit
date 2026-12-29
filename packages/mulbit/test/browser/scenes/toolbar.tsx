@@ -29,6 +29,16 @@ const send = (
   </ButtonGroup>
 );
 
+const more = (
+  <Menu.Root>
+    <Menu.Trigger render={<ButtonGroupItem icon={<MoreIcon />} aria-label="더 보기" />} />
+    <Menu.Content>
+      <Menu.Item>폴더 옮기기</Menu.Item>
+      <Menu.Item>복사본 만들기</Menu.Item>
+    </Menu.Content>
+  </Menu.Root>
+);
+
 /** Panes side by side in one row, and what stands alone. The last rows are more than a phone has room for. */
 export default function Scene() {
   return (
@@ -96,13 +106,7 @@ export default function Scene() {
           <ButtonGroupItem icon={heart} aria-label="좋아요" />
           <ButtonGroupItem icon={share} aria-label="공유" />
           <ButtonGroupItem icon={<PlusIcon />} aria-label="모으기" />
-          <Menu.Root>
-            <Menu.Trigger render={<ButtonGroupItem icon={<MoreIcon />} aria-label="더 보기" />} />
-            <Menu.Content>
-              <Menu.Item>폴더 옮기기</Menu.Item>
-              <Menu.Item>복사본 만들기</Menu.Item>
-            </Menu.Content>
-          </Menu.Root>
+          {more}
         </ButtonGroup>
         <ToolbarButton variant="brandSolid">완료</ToolbarButton>
       </Toolbar>
@@ -141,6 +145,23 @@ export default function Scene() {
           </NotificationBadge>
         </ButtonGroup>
       </Toolbar>
+      {/* What Base UI puts beside the button of an open menu, and what is hidden, is no item. */}
+      <Toolbar aria-label="여는 것">
+        <ButtonGroup aria-label="메뉴 하나">{more}</ButtonGroup>
+        <ButtonGroup aria-label="메뉴와 배지">
+          {more}
+          <NotificationBadge count={3}>
+            <ButtonGroupItem icon={heart} aria-label="좋아요, 새로 3개" />
+          </NotificationBadge>
+        </ButtonGroup>
+        <ButtonGroup aria-label="파일">
+          <ButtonGroupItem icon={share} aria-label="올리기" />
+          <input type="file" hidden />
+        </ButtonGroup>
+      </Toolbar>
+      <div>
+        <ButtonGroup aria-label="막대 밖의 메뉴">{more}</ButtonGroup>
+      </div>
       {/* Here nothing else is left to give way. */}
       <Toolbar aria-label="긴 말">
         <ToolbarButton>취소</ToolbarButton>

@@ -23,6 +23,10 @@ export function grabs({ pointerType, clientX: x, clientY: y }: { pointerType: st
   return pointerType !== "mouse" || (x >= left && x <= right && y >= top && y <= bottom);
 }
 
+type Press = Pick<PointerEvent, "pointerId" | "pointerType" | "isPrimary">;
+/** What whoever knows more of the finger than the slider does tells the drops, and asks them. */
+export type Told = Pick<Drops, "letGo" | "coast" | "isOther">;
+
 interface Look {
   /** The value of each thumb, from 0 to 1. */
   values: readonly number[];
@@ -40,6 +44,8 @@ export interface Drops {
   letGo(): void;
   /** Lets go of a thumb that swims on by so many px, as far as it can. Says where the finger would be if it had taken it there. */
   coast(by: number): number | undefined;
+  /** Whether a press is that of another finger, while one has hold of a thumb already. */
+  isOther(event: Press): boolean;
   end(): void;
 }
 
@@ -120,6 +126,7 @@ function attachDrops(control: HTMLElement, first: Look): Drops {
     | {
         index: number;
         pointer: number;
+        by: string;
         /** Where the middle of the thumb would be if it went along anywhere, and how far that is from the pointer. */
         x: number;
         shift: number;
@@ -130,8 +137,10 @@ function attachDrops(control: HTMLElement, first: Look): Drops {
         jump: number;
       }
     | undefined;
+  // With the first finger on the screen no other can be there: the page has not been told that the last one was lifted.
+  const isOther = ({ pointerId, pointerType, isPrimary }: Press) => held !== undefined && pointerId !== held.pointer && !(isPrimary && pointerType === held.by);
   const onDown = (event: PointerEvent) => {
-    if (event.button !== 0 || isBeside(event) || control.hasAttribute("data-disabled")) return;
+    if (event.button !== 0 || isBeside(event) || isOther(event) || control.hasAttribute("data-disabled")) return;
     letGo();
     measure();
     const on = thumbs.findIndex((thumb) => thumb.contains(event.target as Node) && grabs(event, thumb));
@@ -140,7 +149,7 @@ function attachDrops(control: HTMLElement, first: Look): Drops {
     // Something around it may be zoomed or scaled.
     const x = on < 0 ? event.clientX : left + sideOf(values[index]!) * (right - left);
     // A finger has gone a few px before it is known to slide. The thumb swims these.
-    held = { index, pointer: event.pointerId, x, shift: event.clientX - x, left, right, jump: isFinger(event) ? 0 : JUMP };
+    held = { index, pointer: event.pointerId, by: event.pointerType, x, shift: event.clientX - x, left, right, jump: isFinger(event) ? 0 : JUMP };
     parts[index]!.ready();
     parts[index]!.drop.hold();
     page.addEventListener("pointermove", onMove);
@@ -181,6 +190,7 @@ function attachDrops(control: HTMLElement, first: Look): Drops {
   return {
     count: parts.length,
     letGo,
+    isOther,
     coast(by) {
       if (!held || !width) return;
       const { index, x, shift, left, right } = held;
@@ -227,7 +237,7 @@ function attachDrops(control: HTMLElement, first: Look): Drops {
  * The thumbs have `data-drop` and their lens as the first child. Gives back the ref of what is pressed, and the drops
  * for whoever knows more of the finger than the slider does.
  */
-export function useSliderDrops(look: Look): readonly [ref: RefCallback<HTMLElement>, drops: Pick<Drops, "letGo" | "coast">] {
+export function useSliderDrops(look: Look): readonly [ref: RefCallback<HTMLElement>, drops: Told] {
   const latest = useRef(look);
   const drops = useRef<Drops>(undefined);
   const node = useRef<HTMLElement>(null);
@@ -242,5 +252,5 @@ export function useSliderDrops(look: Look): readonly [ref: RefCallback<HTMLEleme
     if (drops.current && drops.current.count !== look.values.length) attach(node.current);
     drops.current?.place(look);
   });
-  return [attach, useMemo(() => ({ letGo: () => drops.current?.letGo(), coast: (by) => drops.current?.coast(by) }), [])];
+  return [attach, useMemo(() => ({ letGo: () => drops.current?.letGo(), coast: (by) => drops.current?.coast(by), isOther: (press) => !!drops.current?.isOther(press) }), [])];
 }

@@ -166,6 +166,41 @@ it("takes the mark away with the choice, even while it is still on its way", asy
   }
 });
 
+it("does not send the mark over the page while the dock is drawn in, or on its way out of that", async () => {
+  let pane = 60;
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(80);
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (this: HTMLElement) {
+    return this.matches("[class*=__pane]") ? pane : 240;
+  });
+  vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (this: HTMLElement) {
+    return this.textContent?.startsWith("나") ? 160 : 0;
+  });
+  vi.useFakeTimers();
+  try {
+    const { rerender } = render(<Example value="home" minimized />);
+    const dock = current()!.parentElement!;
+    const show = async (value: string, minimized: boolean, after = 50) => {
+      rerender(<Example value={value} minimized={minimized} />);
+      await vi.advanceTimersByTimeAsync(after);
+      return `${dock.style.getPropertyValue("--mulbit-mark-x")}${dock.hasAttribute("data-lifted") ? " as a lens" : ""}`;
+    };
+    expect(await show("me", true)).toBe("160px");
+    // At once with the place, and a moment later.
+    expect(await show("home", false)).toBe("0px");
+    expect(await show("me", false)).toBe("160px");
+    pane = 240;
+    expect(await show("home", false)).toBe("0px as a lens");
+    // The page scrolls down before it has arrived.
+    expect(await show("home", true)).toBe("0px");
+    expect(await show("home", false)).toBe("0px");
+    expect(await show("me", false)).toBe("160px as a lens");
+    expect(await show("me", false, 2000)).toBe("160px");
+  } finally {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  }
+});
+
 const nav = () => screen.getByRole("navigation");
 /** jsdom has no layout, so the page is given a height. */
 function tallPage() {

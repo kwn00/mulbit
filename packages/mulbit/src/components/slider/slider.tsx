@@ -1,7 +1,7 @@
 "use client";
 
 import { Slider as BaseSlider } from "@base-ui/react/slider";
-import { type ComponentProps, type CSSProperties, type ForwardedRef, forwardRef, type ReactElement, type ReactNode, type Ref, useRef } from "react";
+import { type ComponentProps, type CSSProperties, type ForwardedRef, forwardRef, type ReactElement, type ReactNode, type Ref, useRef, useState } from "react";
 import { slider, type SliderVariants } from "../../generated/recipes/slider.ts";
 import { useLabels } from "../../labels.tsx";
 import { cx } from "../../utils/class-name.ts";
@@ -90,13 +90,19 @@ export const Slider = forwardRef(function Slider(
   const shares = values.map((value) => Math.min(1, Math.max(0, (value - min) / (max - min))));
   const share = step / (max - min);
   const [drawn, drops] = useSliderDrops({ values: shares, step: share, apart: share * (rest.minStepsBetweenValues ?? 0) });
+  const [sliding, setSliding] = useState(false);
   const { ref: touch, ...told } = useSliderTouch({
     value: current,
     change(next, details) {
       (onValueChange as BaseSlider.Root.Props["onValueChange"])?.(next, details);
-      if (!details.isCanceled) setCurrent(next as SliderValue);
+      if (details.isCanceled) return;
+      setCurrent(next as SliderValue);
+      setSliding(details.reason === "drag" || details.reason === "track-press");
     },
-    commit: onValueCommitted as BaseSlider.Root.Props["onValueCommitted"],
+    commit(next, details) {
+      setSliding(false);
+      (onValueCommitted as BaseSlider.Root.Props["onValueCommitted"])?.(next, details);
+    },
     drops,
   });
   const pressed = useMergedRefs<HTMLDivElement>(node, ref, touch, drawn);
@@ -114,7 +120,7 @@ export const Slider = forwardRef(function Slider(
     // A sheet around it leaves a finger alone that goes to the side.
     "data-base-ui-swipe-ignore": "x",
     onPointerDown(event) {
-      if (!grabs(event, event.currentTarget)) event.preventBaseUIHandler();
+      if (!grabs(event, event.currentTarget) || drops.isOther(event)) event.preventBaseUIHandler();
     },
     children: (
       <>
@@ -123,11 +129,8 @@ export const Slider = forwardRef(function Slider(
       </>
     ),
   } satisfies ComponentProps<typeof BaseSlider.Thumb> & Record<`data-${string}`, string>;
-  /**
-   * Where a thumb is, and how far the upper one is from the lower. What the upper one can be taken by lies over that of the
-   * lower, and ends in the middle.
-   */
-  const place = (index: number) => ({ "--mulbit-slider-at": shares[index], ...(index ? { "--mulbit-slider-between": shares[1]! - shares[0]! || 1 } : {}) }) as CSSProperties;
+  /** Where a thumb is, and how far the other one is from it. Whichever was used last lies on top, so what either can be taken by ends in the middle. */
+  const place = (index: number) => ({ "--mulbit-slider-at": shares[index], ...(range && { [`--mulbit-slider-${index ? "below" : "above"}`]: shares[1]! - shares[0]! || 1 }) }) as CSSProperties;
   return (
     <Field {...fieldProps} className={cx(classes.field, className)} style={style} group>
       <BaseSlider.Root
@@ -137,6 +140,9 @@ export const Slider = forwardRef(function Slider(
         disabled={empty}
         value={current}
         {...told}
+        // Two in the same place are drawn apart, to either side. Otherwise the one that lies on top would go, and take the
+        // other along to one of them.
+        thumbCollisionBehavior={range && !sliding && values[0] === values[1] ? "swap" : rest.thumbCollisionBehavior}
         aria-label={range ? ariaLabel : undefined}
         className={classes.root}
       >
@@ -150,7 +156,7 @@ export const Slider = forwardRef(function Slider(
           // Base UI must not hear of a finger beside the thumbs. It also listens to what it is given as the control, and
           // that is the track: nothing of it but the thumbs can be touched.
           render={({ ref: base, onPointerDown: press, ...control }) => (
-            <div {...control} ref={pressed} onPointerDown={(event) => isBeside(event) || press?.(event)}>
+            <div {...control} ref={pressed} onPointerDown={(event) => isBeside(event) || drops.isOther(event) || press?.(event)}>
               <BaseSlider.Track ref={base as Ref<HTMLDivElement>} className={classes.track}>
                 {/* Under the coloured part, which covers those that are reached. */}
                 {marks?.map((mark) => (
