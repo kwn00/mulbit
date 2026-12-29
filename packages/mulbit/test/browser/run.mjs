@@ -264,6 +264,16 @@ async function check(scene) {
     await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
     for (const each of await askAxe(page)) report(`${scene}/${theme} axe: ${each}`);
     if (await closeDialog(page)) for (const each of await askAxe(page)) report(`${scene}/${theme}/closed axe: ${each}`);
+    // What the chosen one wears until its mark is measured must not fade above that.
+    const fading = await page.evaluate(() => [...document.querySelectorAll("[data-marked][data-mark]")].flatMap((row) => {
+      const all = () => row.getAnimations({ subtree: true }).filter(({ transitionProperty }) => transitionProperty?.startsWith("background"));
+      const mark = row.getAttribute("data-mark");
+      row.removeAttribute("data-mark");
+      all().forEach((each) => each.finish());
+      row.setAttribute("data-mark", mark);
+      return all().map(({ effect }) => effect.target.className.split(" ")[0]);
+    }));
+    for (const each of new Set(fading)) report(`${scene}/${theme}: ${each} has a shade that fades above the mark`);
     if (theme === "light") {
       await holdEach(page, async (part, lens) => {
         const bends = await page.evaluate((name) => [...document.querySelectorAll(name)].some((node) => getComputedStyle(node).visibility === "visible" && getComputedStyle(node).backdropFilter.includes("url(")), lens);

@@ -1,7 +1,7 @@
 import { vars } from "../../generated/vars.ts";
 import type { StyleObject } from "../../recipe/define.ts";
 import { FOCUS_RING_TRANSITION, focusRing } from "./focus-ring.ts";
-import { magnified, onHighlight, raisedDrop, raisedFromPane, underLens, unmarked } from "./travelling-drop.ts";
+import { magnified, onHighlight, raisedDrop, raisedFromPane, underLens, unmarked, worn } from "./travelling-drop.ts";
 import { softSides } from "./overlay.ts";
 
 const { color, dimension, duration, easing, material, radius } = vars;
@@ -62,6 +62,6 @@ export const pillRow = {
     ...underLens(color.fg.onGlass, color.fg.onGlassMuted),
     "&:active:not([data-active],[aria-current=page],[data-disabled])": { background: color.bg.onGlassWeak },
     _disabled: { color: color.fg.onGlassDisabled, cursor: "not-allowed", _forcedColors: { color: "GrayText" } },
-    [unmarked]: { _selected: { background: material.drop.markOnPane, _forcedColors: { background: "Highlight" } } },
+    [unmarked]: { _selected: worn(material.drop.markOnPane) },
   },
 } satisfies Record<string, StyleObject>;
