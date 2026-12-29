@@ -3,10 +3,11 @@ import { BottomSheet } from "../../../src/components/bottom-sheet/index.ts";
 import { Dialog } from "../../../src/components/dialog/index.ts";
 import { FloatingActionButton } from "../../../src/components/floating-action-button/index.ts";
 import { snackbar, SnackbarRegion } from "../../../src/components/snackbar/index.ts";
+import { TextField } from "../../../src/components/text-field/index.ts";
 import { InfoCircleIcon } from "../../../src/icons.tsx";
 
 const query = new URLSearchParams(location.search);
-/** `&show=stack|kinds|long|one` shows some at once, `&placement=top`, `&max=5`, `&offset=72px`, `&button=20px` has a button that floats so far above the bottom, and `&sheet=plain|snap` a sheet with a button that brings one. */
+/** `&show=stack|kinds|long|one` shows some at once, `&placement=top`, `&max=5`, `&offset=72px`, `&button=20px` has a button that floats so far above the bottom, and `&sheet=plain|snap|write` a sheet with a button that brings one. */
 const show = query.get("show");
 const stay = { duration: Infinity };
 
@@ -76,10 +77,10 @@ export default function Scene() {
         </Dialog.Content>
       </Dialog.Root>
       {query.has("sheet") && (
-        <BottomSheet.Root defaultOpen snapPoints={query.get("sheet") === "snap" ? [0.5, 1] : undefined}>
+        <BottomSheet.Root defaultOpen snapPoints={query.get("sheet") === "plain" ? undefined : [0.5, 1]}>
           <BottomSheet.Trigger render={<ActionButton variant="glass">후기 쓰기</ActionButton>} />
           <BottomSheet.Content title="산책은 어땠나요?">
-            <BottomSheet.Body>다른 사람이 고르는 데 도움이 돼요.</BottomSheet.Body>
+            <BottomSheet.Body>{query.get("sheet") === "write" ? <TextField label="후기" /> : "다른 사람이 고르는 데 도움이 돼요."}</BottomSheet.Body>
             <BottomSheet.Footer>
               <BottomSheet.Close render={<ActionButton size="large" variant="neutralWeak">나중에 남기기</ActionButton>} />
               <ActionButton size="large" onClick={() => snackbar.error({ title: "보내지 못했어요. 연결을 확인하고 다시 시도해 주세요", id: "send" })}>

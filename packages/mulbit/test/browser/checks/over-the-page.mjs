@@ -293,6 +293,28 @@ async function checkAboveSheet({ open, report }) {
     await page.close();
   }
 }
+/** The same over the software keyboard, which is there at once, while the sheet takes its time to go up. */
+async function checkAboveKeyboard({ open, report }) {
+  const page = await open("snackbar", { sheet: "write" }, { width: 390, height: 844 }, { hasTouch: true, isMobile: true });
+  await page.waitForTimeout(600);
+  await page.getByLabel("후기").tap();
+  await page.waitForTimeout(300);
+  await page.evaluate(() => {
+    Object.defineProperty(visualViewport, "height", { configurable: true, value: 506 });
+    visualViewport.dispatchEvent(new Event("resize"));
+  });
+  await page.waitForTimeout(1200);
+  // On an iPhone a tap on a button leaves the focus in the field, and the keyboard stays.
+  const send = page.getByRole("button", { name: "후기 남기기" });
+  await send.evaluate((node) => node.click());
+  await page.waitForTimeout(1200);
+  const button = await send.boundingBox();
+  if (!(button.y + button.height < 506)) report(`snackbar: the button of a sheet ends at ${button.y + button.height}px and the keyboard begins at 506px`);
+  const { y, height } = await page.locator(".mulbit-snackbar__root").boundingBox();
+  if (!(Math.abs(button.y - y - height - 8) <= 1.5)) report(`snackbar: over a sheet and the keyboard it lies ${button.y - y - height}px above the buttons`);
+  await page.close();
+}
+
 /** That the time of a snackbar goes on when a finger has been on it. */
 async function checkFingers({ openOnPhone, middleOf, report }) {
   for (const [what, by, two] of [["a finger that rests", [0, 0]], ["a small swipe", [6, 0]], ["a swipe that throws one of two away", [160, 0], true]]) {
@@ -323,5 +345,5 @@ export const checks = {
   "bottom-sheet": all((tools) => checkStrip(tools, "bottom-sheet", "목록"), (tools) => checkStrip(tools, "bottom-sheet", "목록", { theme: "dark" }), checkRests),
   sidebar: (tools) => checkStrip(tools, "sidebar", "사이드바", { closed: 1, in: "page" }),
   popover: (tools) => checkBodies(tools, "popover", ["소리", { focus: "소리 크기" }], "끝에 버튼"),
-  snackbar: all(checkAboveSheet, checkFingers),
+  snackbar: all(checkAboveSheet, checkAboveKeyboard, checkFingers),
 };
