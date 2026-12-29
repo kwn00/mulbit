@@ -1,3 +1,5 @@
+import { seeAhead, type Sight } from "./sight.ts";
+
 /**
  * One observer for all panes. Each says what it has to change after it has looked, and nothing is changed before
  * all of them have: looking and changing by turns would work out the styles of the page anew for each pane.
@@ -49,15 +51,9 @@ export const sizes = together<ResizeObserverEntry>((call) => {
   return { observe: (node) => observer.observe(node, { box: "border-box" }), unobserve: (node) => observer.unobserve(node) };
 });
 
-/** Tells what is less than this many px from being seen, on the screen or in a box that scrolls. */
-export const seeAhead = (call: IntersectionObserverCallback, px: number): IntersectionObserver =>
-  new IntersectionObserver(call, { rootMargin: `${px}px`, scrollMargin: `${px}px` } as IntersectionObserverInit);
-/** Chrome before 120 and others knew only of the edges of the screen. In a box they tell of a pane once it can be seen. */
-export const seesIntoBoxes = (): boolean => "scrollMargin" in IntersectionObserver.prototype;
-
 /** What is less than this many px from the screen. */
 const NEAR = 160;
-export const sights = together<IntersectionObserverEntry>((call) => seeAhead(call, NEAR));
+export const sights = together<Sight>((call) => seeAhead(call, NEAR));
 
 /** The same for once, right now: less than `most` px from the screen. What cuts the element off on the way does not count. */
 export function isNear(node: Element, most = NEAR): boolean {

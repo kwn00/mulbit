@@ -1,5 +1,5 @@
 import { cellAt, type Copy, copyOf, copyOfCanvas, copyOfImage, copyOfUrl, gradientAt, measure, type Picture, type Shade, shadeOf, split } from "./paint.ts";
-import { childrenOf } from "../utils/children.ts";
+import { childrenOf, parentOf } from "../utils/children.ts";
 
 /**
  * A page cannot read its own pixels. This works out what lies behind an element from the document instead:
@@ -42,6 +42,8 @@ interface Layer {
 
 /** What one element paints, apart from its children. */
 interface Surface {
+  /** How it was written when it was read. */
+  sign: string;
   /** Its opacity together with that of what it is in. */
   fade: number;
   /** What the page says about its brightness. */
@@ -154,11 +156,12 @@ function placeOf(node: Element, from: DOMRect): number[] {
   const { left, top, width, height } = boxOf(node);
   return [left - from.left, top - from.top, width, height, node.scrollLeft, node.scrollTop];
 }
+const hasKept = ({ places = [] }: Trail, box: DOMRect) => places.every(([each, ...was]) => placeOf(each, box).every((value, i) => Math.abs(value - was[i]!) < 0.6));
 /** Whether all that lay behind the element has come along with it: a button in a page that scrolls. */
 function hasStayed(node: Element, box: DOMRect, own: Element): Ground | undefined {
   const trail = trails.get(node);
   if (!trail?.places || trail.own !== own || trail.of !== surfaces || trail.left !== undefined || !isWhole(box)) return;
-  return trail.places.every(([each, ...was]) => placeOf(each, box).every((value, i) => Math.abs(value - was[i]!) < 0.6)) ? trail.ground : undefined;
+  return hasKept(trail, box) ? trail.ground : undefined;
 }
 const isWhole = ({ left, top, right, bottom }: DOMRect) => left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight;
 
@@ -199,7 +202,9 @@ function filterOf({ filter }: CSSStyleDeclaration, around: Surface["filter"]): S
   return whole;
 }
 
+const signOf = ({ backgroundColor, backgroundImage, opacity, filter, visibility }: CSSStyleDeclaration) => [backgroundColor, backgroundImage, opacity, filter, visibility].join();
 const paint = (style: CSSStyleDeclaration, fade: number, filter?: Surface["filter"]): Surface => ({
+  sign: signOf(style),
   fade,
   said: undefined,
   filter: filterOf(style, filter),
@@ -236,9 +241,6 @@ function pictureIn(node: SVGImageElement): Layer[] | undefined {
   const size = ratio.includes("none") ? "fill" : ratio.includes("slice") ? "cover" : "contain";
   return [{ css: "", url, size, position: `${PLACES[x]} ${PLACES[y]}`, repeat: "no-repeat", fixed: false }];
 }
-
-/** What an element is in, also out of a shadow root. */
-const parentOf = (node: Element): Element | undefined => node.parentElement ?? (node.parentNode as Partial<ShadowRoot> | null)?.host;
 
 /** `null` for glass: it lets through what is behind it. */
 function surfaceOf(node: Element): Surface | null {
@@ -522,6 +524,29 @@ export function stirUp(roots: ReadonlySet<Element>): ((node: Element, own: Eleme
   };
 }
 
+/**
+ * Tells of a pane whether something that lay behind it when it was looked at last has other colours by now, or another
+ * place. That takes far less than to look, and finds what a rule of the page has changed from afar, but nothing new there.
+ */
+export function turnedSince(): (node: Element) => boolean {
+  const known = new Map<Element, boolean>();
+  const isOther = (node: Element, { of }: Trail) => {
+    let answer = known.get(node);
+    if (answer === undefined) {
+      known.set(node, (answer = of.get(node)?.sign !== signOf(styleOf(node))));
+      if (answer) forgetSurfacesOf([node]);
+    }
+    return answer;
+  };
+  return (node) => {
+    const trail = trails.get(node);
+    if (!trail) return false;
+    const turned = [...trail.met].filter((each) => isOther(each, trail)).length > 0 || !hasKept(trail, boxOf(node));
+    if (turned) trail.places = undefined;
+    return turned;
+  };
+}
+
 /** Whose background fills the whole window: that of `<html>`, or else that of `<body>`. */
 const pageNode = () =>
   [document.documentElement, document.body].find((node) => {
@@ -698,6 +723,8 @@ function raisedAround(own: Element): Raised[] {
   return found;
 }
 
+/** No hit test finds it. One that is hidden has to be known before it is shown, as nothing tells when that is. */
+const isPassed = ({ pointerEvents, visibility, clipPath }: CSSStyleDeclaration) => pointerEvents === "none" || visibility === "hidden" || (clipPath || "none") !== "none";
 /**
  * Whether an element that the pointer goes through is cut off at a point, or out of reach: what it lies in is there and
  * has not been found either, or it scrolls and ends before that.
@@ -706,8 +733,8 @@ function isCutOff(own: Element, list: readonly Element[], x: number, y: number):
   let fixed = false;
   for (let node = own, around = own.parentElement; around && !list.includes(around); node = around, around = around.parentElement) {
     fixed ||= styleOf(node).position === "fixed";
-    const { pointerEvents, overflowX } = styleOf(around);
-    if (within(boxOf(around), x, y) ? pointerEvents !== "none" : !fixed && (overflowX || "visible") !== "visible") return true;
+    const { pointerEvents, visibility, overflowX } = styleOf(around);
+    if (within(boxOf(around), x, y) ? pointerEvents !== "none" && visibility !== "hidden" : !fixed && (overflowX || "visible") !== "visible") return true;
   }
   return false;
 }
@@ -760,7 +787,7 @@ function look([x, y]: Point, own: Element, scope: Document | ShadowRoot, tops: r
     start = i + 1;
     break;
   }
-  if (!column.found && styleOf(own).pointerEvents === "none" && !isCutOff(own, list, x, y)) {
+  if (!column.found && isPassed(styleOf(own)) && !isCutOff(own, list, x, y)) {
     column.found = true;
     while (start < list.length && liesOver(list[start]!, own)) start++;
   }

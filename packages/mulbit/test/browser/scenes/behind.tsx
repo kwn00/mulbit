@@ -10,7 +10,7 @@ import { HStack } from "../../../src/components/stack/index.ts";
 import { CalendarIcon, SearchIcon, UserIcon } from "../../../src/icons.tsx";
 
 /**
- * Grounds that are hard to see, in a light page: `&show=rows|short|modal|stirred|box`. `data-behind` says what the panes
+ * Grounds that are hard to see, in a light page: `&show=rows|short|modal|stirred|box|cut`. `data-behind` says what the panes
  * in it are to be, and `run.mjs` looks whether they are. On `stirred` it brings the dark thing behind each pane first, one
  * after the other, by the change its row is named after, while a dot goes on moving elsewhere, or as many as `&dots=150`.
  */
@@ -85,6 +85,14 @@ const Rows = () => (
           둘러보기
         </ActionButton>
       </HStack>
+    </Row>
+    <Row is="dark" style={{ background: NIGHT }}>
+      <GlassSurface shape="pill" style={{ ...pill, visibility: "hidden" }}>
+        올리면 보이는 버튼
+      </GlassSurface>
+      <GlassSurface shape="pill" style={{ ...pill, clipPath: "inset(0 100% 0 0)" }}>
+        펼쳐지는 버튼
+      </GlassSurface>
     </Row>
     <Row is="dark">
       <div inert data-mulbit-ground="dark" style={{ ...all, background: NIGHT, color: "#fff" }}>
@@ -184,26 +192,32 @@ function Stirred() {
 }
 
 /** Dark pictures in a box that scrolls, and a row in it that scrolls sideways. */
-const Box = () => (
-  <div data-box style={{ height: "100vh", overflow: "auto", background: "#fff" }}>
-    <div data-box style={{ display: "flex", gap: 8, width: 300, padding: 8, overflowX: "auto", background: NIGHT }}>
+const Box = ({ around, row }: { around?: CSSProperties; row?: CSSProperties }) => (
+  <div style={around}>
+    <div data-box style={{ height: "100vh", overflow: "auto", background: "#fff" }}>
+      <div style={{ width: 300, ...row }}>
+        <div data-box style={{ display: "flex", gap: 8, padding: 8, overflowX: "auto", background: NIGHT }}>
+          {Array.from({ length: 24 }, (_, i) => (
+            <GlassSurface key={i} material="thin" shape="pill" style={{ ...pill, flex: "none" }}>
+              {`물길 ${i + 1}`}
+            </GlassSurface>
+          ))}
+        </div>
+      </div>
       {Array.from({ length: 24 }, (_, i) => (
-        <GlassSurface key={i} material="thin" shape="pill" style={{ ...pill, flex: "none" }}>
-          {`물길 ${i + 1}`}
-        </GlassSurface>
+        <div key={i} style={{ position: "relative", height: 300, marginTop: 20, background: NIGHT }}>
+          <GlassSurface material="thin" shape="pill" style={{ ...pill, position: "absolute", left: 20, top: 40 }}>
+            {`답글 ${i + 1}`}
+          </GlassSurface>
+        </div>
       ))}
     </div>
-    {Array.from({ length: 24 }, (_, i) => (
-      <div key={i} style={{ position: "relative", height: 300, marginTop: 20, background: NIGHT }}>
-        <GlassSurface material="thin" shape="pill" style={{ ...pill, position: "absolute", left: 20, top: 40 }}>
-          {`답글 ${i + 1}`}
-        </GlassSurface>
-      </div>
-    ))}
   </div>
 );
+/** The same in boxes that cut them off and do not scroll themselves, past which no observer looks ahead. */
+const Cut = () => <Box around={{ overflow: "clip" }} row={{ contain: "paint" }} />;
 
-const SHOWS = { rows: Rows, short: Short, modal: Modal, stirred: Stirred, box: Box };
+const SHOWS = { rows: Rows, short: Short, modal: Modal, stirred: Stirred, box: Box, cut: Cut };
 export default function Scene() {
   const Show = SHOWS[(new URLSearchParams(location.search).get("show") ?? "rows") as keyof typeof SHOWS];
   return <Show />;

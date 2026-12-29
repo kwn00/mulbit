@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cellAt, copyOf, copyOfCanvas, gradientAt, measure, shadeOf, split } from "../../src/glass/paint.ts";
-import { forgetSurfaces, senseGround, startLook, stirUp } from "../../src/glass/sense.ts";
+import { forgetSurfaces, senseGround, startLook, stirUp, turnedSince } from "../../src/glass/sense.ts";
 
 const box = (left: number, top: number, width: number, height: number) =>
   ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top }) as DOMRect;
@@ -44,7 +44,7 @@ beforeEach(() => {
         return !!at && x >= at.left && x < at.right && y >= at.top && y < at.bottom;
       };
       const scroller = node.closest("[style*='overflow']");
-      return isIn(node) && (!scroller || isIn(scroller)) && !node.closest("[style*='pointer-events: none'],[inert]");
+      return isIn(node) && (!scroller || isIn(scroller)) && !node.closest("[style*='pointer-events: none'],[style*='visibility: hidden'],[style*='clip-path: inset(0 100%'],[inert]");
     });
     return [...hit, ...(boxes.has(document.body) && !(y < boxes.get(document.body)!.bottom) ? [] : [document.body]), document.documentElement];
   };
@@ -275,6 +275,13 @@ describe("senseGround", () => {
     expect(ground(pane)).toMatchObject({ brightness: 0, sure: 1, most: 0 });
   });
 
+  it("knows what lies behind a pane that is hidden, so that it is right from the moment it is shown", () => {
+    const card = put(document.body, "background-color: rgb(0, 0, 0)", box(0, 0, 500, 500));
+    for (const hides of ["visibility: hidden", "clip-path: inset(0 100% 0 0)"]) expect(ground(put(card, hides, PANE)), hides).toMatchObject({ brightness: 0, sure: 1 });
+    // It is hidden with what it is in, which no hit test finds either.
+    expect(ground(put(put(card, "visibility: hidden", box(90, 90, 100, 100)), "visibility: hidden", PANE))).toMatchObject({ brightness: 0, sure: 1 });
+  });
+
   it("tells what lies over a pane from what is behind it, also when the pointer goes through that", () => {
     put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500));
     const header = put(document.body, "position: fixed; z-index: 2; background-color: rgb(0, 0, 0)", box(0, 0, 500, 500));
@@ -452,6 +459,30 @@ describe("a change in one element", () => {
     boxes.set(card, box(400, 400, 20, 20));
     boxes.set(hangs, box(300, 300, 20, 20));
     expect(concerns(pane, card)).toBe(true);
+  });
+
+  it("is asked for other colours and another place alone, without looking for what lies there", () => {
+    const [page, far] = [put(document.body, "background-color: rgb(255, 255, 255)", box(0, 0, 500, 500)), put(document.body, "", box(300, 300, 20, 20))];
+    const card = put(page, "", box(90, 90, 100, 100));
+    const pane = put(page, "", PANE, { class: "mulbit-glass" });
+    const asked = vi.spyOn(document, "elementsFromPoint");
+    const turned = () => {
+      startLook();
+      return turnedSince()(pane);
+    };
+    ground(pane);
+    asked.mockClear();
+    far.style.backgroundColor = "rgb(0, 0, 0)";
+    expect(turned()).toBe(false);
+    card.style.backgroundColor = "rgb(0, 0, 0)";
+    expect(turned()).toBe(true);
+    expect(asked).not.toHaveBeenCalled();
+    // What was known of it is forgotten, and it is not said twice.
+    expect(senseGround(pane)!.brightness).toBe(0);
+    expect(turned()).toBe(false);
+    boxes.set(card, box(90, 300, 100, 100));
+    expect(turned()).toBe(true);
+    expect(senseGround(pane)!.brightness).toBeGreaterThan(0.9);
   });
 
   it("looks for what hangs out of a drawing that does not cut it off", () => {
