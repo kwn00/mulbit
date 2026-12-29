@@ -1,6 +1,7 @@
 "use client";
 
 import { type RefObject, useEffect, useRef } from "react";
+import { useScroller } from "../scroll-edge/use-scroller.ts";
 import { scrollerOf } from "../scroll-edge/watch-scroll.ts";
 
 /** How far one scrolls down before the bar makes room, and back up before it returns, in px. */
@@ -18,6 +19,7 @@ export function useMinimizing(
   minimized: boolean,
   tell: (minimized: boolean, event: Event) => void,
 ): void {
+  const found = useScroller(on ? scroller : undefined);
   const latest = useRef({ minimized, tell });
   useEffect(() => void (latest.current = { minimized, tell }));
   useEffect(() => {
@@ -44,5 +46,5 @@ export function useMinimizing(
     };
     target.addEventListener("scroll", scrolled, { passive: true });
     return () => target.removeEventListener("scroll", scrolled);
-  }, [on, bar, scroller]);
+  }, [on, bar, scroller, found]);
 }

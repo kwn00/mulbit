@@ -340,6 +340,28 @@ it("listens to the box that scrolls", () => {
   expect(nav()).toHaveAttribute("data-minimized");
 });
 
+it("follows the box that takes the place of another", () => {
+  const box = { current: null as HTMLDivElement | null };
+  const height = vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(2000);
+  const Page = ({ value }: { value: string }) => (
+    <>
+      {value !== "none" && <div key={value} ref={box} />}
+      <Example value={value} minimizeOnScroll scroller={box} />
+    </>
+  );
+  const { rerender } = render(<Page value="none" />);
+  for (const value of ["home", "me"]) {
+    rerender(<Page value={value} />);
+    box.current!.scrollTop = 300;
+    fireEvent.scroll(box.current!);
+    expect(nav()).toHaveAttribute("data-minimized");
+    box.current!.scrollTop = 0;
+    fireEvent.scroll(box.current!);
+    expect(nav()).not.toHaveAttribute("data-minimized");
+  }
+  height.mockRestore();
+});
+
 it("opens again with a press on the item that is left, which does nothing else then", async () => {
   const press = vi.fn();
   const change = vi.fn();

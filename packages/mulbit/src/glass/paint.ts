@@ -7,7 +7,6 @@ const LUMA = [0.2126, 0.7152, 0.0722] as const;
 const CLEAR: Shade = [0, 0];
 const lightOf = (red: number, green: number, blue: number) => red * LUMA[0] + green * LUMA[1] + blue * LUMA[2];
 const vividOf = (red: number, green: number, blue: number) => (Math.max(red, green, blue) - Math.min(red, green, blue)) / 255;
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 /** Longest side of the small copy that is kept of a picture. */
 const CELLS = 24;
@@ -292,12 +291,27 @@ export function copyOfCanvas(canvas: HTMLCanvasElement): Picture | null {
   return copy;
 }
 
-/** The cell of a picture at a share of its width and height. */
+/**
+ * What a picture has at a share of its width and height, between the middles of the cells around that: across a wide
+ * window one of them is larger than a title.
+ */
 export function cellAt({ columns, rows, cells }: Picture, x: number, y: number): Shade {
-  const column = Math.min(columns - 1, Math.floor(clamp(x) * columns));
-  const row = Math.min(rows - 1, Math.floor(clamp(y) * rows));
-  const i = (row * columns + column) * KEPT;
-  return [cells[i]! / 255, cells[i + 1]! / 255, cells[i + 2]! / 255];
+  const across = Math.min(columns - 1, Math.max(0, x * columns - 0.5));
+  const down = Math.min(rows - 1, Math.max(0, y * rows - 0.5));
+  let [light, vivid, solid, all] = [0, 0, 0, 0];
+  for (const row of [Math.floor(down), Math.ceil(down)]) {
+    for (const column of [Math.floor(across), Math.ceil(across)]) {
+      const i = (row * columns + column) * KEPT;
+      const near = (1 - Math.abs(across - column)) * (1 - Math.abs(down - row));
+      // One that is clear has no colour of its own.
+      const share = (near * cells[i + 1]!) / 255;
+      light += share * cells[i]!;
+      vivid += share * cells[i + 2]!;
+      solid += share;
+      all += near;
+    }
+  }
+  return solid ? [light / solid / 255, solid / all, vivid / solid / 255] : [0, 0, 0];
 }
 
 const copies = new Map<string, Picture | null>();
