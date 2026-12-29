@@ -63,6 +63,21 @@ export function dayFormat(locale: string, options: Intl.DateTimeFormatOptions) {
   const format = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
   return {
     of: (day: string) => format.format(at(day)),
-    between: (from: string, to: string) => format.formatRange(at(from), at(to)),
+    /** Two days in two parts. Where one line is too short for both, it ends after the first. */
+    between(from: string, to: string): [string, string] {
+      const parts = format.formatRangeToParts(at(from), at(to));
+      const second = parts.findIndex(({ source }) => source === "endRange");
+      const text = (some: typeof parts) => some.map(({ value }) => value).join("");
+      return second < 0 ? [text(parts), ""] : [text(parts.slice(0, second)), text(parts.slice(second))];
+    },
   };
 }
+
+/** A language as it is written beside the weeks of `weeksOf`, whose months are those of the Gregorian calendar. Some calendars have others, and some only other years. */
+export const besideWeeks = (locale: string) =>
+  /^(?:gregory|iso8601|buddhist|japanese|roc)$/.test(new Intl.DateTimeFormat(locale).resolvedOptions().calendar)
+    ? locale
+    : new Intl.Locale(locale, { calendar: "gregory" }).toString();
+
+/** How many letters the longest of so many names has. What they are written in gets no larger than leaves room for it. */
+export const lettersOf = (names: string[]) => Math.max(...names.map((name) => name.length));

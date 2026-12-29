@@ -1,13 +1,89 @@
 import { useState } from "react";
+import { ActionButton } from "../../../src/components/action-button/index.ts";
+import { BottomSheet } from "../../../src/components/bottom-sheet/index.ts";
 import { Calendar } from "../../../src/components/calendar/index.ts";
 import { DateField } from "../../../src/components/date-field/index.ts";
+import { Dialog } from "../../../src/components/dialog/index.ts";
 import { GlassSurface } from "../../../src/components/glass-surface/index.ts";
+import { Popover } from "../../../src/components/popover/index.ts";
 import { SelectField } from "../../../src/components/select/index.ts";
+import { TextField } from "../../../src/components/text-field/index.ts";
+import { enLabels, LabelsProvider } from "../../../src/labels.tsx";
 
 const card = { display: "grid", gap: 20, padding: 20, borderRadius: 32, background: "var(--mulbit-color-bg-layer-default)" } as const;
 const booked = ["2026-03-10", "2026-03-11", "2026-03-24"];
 
+const wide = { width: "100%" };
+/** For `checks/days.mjs`, which asks for one of them with `show`. */
+const SHOWN = {
+  fields: () => (
+    <div style={card}>
+      <DateField label="묵을 날" range defaultValue={["2026-12-30", "2027-01-02"]} data-testid="years" />
+      <DateField label="묵을 날" range size="medium" defaultValue={["2026-12-30", "2027-01-02"]} data-testid="years" />
+      <DateField label="떠나는 날" defaultValue="2026-12-30" />
+      <DateField label="떠나는 날" size="medium" defaultValue="2026-12-30" />
+    </div>
+  ),
+  english: () => (
+    <LabelsProvider labels={enLabels}>
+      <div style={{ ...card, margin: 16 }}>
+        <Calendar defaultValue="2026-09-14" />
+      </div>
+    </LabelsProvider>
+  ),
+  wide: () => (
+    <div style={{ display: "grid", gap: 24, paddingBlock: "150px 1500px" }}>
+      <DateField label="떠나는 날" defaultValue="2026-10-29" />
+      <Popover.Root>
+        <Popover.Trigger render={<ActionButton style={wide}>메모</ActionButton>} />
+        <Popover.Content title="메모">
+          <div style={{ height: 200 }} />
+          <TextField label="적을 것" />
+        </Popover.Content>
+      </Popover.Root>
+    </div>
+  ),
+  layers: () => (
+    <div style={{ display: "grid", gap: 24, justifyItems: "start" }}>
+      <BottomSheet.Root>
+        <BottomSheet.Trigger render={<ActionButton>시트</ActionButton>} />
+        <BottomSheet.Content title="떠나는 날">
+          <BottomSheet.Body>
+            <Calendar defaultMonth="2026-12" />
+          </BottomSheet.Body>
+        </BottomSheet.Content>
+      </BottomSheet.Root>
+      <Dialog.Root>
+        <Dialog.Trigger render={<ActionButton>창</ActionButton>} />
+        <Dialog.Content title="떠나는 날">
+          <Dialog.Body>
+            <Calendar defaultMonth="2026-12" />
+          </Dialog.Body>
+        </Dialog.Content>
+      </Dialog.Root>
+      <Popover.Root>
+        <Popover.Trigger render={<ActionButton>풍선</ActionButton>} />
+        <Popover.Content title="떠나는 날">
+          <Calendar defaultMonth="2026-12" />
+        </Popover.Content>
+      </Popover.Root>
+      <Calendar defaultMonth="2026-12" data-testid="page" />
+    </div>
+  ),
+  low: () => (
+    <div style={{ width: 308, margin: "0 auto", paddingBlock: "110px 600px" }}>
+      <DateField label="떠나는 날" defaultValue="2026-10-29" clearable />
+    </div>
+  ),
+};
+
 export default function Scene() {
+  const show = new URLSearchParams(location.search).get("show") as keyof typeof SHOWN | null;
+  const Shown = show ? SHOWN[show] : Months;
+  return <Shown />;
+}
+
+function Months() {
   const [day, setDay] = useState("2026-03-14");
   return (
     <div style={{ padding: 24, display: "grid", gap: 24, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", alignItems: "start" }}>

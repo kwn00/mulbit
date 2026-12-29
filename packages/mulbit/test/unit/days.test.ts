@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { addDays, addMonths, clamp, dayFormat, isDay, lastOf, today, weekdayOf, weeksOf } from "../../src/utils/days.ts";
+import { addDays, addMonths, besideWeeks, clamp, dayFormat, isDay, lastOf, today, weekdayOf, weeksOf } from "../../src/utils/days.ts";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -41,4 +41,25 @@ it("is the day of the reader, and the same day in every time zone", () => {
     expect(dayFormat("ko-KR", { dateStyle: "long" }).of("2026-03-14"), zone).toBe("2026년 3월 14일");
     expect(addDays("2026-03-08", 1), zone).toBe("2026-03-09");
   }
+});
+
+it("writes two days in two parts", () => {
+  const long = { year: "numeric", month: "long", day: "numeric" } as const;
+  for (const [locale, from, to, second] of [
+    ["ko-KR", "2026-12-30", "2027-01-02", "2027년 1월 2일"],
+    ["ko-KR", "2026-05-13", "2026-05-16", "16일"],
+    ["en-US", "2026-05-13", "2026-05-16", "16, 2026"],
+  ] as const) {
+    const parts = dayFormat(locale, long).between(from, to);
+    expect(parts[1]).toBe(second);
+    expect(parts.join("")).toBe(new Intl.DateTimeFormat(locale, { ...long, timeZone: "UTC" }).formatRange(new Date(`${from}T00:00Z`), new Date(`${to}T00:00Z`)));
+  }
+  // Both are the same in what is asked for.
+  expect(dayFormat("ko-KR", { month: "long" }).between("2026-05-13", "2026-05-16")).toEqual(["5월", ""]);
+});
+
+it("knows whose months are those of the weeks", () => {
+  for (const locale of ["ko-KR", "en-US", "th-TH", "ja-JP-u-ca-japanese", "zh-TW-u-ca-roc"]) expect(besideWeeks(locale), locale).toBe(locale);
+  expect(besideWeeks("fa-IR")).toBe("fa-IR-u-ca-gregory");
+  expect(besideWeeks("ar-SA-u-ca-islamic-umalqura-nu-latn")).toBe("ar-SA-u-ca-gregory-nu-latn");
 });

@@ -4,6 +4,8 @@ import { renderToString } from "react-dom/server";
 import { useState } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Calendar } from "../../src/components/calendar/index.ts";
+import { Dialog } from "../../src/components/dialog/index.ts";
+import { Popover } from "../../src/components/popover/index.ts";
 import { enLabels, LabelsProvider } from "../../src/index.ts";
 import { expectAccessible } from "./a11y.ts";
 
@@ -226,4 +228,96 @@ it("takes a key after a finger has turned it", () => {
   // A browser sends no click after that. This is what Enter makes.
   fireEvent.click(day("2026-04-10"), { detail: 0 });
   expect(change).toHaveBeenCalledExactlyOnceWith("2026-04-10");
+});
+
+it("sends no range of which only one end is chosen, and gives it up with the form or for a value of the page", async () => {
+  function Both() {
+    const [value, setValue] = useState<[string, string]>(["2026-03-04", "2026-03-06"]);
+    return (
+      <form data-testid="form">
+        <Calendar range name="own" defaultValue={["2026-03-10", "2026-03-12"]} data-testid="own" />
+        <Calendar range name="given" value={value} onValueChange={setValue} data-testid="given" />
+        <button type="button" onClick={() => setValue(["2026-03-04", "2026-03-07"])}>하루 더</button>
+      </form>
+    );
+  }
+  render(<Both />);
+  const form = screen.getByTestId<HTMLFormElement>("form");
+  const sent = (name: string) => new FormData(form).getAll(name);
+  const [own, given] = ["own", "given"].map((id) => {
+    const calendar = screen.getByTestId(id);
+    return {
+      press: (date: string) => userEvent.click(calendar.querySelector(`[data-day="${date}"]`)!),
+      chosen: () => [...calendar.querySelectorAll<HTMLElement>("[data-selected]")].map((node) => node.dataset.day),
+    };
+  }) as [{ press: (date: string) => Promise<void>; chosen: () => Array<string | undefined> }, { press: (date: string) => Promise<void>; chosen: () => Array<string | undefined> }];
+  await own.press("2026-03-20");
+  await given.press("2026-03-20");
+  expect(own.chosen()).toEqual(["2026-03-20"]);
+  expect(sent("own")).toEqual(["", ""]);
+  expect(sent("given")).toEqual(["", ""]);
+  // What the page changes takes its place, be it only the last day.
+  await userEvent.click(screen.getByRole("button", { name: "하루 더" }));
+  expect(given.chosen()).toEqual(["2026-03-04", "2026-03-07"]);
+  expect(sent("given")).toEqual(["2026-03-04", "2026-03-07"]);
+  await given.press("2026-03-20");
+  form.reset();
+  await waitFor(() => expect(own.chosen()).toEqual(["2026-03-10", "2026-03-12"]));
+  expect(given.chosen()).toEqual(["2026-03-04", "2026-03-07"]);
+  expect(sent("own")).toEqual(["2026-03-10", "2026-03-12"]);
+  // The next press begins another one.
+  await own.press("2026-03-25");
+  expect(own.chosen()).toEqual(["2026-03-25"]);
+});
+
+it("names the months of its weeks where the calendar of the language has others", async () => {
+  render(<Calendar locale="fa-IR-u-nu-latn" defaultValue="2026-05-14" />);
+  expect(title()).toHaveTextContent(/2026/);
+  expect(day("2026-05-14").getAttribute("aria-label")).toMatch(/14.*2026/);
+  await userEvent.click(title());
+  const years = screen.getByRole("listbox", { name: "연도" });
+  expect(within(years).getByRole("option", { selected: true })).toHaveTextContent(/^2026$/);
+  const months = screen.getByRole("listbox", { name: "월" });
+  expect(title()).toHaveTextContent(within(months).getByRole("option", { selected: true }).textContent!.slice(0, 2));
+});
+
+it("keeps the years of a calendar that has the same months", () => {
+  render(<Calendar locale="th-TH" defaultValue="2026-05-14" />);
+  expect(title()).toHaveTextContent(/2569/);
+});
+
+it("has room for six weeks in what opens over the page, and in the page for as many as there are", () => {
+  const weeks = (id: string) => screen.getByTestId(id).style.getPropertyValue("--mulbit-calendar-weeks");
+  render(
+    <>
+      <Calendar defaultMonth="2026-02" data-testid="page" />
+      <Dialog.Root defaultOpen><Dialog.Content title="떠나는 날"><Calendar defaultMonth="2026-02" data-testid="dialog" /></Dialog.Content></Dialog.Root>
+      <Popover.Root defaultOpen><Popover.Content title="떠나는 날"><Calendar defaultMonth="2026-02" data-testid="popover" /></Popover.Content></Popover.Root>
+    </>,
+  );
+  expect(weeks("page")).toBe("4");
+  expect(weeks("dialog")).toBe("6");
+  expect(weeks("popover")).toBe("6");
+});
+
+it("leaves room for the longest name of a month, whichever is seen", async () => {
+  render(<LabelsProvider labels={enLabels}><Calendar defaultMonth="2026-05" /></LabelsProvider>);
+  const letters = (node: Element) => (node as HTMLElement).style.getPropertyValue("--mulbit-calendar-letters");
+  const name = screen.getByRole("button", { name: /May 2026/ });
+  expect(letters(name.parentElement!)).toBe(String("September 2026".length));
+  expect(letters(screen.getAllByRole("row")[0]!)).toBe(String("Wed".length));
+  await userEvent.click(name);
+  // The same for both lists.
+  expect(letters(screen.getByRole("listbox", { name: "Month" }).parentElement!)).toBe(String("September".length));
+});
+
+it("shows where the arrow keys have gone, also after a press", async () => {
+  render(<Calendar defaultValue="2026-03-14" />);
+  await userEvent.click(day("2026-03-20"));
+  const focus = vi.spyOn(HTMLElement.prototype, "focus");
+  await userEvent.keyboard("{ArrowRight}");
+  expect(day("2026-03-21")).toHaveFocus();
+  // Safari draws no ring otherwise.
+  expect(focus).toHaveBeenLastCalledWith({ focusVisible: true });
+  focus.mockRestore();
 });

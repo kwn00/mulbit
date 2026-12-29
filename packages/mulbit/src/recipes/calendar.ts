@@ -10,13 +10,18 @@ const GAP = dimension.x0_5;
 const HEAD = lineBox(dimension.x7, "t3");
 /** A row of the lists of years and months. */
 const ROW = lineBox(dimension.x10, "t6");
+/**
+ * As large as the reader has letters, up to what there is room for: the longest name of its kind has `--mulbit-calendar-letters`,
+ * and `room` is a line of a single letter. Never smaller than letters are by themselves.
+ */
+const fitting = (step: "t3" | "t5" | "t6", own: string, room: string) => `min(${vars.fontSize[step]}, max(${own}, ${room} / var(--mulbit-calendar-letters)))`;
 const muted = { color: color.fg.neutralSubtle, _onGlass: { color: color.fg.onGlassMuted } };
 const round = (side: "Start" | "End") => ({ [`borderStart${side}Radius`]: radius.full, [`borderEnd${side}Radius`]: radius.full });
 
 export default defineSlotRecipe({
   name: "calendar",
   description: "한 달을 펼쳐 날짜 하나나 기간을 고릅니다.",
-  slots: ["root", "header", "title", "titleIcon", "turns", "turn", "body", "grid", "week", "weekday", "weeks", "cell", "day", "wheels", "wheel", "option"],
+  slots: ["root", "header", "title", "titleIcon", "turns", "turn", "body", "grid", "week", "weekdays", "weekday", "weeks", "cell", "day", "wheels", "wheel", "option"],
   base: {
     root: {
       display: "flex",
@@ -30,7 +35,7 @@ export default defineSlotRecipe({
       _onGlass: { color: color.fg.onGlass },
       "&[data-disabled]": { color: color.fg.disabled, _onGlass: { color: color.fg.onGlassDisabled } },
     },
-    header: { display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: dimension.x11 },
+    header: { display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: dimension.x11, containerType: "inline-size" },
     title: {
       ...resetButton,
       ...focusRing(),
@@ -45,6 +50,8 @@ export default defineSlotRecipe({
       borderRadius: radius.full,
       textAlign: "start",
       ...text("t5", "bold"),
+      // Beside both arrows, with its own.
+      fontSize: fitting("t5", "16px", "(100cqi - 116px) / 0.7"),
       wordBreak: "keep-all",
       _disabled: { cursor: "not-allowed" },
     },
@@ -81,7 +88,8 @@ export default defineSlotRecipe({
     },
     grid: {},
     week: { display: "grid", gridTemplateColumns: `repeat(7, minmax(0, ${DAY}))` },
-    weekday: { display: "grid", placeItems: "center", height: HEAD, ...text("t3", "medium"), ...muted, "[data-disabled] &": { color: "inherit" } },
+    weekdays: { containerType: "inline-size" },
+    weekday: { display: "grid", placeItems: "center", height: HEAD, ...text("t3", "medium"), fontSize: fitting("t3", "13px", "17cqi"), ...muted, "[data-disabled] &": { color: "inherit" } },
     // The next month comes from where the finger or the arrow points.
     weeks: {
       touchAction: "pan-y",
@@ -165,7 +173,8 @@ export default defineSlotRecipe({
     wheels: {
       position: "relative",
       display: "grid",
-      gridTemplateColumns: "1fr 1fr",
+      // As wide as the days.
+      gridTemplateColumns: `repeat(2, minmax(0, calc(3.5 * ${DAY})))`,
       height: "100%",
       _before: { content: '""', position: "absolute", insetInline: 0, top: "50%", height: ROW, marginTop: `calc(${ROW} / -2)`, borderRadius: radius.full, background: color.bg.onGlassWeak, _forcedColors: { border: "1px solid Highlight" } },
     },
@@ -179,6 +188,7 @@ export default defineSlotRecipe({
       overflowY: "auto",
       overscrollBehavior: "contain",
       scrollSnapType: "y mandatory",
+      containerType: "inline-size",
       scrollbarWidth: "none",
       "&::-webkit-scrollbar": { display: "none" },
       mask: "linear-gradient(transparent, #000 40%, #000 60%, transparent)",
@@ -190,6 +200,7 @@ export default defineSlotRecipe({
       height: ROW,
       scrollSnapAlign: "center",
       ...text("t6"),
+      fontSize: fitting("t6", "18px", "160cqi"),
       ...muted,
       cursor: "pointer",
       userSelect: "none",

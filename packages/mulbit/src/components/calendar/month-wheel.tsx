@@ -1,9 +1,9 @@
 "use client";
 
-import { type KeyboardEvent, useId, useLayoutEffect, useMemo, useRef } from "react";
+import { type CSSProperties, type KeyboardEvent, useId, useLayoutEffect, useMemo, useRef } from "react";
 import { calendar } from "../../generated/recipes/calendar.ts";
 import { useLabels } from "../../labels.tsx";
-import { dayFormat, monthOf } from "../../utils/days.ts";
+import { dayFormat, lettersOf, monthOf } from "../../utils/days.ts";
 
 interface Option {
   value: number;
@@ -140,5 +140,7 @@ export function MonthWheel({ month, now, min, max, locale, onMonthChange }: Mont
     <Wheel key="year" label={labels.year} options={years} value={year} onValueChange={(next) => to("year", next)} />,
     <Wheel key="month" label={labels.month} options={months.map((each) => ({ ...each, disabled: isOut(each.value) }))} value={number} onValueChange={(next) => to("month", next)} />,
   ];
-  return <div className={classes.wheels}>{yearFirst ? wheels : wheels.reverse()}</div>;
+  // The same size in both lists.
+  const letters = lettersOf([...months, ...years].map(({ label }) => label));
+  return <div className={classes.wheels} style={{ "--mulbit-calendar-letters": letters } as CSSProperties}>{yearFirst ? wheels : wheels.reverse()}</div>;
 }

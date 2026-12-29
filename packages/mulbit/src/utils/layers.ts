@@ -11,6 +11,9 @@ export interface Layer {
 const LayerContext = createContext<Layer | undefined>(undefined);
 export const LayerProvider = LayerContext.Provider;
 
+/** The dialog, sheet or popover that something lies in. */
+export const useLayerAround = (): Layer | undefined => useContext(LayerContext);
+
 /** All popups that are there, also those on their way out, and what each has been opened in. */
 const popups = new Map<Element, Layer>();
 /** Those that a press beside them has not closed. The page means them to stay, and the next press is for what they are in. */
