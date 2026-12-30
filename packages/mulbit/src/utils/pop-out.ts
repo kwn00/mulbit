@@ -202,7 +202,14 @@ export function attachPopOut(pane: HTMLElement, { far = false }: PopOutOptions =
       maxWidth: "none",
       maxHeight: "none",
     });
-    const rounded = ({ radius, curve }: Corner, offset?: number): Keyframe => ({ borderRadius: px(radius), cornerShape: `superellipse(${curve})`, ...(offset !== undefined && { offset }) });
+    // Not where corners are round for the sake of what is behind them (`base.css`): between two round ones Safari works out
+    // one that is not quite round, and draws the blur too far down and to the right until the pane is there.
+    const smooth = style.getPropertyValue("--mulbit-corner-shape").trim() !== "round";
+    const rounded = ({ radius, curve }: Corner, offset?: number): Keyframe => ({
+      borderRadius: px(radius),
+      ...(smooth && { cornerShape: `superellipse(${curve})` }),
+      ...(offset !== undefined && { offset }),
+    });
     // On its way it is a bubble, rounder than what it comes from and what it becomes. A bubble has round corners, and
     // the smooth ones of the pane come with its straight sides: a pill with such corners would look square.
     const bubble = (share: number, round: number, curve: number): Corner => {
