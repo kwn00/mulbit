@@ -21,7 +21,6 @@ for (const page of pages) {
     else if (id && !target!.headings.some((each) => each.id === id)) say(`links to #${slug}--${id}, which is no heading`);
   }
   for (const [, name] of source.matchAll(/(?:<Example\s+name|doExample|dontExample)="([^"]+)"/g)) used.add(name!);
-  if (/\bSEED\b|당근|karrot|daangn/i.test(source)) say("names another design system");
   if (page.section !== "components" || page.slug === "components") continue;
   used.add(`${page.slug}/thumbnail`);
   for (const name of ["preview", "thumbnail"]) if (!existsSync(path.join(docs, "examples", page.slug, `${name}.tsx`))) say(`has no ${name} example`);

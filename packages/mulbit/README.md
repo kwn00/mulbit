@@ -108,4 +108,4 @@ Every push is tested in Chromium with all scenes, and in Firefox and WebKit, the
 
 ## License
 
-MIT. Pretendard, which is included, is under the SIL Open Font License 1.1 (`css/fonts/LICENSE.txt`). The structure and the conventions of the API were shaped by the [SEED Design System](https://github.com/daangn/seed-design) of Daangn, and the behaviour builds on [Base UI](https://base-ui.com). `NOTICE` has the details. Mulbit is not affiliated with Daangn.
+MIT. Pretendard, which is included, is under the SIL Open Font License 1.1 (`css/fonts/LICENSE.txt`). The behaviour builds on [Base UI](https://base-ui.com). `NOTICE` has the details.

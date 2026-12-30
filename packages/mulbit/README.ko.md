@@ -92,4 +92,4 @@ npx skills add kwn00/mulbit
 
 ## 라이선스
 
-MIT. 함께 들어 있는 Pretendard는 SIL Open Font License 1.1을 따릅니다(`css/fonts/LICENSE.txt`). 구조와 API의 방식은 당근의 [SEED Design System](https://github.com/daangn/seed-design)을 참고했고, 동작은 [Base UI](https://base-ui.com)를 바탕으로 합니다. 자세한 내용은 `NOTICE`에 있습니다. Mulbit은 당근과 관련이 없습니다.
+MIT. 함께 들어 있는 Pretendard는 SIL Open Font License 1.1을 따릅니다(`css/fonts/LICENSE.txt`). 동작은 [Base UI](https://base-ui.com)를 바탕으로 합니다. 자세한 내용은 `NOTICE`에 있습니다.
