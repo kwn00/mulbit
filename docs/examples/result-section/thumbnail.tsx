@@ -2,7 +2,7 @@ import { GlassSurface, ResultSection } from "@mulbit/react";
 
 export default function Thumbnail() {
   return (
-    <GlassSurface material="regular" elevation="floating" style={{ width: 236, borderRadius: 28 }}>
+    <GlassSurface material="thick" elevation="floating" style={{ width: 236, borderRadius: 28 }}>
       <ResultSection
         size="medium"
         headingLevel={3}

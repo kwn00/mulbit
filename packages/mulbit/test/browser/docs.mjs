@@ -82,7 +82,21 @@ for (at of slugs) {
       await new Promise((done) => setTimeout(done, 30));
     }
   });
-  await page.waitForTimeout(200);
+  // Every example is a script of its own. On a busy machine some of them came after we had looked.
+  await page.evaluate(
+    () =>
+      new Promise((done) => {
+        let quiet = setTimeout(done, 400);
+        const changes = new MutationObserver((records) => {
+          if (!records.some(({ addedNodes }) => addedNodes.length)) return;
+          clearTimeout(quiet);
+          quiet = setTimeout(done, 400);
+        });
+        changes.observe(document.querySelector("#content"), { childList: true, subtree: true });
+        // Some go on for ever.
+        setTimeout(done, 4000);
+      }),
+  );
   const [wide, words, violations] = [
     await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     await page.evaluate(small),
