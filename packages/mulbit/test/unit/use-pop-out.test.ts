@@ -125,19 +125,40 @@ it("tells the pane its button is a part of while the button is out of sight", as
   expect(opener).toBeInTheDocument();
 });
 
-it("goes from round corners to smooth ones and back without a jump", async () => {
-  const { opener, pane } = scene({ button: [100, 20, 44, 44], popup: [100, 20, 250, 180] });
+/** jsdom knows no smooth corners. */
+function shape(opener: Element, its: string, others: string) {
   const real = window.getComputedStyle.bind(window);
   vi.spyOn(window, "getComputedStyle").mockImplementation((node, pseudo) =>
-    // jsdom knows no such corners.
     new Proxy(real(node, pseudo), {
       get(style, key) {
-        if (key === "cornerTopLeftShape") return node === opener ? "superellipse(1)" : "superellipse(1.53)";
+        if (key === "cornerTopLeftShape") return node === opener ? its : others;
         const value = Reflect.get(style, key, style);
         return typeof value === "function" ? value.bind(style) : value;
       },
     }),
   );
+}
+
+it("leaves the shape of its corners alone where they are round, whatever has opened it", async () => {
+  // As in Safari, where an avatar can have smooth ones all the same.
+  for (const its of ["superellipse(1)", "superellipse(2)"]) {
+    const { opener, pane } = scene({ button: [100, 20, 44, 44], popup: [100, 20, 250, 180] });
+    pane.style.setProperty("--mulbit-corner-shape", "round");
+    shape(opener, its, "superellipse(1)");
+    const off = await attach(pane);
+    const last = () => played.filter((each) => each.node === pane && "borderRadius" in each.frames[0]!).at(-1)!.frames;
+    expect(last().map(({ borderRadius }) => borderRadius).at(-1)).toBe("32.00px");
+    await close(pane);
+    expect(last().map(({ borderRadius }) => borderRadius).at(-1)).toBe("22.00px");
+    expect(played.flatMap(({ frames }) => frames).filter((frame) => "cornerShape" in frame)).toEqual([]);
+    off();
+    vi.mocked(window.getComputedStyle).mockRestore();
+  }
+});
+
+it("goes from round corners to smooth ones and back without a jump", async () => {
+  const { opener, pane } = scene({ button: [100, 20, 44, 44], popup: [100, 20, 250, 180] });
+  shape(opener, "superellipse(1)", "superellipse(1.53)");
   const corners = () => played.filter((each) => each.node === pane && "cornerShape" in each.frames[0]!).at(-1)!.frames;
   await attach(pane);
   expect(corners()[0]).toMatchObject({ borderRadius: "22.00px", cornerShape: "superellipse(1)" });
